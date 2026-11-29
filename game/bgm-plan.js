@@ -1,9 +1,9 @@
 const bgmPlan = {
   "player": "C",
-  "hq": null,
+  "hq": "C",
   "japan": "A",
   "america": "B",
-  "formation": null,
+  "formation": "B",
   "training": "C",
   "guidebook": "B",
   "briefing": "B",
@@ -17,11 +17,11 @@ const bgmPlan = {
   },
   "boss": {
     "japan": "B",
-    "usa": null
+    "usa": "C"
   },
   "reserve": {
     "japan": "A",
-    "usa": null
+    "usa": "C"
   },
   "drill": "B",
   "pause": "A",
