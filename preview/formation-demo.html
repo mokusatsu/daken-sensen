@@ -59,8 +59,7 @@
   }
   .team-actions a[aria-disabled="true"] { background: #4b405c; color: #ddd0e8; }
   .team-actions a:focus-visible { outline-color: var(--gold); }
-  .slots, .cards { list-style: none; padding: 0; display: grid; }
-  .slots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .slots, .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .slots li, .cards li { min-width: 0; min-height: 0; }
   .slot, .card { width: 100%; height: 100%; border-radius: 9px; border: 1px solid; text-align: start; }
   .slot {
@@ -70,17 +69,24 @@
   .slot:hover { background: #463a5d; border-color: #9b89b7; }
   .slot[aria-pressed="true"] { border-color: #f4c982; box-shadow: inset 0 0 0 1px #f4c982; }
   .slot:focus-visible { outline-color: var(--gold); }
-  .position { padding: 4px 0; text-align: center; border: 1px solid #726585; border-radius: 5px; color: #ebe0f6; font: 700 12px/1 var(--mono); }
+  .position { grid-area: 2 / 1; padding: 4px 0; text-align: center; border: 1px solid #726585; border-radius: 5px; color: #ebe0f6; font: 700 12px/1 var(--mono); }
   .slot[aria-pressed="true"] .position { background: var(--gold); border-color: var(--gold); color: #34283c; }
   .art {
     position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; border-radius: 6px;
     background: radial-gradient(circle, #55436b30 1px, transparent 1.2px) 2px 2px / 11px 11px, var(--tint, #eee8f4);
   }
   .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 4px; pointer-events: none; image-rendering: pixelated; }
-  .slot-art { height: clamp(48px, 10vh, 86px); height: clamp(48px, 10dvh, 86px); }
+  .slot-art { grid-area: 1 / 1 / 2 / -1; height: clamp(58px, 10vh, 86px); height: clamp(58px, 10dvh, 86px); }
+  .slot-art img { padding: 8px 4px 2px 14px; }
+  .art-tags {
+    position: absolute; inset: 3px 3px auto; display: grid; grid-template-columns: 1fr auto;
+    gap: 2px; justify-items: start; align-items: start; pointer-events: none;
+  }
+  .art-tags .type { grid-column: 1; box-shadow: inset 0 0 0 1px #33283e38; }
+  .role-tag { grid-area: 1 / 2; background: var(--plum); color: var(--sheet); }
   .slot.empty .slot-art { background: #342c47; border: 1px dashed #7a6e90; }
   .plus { color: #d8c9e4; font-size: 27px; line-height: 1; }
-  .slot-text { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 3px 6px; flex-wrap: wrap; }
+  .slot-text { grid-area: 2 / 2; align-self: center; display: flex; justify-content: space-between; align-items: baseline; gap: 3px 6px; flex-wrap: wrap; }
   .slot-name, .card-name { overflow-wrap: anywhere; }
   .slot-name { font-size: 13px; font-weight: 700; }
   .slot-lv, .card-lv { font: 700 12px/1.25 var(--mono); white-space: nowrap; }
@@ -90,7 +96,6 @@
   .roster-title, .pagination { display: flex; align-items: center; gap: 10px; }
   .roster .count { color: var(--muted); }
   .pagination .button { min-width: 52px; }
-  .cards { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .card {
     display: grid; grid-template-rows: auto 1fr; align-items: start; gap: 8px;
     padding: 7px; background: #fcfafa; border-color: #e3dce9;
@@ -99,17 +104,21 @@
   .card[aria-pressed="true"] { background: #f2edfb; border-color: #7956c5; box-shadow: inset 0 0 0 1px #7956c5; }
   .card-art { height: clamp(71px, 15vh, 148px); }
   .card-art img { padding: clamp(5px, 1.8vh, 16px); }
-  .card-meta { display: flex; flex-direction: column; align-items: start; gap: 5px; min-width: 0; padding: 0 2px 3px; }
-  .card-name { font-size: clamp(12px, 1.4vw, 16px); font-weight: 800; line-height: 1.22; }
-  .card-tags { display: flex; align-items: baseline; gap: 3px 5px; flex-wrap: wrap; }
+  .card-meta { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 2px 3px; }
+  .card-name { flex: 1; min-width: 0; font-size: clamp(12px, 1.4vw, 16px); font-weight: 800; line-height: 1.22; }
   .card-lv { color: #55458c; }
-  .occupied { color: #5a465e; font-size: 10px; font-weight: 700; }
+  .occupied { padding: 2px 4px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .occupied:empty { display: none; }
   .types { display: flex; gap: 3px; flex-wrap: wrap; }
-  .type { padding: 3px 5px; border-radius: 4px; background: var(--type-paper); color: var(--type-ink); font-weight: 700; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .type, .role-tag { padding: 3px 5px; border-radius: 4px; font-weight: 700; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+  .type { background: var(--type-paper); color: var(--type-ink); }
   .selection {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px 14px;
-    min-width: 0; padding: 8px 10px; border: 1px solid #e6daef; border-radius: 9px; background: #f5effa;
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 14px;
+    min-width: 0; padding: 8px 12px; border: 1px solid #e6daef; border-radius: 9px; background: #f5effa;
   }
+  .selection-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .selection-group + .selection-group { justify-content: space-between; padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+  .selection-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 700; }
   .selection strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
   .selection p { margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
   .selection-actions { display: flex; flex: none; gap: 6px; }
@@ -160,14 +169,16 @@
   .status { margin-top: 7px; min-height: 1.4em; color: #58436d; font-size: 12px; font-weight: 700; line-height: 1.4; }
   @media (min-width: 840px) and (min-height: 550px) and (orientation: landscape) {
     body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-    main.wrap { flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr); }
-    .roster { max-height: 450px; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+    main.wrap { flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 450px) auto; align-content: start; }
+    .roster { min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
     .cards { grid-template-rows: minmax(0, 1fr); }
     .card { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
     .card-art { height: 100%; }
   }
-  @media (max-width: 649.99px) {
-    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 740px) {
+    .slots, .cards { grid-template-columns: repeat(auto-fill, minmax(min(124px, 100%), 1fr)); }
+    .selection { grid-template-columns: minmax(0, 1fr); }
+    .selection-group + .selection-group { padding: 8px 0 0; border-inline-start: 0; border-top: 1px solid var(--line); }
   }
   @media (max-width: 675px) {
     .detail { width: calc(100% - 24px); }
@@ -185,22 +196,20 @@
     .xp-mark { width: 25px; height: 25px; font-size: 10px; }
     .wallet strong { font-size: 19px; }
     .team, .roster { padding: 8px; }
-    .slots { gap: 4px; }
-    .slot { padding: 4px; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .slots, .cards { gap: 4px; }
+    .slot { padding: 4px; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; }
     .position { justify-self: start; min-width: 18px; padding: 2px 0; font-size: 10px; }
-    .slot-art { height: 44px; }
-    .slot-art img { padding: 1px; }
-    .slot-text { display: grid; gap: 3px; }
+    .slot-art { height: 58px; }
+    .slot-text { gap: 3px; }
     .slot-name, .slot-lv { font-size: 10px; }
-    .cards { gap: 4px; }
     .card { gap: 4px; padding: 4px; align-content: start; }
     .card-art { height: 59px; }
     .card-name { font-size: 12px; }
     .card-lv { font-size: 11px; }
-    .type { padding: 2px 3px; font-size: 10px; }
+    .type, .role-tag { padding: 2px 3px; font-size: 10px; }
     .roster-title, .pagination { gap: 5px; }
     .pagination .button { min-width: 44px; padding-inline: 5px; }
-    .selection { flex-wrap: wrap; }
+    .selection-group { flex-wrap: wrap; }
     .selection-actions { flex: 1 1 auto; }
     .selection-actions .button { flex: 1; padding-inline: 6px; }
   }
@@ -243,22 +252,31 @@
       </div>
     </div>
     <ul class="cards" id="cards"></ul>
-    <div class="selection">
+  </section>
+  <section class="selection" aria-label="育成と編成の操作">
+    <div class="selection-group">
       <div>
+        <span class="selection-label" id="inspect-source"></span>
+        <strong id="inspect-character"></strong>
+      </div>
+      <button class="button" id="open-training" aria-keyshortcuts="H" type="button" aria-haspopup="dialog" aria-describedby="inspect-source inspect-character">情報・育成</button>
+    </div>
+    <div class="selection-group">
+      <div>
+        <span class="selection-label">編成候補</span>
         <strong id="selected-character"></strong>
         <p id="status" role="status"></p>
       </div>
       <div class="selection-actions">
-        <button class="button" id="open-training" aria-keyshortcuts="H" type="button" aria-haspopup="dialog">情報/育成</button>
         <button class="button" id="unassign" aria-keyshortcuts="G" type="button" aria-label="選んだ出撃枠から外す">枠から外す</button>
-        <button class="button primary" id="assign" aria-keyshortcuts="S" type="button">編成する</button>
+        <button class="button primary" id="assign" aria-keyshortcuts="S" type="button" aria-describedby="selected-character">編成する</button>
       </div>
     </div>
   </section>
 </main>
-<dialog class="detail" id="character-detail" aria-labelledby="detail-title">
+<dialog class="detail" id="character-detail" aria-labelledby="detail-title character-name">
   <div class="section-head">
-    <h2 id="detail-title">情報/育成</h2>
+    <h2 id="detail-title">情報・育成</h2>
     <span class="dialog-xp" id="training-xp"></span>
     <form method="dialog"><button class="button" type="submit" autofocus>閉じる</button></form>
   </div>
@@ -357,13 +375,12 @@ const availableCards = session ? data.cards.filter(card => session.state.members
 const owned = new Map(availableCards.map(card => [card.id, card]));
 const storageKey = "typing-war.formation-demo.v1";
 const number = new Intl.NumberFormat("ja-JP");
-const wideRoster = matchMedia("(min-width: 650px)");
 const training = get("character-detail");
 const turntable = get("portrait");
 const detailCanvas = get("detail-canvas");
 const spinButton = get("auto-rotate");
 let autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-let model = null;
+let trainingCard = null;
 let heading = 334;
 let paintedHeading = -1;
 let animation = 0;
@@ -408,12 +425,22 @@ function restore() {
   return initial;
 }
 
+function rosterColumns() {
+  return getComputedStyle(get("cards")).gridTemplateColumns.split(" ").length;
+}
+
 let state = restore();
 let activeSlot = 0;
-const inspectId = Number(new URLSearchParams(location.search).get("unit"));
-let selectedId = session && owned.has(inspectId) ? inspectId : state.slots[0] ?? data.starters[0];
-let pageSize = wideRoster.matches ? 5 : 3;
-let rosterPage = Math.floor(availableCards.findIndex(card => card.id === selectedId) / pageSize);
+const requestedId = Number(new URLSearchParams(location.search).get("unit"));
+const initialId = session && owned.has(requestedId) ? requestedId : state.slots[0] ?? data.starters[0];
+let candidate = owned.get(initialId);
+let inspectSource = "roster";
+let pageSize = rosterColumns();
+let rosterPage = Math.floor(availableCards.indexOf(candidate) / pageSize);
+
+function inspectedCard() {
+  return inspectSource === "slot" ? owned.get(state.slots[activeSlot]) : candidate;
+}
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -431,28 +458,40 @@ function typePills(card) {
   });
 }
 
+function characterLabel(card, level) {
+  const types = card.types.map(([label]) => label).join("・");
+  return `${card.name} ${level}、タイプ ${types}、役割 ${card.role}`;
+}
+
 function artBox(className) {
   const box = element("span", "art " + className);
   const image = element("img");
   image.alt = "";
-  box.append(image);
+  box.append(image, element("span", "art-tags"));
   return box;
 }
 
 function showPortrait(box, card) {
+  const id = String(card?.id ?? "");
+  if (box.dataset.portraitId === id) return;
+  box.dataset.portraitId = id;
   const image = box.firstElementChild;
+  const tags = box.querySelector(".art-tags");
   image.hidden = !card;
-  if (card && image.getAttribute("src") !== card.portrait) {
+  if (card) {
     image.src = card.portrait;
     box.style.setProperty("--tint", card.types[0][2]);
+    tags.replaceChildren(...typePills(card), element("span", "role-tag", card.role));
+  } else {
+    tags.replaceChildren();
   }
 }
 
 function drawHeading(value) {
   heading = (value % 360 + 360) % 360;
   const degree = Math.round(heading) % 360;
-  if (model && paintedHeading !== degree) {
-    drawStack(detailCanvas, model, degree);
+  if (trainingCard && paintedHeading !== degree) {
+    drawStack(detailCanvas, trainingCard.stack, degree);
     paintedHeading = degree;
   }
 }
@@ -493,6 +532,7 @@ const slotNodes = state.slots.map((_, index) => {
   get("slots").append(item);
   button.addEventListener("click", () => {
     activeSlot = index;
+    inspectSource = "slot";
     render();
   });
   return {button, art, plus, name, level};
@@ -503,39 +543,30 @@ const cardNodes = availableCards.map(card => {
   const button = element("button", "card");
   const art = artBox("card-art");
   const meta = element("span", "card-meta");
-  const tags = element("span", "card-tags");
   const level = element("span", "card-lv");
   const status = element("span", "occupied");
-  const types = element("span", "types");
   button.type = "button";
   button.dataset.character = String(card.id);
   showPortrait(art, card);
-  tags.append(level, status);
-  types.append(...typePills(card));
-  meta.append(element("span", "card-name", card.name), tags, types);
+  meta.append(status, element("span", "card-name", card.name), level);
   button.append(art, meta);
   item.append(button);
   get("cards").append(item);
   button.addEventListener("click", () => {
-    selectedId = card.id;
+    candidate = card;
+    inspectSource = "roster";
     render();
   });
   return {item, card, button, level, status};
 });
 
 function render() {
-  const chosen = owned.get(selectedId);
   const cap = allyLevelCap(session?.state);
-  const level = allyLevel(state.levels[selectedId], cap);
-  const atLimit = level === cap;
-  const price = levelUpCost(level);
-  const remaining = price - state.experience;
   const occupant = state.slots[activeSlot];
   const pageCount = Math.ceil(cardNodes.length / pageSize);
   const first = rosterPage * pageSize;
 
   get("experience").textContent = number.format(state.experience);
-  get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
   const ids = state.slots.filter(id => id !== null);
   get("team-count").value = ids.length + " / " + slotNodes.length;
   const tryBattle = get("try-battle");
@@ -567,35 +598,57 @@ function render() {
     slot.name.textContent = name;
     slot.level.textContent = card ? "Lv." + allyLevel(state.levels[card.id], cap) : "";
     showPortrait(slot.art, card);
+    if (card) {
+      slot.button.setAttribute("aria-label", `枠 ${index + 1} ${characterLabel(card, slot.level.textContent)}`);
+    } else {
+      slot.button.removeAttribute("aria-label");
+    }
   }
   for (const [position, entry] of cardNodes.entries()) {
     const index = state.slots.indexOf(entry.card.id);
     entry.item.hidden = position < first || position >= first + pageSize;
-    entry.button.setAttribute("aria-pressed", String(entry.card.id === selectedId));
+    entry.button.setAttribute("aria-pressed", String(entry.card === candidate));
     entry.level.textContent = "Lv." + allyLevel(state.levels[entry.card.id], cap);
     entry.status.textContent = index >= 0 ? "編成 " + (index + 1) : "";
+    const label = characterLabel(entry.card, entry.level.textContent);
+    entry.button.setAttribute("aria-label", index >= 0 ? label + "、" + entry.status.textContent : label);
   }
 
-  turntable.style.setProperty("--tint", chosen.types[0][2]);
-  get("character-name").textContent = chosen.name;
-  get("character-role").textContent = chosen.role + (chosen.source ? " ／ " + chosen.source + "で加入" : " ／ 初期メンバー");
-  get("character-types").replaceChildren(...typePills(chosen));
-  get("flavor").textContent = chosen.flavor;
+  const target = inspectedCard();
+  const slotLabel = "出撃枠" + (activeSlot + 1);
+  get("inspect-source").textContent = inspectSource === "slot" ? slotLabel : "手持ちキャラ";
+  get("inspect-character").textContent = target ? target.name + "　Lv." + allyLevel(state.levels[target.id], cap) : "空き枠";
+  get("open-training").disabled = !target;
+  get("selected-character").textContent = candidate.name + " → " + slotLabel;
+  get("status").textContent = occupant === null ? "空き枠" : "編成中　" + owned.get(occupant).name;
+  get("assign").textContent = occupant === candidate.id ? "編成済み" : occupant ? "入れ替える" : "編成する";
+  get("assign").disabled = occupant === candidate.id;
+  get("unassign").disabled = occupant === null;
+  if (trainingCard) renderTraining(trainingCard);
+}
+
+function renderTraining(card) {
+  const cap = allyLevelCap(session?.state);
+  const level = allyLevel(state.levels[card.id], cap);
+  const atLimit = level === cap;
+  const price = levelUpCost(level);
+  const remaining = price - state.experience;
+  get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
+  turntable.style.setProperty("--tint", card.types[0][2]);
+  get("character-name").textContent = card.name;
+  get("character-role").textContent = card.role + (card.source ? " ／ " + card.source + "で加入" : " ／ 初期メンバー");
+  get("character-types").replaceChildren(...typePills(card));
+  get("flavor").textContent = card.flavor;
   for (const key of ["hp", "power"]) {
-    get(key).textContent = number.format(statAtLevel(chosen[key], level));
-    get("next-" + key).textContent = atLimit ? "" : "→ " + number.format(statAtLevel(chosen[key], level + 1));
+    get(key).textContent = number.format(statAtLevel(card[key], level));
+    get("next-" + key).textContent = atLimit ? "" : "→ " + number.format(statAtLevel(card[key], level + 1));
   }
-  get("deploy-cost").textContent = number.format(chosen.cost);
+  get("deploy-cost").textContent = number.format(card.cost);
   get("level-path").textContent = atLimit ? "Lv." + level : "Lv." + level + " → Lv." + (level + 1);
   get("level-cap").textContent = "上限 Lv." + cap;
   get("cost-note").textContent = atLimit ? "最大レベル" : remaining > 0 ? "あと " + number.format(remaining) + " XP 必要" : "必要経験値 " + number.format(price) + " XP";
   get("cost-note").classList.toggle("short", !atLimit && remaining > 0);
   get("upgrade").disabled = atLimit || remaining > 0;
-  get("selected-character").textContent = chosen.name + "　Lv." + level;
-  get("status").textContent = "編成先　枠 " + (activeSlot + 1) + " ／ " + (owned.get(occupant)?.name ?? "空き枠");
-  get("assign").textContent = occupant === selectedId ? "編成済み" : occupant ? "入れ替える" : "編成する";
-  get("assign").disabled = occupant === selectedId;
-  get("unassign").disabled = occupant === null;
 }
 
 function commit(message, statusId = "status") {
@@ -623,17 +676,22 @@ get("next-page").addEventListener("click", () => {
   render();
 });
 
-wideRoster.addEventListener("change", () => {
-  const first = rosterPage * pageSize;
-  pageSize = wideRoster.matches ? 5 : 3;
-  rosterPage = Math.floor(first / pageSize);
+new ResizeObserver(() => {
+  const columns = rosterColumns();
+  if (columns === pageSize) return;
+  rosterPage = Math.floor(rosterPage * pageSize / columns);
+  pageSize = columns;
   render();
-});
+}).observe(get("cards"));
 
 get("open-training").addEventListener("click", () => {
+  const card = inspectedCard();
+  if (!card || training.open || !syncFormation()) return;
+  trainingCard = card;
+  renderTraining(card);
   get("training-status").textContent = "";
-  model = owned.get(selectedId).stack;
-  if (typeof model.data === "string") model.data = Uint8Array.from(atob(model.data), cell => cell.charCodeAt(0));
+  const stack = card.stack;
+  if (typeof stack.data === "string") stack.data = Uint8Array.from(atob(stack.data), cell => cell.charCodeAt(0));
   paintedHeading = -1;
   resumeAt = 0;
   training.showModal();
@@ -686,7 +744,7 @@ turntable.addEventListener("keydown", event => {
 training.addEventListener("close", () => {
   if (training.open) return;
   drag = null;
-  model = null;
+  trainingCard = null;
   turntable.classList.remove("dragging");
   syncSpin();
 });
@@ -705,11 +763,11 @@ function syncFormation() {
 }
 get("assign").addEventListener("click", () => {
   if (!syncFormation()) return;
-  if (state.slots[activeSlot] === selectedId) return;
-  const previous = state.slots.indexOf(selectedId);
+  if (state.slots[activeSlot] === candidate.id) return;
+  const previous = state.slots.indexOf(candidate.id);
   if (previous !== -1) state.slots[previous] = state.slots[activeSlot];
-  state.slots[activeSlot] = selectedId;
-  commit(owned.get(selectedId).name + "を枠 " + (activeSlot + 1) + " に編成しました。");
+  state.slots[activeSlot] = candidate.id;
+  commit(candidate.name + "を枠 " + (activeSlot + 1) + " に編成しました。");
 });
 
 get("unassign").addEventListener("click", () => {
@@ -721,13 +779,14 @@ get("unassign").addEventListener("click", () => {
 });
 
 get("upgrade").addEventListener("click", () => {
-  if (!syncFormation()) return;
-  const level = state.levels[selectedId];
+  if (!training.open || !trainingCard || !syncFormation()) return;
+  const {id, name} = trainingCard;
+  const level = state.levels[id];
   const cost = levelUpCost(level);
   if (level >= allyLevelCap(session?.state) || state.experience < cost) return;
   state.experience -= cost;
-  state.levels[selectedId]++;
-  commit(owned.get(selectedId).name + "が Lv." + state.levels[selectedId] + " になりました。", "training-status");
+  state.levels[id]++;
+  commit(name + "が Lv." + state.levels[id] + " になりました。", "training-status");
 });
 
 window.addEventListener("storage", event => {
