@@ -67,6 +67,10 @@
   .side progress::-moz-progress-bar { background: var(--flag); }
   .side.enemy { --flag: #ffad8b; }
   .side.ally { --flag: #b9b6ff; }
+  .enemy-health-track { position: relative; display: grid; align-items: center; }
+  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }
+  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }
+  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }
   .line-status { display: grid; justify-items: center; gap: 3px; }
   #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }
   #phase.engaged { background: #f3d67f; color: #402d3a; }
@@ -190,11 +194,11 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=155c23e1">
-<link rel="stylesheet" href="command-shell.css">
+<link rel="stylesheet" href="front.css?v=807a7930">
+<link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
-<link rel="stylesheet" href="keyboard.css">
+<link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="battle-result.css">
 </head>
 <body class="play-page">
@@ -214,8 +218,8 @@
   <section class="stage" aria-label="戦場">
     <div class="hud">
       <div class="side enemy">
-        <div class="side-head"><h2>左上の敵拠点</h2><output id="enemy-hp" aria-label="敵拠点のHP"></output></div>
-        <progress id="enemy-bar" aria-label="敵拠点の残り体力"></progress>
+        <div class="side-head"><h2>左上の敵拠点<small id="reserve-counter" hidden></small></h2><output id="enemy-hp" aria-label="敵拠点のHP"></output></div>
+        <div class="enemy-health-track"><progress id="enemy-bar" aria-label="敵拠点の残り体力" aria-describedby="reserve-counter"></progress><span id="reserve-marks" aria-hidden="true"></span></div>
       </div>
       <div class="line-status"><strong id="phase">準備中</strong><time id="time">00:00</time></div>
       <div class="side ally">
@@ -271,13 +275,20 @@
         <div class="join-sparks" id="join-sparks"></div>
       </div>
       <div class="join-identity"><div id="join-tags"></div><p id="join-name"></p><p id="join-description"></p></div>
-      <footer class="join-actions"><a id="join-team" aria-keyshortcuts="D">この仲間を編成</a><form method="dialog"><button type="submit" aria-keyshortcuts="S" autofocus>戦闘結果に戻る</button></form></footer>
+      <footer class="join-actions">
+        <form method="dialog"><button type="submit" aria-keyshortcuts="F">戦闘結果に戻る</button></form>
+        <a id="join-map" aria-keyshortcuts="2">地図へ</a>
+        <a id="join-team" aria-keyshortcuts="3">この仲間を編成</a>
+        <button type="button" id="join-again" aria-keyshortcuts="H">再挑戦</button>
+        <a id="join-next" aria-keyshortcuts="S"></a>
+      </footer>
     </div>
   </div>
 </dialog>
 <dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
+  <div class="result-intro" id="result-intro" tabindex="-1" hidden></div>
   <header class="result-hero">
-    <div class="result-sky" aria-hidden="true"><i class="result-wave"></i><span id="result-particles"></span></div>
+    <div class="result-sky" aria-hidden="true"><i class="result-wave"></i></div>
     <div class="result-heading">
       <p class="result-stage" id="result-stage"></p>
       <div class="result-verdict"><span class="result-emblem" aria-hidden="true"></span><h2 id="winner">戦闘結果</h2></div>
@@ -285,46 +296,61 @@
     </div>
     <ul id="result-squad" aria-label="編成した味方キャラ"></ul>
   </header>
-  <div class="play-dialog-body">
-    <dl class="result-metrics battle-metrics">
-      <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
-      <div><dt>味方拠点 HP</dt><dd id="result-ally-hp"></dd></div>
-      <div><dt>敵拠点 HP</dt><dd id="result-enemy-hp"></dd></div>
-      <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="result-deployed"></dd></div>
-      <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="result-defeats"></dd></div>
-      <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="result-damage"></dd></div>
-    </dl>
+  <div class="play-dialog-body" role="region" aria-label="今回の戦績">
+    <div class="battle-summary">
+      <dl class="result-metrics battle-metrics">
+        <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
+        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="result-deployed"></dd></div>
+        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="result-defeats"></dd></div>
+        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="result-damage"></dd></div>
+      </dl>
+      <nav class="review-pages" aria-label="交戦記録のページ" hidden>
+        <button type="button" aria-label="前の記録" aria-keyshortcuts="A">‹</button><output aria-live="polite"></output><button type="button" aria-label="次の記録" aria-keyshortcuts="D">›</button>
+      </nav>
+    </div>
     <div class="result-review">
       <section class="review-good"><h3 id="favorable-title">有利だったタイプ相性</h3><ul id="review-favorable" aria-labelledby="favorable-title"></ul></section>
       <section class="review-bad"><h3 id="adverse-title">不利だったタイプ相性</h3><ul id="review-adverse" aria-labelledby="adverse-title"></ul></section>
       <section class="review-pressure"><h3 id="pressure-title">前列・拠点を攻めた敵の役割</h3><ul id="review-pressure" aria-labelledby="pressure-title"></ul></section>
     </div>
-    <div id="typing-result" hidden><dl class="result-metrics">
-      <div><dt>正確率</dt><dd id="result-accuracy"></dd></div><div><dt>打鍵速度</dt><dd id="result-kpm"></dd></div><div><dt>最長ノーミス</dt><dd id="result-chain"></dd></div>
-    </dl><p id="result-advice"></p><p class="award-strip" id="result-medals"></p></div>
-    <div id="result-reward" hidden>
-      <p class="result-xp">獲得経験値 <strong id="result-xp"></strong></p>
-      <button class="play-button" id="result-join" type="button" aria-haspopup="dialog" aria-controls="recruit-reveal" aria-keyshortcuts="G" hidden>
-        <canvas id="recruit-portrait" aria-hidden="true"></canvas><span>新しい仲間を見る <strong id="recruit-name"></strong></span>
-      </button>
+    <div class="typing-summary" id="typing-result" hidden>
+      <dl class="result-metrics" aria-label="タイピング成績">
+        <div><dt>正確率</dt><dd id="result-accuracy"></dd></div>
+        <div><dt>打鍵速度</dt><dd><span id="result-kpm"></span> 打/分</dd></div>
+        <div><dt>最長ノーミス</dt><dd id="result-chain"></dd></div>
+      </dl>
+      <div class="typing-awards">
+        <p>完了 <span id="result-words"></span>　／　発令 <span id="result-orders"></span></p>
+        <p class="award-strip" id="result-medals" aria-label="今回の勲章"></p>
+      </div>
     </div>
+    <p id="result-advice"></p>
   </div>
   <footer class="play-dialog-actions">
-    <a class="play-button" id="result-map" aria-keyshortcuts="A" href="japan-stage-map.html">地図へ</a>
-    <a class="play-button" id="result-team" aria-keyshortcuts="D" href="formation.html">編成を見直す</a>
-    <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
-    <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
-    <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
+    <p class="result-xp" id="result-reward" hidden>獲得経験値 <strong id="result-xp"></strong></p>
+    <button class="play-button" id="result-join" type="button" aria-haspopup="dialog" aria-controls="recruit-reveal" aria-keyshortcuts="S" hidden>新しい仲間を迎える</button>
+    <div class="result-destinations" id="result-destinations">
+      <a class="play-button" id="result-map" aria-keyshortcuts="2" href="japan-stage-map.html">地図へ</a>
+      <a class="play-button" id="result-team" aria-keyshortcuts="3" href="formation.html">編成を見直す</a>
+      <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
+      <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
+      <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
+    </div>
   </footer>
 </dialog>
 <dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
   <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
   <div class="play-dialog-body">
-    <section><h3>有効なタイプ相性</h3><p id="strategy-types"></p></section>
-    <section><h3>敵の役割への対策</h3><p id="strategy-roles"></p></section>
-    <section><h3>次の出撃候補</h3><p id="strategy-pick"></p></section>
+    <div id="strategy-types"></div>
+    <div id="strategy-roles"></div>
+    <div id="strategy-pick"></div>
+    <p id="strategy-action"></p>
   </div>
-  <form class="play-dialog-actions" method="dialog"><button class="play-button primary" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button></form>
+  <form class="play-dialog-actions" method="dialog">
+    <button class="play-button" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button>
+    <a class="play-button primary" id="strategy-team" aria-keyshortcuts="3" hidden>編成を見直す</a>
+    <button class="play-button primary" id="strategy-retry" type="button" aria-keyshortcuts="H">再挑戦</button>
+  </form>
 </dialog>
 <dialog class="play-dialog" id="battle-guide" data-bgm="briefing" aria-labelledby="battle-guide-title">
   <header class="play-dialog-head"><h2 id="battle-guide-title">拠点攻略の指令</h2></header>
@@ -357,7 +383,7 @@
         <label>ゲーム音量 <input id="battle-volume" type="range" min="0" max="100" value="60"></label>
         <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場の左下</option><option value="side">右サイドパネル</option></select></label>
       </div>
-      <button class="play-button" type="button" data-player-switch aria-keyshortcuts="G" aria-haspopup="dialog" hidden>ユーザー切替</button>
+      <button class="play-button" type="button" data-player-switch aria-keyshortcuts="U" aria-haspopup="dialog" hidden>ユーザー切替</button>
       <details class="custom" id="sandbox-custom">
         <summary>味方の編成をカスタマイズ</summary>
         <div class="custom-fields" id="custom-fields"></div>
@@ -386,12 +412,14 @@
     </section>
   </div>
 </dialog>
-<script src="campaign.js?v=be798091"></script>
+<script src="campaign.js?v=9e0fc47a"></script>
 <script src="command-data.js?v=dcd591ac"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script><script src="result-music.js"></script>
 <script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script>
 <script src="media/sfx/attack-bank.js"></script><script src="attack-audio.js"></script>
-<script src="command-shell.js?v=40f6198f"></script><script src="battle-art.js"></script>
+<script src="command-shell.js?v=b8ee1c6a"></script><script src="battle-art.js"></script>
+<script src="hit-sparks.js"></script>
+<script src="strategy-text.js"></script><script src="result-pages.js"></script>
 <script id="typing-rules" type="application/json">%%TYPING_RULES%%</script>
 <script id="typing-engine">
 %%TYPING_ENGINE%%
@@ -403,6 +431,6 @@
 %%BATTLE_REVIEW%%
 %%VIEW%%
 </script></template>
-<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
+<script src="keyboard.js?v=71d42c89"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

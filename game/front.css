@@ -31,17 +31,33 @@
 .transmit-head, .command-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .transmit-head strong { font-size: 13px; letter-spacing: .09em; }
 .transmit-head i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; background: var(--mint); border-radius: 50%; }
-.typing-status { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.typing-status { display: flex; align-items: start; gap: 6px; margin-top: 4px; min-block-size: calc(16.2px * var(--prompt-feedback-lines)); }
 #chain { color: var(--mint); white-space: nowrap; font: 700 12px var(--mono); }
-.prompt-block { min-width: 0; }
+.prompt-block {
+  --prompt-word-size: clamp(21px,2.2vw,36px);
+  --prompt-reading-size: clamp(11px,1vw,14px);
+  --prompt-guide-size: clamp(22px,2.5vw,42px);
+  --prompt-label-lines: 1;
+  --prompt-feedback-lines: 1;
+  display: grid;
+  grid-template: auto calc(2.36 * var(--prompt-guide-size)) auto / minmax(0, 1fr);
+  min-width: 0;
+}
 .input-module { display: grid; gap: clamp(9px,2.2vh,24px); }
-#typing-reading { font-size: clamp(11px,1vw,14px); line-height: 1.25; color: #c3ced0; }
-#typing-word { margin: 2px 0 6px; font-size: clamp(21px,2.2vw,36px); line-height: 1.2; letter-spacing: -.04em; }
-.live-front .type-console code { display: block; overflow-wrap: anywhere; font-size: clamp(22px,2.5vw,42px); letter-spacing: .01em; line-height: 1.18; color: #eae5d7; }
+.prompt-title {
+  display: grid;
+  grid-template: calc(var(--prompt-label-lines) * 1.25 * var(--prompt-reading-size))
+    calc(var(--prompt-label-lines) * 1.2 * var(--prompt-word-size)) / minmax(0, 1fr);
+  margin-bottom: 4px;
+}
+.prompt-title > *, .prompt-block > code { align-self: start; overflow-wrap: anywhere; }
+#typing-reading { font-size: var(--prompt-reading-size); line-height: 1.25; color: #c3ced0; }
+#typing-word { margin: 0; font-size: var(--prompt-word-size); line-height: 1.2; letter-spacing: -.04em; }
+.live-front .type-console code { display: block; font-size: var(--prompt-guide-size); letter-spacing: .01em; line-height: 1.18; color: #eae5d7; }
 .live-front .type-console code b { color: #85d5bd; }
 #next-key { background: #ffd0a3; color: #262c2b; font-style: normal; border-radius: 2px; }
 .live-front .type-console.fault #next-key { background: #ffab9a; }
-.live-front .type-console #type-feedback { margin: 6px 0 0; min-height: 1.4em; font-size: 12px; line-height: 1.35; color: #cbd6ce; }
+.live-front .type-console #type-feedback { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 12px; line-height: 1.35; color: #cbd6ce; }
 .live-front .type-console.fault #type-feedback { color: #ffc7ae; }
 .command-head { font-size: 11px; color: var(--dim,#c3ccce); }
 #charge-text { color: var(--mint); font: 750 11px var(--mono); }
@@ -104,12 +120,8 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
     margin: clamp(6px, 1vh, 12px) clamp(8px, 1vw, 16px) 0 0; padding: 7px 10px;
   }
   .field-prompt .transmit-head { display: none; }
-  .field-prompt .prompt-block { text-align: center; }
-  .field-prompt .prompt-title { display: flex; flex-flow: row-reverse wrap; align-items: baseline; justify-content: center; gap: 0 .45em; }
-  .field-prompt #typing-word { margin: 0; font-size: clamp(19px, 1.7vw, 25px); }
-  .field-prompt #typing-reading:empty { display: none; }
-  .live-front.field-prompt .type-console code { font-size: clamp(22px, 2.05vw, 30px); }
-  .field-prompt .type-console #type-feedback { margin: 1px 0 0; }
+  .field-prompt .prompt-block { --prompt-word-size: clamp(19px,1.7vw,25px); --prompt-guide-size: clamp(22px,2.05vw,30px); text-align: center; }
+  .field-prompt .typing-status { margin-top: 1px; }
 }
 @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {
   .live-front .arena { overflow: hidden; }
@@ -130,10 +142,9 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   .live-front.with-keyboard:not(.field-prompt) .type-console { display: grid; grid-template-rows: auto 1fr auto; }
   .live-front.with-keyboard .order-buttons button { min-height: 33px; }
   .live-front.with-keyboard .charge-meter { margin: 3px 0; }
-  .live-front.with-keyboard #typing-word { font-size: 20px; margin-block: 0; }
-  .live-front.with-keyboard .type-console code { font-size: clamp(22px, 2.05vw, 24px); }
+  .live-front.with-keyboard .prompt-block { --prompt-word-size: 20px; --prompt-guide-size: clamp(22px,2.05vw,24px); }
   .live-front.with-keyboard #touch-board button { height: 28px; }
-  .live-front.with-keyboard #type-feedback { margin: 2px 0 0; }
+  .live-front.with-keyboard .typing-status { margin-top: 2px; }
 }
 @media (max-width: 899px), (max-height: 549px) {
   .live-front .stage { grid-template-rows: auto auto auto; }
@@ -151,7 +162,7 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   .live-front #field { max-height: 23vh; }
   .live-front .type-console { display: grid; grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr; padding: 9px; gap: 4px 9px; border-left: 0; border-top: 1px solid var(--rule); }
   .live-front .transmit-head { grid-column: 1 / -1; }
-  .live-front #typing-word { font-size: 20px; margin: 0; } .live-front .type-console code { font-size: 23px; }
+  .live-front .prompt-block { --prompt-word-size: 20px; --prompt-guide-size: 23px; }
   .live-front .command-block { align-self: center; }
   .live-front .order-buttons small { font-size: 9px; }
   .live-front .order-buttons kbd { display: none; } .live-front .order-buttons strong { font-size: 12px; }
@@ -165,5 +176,8 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   .live-front .card-status { font-size: 9px; } .live-front .card-foot kbd { display: none; }
   .live-front .deploy-head { gap: 4px; } .live-front .deploy-head h2 { font-size: 14px; } .live-front .deploy-head .button { font-size: 11px; min-height: 34px; padding-inline: 6px; }
   .live-front .deploy-head .summon-key, .live-front #income { display: none; }
+}
+@media (max-width: 460px) {
+  .live-front .prompt-block { --prompt-label-lines: 2; --prompt-feedback-lines: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .live-front *, .live-front *::before { scroll-behavior: auto; } }

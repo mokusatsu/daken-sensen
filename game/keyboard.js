@@ -66,13 +66,16 @@ const GameKeys = (() => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
+    const step = directions.get(key);
+    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
     const active = document.activeElement;
     if (key === "escape" && !document.querySelector("dialog:modal")) {
       const pageDialog = document.querySelector("main dialog[open]");
       if (pageDialog) { event.preventDefault(); pageDialog.close(); }
       return;
     }
-    if (active?.matches(textField) && active !== pendingField) {
+    if (active?.matches(textField) && (active !== pendingField || directOnly)) {
+      if (directOnly && (key.length === 1 || key === "backspace" || key === "delete")) clearField();
       if (key !== "enter" || active.matches("textarea, [contenteditable]")) return;
       event.preventDefault();
       if (!event.repeat) {
@@ -82,11 +85,7 @@ const GameKeys = (() => {
       }
       return;
     }
-    const step = directions.get(key);
-    if (!step && !["s", "f", "g", ";", " ", "enter"].includes(key)) {
-      if (pendingField && (key.length === 1 || key === "backspace" || key === "delete")) clearField();
-      return;
-    }
+    if (directOnly && key.length !== 1) return;
     const dialog = active?.closest("dialog[open]") ?? document.querySelector("dialog:modal");
     const pause = document.getElementById("pause");
     if (!dialog && document.body.hasAttribute("data-key-typing")) {
@@ -102,6 +101,8 @@ const GameKeys = (() => {
     }
     const scope = dialog ?? document;
     const shown = Array.from(scope.querySelectorAll(controls)).filter(el => !el.hasAttribute("data-letter") && visible(el));
+    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
+    if (directOnly && !shortcut) return;
     const items = shown.filter(enabled);
     if (!items.length) return;
     const first = items.find(el => el.closest("[data-key-start]")) ?? items[0];
@@ -113,7 +114,6 @@ const GameKeys = (() => {
       if (index < 0) select(target);
       return;
     }
-    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
     if (shortcut) {
       if (enabled(shortcut) && (!event.repeat || shortcut.hasAttribute("data-stage-step"))) {
         shortcut.focus({preventScroll: true});

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>勝利と仲間加入 | 打鍵戦線</title>
+  <link rel="stylesheet" href="../game/command-shell.css">
+  <link rel="stylesheet" href="../game/play-layout.css">
+  <link rel="stylesheet" href="../game/keyboard.css?v=ecbc991e">
+  <link rel="stylesheet" href="../game/battle-result.css">
+  <link rel="stylesheet" href="victory-recruit.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="bar">
+      <a class="wordmark" href="index.html"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
+      <i class="mast-divider" aria-hidden="true">/</i><h1>勝利と仲間加入</h1>
+      <a class="demo-index" href="index.html">デモ一覧</a>
+      <button id="sound" type="button" aria-keyshortcuts="L" aria-pressed="true"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="sound-text">音あり</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="cases" role="group" aria-label="試す場面">
+        <button type="button" data-case="first" aria-pressed="true">初回制圧</button>
+        <button type="button" data-case="repeat" aria-pressed="false">再攻略</button>
+        <button type="button" data-case="final" aria-pressed="false">日本最終拠点</button>
+        <button type="button" data-case="defeat" aria-pressed="false">敗北</button>
+      </div>
+      <button id="restart" class="quiet" type="button" aria-keyshortcuts=";" disabled>最初から</button>
+    </div>
+
+    <div class="preview-frame"><section id="stage" class="stage" data-phase="ready" aria-label="勝敗と仲間加入の演出">
+      <img class="scenery" id="scenery" src="../game/media/fortress.webp" alt="">
+      <div class="shade" aria-hidden="true"></div>
+      <div class="receipt" id="receipt" hidden>
+        <div class="verdict"><span class="pennant" aria-hidden="true"></span><strong id="result-place"></strong></div>
+        <div class="awards"><span class="medal">制圧勲章</span><span class="xp">獲得XP <b id="xp"></b></span></div>
+      </div>
+
+      <div class="location" id="location">
+        <p id="region" class="eyebrow"></p><h2 id="place"></h2><p id="landmark"></p>
+        <p id="enemy" hidden></p>
+        <button id="play" class="primary" type="button" aria-keyshortcuts="Enter" data-key-start disabled>勝利演出を再生</button>
+      </div>
+      <div class="win" id="win" tabindex="-1" hidden>
+        <div class="victory-title" id="intro-verdict">勝利</div><p id="win-note"></p>
+      </div>
+      <section id="outcome" data-win="true" aria-labelledby="winner" hidden>
+        <header class="result-hero">
+          <div class="result-sky" aria-hidden="true"></div>
+          <div class="result-heading">
+            <p class="result-stage" id="report-stage"></p>
+            <div class="result-verdict"><span class="result-emblem" aria-hidden="true"></span><h2 id="winner">攻略完了</h2></div>
+            <p id="result-kind"></p>
+          </div>
+          <ul id="result-squad" aria-label="出撃部隊"></ul>
+        </header>
+        <div class="play-dialog-body" role="region" aria-label="今回の戦績">
+          <div class="battle-summary">
+            <dl class="result-metrics battle-metrics">
+              <div><dt>戦闘時間</dt><dd id="report-time"></dd></div>
+              <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="report-deployed"></dd></div>
+              <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="report-defeats"></dd></div>
+              <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="report-damage"></dd></div>
+            </dl>
+            <nav class="review-pages" aria-label="交戦記録のページ" hidden>
+              <button type="button" aria-label="前の記録" aria-keyshortcuts="A">‹</button><output aria-live="polite"></output><button type="button" aria-label="次の記録" aria-keyshortcuts="D">›</button>
+            </nav>
+          </div>
+          <div class="result-review">
+            <section class="review-good"><h3 id="favorable-title">有利だったタイプ相性</h3><ul id="report-good" aria-labelledby="favorable-title"></ul></section>
+            <section class="review-bad"><h3 id="adverse-title">不利だったタイプ相性</h3><ul id="report-bad" aria-labelledby="adverse-title"></ul></section>
+            <section class="review-pressure"><h3 id="pressure-title">前列・拠点を攻めた敵の役割</h3><ul id="report-pressure" aria-labelledby="pressure-title"></ul></section>
+          </div>
+          <div class="typing-summary" id="typing-result">
+            <dl class="result-metrics" aria-label="タイピング成績">
+              <div><dt>正確率</dt><dd id="report-accuracy"></dd></div>
+              <div><dt>打鍵速度</dt><dd><span id="report-speed"></span> 打/分</dd></div>
+              <div><dt>最長ノーミス</dt><dd id="report-chain"></dd></div>
+            </dl>
+            <div class="typing-awards">
+              <p>完了 <span id="report-words"></span>　／　発令 <span id="report-orders"></span></p>
+              <ul class="award-strip" id="report-medals" aria-label="今回の勲章"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="arrival" id="arrival" hidden>
+        <div class="spotlight" aria-hidden="true"></div>
+        <h2>新たな仲間が加入！</h2>
+        <div class="platform" aria-hidden="true">
+          <div class="orbit"></div><div class="impact" id="impact"></div><div class="sparks" id="sparks"></div>
+          <canvas id="actor" width="380" height="172"></canvas>
+        </div>
+        <div class="identity" id="identity" hidden>
+          <h3 id="name"></h3><div class="traits" id="traits"></div>
+        </div>
+      </div>
+      <div class="squad" id="squad" hidden>
+        <p class="eyebrow">部隊編成</p><h2 id="squad-title"></h2>
+        <p id="squad-status" role="status"></p><div class="slots" id="slots" role="group" aria-label="出撃枠"></div>
+      </div>
+      <div class="unlock" id="unlock" hidden>
+        <p>日本全47拠点 制圧</p><h2>アメリカ戦線解放</h2><p>味方のレベル上限 <b>Lv.50</b></p>
+      </div>
+      <div class="actions" id="actions" hidden>
+        <p class="result-xp" id="result-reward" hidden>獲得経験値 <strong id="report-xp"></strong></p>
+        <button id="result-join" class="secondary" type="button" aria-keyshortcuts="S">新しい仲間を迎える</button>
+        <div class="result-destinations" id="result-destinations">
+          <button id="return-report" class="secondary" type="button" aria-keyshortcuts="F">戦闘結果に戻る</button>
+          <button id="result-map" class="secondary" type="button" aria-keyshortcuts="2">地図へ</button>
+          <button id="team" class="secondary" type="button" aria-keyshortcuts="3">この仲間を編成</button>
+          <button id="again" class="secondary" type="button" aria-keyshortcuts="H">再挑戦</button>
+          <button id="hq" class="secondary" type="button" aria-keyshortcuts="1">作戦本部へ</button>
+          <button id="strategy-open" class="primary" type="button" aria-keyshortcuts="G" aria-haspopup="dialog">攻略のおすすめ</button>
+          <button id="next" class="primary" type="button" aria-keyshortcuts="S" data-key-start></button>
+        </div>
+      </div>
+      <p id="asset-error" role="alert" hidden></p>
+    </section></div>
+    <ol id="steps" class="steps" aria-label="進行"></ol>
+    <p id="announce" class="sr" role="status" aria-atomic="true"></p>
+    <noscript>デモを再生するにはJavaScriptを有効にしてください。</noscript>
+  </main>
+  <dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
+    <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
+    <div class="play-dialog-body">
+      <div id="strategy-types"></div>
+      <div id="strategy-roles"></div>
+      <div id="strategy-pick"></div>
+      <p id="strategy-action"></p>
+    </div>
+    <form class="play-dialog-actions" method="dialog">
+      <button class="play-button" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button>
+      <a class="play-button primary" id="strategy-team" aria-keyshortcuts="3" hidden>編成を見直す</a>
+      <button class="play-button primary" id="strategy-retry" type="button" aria-keyshortcuts="H">再挑戦</button>
+    </form>
+  </dialog>
+  <script src="../game/command-data.js"></script><script src="../game/battle-art.js"></script><script src="../game/orders.js"></script>
+  <script src="../game/bgm-plan.js"></script><script src="../game/scene-music.js"></script><script src="../game/result-music.js"></script>
+  <script src="../game/media/sfx/bank.js"></script><script src="../game/media/sfx/scenes.js"></script><script src="../game/sound.js"></script>
+  <script src="../game/strategy-text.js"></script><script src="../game/result-pages.js"></script>
+  <script src="victory-recruit-records.js"></script><script src="victory-recruit.js"></script><script src="../game/keyboard.js?v=71d42c89"></script>
+</body>
+</html>

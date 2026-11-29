@@ -3,6 +3,7 @@
 .sortie-guide section + section { margin-top: 1em; }
 .sortie-guide h3 { margin-bottom: .35em; color: var(--mint); }
 .sortie-guide ul { padding-left: 1.5em; }
+#sortie-pick { white-space: pre-line; }
 .team, .roster, .selection, .detail {
   min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--paper);
 }
@@ -11,7 +12,6 @@
 .section-head { justify-content: space-between; }
 .roster .section-head, .roster-filters { flex-wrap: wrap; }
 .roster-filters { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-.roster-filters select { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--paper); font: inherit; }
 .section-head h2 { font-size: clamp(16px,1.55vw,22px); line-height: 1.25; }
 .count { color: var(--mint); font: 700 13px/1.25 var(--mono); white-space: nowrap; }
 .slots, .cards { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin: 0; list-style: none; padding: 0; }

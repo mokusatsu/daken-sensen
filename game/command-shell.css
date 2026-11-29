@@ -84,11 +84,14 @@ main.shell { padding-bottom: 20px; }
 .section-links { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 13px; }
 .section-links :is(a,button) { color: var(--dim); font-size: 13px; font-weight: 700; text-decoration: none; border: 0; background: none; padding: 6px 0; }
 .section-links :is(a,button):hover, .section-links a[aria-current] { color: var(--orange); }
-@media (max-width: 760px) {
-  .mast-inner { min-height: 58px; gap: 15px; } .mast nav { display: flex; margin-left: auto; gap: 14px; } .mast nav a { font-size: 12px; min-height: 58px; }
-  .mast-tools { margin-left: 0; gap: 8px; } .wallet { display: none; }
+@media (max-width: 860px) {
+  .mast-inner { min-height: 58px; flex-wrap: wrap; gap: 0 8px; }
+  .mast[data-screen] .mast-inner nav { order: 3; display: flex; width: 100%; margin: 0; justify-content: space-between; gap: 4px; }
+  .mast nav a { font-size: 12px; min-height: 44px; }
+  .mast-tools { order: 2; margin-left: auto; gap: 8px; } .wallet { display: none; }
   .mast-location { flex-basis: auto; gap: 5px; } .wordmark { gap: 5px; }
 }
 @media (max-width: 480px) {
-  .shell { padding-inline: 12px; } .mast-inner { gap: 8px; } .mast nav { gap: 10px; } .mast nav a:first-child { display: none; }
+  .shell { padding-inline: 12px; }
+  .mast[data-screen] .player-switch { max-width: 86px; }
 }

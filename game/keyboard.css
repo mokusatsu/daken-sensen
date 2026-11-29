@@ -36,7 +36,8 @@
 .key-reference kbd { display: inline-block; margin-inline-start: 3px; font: 700 12px/1.4 Consolas, monospace; padding: 1px 5px; border: 1px solid currentColor; border-radius: 4px; }
 .live-front .card-foot kbd.summon-key, .live-front .deploy-head .summon-key, .live-front .order-buttons kbd.order-key { display: inline-block; }
 #roster:has(select:focus) .pager button::after,
-body:has(#search:focus:not([data-key-field])) :is(.masthead, .pager) [aria-keyshortcuts]::after,
+body:has(#search:focus:not([data-key-field])) :is(.masthead, .pager, .filters) [aria-keyshortcuts]::after,
+body:has(#volume-search:focus) :is(.mast, .guide-links, #index-filters) [aria-keyshortcuts]::after,
 #player-picker:has(#player-name:focus:not([data-key-field])) :is(.player-list button, .player-close)::after,
 #detail:has(:is([data-key-arrows],input[type="range"]):focus) .detail-nav :is([aria-keyshortcuts="A"],[aria-keyshortcuts="D"])::after { visibility: hidden; }
 [data-key-typing] > :is(header,main) [aria-keyshortcuts]:not(#pause):not(:has(.summon-key,.order-key))::after,

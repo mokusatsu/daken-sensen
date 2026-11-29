@@ -30,5 +30,14 @@
 #type-dialog td[data-effect="2"] { color: #b7f3d3; background: #304a40; }
 #type-dialog td[data-effect="0.5"] { color: #ffbe9d; background: #493a36; }
 #type-dialog td[data-effect="0"] { color: #c4cdd1; background: #101921; }
+.ability-meter {
+  display: inline-grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
+  inline-size: 52px; block-size: 7px; vertical-align: middle;
+}
+.ability-meter > span {
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--ability-active, var(--mint)) var(--ability-fill),
+    var(--ability-empty, #3d535e) var(--ability-fill));
+}
 #role-chart p { color: var(--dim); font-size: 13px; }
 #role-ratings td:last-child { min-width: 14em; text-align: left; font-family: var(--ui-font); }

@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#f7f6f1">
 <title>キャラクター図鑑 | 打鍵戦線</title>
 <link rel="stylesheet" href="../game/play-layout.css">
+<link rel="stylesheet" href="../game/filter-picker.css?v=76255bdd">
+<link rel="stylesheet" href="../game/type-guide.css?v=fbdc3b01">
 <style>
   :root {
     color-scheme: light;
@@ -196,10 +198,9 @@
   .meters { display: grid; gap: 4px; margin: 0; }
   .meters div { display: grid; grid-template-columns: 83px minmax(0, 1fr); align-items: center; gap: 8px; }
   .meters dt { font-size: 11px; font-weight: 700; }
-  .meters dd { margin: 0; font: 700 12px/1.25 var(--mono); }
-  .meter-value { display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 8px; }
-  .meter { display: block; height: 7px; border-radius: 2px; background: #eee8f6; }
-  .meter i { display: block; height: 100%; border-radius: inherit; background: #6950c9; }
+  .meters dd { margin: 0; line-height: 1; }
+  .ability-meter { --ability-active: #6950c9; --ability-empty: #e0d7eb; }
+  .meters .ability-meter { inline-size: 100%; }
   .defense { margin-top: 16px; color: var(--muted); font-size: 12px; }
   .defense summary { cursor: pointer; color: var(--ink); font-weight: 700; }
   .defense dl { display: grid; gap: 5px; margin: 8px 0 0; }
@@ -274,7 +275,7 @@
   }
 </style>
 <link rel="stylesheet" href="../game/players.css">
-<link rel="stylesheet" href="../game/keyboard.css">
+<link rel="stylesheet" href="../game/keyboard.css?v=ecbc991e">
 </head>
 <body class="play-page">
 <header class="masthead">
@@ -294,8 +295,8 @@
     <header class="roster-head"><h1 id="roster-title">キャラクター図鑑</h1><p class="count" id="result-count" aria-live="polite"></p></header>
     <form class="filters toolbox" id="filters">
       <label class="searchbox">キーワード <input type="search" id="search" placeholder="名前・見た目・フレーバーで検索" autocomplete="off"></label>
-      <label>タイプ <select id="type-filter"><option value="">すべてのタイプ</option></select></label>
-      <label>役割 <select id="role-filter"><option value="">すべての役割</option></select></label>
+      <button id="type-filter" class="filter-trigger" type="button" value="" aria-haspopup="dialog" aria-keyshortcuts="T">タイプ　すべて</button>
+      <button id="role-filter" class="filter-trigger" type="button" value="" aria-haspopup="dialog" aria-keyshortcuts="R">役割　すべて</button>
       <label>地区 <select id="district-filter"><option value="">すべての地区</option></select></label>
       <button type="reset" class="plain-button">リセット</button>
     </form>
@@ -404,7 +405,7 @@
         <label for="angle">回転角</label><input id="angle" type="range" min="0" max="359" step="1" value="0"><output id="degrees" for="angle">0°</output>
       </div>
       <div class="view-buttons">
-        <button type="button" class="plain-button" id="spin" aria-keyshortcuts="S" aria-pressed="false">自動回転</button>
+        <button type="button" class="plain-button" id="spin" aria-keyshortcuts="G" aria-pressed="false">自動回転</button>
         <button type="button" class="plain-button" id="face-front">正面</button>
         <button type="button" class="plain-button" id="download-strip">断面PNG</button>
       </div>
@@ -423,6 +424,8 @@
 </dialog>
 <script src="../game/campaign.js"></script>
 <script src="../game/character-catalog.js"></script>
+<script src="../game/filter-picker.js?v=abc7b3f6"></script>
+<script src="../game/type-guide.js?v=e96432bf"></script>
 <script src="../game/character-sprites.js"></script>
 <script>
 "use strict";
@@ -528,8 +531,8 @@ const searchText = units.map(unit => normalize([
   numberOf(unit), unit.name, unit.look, unit.flavor, unit.district, roles[unit.role][0], ...unit.type.map(code => types[code][0]),
 ].join(" ")));
 const options = Object.entries(types).map(([code, [label]]) => [code, label]);
-addOptions(byId("type-filter"), options);
-addOptions(byId("role-filter"), Object.entries(roles).map(([code, [name]]) => [code, name]));
+FilterPicker.bind(byId("type-filter"), "タイプ", options, filter);
+FilterPicker.bind(byId("role-filter"), "役割", Object.entries(roles).map(([code, [name]]) => [code, name]), filter);
 addOptions(byId("district-filter"), districts.map(([name]) => [name, name]));
 for (const id of ["attack-type", "defense-type", "defense-second"]) addOptions(byId(id), options);
 let shown = units;
@@ -672,14 +675,8 @@ function showUnit(index) {
   byId("unit-meters").replaceChildren(...metrics.map((metric, index) => {
     const row = make("div");
     const label = make("dt", "", metric);
-    const track = make("span", "meter");
-    const fill = make("i");
-    fill.style.width = values[index] * 20 + "%";
-    track.append(fill);
-    track.setAttribute("aria-hidden", "true");
-    const value = make("dd", "", values[index]);
-    value.prepend(track);
-    value.className = "meter-value";
+    const value = make("dd");
+    value.append(TypeGuide.abilityMeter(index, values[index]));
     row.append(label, value);
     return row;
   }));
@@ -788,7 +785,12 @@ function table(className, headers, rows, cellClass = () => "") {
     const row = body.insertRow();
     const heading = make("th", "", label);
     heading.scope = "row";
-    row.append(heading, ...values.map(value => make("td", cellClass(value), value)));
+    row.append(heading, ...values.map(value => {
+      if (!(value instanceof Node)) return make("td", cellClass(value), value);
+      const cell = make("td");
+      cell.append(value);
+      return cell;
+    }));
   }
   return element;
 }
@@ -798,7 +800,7 @@ byId("research-grid").append(table("research-table",
   ["第1形態", "体力", "一撃", "KB", "速度", "射程", "攻撃間隔 (秒)", "発生 (秒)", "再出撃 (秒)", "出撃費", "対象", "能力の傾斜"],
   research));
 byId("role-grid").append(table("role-table", ["役割", ...metrics, "対象", "使い方"],
-  Object.values(roles).map(([name, values, target, summary]) => [name, ...values, target, summary])));
+  Object.values(roles).map(([name, values, target, summary]) => [name, ...values.map((rating, index) => TypeGuide.abilityMeter(index, rating)), target, summary])));
 
 for (const group of document.querySelectorAll(".panel-switch")) group.addEventListener("click", event => {
   const picked = event.target.closest("button[aria-controls]");
@@ -821,6 +823,6 @@ function route() {
 window.addEventListener("hashchange", route);
 route();
 </script></template>
-<script src="../game/keyboard.js"></script><script src="../game/players.js"></script>
+<script src="../game/keyboard.js?v=71d42c89"></script><script src="../game/players.js"></script>
 </body>
 </html>

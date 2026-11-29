@@ -6,6 +6,16 @@ const campaignLevels = {
   usa: {firstEnemy: 21, lastEnemy: 40, allyCap: 50},
 };
 
+// 都道府県・州のIDを各戦線の攻略順に並べる。
+const bossWavesByArea = {
+  japan: {40: 1, 34: 1, 36: 2, 24: 2, 22: 3, 9: 3, 2: 2, 1: 4},
+  usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
+};
+
+function bossWaveCount(stage) {
+  return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
+}
+
 function usaUnlocked(progress) {
   const cleared = new Set(progress?.cleared);
   for (let id = 1; id <= japanStageCount; id++) if (!cleared.has(id)) return false;
@@ -162,4 +172,4 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return country === "usa" ? state.usa : state; }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignStages, stageAvailable, allyLevelCap, allyLevel};
+if (typeof module !== "undefined") module.exports = {campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};

@@ -95,7 +95,14 @@ function note(heading, body) {
 function keyReference() {
   const list = element("dl");
   list.className = "records key-reference";
-  for (const [label, keys] of [["次・前の項目", ["J", "K"]], ["値の変更", ["A", "D"]], ["決定", ["Enter", "Space"]], ["戻る", ["F"]]]) {
+  for (const [label, keys] of [
+    ["上部タブへ移動", ["1", "2", "3", "4"]],
+    ["ユーザー切替", ["U"]],
+    ["次・前の項目", ["J", "K"]],
+    ["値の変更", ["A", "D"]],
+    ["決定", ["Enter", "Space"]],
+    ["戻る", ["F"]],
+  ]) {
     const caps = element("dd");
     caps.append(...keys.map(key => element("kbd", key)));
     list.append(element("dt", label), caps);

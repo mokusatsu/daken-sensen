@@ -153,6 +153,12 @@ html:has(.open-book:modal) { overflow: hidden; }
 .book-abilities { color: var(--dim); font-size: 13px; line-height: 1.55; }
 .book-abilities summary { color: var(--mint); cursor: pointer; }
 .book-abilities p { margin: .4em 0; }
+#book-attributes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: .2em .9em; margin: .55em 0;
+}
+#book-attributes div { display: flex; align-items: center; justify-content: space-between; gap: .35em; }
+#book-attributes dd { margin: 0; }
 .forms { margin-top: auto; padding-top: .5em; }
 .forms h3 { margin: 0 0 .45em; font-size: .82rem; letter-spacing: .08em; }
 #book-forms { display: flex; gap: 5px; }

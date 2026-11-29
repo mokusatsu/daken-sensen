@@ -20,7 +20,7 @@ const CommandShell = (() => {
       <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
     </nav>
     <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
-      <button class="player-switch" data-player-switch aria-haspopup="dialog" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
+      <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
       <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div></div>`;
   if (demoMenu) {
@@ -41,16 +41,11 @@ const CommandShell = (() => {
     get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
     if (demoMenu) get(section).href = new URL("#main", location.href).href;
   }
-  // 文字入力中やページ送りに使うキーを、別の画面への移動で横取りしない。
-  const keys = {home: {"nav-map": "A", "nav-team": "D", "nav-roster": "L"}, map: {"nav-home": "F", "nav-roster": ";"},
-    formation: {"nav-map": "F", "nav-roster": "L"}, battle: {"nav-map": "G", "nav-team": "L"}};
-  for (const [id, key] of Object.entries(keys[page] ?? {})) get(id).setAttribute("aria-keyshortcuts", key);
-  if (!home) get("nav-home").setAttribute("data-command-home", "");
-  if (home) {
-    const player = mast.querySelector("[data-player-switch]");
-    player.setAttribute("aria-keyshortcuts", "F");
-    player.setAttribute("data-key-back", "");
+  for (const [index, link] of mast.querySelectorAll("nav a").entries()) {
+    link.setAttribute("aria-keyshortcuts", String(index + 1));
   }
+  if (page === "map") get("nav-home").setAttribute("data-key-back", "");
+  if (page === "formation" || page === "guide") get("nav-map").setAttribute("data-key-back", "");
   let session, country = "japan", stageId = 0, settings = {}, radio, guestVolume = .6;
   function refresh(id = stageId) {
     stageId = id;

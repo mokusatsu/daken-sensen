@@ -1,8 +1,27 @@
 "use strict";
 
 const TypeGuide = (() => {
-  const {types, typeCodes, roles, metrics, multiplier} = CharacterCatalog;
+  const {types, typeCodes, roles, metrics, ratingLimits, multiplier} = CharacterCatalog;
   let dialog;
+
+  function abilityMeter(index, rating) {
+    const meter = document.createElement("span");
+    const value = rating / ratingLimits[index] * 5;
+    meter.className = "ability-meter";
+    meter.setAttribute("role", "meter");
+    meter.setAttribute("aria-label", metrics[index]);
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "5");
+    meter.setAttribute("aria-valuenow", value);
+    for (let i = 0; i < 5; i++) {
+      const segment = document.createElement("span");
+      const fill = Math.max(0, Math.min(1, value - i)) * 100;
+      segment.style.setProperty("--ability-fill", fill + "%");
+      meter.append(segment);
+    }
+    return meter;
+  }
+
   function build() {
     dialog = document.createElement("dialog");
     dialog.id = "type-dialog";
@@ -20,7 +39,7 @@ const TypeGuide = (() => {
         <output id="match-result" aria-live="polite" aria-label="ダメージ倍率"></output></div>
         <div class="reference-scroll" tabindex="0" role="region" aria-label="タイプ相性表">
           <table id="matrix" aria-label="タイプ相性表。行は攻撃側、列は防御側"></table></div></section>
-      <section id="role-chart" hidden><p>能力の目安は5段階。出撃費は大きいほど高く、再出撃は大きいほど早い。</p>
+      <section id="role-chart" hidden><p>出撃費のバーが長いほど高く、再出撃のバーが長いほど早い。</p>
         <div class="reference-scroll" tabindex="0" role="region" aria-label="役割と能力">
           <table id="role-ratings" aria-label="10役割の能力と攻撃範囲"></table></div></section>`;
     document.body.append(dialog);
@@ -57,7 +76,9 @@ const TypeGuide = (() => {
     for (const [name, ratings, target, summary] of Object.values(roles)) {
       const row = rows.insertRow();
       label(row, name, "row");
-      for (const value of [...ratings, target, summary]) row.insertCell().textContent = value;
+      ratings.forEach((rating, index) => row.insertCell().append(abilityMeter(index, rating)));
+      row.insertCell().textContent = target;
+      row.insertCell().textContent = summary;
     }
     get("tab-types").addEventListener("click", () => choose(false));
     get("tab-roles").addEventListener("click", () => choose(true));
@@ -81,5 +102,5 @@ const TypeGuide = (() => {
       open();
     }
   });
-  return {open};
+  return {open, abilityMeter};
 })();

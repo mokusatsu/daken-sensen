@@ -1,0 +1,14 @@
+.filter-picker {
+  width: min(480px, calc(100vw - 28px)); max-height: 85dvh; padding: 16px;
+  border: 1px solid var(--line, var(--rule)); border-radius: 12px;
+  background: var(--base, var(--sheet)); color: var(--ink, var(--paper));
+}
+.filter-picker::backdrop { background: #07121bd6; }
+.filter-picker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.filter-picker h2 { font-size: 20px; }
+.filter-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.filter-trigger, .filter-picker button {
+  min-height: 44px; padding: 4px 10px; border: 1px solid var(--line, var(--rule)); border-radius: 6px;
+  background: var(--panel, var(--sheet)); color: var(--ink, var(--paper)); font: inherit; cursor: pointer;
+}
+.filter-picker button:is(:hover, [aria-pressed="true"]) { border-color: var(--mint, var(--accent)); color: var(--mint, var(--accent)); }

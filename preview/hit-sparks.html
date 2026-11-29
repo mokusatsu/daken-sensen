@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>攻撃タイプ別のヒット火花 | 打鍵戦線</title>
+<link rel="stylesheet" href="../game/command-shell.css">
+<style>
+  main.shell { max-width: 1272px; padding-block: 20px 40px; }
+  .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--mint); }
+  .back:hover { text-decoration: underline; }
+  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin: 6px 0 22px; }
+  h1 { font-size: clamp(1.55rem, 4vw, 2.5rem); line-height: 1.2; }
+  .intro p { margin-top: 8px; color: var(--dim); line-height: 1.55; }
+  .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; }
+  .direction { display: flex; gap: 8px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+  .direction legend { margin: 0 0 4px; padding: 0; color: var(--dim); font-size: .82rem; }
+  .direction label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
+  .direction label:has(:checked) { border-color: var(--mint); }
+  .direction input { margin: 0; accent-color: var(--mint); }
+  #play-all { border: 1px solid #d8b78e; border-radius: 6px; min-height: 44px; padding: 8px 16px; background: #ffd0a0; color: #332319; font-weight: 800; }
+  #play-all:hover { background: #ffe1bf; }
+  #samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+  @media (min-width: 1040px) { #samples { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @media (max-width: 350px) { #samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sample { padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; text-align: left; background: var(--panel); touch-action: manipulation; }
+  .sample:hover, .sample.is-playing { border-color: var(--type); }
+  button:active { filter: brightness(.9); }
+  .sample canvas { display: block; width: 100%; background: radial-gradient(ellipse, #293344 0%, #171f2b 68%); }
+  .caption { display: block; padding: 9px 10px 11px; }
+  .caption strong { display: flex; align-items: center; gap: 8px; line-height: 1.4; }
+  .caption strong::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--type); }
+  .caption small { display: block; margin-top: 3px; color: var(--dim); font-size: .78rem; line-height: 1.4; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main class="shell">
+  <a class="back" href="index.html">← デモ一覧</a>
+  <header class="intro">
+    <div>
+      <h1>攻撃タイプ別のヒット火花</h1>
+      <p>18タイプを等倍（×1）で比較。カードを押すと、その火花が弾けます。</p>
+    </div>
+    <div class="controls">
+      <fieldset class="direction" id="direction">
+        <legend>打撃の向き</legend>
+        <label><input type="radio" name="team" value="1" checked> 味方 ←</label>
+        <label><input type="radio" name="team" value="0"> 敵 →</label>
+      </fieldset>
+      <button id="play-all" type="button">すべて再生</button>
+    </div>
+  </header>
+  <div id="samples"></div>
+  <p class="sr-only" id="motion-status" role="status"></p>
+</main>
+<script src="../game/character-catalog.js"></script>
+<script src="../game/hit-sparks.js"></script>
+<script>
+  const gallery = document.getElementById("samples");
+  const status = document.getElementById("motion-status");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const samples = new Map();
+  const playing = new Map();
+  let team = 1;
+  let frame = 0;
+
+  function paint(type, time) {
+    const {canvas, ctx} = samples.get(type);
+    ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
+    HitSparks.draw(ctx, {type, seed: 73, team}, 96, 70, 20, 3, time, 1.58);
+  }
+
+  function animate(now) {
+    for (const [type, start] of playing) {
+      const time = (now - start) / 600;
+      if (time >= 1.45 || reducedMotion.matches) {
+        playing.delete(type);
+        samples.get(type).button.classList.remove("is-playing");
+        paint(type, .42);
+      } else {
+        paint(type, Math.max(0, time));
+      }
+    }
+    frame = playing.size ? requestAnimationFrame(animate) : 0;
+  }
+
+  function play(types) {
+    if (reducedMotion.matches) {
+      const name = types.length === 1 ? CharacterCatalog.types[types[0]][0] : "18タイプ";
+      status.textContent = name + "の火花を静止画で表示しています。";
+      return;
+    }
+    const now = performance.now();
+    for (const type of types) {
+      playing.set(type, now);
+      samples.get(type).button.classList.add("is-playing");
+      paint(type, 0);
+    }
+    if (!frame) frame = requestAnimationFrame(animate);
+  }
+
+  for (const type of CharacterCatalog.typeCodes) {
+    const [color, , description] = HitSparks.types[type];
+    const [name] = CharacterCatalog.types[type];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sample";
+    button.style.setProperty("--type", color);
+    button.setAttribute("aria-label", name + "の火花を再生。" + description);
+    button.innerHTML = '<canvas width="384" height="244" aria-hidden="true"></canvas>' +
+      '<span class="caption"><strong></strong><small></small></span>';
+    button.querySelector("strong").textContent = name;
+    button.querySelector("small").textContent = description;
+    const canvas = button.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.scale(2, 2);
+    samples.set(type, {button, canvas, ctx});
+    paint(type, .42);
+    button.addEventListener("click", () => play([type]));
+    gallery.append(button);
+  }
+  document.getElementById("direction").addEventListener("change", event => {
+    team = Number(event.target.value);
+    for (const type of samples.keys()) {
+      if (!playing.has(type)) paint(type, .42);
+    }
+  });
+  document.getElementById("play-all").addEventListener("click", () => play(CharacterCatalog.typeCodes));
+</script>
+</body>
+</html>

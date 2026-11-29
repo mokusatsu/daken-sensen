@@ -67,6 +67,10 @@
   .side progress::-moz-progress-bar { background: var(--flag); }
   .side.enemy { --flag: #ffad8b; }
   .side.ally { --flag: #b9b6ff; }
+  .enemy-health-track { position: relative; display: grid; align-items: center; }
+  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }
+  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }
+  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }
   .line-status { display: grid; justify-items: center; gap: 3px; }
   #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }
   #phase.engaged { background: #f3d67f; color: #402d3a; }
@@ -190,11 +194,11 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=155c23e1">
-<link rel="stylesheet" href="command-shell.css">
+<link rel="stylesheet" href="front.css?v=807a7930">
+<link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
-<link rel="stylesheet" href="keyboard.css">
+<link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="battle-result.css">
 </head>
 <body class="play-page">
@@ -217,8 +221,8 @@
   <section class="stage" aria-label="戦場">
     <div class="hud">
       <div class="side enemy">
-        <div class="side-head"><h2>左上の敵拠点</h2><output id="enemy-hp" aria-label="敵拠点のHP"></output></div>
-        <progress id="enemy-bar" aria-label="敵拠点の残り体力"></progress>
+        <div class="side-head"><h2>左上の敵拠点<small id="reserve-counter" hidden></small></h2><output id="enemy-hp" aria-label="敵拠点のHP"></output></div>
+        <div class="enemy-health-track"><progress id="enemy-bar" aria-label="敵拠点の残り体力" aria-describedby="reserve-counter"></progress><span id="reserve-marks" aria-hidden="true"></span></div>
       </div>
       <div class="line-status"><strong id="phase">準備中</strong><time id="time">00:00</time></div>
       <div class="side ally">
@@ -274,13 +278,20 @@
         <div class="join-sparks" id="join-sparks"></div>
       </div>
       <div class="join-identity"><div id="join-tags"></div><p id="join-name"></p><p id="join-description"></p></div>
-      <footer class="join-actions"><a id="join-team" aria-keyshortcuts="D">この仲間を編成</a><form method="dialog"><button type="submit" aria-keyshortcuts="S" autofocus>戦闘結果に戻る</button></form></footer>
+      <footer class="join-actions">
+        <form method="dialog"><button type="submit" aria-keyshortcuts="F">戦闘結果に戻る</button></form>
+        <a id="join-map" aria-keyshortcuts="2">地図へ</a>
+        <a id="join-team" aria-keyshortcuts="3">この仲間を編成</a>
+        <button type="button" id="join-again" aria-keyshortcuts="H">再挑戦</button>
+        <a id="join-next" aria-keyshortcuts="S"></a>
+      </footer>
     </div>
   </div>
 </dialog>
 <dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
+  <div class="result-intro" id="result-intro" tabindex="-1" hidden></div>
   <header class="result-hero">
-    <div class="result-sky" aria-hidden="true"><i class="result-wave"></i><span id="result-particles"></span></div>
+    <div class="result-sky" aria-hidden="true"><i class="result-wave"></i></div>
     <div class="result-heading">
       <p class="result-stage" id="result-stage"></p>
       <div class="result-verdict"><span class="result-emblem" aria-hidden="true"></span><h2 id="winner">戦闘結果</h2></div>
@@ -288,46 +299,61 @@
     </div>
     <ul id="result-squad" aria-label="編成した味方キャラ"></ul>
   </header>
-  <div class="play-dialog-body">
-    <dl class="result-metrics battle-metrics">
-      <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
-      <div><dt>味方拠点 HP</dt><dd id="result-ally-hp"></dd></div>
-      <div><dt>敵拠点 HP</dt><dd id="result-enemy-hp"></dd></div>
-      <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="result-deployed"></dd></div>
-      <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="result-defeats"></dd></div>
-      <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="result-damage"></dd></div>
-    </dl>
+  <div class="play-dialog-body" role="region" aria-label="今回の戦績">
+    <div class="battle-summary">
+      <dl class="result-metrics battle-metrics">
+        <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
+        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="result-deployed"></dd></div>
+        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="result-defeats"></dd></div>
+        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="result-damage"></dd></div>
+      </dl>
+      <nav class="review-pages" aria-label="交戦記録のページ" hidden>
+        <button type="button" aria-label="前の記録" aria-keyshortcuts="A">‹</button><output aria-live="polite"></output><button type="button" aria-label="次の記録" aria-keyshortcuts="D">›</button>
+      </nav>
+    </div>
     <div class="result-review">
       <section class="review-good"><h3 id="favorable-title">有利だったタイプ相性</h3><ul id="review-favorable" aria-labelledby="favorable-title"></ul></section>
       <section class="review-bad"><h3 id="adverse-title">不利だったタイプ相性</h3><ul id="review-adverse" aria-labelledby="adverse-title"></ul></section>
       <section class="review-pressure"><h3 id="pressure-title">前列・拠点を攻めた敵の役割</h3><ul id="review-pressure" aria-labelledby="pressure-title"></ul></section>
     </div>
-    <div id="typing-result" hidden><dl class="result-metrics">
-      <div><dt>正確率</dt><dd id="result-accuracy"></dd></div><div><dt>打鍵速度</dt><dd id="result-kpm"></dd></div><div><dt>最長ノーミス</dt><dd id="result-chain"></dd></div>
-    </dl><p id="result-advice"></p><p class="award-strip" id="result-medals"></p></div>
-    <div id="result-reward" hidden>
-      <p class="result-xp">獲得経験値 <strong id="result-xp"></strong></p>
-      <button class="play-button" id="result-join" type="button" aria-haspopup="dialog" aria-controls="recruit-reveal" aria-keyshortcuts="G" hidden>
-        <canvas id="recruit-portrait" aria-hidden="true"></canvas><span>新しい仲間を見る <strong id="recruit-name"></strong></span>
-      </button>
+    <div class="typing-summary" id="typing-result" hidden>
+      <dl class="result-metrics" aria-label="タイピング成績">
+        <div><dt>正確率</dt><dd id="result-accuracy"></dd></div>
+        <div><dt>打鍵速度</dt><dd><span id="result-kpm"></span> 打/分</dd></div>
+        <div><dt>最長ノーミス</dt><dd id="result-chain"></dd></div>
+      </dl>
+      <div class="typing-awards">
+        <p>完了 <span id="result-words"></span>　／　発令 <span id="result-orders"></span></p>
+        <p class="award-strip" id="result-medals" aria-label="今回の勲章"></p>
+      </div>
     </div>
+    <p id="result-advice"></p>
   </div>
   <footer class="play-dialog-actions">
-    <a class="play-button" id="result-map" aria-keyshortcuts="A" href="japan-stage-map.html">地図へ</a>
-    <a class="play-button" id="result-team" aria-keyshortcuts="D" href="formation.html">編成を見直す</a>
-    <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
-    <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
-    <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
+    <p class="result-xp" id="result-reward" hidden>獲得経験値 <strong id="result-xp"></strong></p>
+    <button class="play-button" id="result-join" type="button" aria-haspopup="dialog" aria-controls="recruit-reveal" aria-keyshortcuts="S" hidden>新しい仲間を迎える</button>
+    <div class="result-destinations" id="result-destinations">
+      <a class="play-button" id="result-map" aria-keyshortcuts="2" href="japan-stage-map.html">地図へ</a>
+      <a class="play-button" id="result-team" aria-keyshortcuts="3" href="formation.html">編成を見直す</a>
+      <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
+      <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
+      <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
+    </div>
   </footer>
 </dialog>
 <dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
   <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
   <div class="play-dialog-body">
-    <section><h3>有効なタイプ相性</h3><p id="strategy-types"></p></section>
-    <section><h3>敵の役割への対策</h3><p id="strategy-roles"></p></section>
-    <section><h3>次の出撃候補</h3><p id="strategy-pick"></p></section>
+    <div id="strategy-types"></div>
+    <div id="strategy-roles"></div>
+    <div id="strategy-pick"></div>
+    <p id="strategy-action"></p>
   </div>
-  <form class="play-dialog-actions" method="dialog"><button class="play-button primary" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button></form>
+  <form class="play-dialog-actions" method="dialog">
+    <button class="play-button" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button>
+    <a class="play-button primary" id="strategy-team" aria-keyshortcuts="3" hidden>編成を見直す</a>
+    <button class="play-button primary" id="strategy-retry" type="button" aria-keyshortcuts="H">再挑戦</button>
+  </form>
 </dialog>
 <dialog class="play-dialog" id="battle-guide" data-bgm="briefing" aria-labelledby="battle-guide-title">
   <header class="play-dialog-head"><h2 id="battle-guide-title">拠点攻略の指令</h2></header>
@@ -360,7 +386,7 @@
         <label>ゲーム音量 <input id="battle-volume" type="range" min="0" max="100" value="60"></label>
         <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場の左下</option><option value="side">右サイドパネル</option></select></label>
       </div>
-      <button class="play-button" type="button" data-player-switch aria-keyshortcuts="G" aria-haspopup="dialog" hidden>ユーザー切替</button>
+      <button class="play-button" type="button" data-player-switch aria-keyshortcuts="U" aria-haspopup="dialog" hidden>ユーザー切替</button>
       <details class="custom" id="sandbox-custom">
         <summary>味方の編成をカスタマイズ</summary>
         <div class="custom-fields" id="custom-fields"></div>
@@ -389,12 +415,14 @@
     </section>
   </div>
 </dialog>
-<script src="campaign.js?v=be798091"></script>
+<script src="campaign.js?v=9e0fc47a"></script>
 <script src="command-data.js?v=dcd591ac"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script><script src="result-music.js"></script>
 <script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script>
 <script src="media/sfx/attack-bank.js"></script><script src="attack-audio.js"></script>
-<script src="command-shell.js?v=40f6198f"></script><script src="battle-art.js"></script>
+<script src="command-shell.js?v=b8ee1c6a"></script><script src="battle-art.js"></script>
+<script src="hit-sparks.js"></script>
+<script src="strategy-text.js"></script><script src="result-pages.js"></script>
 <script id="typing-rules" type="application/json">{"schemaVersion":"1.0.0","inputRuleVersion":"romaji-1.0.0","title":"ことば便 ローマ字受理規則","normalization":{"input":"ascii_lowercase","reading":"none"},"tables":{"basic":{"あ":["a"],"い":["i","yi"],"う":["u","wu","whu"],"え":["e"],"お":["o"],"か":["ka","ca"],"き":["ki"],"く":["ku","cu","qu"],"け":["ke"],"こ":["ko","co"],"さ":["sa"],"し":["si","shi","ci"],"す":["su"],"せ":["se","ce"],"そ":["so"],"た":["ta"],"ち":["ti","chi"],"つ":["tu","tsu"],"て":["te"],"と":["to"],"な":["na"],"に":["ni"],"ぬ":["nu"],"ね":["ne"],"の":["no"],"は":["ha"],"ひ":["hi"],"ふ":["hu","fu"],"へ":["he"],"ほ":["ho"],"ま":["ma"],"み":["mi"],"む":["mu"],"め":["me"],"も":["mo"],"や":["ya"],"ゆ":["yu"],"よ":["yo"],"ら":["ra"],"り":["ri"],"る":["ru"],"れ":["re"],"ろ":["ro"],"わ":["wa"],"を":["wo"],"が":["ga"],"ぎ":["gi"],"ぐ":["gu"],"げ":["ge"],"ご":["go"],"ざ":["za"],"じ":["zi","ji"],"ず":["zu"],"ぜ":["ze"],"ぞ":["zo"],"だ":["da"],"ぢ":["di"],"づ":["du"],"で":["de"],"ど":["do"],"ば":["ba"],"び":["bi"],"ぶ":["bu"],"べ":["be"],"ぼ":["bo"],"ぱ":["pa"],"ぴ":["pi"],"ぷ":["pu"],"ぺ":["pe"],"ぽ":["po"],"ゔ":["vu"],"ー":["-"],"ぁ":["xa","la"],"ぃ":["xi","li"],"ぅ":["xu","lu"],"ぇ":["xe","le"],"ぉ":["xo","lo"],"ゃ":["xya","lya"],"ゅ":["xyu","lyu"],"ょ":["xyo","lyo"],"っ":["xtu","ltu","xtsu","ltsu"]},"yoon":{"きゃ":["kya"],"きゅ":["kyu"],"きょ":["kyo"],"ぎゃ":["gya"],"ぎゅ":["gyu"],"ぎょ":["gyo"],"にゃ":["nya"],"にゅ":["nyu"],"にょ":["nyo"],"ひゃ":["hya"],"ひゅ":["hyu"],"ひょ":["hyo"],"びゃ":["bya"],"びゅ":["byu"],"びょ":["byo"],"ぴゃ":["pya"],"ぴゅ":["pyu"],"ぴょ":["pyo"],"みゃ":["mya"],"みゅ":["myu"],"みょ":["myo"],"りゃ":["rya"],"りゅ":["ryu"],"りょ":["ryo"],"しゃ":["sya","sha"],"しゅ":["syu","shu"],"しょ":["syo","sho"],"ちゃ":["tya","cya","cha"],"ちゅ":["tyu","cyu","chu"],"ちょ":["tyo","cyo","cho"],"じゃ":["zya","jya","ja"],"じゅ":["zyu","jyu","ju"],"じょ":["zyo","jyo","jo"],"ぢゃ":["dya"],"ぢゅ":["dyu"],"ぢょ":["dyo"]},"foreign":{"いぇ":["ye"],"うぃ":["wi"],"うぇ":["we"],"うぉ":["who"],"しぇ":["sye","she"],"じぇ":["zye","je","jye"],"ちぇ":["tye","che","cye"],"てぃ":["thi"],"てゅ":["thu"],"でぃ":["dhi"],"でゅ":["dhu"],"ふぁ":["fa"],"ふぃ":["fi"],"ふぇ":["fe"],"ふぉ":["fo"],"ふゅ":["fyu"],"ゔぁ":["va"],"ゔぃ":["vi"],"ゔぇ":["ve"],"ゔぉ":["vo"],"ゔゅ":["vyu"]}},"nasal":{"kana":"ん","always":["nn","n'","xn"],"contextPrefix":"n","blockedNextInitials":["a","i","u","e","o","y"]},"sokuon":{"kana":"っ","blockedNextInitials":["a","i","u","e","o","n"],"tPrefixBefore":["chi","cha","chu","cho","che"],"tPrefix":"t"},"composition":{"allowSeparateKanaInput":true,"preSplitByLongestMatch":false,"contextRuleAppliesToFollowingEdge":true},"contentRestrictions":{"forbiddenReadingChars":["ゐ","ゑ","ゎ","ヵ","ヶ","ゝ","ゞ","々"],"forbidConsecutiveSokuon":true,"forbidTerminalSokuon":true,"relaxedForbiddenChars":["ん","っ","ぁ","ぃ","ぅ","ぇ","ぉ","ゃ","ゅ","ょ","ー"]},"tagOrder":["n","sokuon","yoon","long_mark","foreign"],"tagDescriptions":{"n":"読み内の「ん」の出現","sokuon":"読み内の「っ」の出現","yoon":"tables.yoonにある基本拗音ペアの出現","long_mark":"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。","foreign":"tables.foreignにある外来音ペアの出現"},"canonicalLengthDefinition":"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。","guideDefinition":"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。"}</script>
 <script id="typing-engine">
 "use strict";
@@ -767,7 +795,7 @@ const balance = {
   hp: [110, 147, 188, 232, 272],
   power: [21, 35, 38, 60, 155],
   range: [57, 87, 113, 206, 255],
-  speed: [86, 105, 124, 148, 174],
+  speed: [48, 62, 74, 84, 94, 108, 116, 124, 148, 174],
   recovery: [1.05, .78, .46, .27, .12],
   cost: [44, 79, 101, 118, 131],
   redeploy: [7, 5.8, 4.4, 3, 1.7],
@@ -822,8 +850,13 @@ function createBattle(data, seed, options = {}) {
   const tuning = options.tuning ?? balance;
   const byId = new Map(data.cards.map(card => [card.id, card]));
   const decks = options.decks ?? data.opening;
+  const waves = options.reserveCount ?? 0;
   return {
     data, settings, tuning, trace: options.trace ?? true,
+    reserves: waves ? {
+      thresholds: Array.from({length: waves}, (_, i) => Math.round(settings.baseHealth * (waves - i) / (waves + 1))),
+      sent: 0, carriedDamage: 0, pending: false, startedAt: -Infinity, offsets: new Map(),
+    } : null,
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     teams: decks.map((deck, team) => {
       const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning));
@@ -860,15 +893,25 @@ function enlist(battle, team, card, lane) {
   return unit;
 }
 
+function countDeployment(army, card, time) {
+  army.ready.set(card.id, time + card.redeploy);
+  army.purchases.set(card.id, army.purchases.get(card.id) + 1);
+  if (army.nextCard === card.id) army.nextCard = null;
+}
+
 function deploy(battle, team, cardId) {
   const army = battle.teams[team];
   const card = army.cards.find(entry => entry.id === cardId);
   if (battle.winner !== null || !card || army.cost < card.cost || battle.time < army.ready.get(cardId)) return false;
   const counts = Array(rules.lanes).fill(0);
   const blocked = new Set();
+  const opposingLanes = new Set();
   let size = 0;
   for (const unit of battle.units) {
-    if (unit.team !== team) continue;
+    if (unit.team !== team) {
+      opposingLanes.add(unit.lane);
+      continue;
+    }
     size++;
     counts[unit.lane]++;
     if (Math.abs(unit.u - rules.homes[team]) < rules.queueSpacing) blocked.add(unit.lane);
@@ -878,11 +921,11 @@ function deploy(battle, team, cardId) {
   if (!open.length) return false;
   const fewest = Math.min(...open.map(slot => slot.count));
   const lanes = open.filter(slot => slot.count === fewest);
-  enlist(battle, team, card, lanes[Math.floor(random(army) * lanes.length)].lane);
+  const unopposed = lanes.filter(slot => slot.count === 0 && opposingLanes.has(slot.lane));
+  const candidates = unopposed.length ? unopposed : lanes;
+  enlist(battle, team, card, candidates[Math.floor(random(army) * candidates.length)].lane);
   army.cost -= card.cost;
-  army.ready.set(cardId, battle.time + card.redeploy);
-  army.purchases.set(cardId, army.purchases.get(cardId) + 1);
-  if (army.nextCard === cardId) army.nextCard = null;
+  countDeployment(army, card, battle.time);
   recordEvent(battle, sides[team] + "の " + card.name + " が出撃", team);
   return true;
 }
@@ -907,6 +950,87 @@ function buyUnits(battle, dt) {
 
 function laneStop(battle, team) {
   return battle.front === null ? rules.homes[1 - team] : battle.front - rules.directions[team] * rules.gap;
+}
+
+function frontCardOrder(a, b) {
+  return Number(b.ratings[2] <= 2) - Number(a.ratings[2] <= 2) || b.hp - a.hp || a.range - b.range;
+}
+
+function reserveDefenders(battle, target) {
+  const enemy = battle.teams[0];
+  const [gate, ...escorts] = enemy.cards;
+  const front = [...escorts].sort(frontCardOrder)[0];
+  const support = ["a", "c", "h", "l"].map(role => escorts.find(card => card !== front && card.role === role)).find(Boolean);
+  const roster = [...new Set([gate, front, support, ...escorts].filter(Boolean))];
+  const waiting = battle.units.filter(unit => unit.team === 0);
+  let vacancies = Math.max(0, target - waiting.length);
+  const defenders = [];
+  const counts = new Map(roster.map(card => [card, 0]));
+  let heavy = 0;
+  while (defenders.length < target) {
+    const eligible = roster.filter(card => counts.get(card) < (card === gate ? 1 : 2) &&
+      (card.role !== "h" || heavy < 2) && (vacancies || waiting.some(unit => unit.card === card)));
+    const card = eligible.sort((a, b) => counts.get(a) - counts.get(b))[0];
+    if (!card) break;
+    const index = waiting.findIndex(unit => unit.card === card);
+    if (index >= 0) {
+      defenders.push(waiting.splice(index, 1)[0]);
+    } else {
+      defenders.push(enlist(battle, 0, card, (rules.lanes - 1) / 2));
+      countDeployment(enemy, card, battle.time);
+      vacancies--;
+    }
+    counts.set(card, counts.get(card) + 1);
+    if (card.role === "h") heavy++;
+  }
+  enemy.nextCard = counts.get(gate) ? null : gate.id;
+  return defenders;
+}
+
+function reserveLabel(reserves) {
+  const total = reserves.thresholds.length;
+  return (reserves.sent === total ? "最終増援 " : "敵増援 ") + reserves.sent + "/" + total;
+}
+
+function positionForReserve(battle, unit, u, lane) {
+  if (battle.trace) battle.reserves.offsets.set(unit.id, {u: unit.u - u, lane: unit.lane - lane});
+  unit.u = u;
+  unit.lane = lane;
+  unit.attack = null;
+  unit.recoil = null;
+  unit.returnTo = null;
+}
+
+function sendReserves(battle) {
+  const reserves = battle.reserves;
+  reserves.sent++;
+  reserves.pending = false;
+  reserves.startedAt = battle.time;
+  reserves.offsets.clear();
+  battle.front = (rules.homes[0] + rules.homes[1]) / 2;
+  const allies = battle.units.filter(unit => unit.team === 1).sort((a, b) => a.u - b.u);
+  const strength = allies.reduce((sum, unit) => sum + (unit.hp < unit.card.hp / 2 ? .5 : 1), 0);
+  const target = Math.min(battle.settings.unitLimit, 9, strength <= 2 ? 1 : Math.ceil(strength * .6));
+  const defenders = reserveDefenders(battle, target);
+  const depth = unit => Math.max(0, (unit.card.range - 75) * battle.tuning.cover);
+  const allyStop = laneStop(battle, 1);
+  const heads = allies.filter((unit, index) => unit.u <= allyStop && allies.findIndex(other => other.lane === unit.lane) === index);
+  const anchor = heads.find(unit => unit.card.ratings[2] <= 2) ?? heads[0];
+  const covered = allies.some(unit => unit.u <= allyStop && unit.card.ratings[2] <= 2);
+  const room = Array(rules.lanes).fill(allyStop);
+  for (const unit of allies) {
+    const rear = unit.u < allyStop && covered && unit.card.ratings[2] >= 3 && unit !== anchor;
+    const u = Math.min(rules.forts[1], Math.max(unit.u, room[unit.lane], allyStop + (rear ? depth(unit) : 0)));
+    if (unit.u <= allyStop || unit.u !== u || unit.returnTo !== null) positionForReserve(battle, unit, u, unit.lane);
+    room[unit.lane] = u + rules.queueSpacing;
+  }
+  const lanes = [4, 6, 2, 8, 0, 5, 3, 7, 1, 9];
+  defenders.sort((a, b) => frontCardOrder(a.card, b.card) || b.hp - a.hp || a.id - b.id);
+  defenders.forEach((unit, index) => {
+    const front = index < (defenders.length >= 4 ? 2 : 1) || unit.card.ratings[2] <= 2;
+    positionForReserve(battle, unit, laneStop(battle, 0) - (front ? 0 : depth(unit)), lanes[index]);
+  });
+  recordEvent(battle, reserveLabel(reserves) + "　守備隊が中央へ進出", 0);
 }
 
 function activeUnit(unit) {
@@ -1032,7 +1156,8 @@ function recordStrike(battle, attacker, target, damage) {
       hits: 0, damage: 0, defeats: 0, frontDamage: 0, frontDefeats: 0, breaks: 0};
     strikes.set(key, entry);
   }
-  const lost = Math.min(damage, unit ? unit.hp : battle.teams[baseTeam].health);
+  const carried = baseTeam === 0 ? battle.reserves?.carriedDamage ?? 0 : 0;
+  const lost = Math.min(damage, unit ? unit.hp : battle.teams[baseTeam].health - carried);
   entry.hits++;
   entry.damage += lost;
   if (unit) {
@@ -1100,7 +1225,20 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
     return;
   }
   const base = battle.teams[baseTeam];
-  base.health = Math.max(0, base.health - damage);
+  const reserves = baseTeam === 0 && battle.reserves;
+  if (reserves && damage > 0) {
+    const health = Math.max(0, base.health - damage - reserves.carriedDamage);
+    reserves.carriedDamage = 0;
+    if (reserves.sent < reserves.thresholds.length && health <= reserves.thresholds[reserves.sent]) {
+      // 同じ打撃時刻の攻撃をすべて精算し、次の発動位置の直前で止める。
+      const floor = (reserves.thresholds[reserves.sent + 1] ?? 0) + 1;
+      reserves.carriedDamage = Math.max(0, floor - health);
+      reserves.pending = true;
+    }
+    base.health = health + reserves.carriedDamage;
+  } else {
+    base.health = Math.max(0, base.health - damage);
+  }
   if (!base.health) {
     battle.winner = attacker.team;
     recordEvent(battle, sides[attacker.team] + "の勝利", attacker.team);
@@ -1158,6 +1296,7 @@ function stepBattle(battle, dt = rules.step) {
   findFront(battle);
   fight(battle);
   battle.units = battle.units.filter(unit => unit.hp > 0);
+  if (battle.reserves?.pending && battle.winner === null) sendReserves(battle);
   if (battle.front !== null) {
     const holding = [false, false];
     for (const unit of battle.units) {
@@ -1184,16 +1323,16 @@ if (typeof module !== "undefined") {
 "use strict";
 
 const roleCounters = {
-  m: [["a", "h"], "増援が集まったところを、複数の相手に届く攻撃でまとめて削ろう。"],
-  w: [["l", "h"], "前列を補充しながら、後ろから射程や一撃の威力を生かそう。"],
-  r: [["w", "c"], "先に前列を置き、速い敵を拠点に届く前に受け止めよう。"],
-  s: [["w", "l"], "押し戻されにくい前衛で連続攻撃を受け、後列から攻撃しよう。"],
-  l: [["r", "m"], "前列を切らさず距離を詰めよう。敵の狙撃は近距離で威力が下がる。"],
-  a: [["l", "b"], "丈夫な前衛で攻撃を受け、離れた位置から援護して巻き込みを減らそう。"],
-  b: [["c", "l"], "重前衛の接近を遅らせて、近接攻撃が届く前に削ろう。"],
-  h: [["r", "s"], "大技が次の一撃を準備している間に、素早く接近して攻撃を重ねよう。"],
-  c: [["l", "u"], "前衛が減速している間も、後列から援護を続けよう。"],
-  u: [["w", "l"], "前衛で敵を止め、その後ろから敵の中衛に届く攻撃を重ねよう。"],
+  m: [["a", "h"], "は次々にやってくるよ。"],
+  w: [["l", "h"], "は前に立って道をふさぐよ。"],
+  r: [["w", "c"], "は足が速いよ。"],
+  s: [["w", "l"], "は近くから何度もたたくよ。"],
+  l: [["r", "m"], "は遠くからねらってくるよ。近づくと敵のこうげきは弱くなるよ。"],
+  a: [["l", "b"], "は近くの仲間をまとめてたたくよ。"],
+  b: [["c", "l"], "は近くで強い一撃を出すよ。"],
+  h: [["r", "s"], "は大きな一撃を出すまでに時間がかかるよ。"],
+  c: [["l", "u"], "は仲間の足をおそくするよ。"],
+  u: [["w", "l"], "は少しはなれてたたくよ。"],
 };
 
 function pressureOrder(a, b) {
@@ -1277,8 +1416,6 @@ function resultRow(title, detail) {
 function showReviewList(id, rows, empty) {
   const list = get(id);
   list.replaceChildren(...(rows.length ? rows : [make("li", empty, "review-empty")]));
-  list.tabIndex = rows.length > 1 ? 0 : -1;
-  list.scrollTop = 0;
 }
 
 function typeNames(types) {
@@ -1308,56 +1445,72 @@ function renderBattleReview(report) {
   showReviewList("review-pressure", report.roles.map(role => resultRow(role.roleName, pressureText(role))), "前列・拠点への有効打なし");
 }
 
-function renderStrategy(report) {
+function bestStrategyPick(choices, counters, partnerRole) {
+  const strongAndSafe = pick => pick.attack.factor > 1 && pick.incoming <= 1;
+  const roleFit = ({card}) => counters.includes(card.role) ? 1 + Number(card.role !== partnerRole) : 0;
+  return choices.sort((a, b) => Number(strongAndSafe(b)) - Number(strongAndSafe(a)) ||
+    b.attack.factor - a.attack.factor || Number(a.incoming > 1) - Number(b.incoming > 1) ||
+    roleFit(b) - roleFit(a) || a.incoming - b.incoming || b.card.level - a.card.level || a.card.id - b.card.id)[0];
+}
+
+function describeStrategyPick({card, attack}, partner) {
+  const intro = strategyRoleText(card.role) + "だよ。";
+  if (partner && attack.factor >= 1) {
+    if (card.ratings[2] <= 2 && partner.ratings[2] > 2) return intro + partner.name + "が後ろからねらいやすくなるよ。";
+    if (card.ratings[2] > 2 && partner.ratings[2] <= 2) return intro + partner.name + "の後ろから敵をねらえるよ。";
+  }
+  const effect = attack.factor > 1 ? attack.factor + "倍きくよ。" : attack.factor === 1 ? "いつもどおりきくよ。" :
+    attack.factor === 0 ? "この敵にはきかないよ。" : "この敵にはききにくいよ。";
+  return intro + art.names[attack.type][0] + "のこうげきは" + effect;
+}
+
+function battleStrategy(report) {
   const pressure = report.roles[0];
   const threat = report.enemies.find(enemy => enemy.card.role === pressure?.role)?.card;
   const adverse = report.adverse.find(pair => pair.team === 0 && pair.defeats) ?? report.adverse[0];
   const target = adverse?.enemy ?? threat ?? report.enemies.find(enemy => enemy.unitDamage ||
     battle.teams[0].purchases.get(enemy.card.id) > 0)?.card ?? battle.teams[0].cards[0];
-  if (!target) {
-    get("strategy-types").textContent = "敵との交戦記録がありません。";
-    get("strategy-roles").textContent = "まず前列に仲間を出して進軍を受け止めよう。";
-    get("strategy-pick").textContent = "再挑戦すると新しい戦績を確認できます。";
-    return;
-  }
-  const weakness = Object.keys(art.names).map(type => ({type, factor: affinity(art.matchups, type, target.type)}))
-    .sort((a,b) => b.factor - a.factor);
-  const best = weakness[0].factor;
-  const types = weakness.filter(entry => entry.factor === best).slice(0, 2).map(entry => entry.type);
-  const observed = adverse ?? report.favorable[0];
-  let reason = observed ? "今回の「" + matchupName(observed) + "」は×" + observed.factor + "（" + observed.hits + "打）。" : "";
-  if (adverse?.team === 0) {
-    const resist = Object.entries(art.matchups[adverse.type]).filter(([, factor]) => factor < 1)
-      .sort((a,b) => a[1] - b[1])[0];
-    if (resist) reason += "単タイプの「" + art.names[resist[0]][0] + "」なら、この攻撃を" +
-      (resist[1] === 0 ? "無効にできる。" : "×" + resist[1] + "に抑えられる。");
-  }
-  get("strategy-types").textContent = reason + "敵の" + target.name + "（" + typeNames(target.type) + "）を攻めるには、" +
-    types.map(type => "「" + art.names[type][0] + "」").join("か") + "が×" + best + "で有効。";
+  if (!target) return {types: [], roles: [], picks: [], action: "「再挑戦」で、もう一度いどんでみよう。"};
 
-  const opponent = threat ?? target;
-  const [counters, tactic] = roleCounters[opponent.role];
-  const counterNames = counters.map(code => art.cards.find(card => card.role === code).roleName);
-  get("strategy-roles").textContent = (pressure ? "敵の" + pressure.roleName + "（" + pressureText(pressure) + "）。" :
-    "敵の" + opponent.name + "の役割は" + opponent.roleName + "。") +
-    "対策の候補は" + counterNames.join("・") + "。" + tactic;
-
-  const pool = session && !drill ? art.cards.filter(card => session.state.members.includes(card.id))
-    .map(card => makeCard(card, allyLevel(session.state.levels[card.id], allyLevelCap(session.state)))) : battle.teams[1].cards;
+  const [counters, tactic] = roleCounters[target.role];
+  const roster = session && !drill ? session.state : null;
+  const team = battle.teams[1].cards;
+  const slots = roster ? roster.slots : team.map(card => card.id);
+  const cap = allyLevelCap(roster);
+  const pool = roster ? art.cards.filter(card => roster.members.includes(card.id))
+    .map(card => makeCard(card, allyLevel(roster.levels[card.id], cap))) : team;
   const choices = pool.map(card => ({card, attack: bestAttackType(art.matchups, card.type, target.type),
     incoming: bestAttackType(art.matchups, target.type, card.type).factor}));
-  choices.sort((a,b) => b.attack.factor - a.attack.factor || a.incoming - b.incoming ||
-    Number(counters.includes(b.card.role)) - Number(counters.includes(a.card.role)));
-  const choice = choices.find(entry => entry.attack.factor > 1 && entry.incoming <= 1) ?? choices[0];
-  const poolName = drill ? "貸与部隊" : session ? "手持ち" : "編成中の仲間";
-  const pick = choice?.attack.factor ? poolName + "の" + choice.card.name + "（" + choice.card.roleName + "）は、" + target.name + "に" +
-    art.names[choice.attack.type][0] + "で×" + choice.attack.factor + "。受ける攻撃は最大×" + choice.incoming + "。" :
-    "今の" + poolName + "には、" + target.name + "に攻撃が通るタイプがいない。";
-  const rolePick = choices.find(({card}) => counters.includes(card.role) &&
-    bestAttackType(art.matchups, opponent.type, card.type).factor <= 1 && bestAttackType(art.matchups, card.type, opponent.type).factor > 0);
-  const start = stage && !report.totals[1].deployed ? "今回は味方の出撃が0体。まず正しい打鍵でコストをためて出撃しよう。" : "";
-  get("strategy-pick").textContent = start + pick + (rolePick && (rolePick !== choice || !choice?.attack.factor) ?
-    "　" + rolePick.card.roleName + "の" + rolePick.card.name + "も役割対策に使える。" : "");
+  const first = bestStrategyPick(choices, counters);
+  const inTeam = first && slots.includes(first.card.id);
+  const second = roster && inTeam ? bestStrategyPick(choices.filter(({card}) => !slots.includes(card.id)), counters, first.card.role) : null;
+  const addition = inTeam ? second : first;
+  const attack = first?.attack.factor > 1 ? first.attack : bestAttackType(art.matchups, Object.keys(art.names), target.type);
+  const type = art.names[attack.type][0];
+  const enemy = "敵の「" + target.name + "」";
+  const types = [attack.factor > 1 ? type + "タイプが有利！" : "おすすめは" + type + "タイプ",
+    enemy + "は、" + typeNames(target.type) + "タイプ。" + type + "のこうげきなら、" +
+    (attack.factor > 1 ? "ダメージが" + attack.factor + "倍になるよ。" : "いつもどおりきくよ。")];
+  const roles = ["おすすめの役割", enemy + tactic + counters.map(strategyRoleText).join("や") + "が役に立つよ。"];
+  const picks = [];
+  if (first) {
+    const name = "「" + first.card.name + "」";
+    const group = drill ? "今日のチーム" : roster ? "手持ち" : "このチーム";
+    const title = roster && inTeam ? "おすすめの" + name + "は、もうチームにいるよ！" : group + "のおすすめは" + name + "！";
+    picks.push([title, describeStrategyPick(first)]);
+  }
+  if (second) picks.push(["もう1体入れるなら「" + second.card.name + "」！", describeStrategyPick(second, first.card)]);
+
+  let action = addition ? "「編成を見直す」で、" + addition.card.name + "をチームに入れよう！" : "このチームで「再挑戦」しよう！";
+  if (roster && inTeam && !second) action = "手持ちの仲間はみんなチームにいるよ。" + action;
+  if (stage && !report.totals[1].deployed) action += " 文字を正しく打つと、仲間を出すコストがたまるよ。";
+  const advice = {types, roles, picks, action};
+  if (addition) {
+    const empty = slots.indexOf(null);
+    const slot = empty >= 0 ? empty : slots.findIndex(id => id !== first.card.id);
+    advice.formation = {unit: addition.card.id, slot: slot + 1};
+  }
+  return advice;
 }
 
 function renderResultSquad() {
@@ -1365,25 +1518,15 @@ function renderResultSquad() {
   squad.replaceChildren(...battle.teams[1].cards.map((card, index) => {
     const member = make("li");
     member.style.setProperty("--i", index);
-    member.title = card.name;
     const sprite = make("span", undefined, "squad-sprite");
     const canvas = make("canvas");
-    canvas.setAttribute("aria-hidden", "true");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", card.name);
     drawPortrait(canvas, card.frontPortrait);
     sprite.append(canvas);
-    member.append(sprite, make("span", card.name, "squad-name"));
+    member.append(sprite);
     return member;
   }));
-  const particles = get("result-particles");
-  particles.replaceChildren();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  for (let index = 0; index < 32; index++) {
-    const particle = make("i");
-    particle.style.left = (index * 37 % 100) + "%";
-    particle.style.setProperty("--delay", (index % 9 * .09) + "s");
-    particle.style.setProperty("--drift", (index * 23 % 80 - 40) + "px");
-    particles.append(particle);
-  }
 }
 "use strict";
 
@@ -1394,6 +1537,7 @@ const worldContext = field.getContext("2d");
 const backdrop = document.createElement("canvas");
 const atlases = new Map();
 const compact = matchMedia("(max-width: 640px)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const yaw = art.camera.heading * Math.PI / 180;
 const cameraSin = Math.sin(yaw);
 const cameraCos = Math.cos(yaw);
@@ -1423,6 +1567,7 @@ const campaignStage = session && stageAvailable(frontStages, session.stageId, se
   ? frontStages.find(entry => entry.id === session.stageId) : null;
 const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習", boss: false,
   enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : campaignStage;
+const reserveCount = bossWaveCount(stage);
 const validTeam = session?.state.slots.some(id => cardsById.has(id));
 if (session && (!stage || (!drill && !validTeam))) GamePlayers.go(session.href(session.mapFile));
 const guide = get("battle-guide");
@@ -1447,7 +1592,6 @@ let countdownRemaining = 0;
 let promptDeck;
 let score;
 let battleSeed;
-let bossReserve = false;
 let messageUntil = 0;
 let activeSeconds = 0;
 let orderPulse;
@@ -1695,9 +1839,9 @@ function plaque(ctx, text, x, y, fill, ink) {
   ctx.fillText(text, x, y);
 }
 
-function drawFront(ctx) {
+function drawFront(ctx, reserveOffset) {
   if (battle.front === null) return;
-  const u = battle.front;
+  const u = battle.front + (rules.homes[0] - battle.front) * reserveOffset;
   strip(ctx, u - 6, u + 6, -198, 198, "#4835424e");
   const from = project(u, -198);
   const to = project(u, 198);
@@ -1783,7 +1927,8 @@ function halo(ctx, x, y, radius, color, width) {
 function drawHit(ctx, effect, age, example = false) {
   const style = impactStyles[effect.factor];
   const t = clamp(age / .60, 0, 1);
-  const size = style.radius * (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
+  const sizeScale = (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
+  const size = style.radius * sizeScale;
   const entry = example ? .18 : 0;
   const [x, y] = project(effect.u, across(effect.lane), example ? 17 : 26);
   const [sx, sy] = project(effect.fromU, across(effect.fromLane), 25);
@@ -1818,18 +1963,7 @@ function drawHit(ctx, effect, age, example = false) {
     ctx.stroke();
     ctx.fill();
   }
-  if (style.rank > 0) {
-    const count = style.rank * 3 - 1;
-    for (let i = 0; i < count; i++) {
-      const a = effect.seed * .73 + i * 2.4;
-      const radius = size * (.48 + t * (1 + i % 5 / 3));
-      const px = x + Math.cos(a) * radius;
-      const py = y + Math.sin(a) * radius * .76;
-      const piece = style.rank > 3 ? 4 - t * 2 : 2.3 - t;
-      ctx.fillStyle = i % 2 ? style.tone : style.edge;
-      ctx.fillRect(Math.round(px), Math.round(py), piece, piece);
-    }
-  }
+  HitSparks.draw(ctx, effect, x, y, style.radius, style.rank, t, sizeScale);
   if (effect.slow && t < .85) halo(ctx, x, y + 10, 11 + 12 * t, "#79f3e5", 2);
   ctx.globalAlpha = clamp((1 - age / .95) * 1.4, 0, 1);
   const text = example || effect.factor === 0 ? style.name :
@@ -1851,8 +1985,15 @@ function render(now) {
   const ctx = worldContext;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(backdrop, 0, 0);
-  drawFront(ctx);
+  const reserves = battle.reserves;
+  const reserveOffset = reserves && !reducedMotion.matches ? Math.max(0, 1 - (battle.time - reserves.startedAt) / .5) ** 2 : 0;
+  drawFront(ctx, reserveOffset);
   const actorOrder = battle.units.map(actor => {
+    const offset = reserves?.offsets.get(actor.id);
+    if (offset) {
+      const [x, y] = project(actor.u + offset.u * reserveOffset, across(actor.lane + offset.lane * reserveOffset));
+      return {actor, x, y};
+    }
     const join = actor.recoil || actor.attack || atLine(battle, actor) ? 1 : clamp((battle.time - actor.born) / .78, 0, 1);
     const spread = join * join * (3 - 2 * join);
     const u = actor.u + (rules.forts[actor.team] - rules.homes[actor.team]) * (1 - spread);
@@ -2086,8 +2227,25 @@ function updateBattleMusic() {
   let id = "battle";
   if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
-  else if (stage.boss) id = bossReserve ? "boss" : "reserve";
+  else if (battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
   SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
+}
+
+function showReserveStatus() {
+  const reserve = battle.reserves;
+  const counter = get("reserve-counter");
+  counter.hidden = !reserve;
+  const marks = get("reserve-marks");
+  marks.replaceChildren();
+  if (!reserve) return;
+  const remaining = reserve.thresholds.slice(reserve.sent);
+  counter.textContent = remaining.length ? "増援 残り" + remaining.length + "回" : "増援完了";
+  get("enemy-bar").setAttribute("aria-label", "敵拠点の残り体力" + (remaining.length ? "。増援の発動HPは" + remaining.join("、") : ""));
+  for (const hp of remaining) {
+    const mark = make("i");
+    mark.style.left = (hp / battle.settings.baseHealth * 100) + "%";
+    marks.append(mark);
+  }
 }
 
 function updateHud() {
@@ -2130,7 +2288,7 @@ function updateHud() {
   const finished = battle.winner !== null;
   const engaged = battle.front !== null && !finished;
   if (stage && !finished && battle.teams.some((army, i) => army.health < lastBaseHp[i])) {
-    lastBreachAt = battle.time;
+    lastBreachAt = engaged ? -Infinity : battle.time;
     const damagedWall = battle.teams.some((army, i) => [.65,.30].some(mark => {
       const hp = battle.settings.baseHealth * mark;
       return lastBaseHp[i] >= hp && army.health < hp;
@@ -2140,7 +2298,7 @@ function updateHud() {
   lastBaseHp = battle.teams.map(army => army.health);
   const sieging = battle.time - lastBreachAt < 1.8;
   get("phase").textContent = finished ? "決着" : loading || countdownRemaining ? "出撃準備" : paused ? "一時停止"
-    : sieging ? "攻城中" : engaged ? "会敵中" : "進軍中";
+    : engaged ? "会敵中" : sieging ? "攻城中" : "進軍中";
   get("phase").classList.toggle("engaged", engaged);
   get("time").textContent = drill ? "残り " + clock(Math.ceil(Math.max(0, drill.limit - activeSeconds))) : clock(battle.time);
   const frontCount = team => contact[team] + "体" + (returning[team] ? "（復帰中 " + returning[team] + "体）" : "");
@@ -2153,11 +2311,6 @@ function updateHud() {
   const pauseKey = stage && !paused ? "Space" : "F";
   if (get("pause").getAttribute("aria-keyshortcuts") !== pauseKey) {
     get("pause").setAttribute("aria-keyshortcuts", pauseKey);
-  }
-  const autoButton = get("auto-summon"), autoKey = paused ? ";" : "Shift+J";
-  if (autoButton.getAttribute("aria-keyshortcuts") !== autoKey) {
-    autoButton.setAttribute("aria-keyshortcuts", autoKey);
-    autoButton.querySelector("kbd").textContent = autoKey;
   }
   document.body.toggleAttribute("data-key-typing", Boolean(stage && !finished && !paused));
   if (stage) get("reset").hidden = !(paused && !finished);
@@ -2206,6 +2359,7 @@ function campaignLinks() {
   if (drill) {
     get("result-map").href = session.href("../index.html");
     get("result-map").textContent = "作戦本部へ";
+    get("result-map").setAttribute("aria-keyshortcuts", "1");
   }
 }
 
@@ -2239,7 +2393,14 @@ function showRecruit(card) {
   });
   get("join-tags").replaceChildren(make("span", card.roleName), ...labels);
   reveal.style.setProperty("--type-glow", art.names[card.type[0]][2]);
+  get("join-map").href = get("result-map").href;
+  get("join-map").textContent = get("result-map").textContent;
   get("join-team").href = session.href("formation.html", stage.id, {unit: card.id});
+  get("join-next").href = get("result-next").href;
+  get("join-next").textContent = get("result-next").textContent;
+  get("join-next").setAttribute("aria-keyshortcuts", get("result-next").getAttribute("aria-keyshortcuts"));
+  const actions = reveal.querySelector(".join-actions");
+  actions.inert = true;
   const sparks = get("join-sparks");
   sparks.replaceChildren();
   if (motion) for (let i = 0; i < 40; i++) {
@@ -2252,6 +2413,7 @@ function showRecruit(card) {
     particle.style.setProperty("--delay", (.64 + i % 6 * .045) + "s");
     sparks.append(particle);
   }
+  showResultWeather(reveal.querySelector(".join-room"), true);
   reveal.showModal();
   radio.present("recruit", {offset:motion ? 0 : .64});
   const canvas = get("join-actor");
@@ -2274,6 +2436,11 @@ function showRecruit(card) {
     ctx.imageSmoothingEnabled = false;
     ctx.filter = t < .40 ? "brightness(.32)" : t < .78 ? "brightness(1.22)" : "none";
     packed(ctx, frame, 100 - 63 * (1 - progress) ** 2, 123 - Math.sin(progress * Math.PI) * 8, scale);
+    if (t >= end && actions.inert) {
+      setRecruitPending(false);
+      actions.inert = false;
+      get("join-next").focus({preventScroll: true});
+    }
     if (reveal.open && t < end) joinFrame = requestAnimationFrame(draw);
   }
   draw(start);
@@ -2288,10 +2455,18 @@ function guardResultKeys(event) {
 window.addEventListener("keydown", guardResultKeys, true);
 window.addEventListener("keyup", guardResultKeys, true);
 get("result-join").addEventListener("click", () => showRecruit(cardsById.get(stage.recruit)));
+get("join-again").addEventListener("click", retryBattle);
+reveal.addEventListener("cancel", event => {
+  if (reveal.querySelector(".join-actions").inert) event.preventDefault();
+});
 reveal.addEventListener("close", () => {
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
-  if (outcome.open && resultShown && !loading) playResultMusic(true);
+  if (outcome.open && resultShown && !loading) {
+    showResultWeather(outcome.querySelector(".result-hero"), true);
+    get("result-next").focus({preventScroll: true});
+    playResultMusic(true);
+  }
 });
 get("strategy-open").addEventListener("click", () => strategy.showModal());
 
@@ -2318,25 +2493,22 @@ function recordCampaignBattle(won, stats) {
   if (first) front.cleared.push(stage.id);
   if (first && !progress.members.includes(stage.recruit)) {
     progress.members.push(stage.recruit);
-    const recruit = cardsById.get(stage.recruit);
-    get("recruit-name").textContent = recruit.name;
-    drawPortrait(get("recruit-portrait"), recruit.portrait);
     get("result-join").hidden = false;
   }
-  const next = frontStages[stage.frontNumber];
+  let next = frontStages[stage.frontNumber];
   get("result-next").hidden = false;
   if (front.cleared.length === frontStages.length && (first || !next)) {
     outcome.classList.add("final-clear");
     if (session.country === "japan") {
       get("result-kind").textContent = "日本戦線・全拠点制圧";
       get("result-advice").textContent = first ? "アメリカ戦線を解放。味方のレベル上限がLv." + allyLevelCap(progress) + "に上がりました。"
-        : "日本の全47拠点を制圧しました。作戦本部からアメリカ戦線に出撃できます。";
+        : "日本の全47拠点を制圧しました。アメリカマップで次の攻略先を選べます。";
+      next = campaignFront(progress).nextBase;
     } else {
       get("result-kind").textContent = "日米全97拠点制圧";
       get("result-advice").textContent = "アメリカ全50州を制圧しました。両戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
-  get("result-next").textContent = next ? next.name + "へ" : "作戦本部へ";
   return next;
 }
 
@@ -2346,7 +2518,7 @@ function playResultMusic(musicOnly = false) {
   const frontClear = outcome.classList.contains("final-clear");
   const id = drill ? "drill-score" : frontClear ? (session.country === "japan" ? "unlock" : "finale") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, musicOnly,
-    follow: get("result-join").hidden ? null : "joinMark"});
+    follow: get("result-destinations").hidden ? "joinMark" : null});
 }
 
 function showResult() {
@@ -2355,11 +2527,11 @@ function showResult() {
   const won = battle.winner === 1;
   outcome.classList.remove("final-clear");
   outcome.dataset.win = String(won);
-  get("winner").textContent = won ? "勝利" : "敗北";
+  const scenery = campaignStage && commandData.stages.find(item => item.country === session.country && item.id === campaignStage.id)?.image;
+  if (scenery) outcome.style.setProperty("--report-scenery", 'url("media/' + scenery + '")');
+  get("winner").textContent = won && stage && !drill ? "攻略完了" : won ? "勝利" : "敗北";
   get("result-stage").textContent = stage?.name ?? "草丘の関所";
   get("result-time").textContent = clock(stage ? activeSeconds : battle.time);
-  get("result-ally-hp").textContent = battle.teams[1].health;
-  get("result-enemy-hp").textContent = battle.teams[0].health;
   get("result-reward").hidden = !(stage && !drill && won);
   get("result-join").hidden = true;
   get("result-next").hidden = true;
@@ -2369,14 +2541,16 @@ function showResult() {
   get("result-kind").textContent = "";
   const report = reviewBattle(battle);
   if (session) session.sync();
-  if (!won) renderStrategy(report);
+  const advice = won ? null : battleStrategy(report);
   if (stage) {
     const stats = FieldOrders.metrics(score, activeSeconds);
     get("typing-result").hidden = false;
     get("result-accuracy").textContent = score.correct || score.misses ? stats.accuracy + "%" : "—";
-    get("result-kpm").textContent = stats.kpm + " 打/分";
+    get("result-kpm").textContent = stats.kpm;
     get("result-chain").textContent = score.longest + " 語";
-    get("result-advice").textContent = "完了 " + score.words + "語　／　発令 " + score.orders + "回";
+    get("result-words").textContent = score.words + " 語";
+    get("result-orders").textContent = score.orders + " 回";
+    get("result-advice").textContent = "";
     get("result-medals").replaceChildren();
     let next;
     if (drill) showExerciseScore(won, stats);
@@ -2386,34 +2560,96 @@ function showResult() {
       if (target.country === stage.country && target.id === stage.id) {
         session.state.sortieGuide = {country: stage.country, id: stage.id,
           enemies: battle.teams[0].cards.map(card => card.name + "　Lv." + card.level + "　" + typeNames(card.type) + " ／ " + card.roleName),
-          types: get("strategy-types").textContent, roles: get("strategy-roles").textContent, pick: get("strategy-pick").textContent};
+          types: advice.types.join(" "), roles: advice.roles[1] ?? "", pick: advice.picks.map(lines => lines.join(" ")).join("\n")};
       }
     } else if (!drill && won && session.state.sortieGuide?.country === stage.country && session.state.sortieGuide.id === stage.id) {
       session.state.sortieGuide = null;
     }
     session.save();
     campaignLinks();
-    if (!get("result-next").hidden) {
-      get("result-next").href = next
-        ? session.href(session.mapFile, next.id, {sortie: 1, fromStage: stage.id})
-        : session.href("../index.html");
+    const advance = get("result-next");
+    if (!advance.hidden) {
+      advance.setAttribute("aria-keyshortcuts", next ? "S" : "1");
+      if (next && next.country !== session.country) {
+        advance.textContent = "アメリカマップへ";
+        advance.href = session.href("usa-stage-map.html", next.id, {country: next.country});
+        get("result-map").textContent = "日本マップへ";
+      } else {
+        advance.textContent = next ? next.name + "へ" : "作戦本部へ";
+        advance.href = next ? session.href(session.mapFile, next.id, {sortie: 1, fromStage: stage.id}) : session.href("../index.html");
+      }
     }
+  }
+  if (advice) {
+    const formationHref = advice.formation ? session.href("formation.html", stage.id, advice.formation) : null;
+    if (formationHref) get("result-team").href = formationHref;
+    showBattleStrategy(advice, formationHref);
   }
   renderBattleReview(report);
   renderResultSquad();
+  const pending = !get("result-join").hidden;
+  setRecruitPending(pending);
   if (details.open) details.close();
+  const intro = get("result-intro");
+  intro.textContent = won ? "勝利" : "敗北";
+  intro.hidden = false;
+  showResultWeather(intro, won);
+  outcome.setAttribute("aria-labelledby", "result-intro");
   outcome.showModal();
-  resultKeysUnlockAt = performance.now() + 2000;
-  const action = get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
-  action.focus({preventScroll: true});
-  outcome.querySelector(".play-dialog-body").scrollTop = 0;
+  intro.focus({preventScroll: true});
+  const introTime = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 2000;
+  resultKeysUnlockAt = performance.now() + introTime;
+  const action = pending ? get("result-join") : get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
+  const resultId = restartId;
+  setTimeout(() => {
+    if (!outcome.open || restartId !== resultId) return;
+    intro.hidden = true;
+    showResultWeather(outcome.querySelector(".result-hero"), won);
+    outcome.setAttribute("aria-labelledby", "winner");
+    paginateBattleReview();
+    action.focus({preventScroll: true});
+  }, introTime);
   playResultMusic();
+}
+
+function fitPromptText(element, lines) {
+  if (!element.clientWidth) return;
+  element.style.removeProperty("font-size");
+  const style = getComputedStyle(element);
+  const fits = () => element.getBoundingClientRect().height <= parseFloat(style.lineHeight) * lines + .5 &&
+    element.scrollWidth <= element.clientWidth;
+  if (fits()) return;
+
+  let lower = 1;
+  let upper = Math.ceil(parseFloat(style.fontSize));
+  while (upper - lower > 1) {
+    const size = Math.floor((lower + upper) / 2);
+    element.style.fontSize = size + "px";
+    if (fits()) lower = size;
+    else upper = size;
+  }
+  element.style.fontSize = lower + "px";
+}
+
+function fitPromptLabels() {
+  const word = get("typing-word");
+  const lines = Number(getComputedStyle(word).getPropertyValue("--prompt-label-lines"));
+  fitPromptText(word, lines);
+  fitPromptText(get("typing-reading"), lines);
+}
+
+function fitPromptGuide() {
+  fitPromptText(get("to-type").closest("code"), 2);
+  const feedback = get("type-feedback");
+  const lines = Number(getComputedStyle(feedback).getPropertyValue("--prompt-feedback-lines"));
+  fitPromptText(feedback, lines);
 }
 
 function setPrompt([word, reading]) {
   typingEngine = new RomajiEngine(reading);
   get("typing-word").textContent = word;
   get("typing-reading").textContent = reading === word ? "" : reading;
+  fitPromptLabels();
 }
 
 function showPrompt(message, fault = false) {
@@ -2424,6 +2660,7 @@ function showPrompt(message, fault = false) {
   get("type-feedback").textContent = message;
   get("type-console").classList.toggle("fault", fault);
   get("chain").textContent = score.chain + " 語連続";
+  fitPromptGuide();
   const charge = score.charge;
   get("charge-text").textContent = charge === FieldOrders.fullCharge ? "発令可能" : charge + " / 6";
   get("charge-meter").setAttribute("aria-valuenow", charge);
@@ -2450,7 +2687,8 @@ function receiveLetter(letter) {
   let message = gain ? "出撃コスト ＋" + gain : "コスト上限";
   let cue = "key";
   if (result.completed) {
-    setPrompt(promptDeck.next());
+    const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
+    setPrompt(promptDeck.next(tpm));
     message = score.chain ? "ノーミス達成" : "指令完了";
     cue = "word";
     if (score.charge > previousCharge) message += "　指揮 ＋" + (score.charge - previousCharge);
@@ -2593,6 +2831,7 @@ function tick(now) {
       activeSeconds += playable;
       accumulator += Math.min(elapsed, playable) * Number(get("speed").value);
       const beforeStep = battle.time;
+      const beforeWave = battle.reserves?.sent;
       while (accumulator >= step && battle.winner === null) {
         stepBattle(battle, step);
         accumulator -= step;
@@ -2606,16 +2845,10 @@ function tick(now) {
         }
         if (hits.length) radio.playHits(hits);
       }
-      if (bossReserve && battle.winner === null && battle.teams[0].health <= battle.settings.baseHealth / 2) {
-        bossReserve = false;
+      if (battle.reserves?.sent !== beforeWave) {
+        showReserveStatus();
         updateBattleMusic();
-        const enemy = battle.teams[0];
-        enemy.cost = Math.min(battle.settings.costLimit, enemy.cost + 140);
-        enemy.ready.set(enemy.cards[0].id, battle.time);
-        enemy.nextCard = enemy.cards[0].id;
-        enemy.nextBuy = battle.time;
-        fieldMessage("敵拠点から増援！　守備隊が反撃");
-        recordEvent(battle, "敵の増援が到着", 0);
+        fieldMessage(reserveLabel(battle.reserves) + "　守備隊が中央へ進出");
         radio.play("reinforce");
       }
       if (drill && activeSeconds >= drill.limit && battle.winner === null) {
@@ -2659,6 +2892,7 @@ async function restart(opening = false) {
   const typing = Boolean(stage) && !autoDemo;
   const seed = drill?.seed ?? (stage ? Math.floor(Math.random() * 0x100000000) : initialSeed);
   const prepared = createBattle(art, seed, {
+    reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
     settings: typing ? {teamIncome: [drill ? 14 : Math.min(14, 9 + stage.number), 0]} : undefined,
   });
@@ -2713,14 +2947,14 @@ async function restart(opening = false) {
   score = typing ? FieldOrders.scorecard() : null;
   activeSeconds = 0;
   timeout = false;
-  bossReserve = Boolean(stage?.boss);
+  showReserveStatus();
   orderPulse = null;
   lastBreachAt = -Infinity;
   lastBaseHp = [battle.settings.baseHealth, battle.settings.baseHealth];
   messageUntil = 0;
   get("field-message").hidden = true;
   if (typing) {
-    promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed);
+    promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed, drill ? 150 : 0);
     setPrompt(promptDeck.first);
     showPrompt("");
     showTouchKeys();
@@ -2844,6 +3078,11 @@ if (stage) {
   position.value = session.state.guidePosition;
   document.body.classList.toggle("field-prompt", position.value === "field");
   const wordPanel = document.querySelector(".input-module");
+  new ResizeObserver(() => {
+    if (!typingEngine) return;
+    fitPromptLabels();
+    fitPromptGuide();
+  }).observe(wordPanel.querySelector(".prompt-block"));
   const cornerLayout = new ResizeObserver(() => {
     if (!document.body.classList.contains("field-prompt")) return;
     const canvas = field.getBoundingClientRect();
@@ -2876,9 +3115,9 @@ if (stage) {
   if (drill) get("screen-label").textContent = "日替わり演習";
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
-    : (session.country === "usa" ? "アメリカ " : "") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (stage.boss ? "　地方ボス・半壊で増援" : "");
+    : (session.country === "usa" ? "アメリカ " : "") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
-  if (stage.boss) get("battle-guide-title").textContent = "地方ボス戦　敵拠点の半壊で増援";
+  if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
   showTouchKeys();
   get("show-battle-guide").hidden = false;
   campaignLinks();
@@ -2894,6 +3133,6 @@ restart(true).then(() => {
   for (const button of get("impact-buttons").children) button.disabled = !battle;
 });
 </script></template>
-<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
+<script src="keyboard.js?v=71d42c89"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

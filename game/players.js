@@ -289,6 +289,25 @@ const GamePlayers = (() => {
       else play(id, record);
     });
   }
+  // 勝利演出から開いた模擬戦の記録はリンク内だけで引き継ぐ。
+  if (address.searchParams.get("player") === "victory-demo") {
+    let record = {name: "模擬戦", progress: decode(address.searchParams.get("play"))};
+    if (validProgress(record.progress)) return {
+      active: "victory-demo",
+      get: () => record,
+      put: (_, next) => { record = next; },
+      tag(params, id, next) {
+        params.set("player", id);
+        params.set("play", JSON.stringify(next.progress));
+      },
+      go(href, {replace = true} = {}) { if (replace) location.replace(href); else location.assign(href); },
+      refresh() { location.reload(); },
+      boot(screen) {
+        if (typeof SceneMusic !== "undefined") SceneMusic.enable(record.progress.volume ?? .6);
+        screen.replaceWith(document.importNode(screen.content, true));
+      },
+    };
+  }
   document.addEventListener("click", event => {
     const link = event.target.closest?.("a[href]");
     if (!active || !link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||

@@ -7,6 +7,7 @@ const worldContext = field.getContext("2d");
 const backdrop = document.createElement("canvas");
 const atlases = new Map();
 const compact = matchMedia("(max-width: 640px)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const yaw = art.camera.heading * Math.PI / 180;
 const cameraSin = Math.sin(yaw);
 const cameraCos = Math.cos(yaw);
@@ -36,6 +37,7 @@ const campaignStage = session && stageAvailable(frontStages, session.stageId, se
   ? frontStages.find(entry => entry.id === session.stageId) : null;
 const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習", boss: false,
   enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : campaignStage;
+const reserveCount = bossWaveCount(stage);
 const validTeam = session?.state.slots.some(id => cardsById.has(id));
 if (session && (!stage || (!drill && !validTeam))) GamePlayers.go(session.href(session.mapFile));
 const guide = get("battle-guide");
@@ -60,7 +62,6 @@ let countdownRemaining = 0;
 let promptDeck;
 let score;
 let battleSeed;
-let bossReserve = false;
 let messageUntil = 0;
 let activeSeconds = 0;
 let orderPulse;
@@ -308,9 +309,9 @@ function plaque(ctx, text, x, y, fill, ink) {
   ctx.fillText(text, x, y);
 }
 
-function drawFront(ctx) {
+function drawFront(ctx, reserveOffset) {
   if (battle.front === null) return;
-  const u = battle.front;
+  const u = battle.front + (rules.homes[0] - battle.front) * reserveOffset;
   strip(ctx, u - 6, u + 6, -198, 198, "#4835424e");
   const from = project(u, -198);
   const to = project(u, 198);
@@ -396,7 +397,8 @@ function halo(ctx, x, y, radius, color, width) {
 function drawHit(ctx, effect, age, example = false) {
   const style = impactStyles[effect.factor];
   const t = clamp(age / .60, 0, 1);
-  const size = style.radius * (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
+  const sizeScale = (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
+  const size = style.radius * sizeScale;
   const entry = example ? .18 : 0;
   const [x, y] = project(effect.u, across(effect.lane), example ? 17 : 26);
   const [sx, sy] = project(effect.fromU, across(effect.fromLane), 25);
@@ -431,18 +433,7 @@ function drawHit(ctx, effect, age, example = false) {
     ctx.stroke();
     ctx.fill();
   }
-  if (style.rank > 0) {
-    const count = style.rank * 3 - 1;
-    for (let i = 0; i < count; i++) {
-      const a = effect.seed * .73 + i * 2.4;
-      const radius = size * (.48 + t * (1 + i % 5 / 3));
-      const px = x + Math.cos(a) * radius;
-      const py = y + Math.sin(a) * radius * .76;
-      const piece = style.rank > 3 ? 4 - t * 2 : 2.3 - t;
-      ctx.fillStyle = i % 2 ? style.tone : style.edge;
-      ctx.fillRect(Math.round(px), Math.round(py), piece, piece);
-    }
-  }
+  HitSparks.draw(ctx, effect, x, y, style.radius, style.rank, t, sizeScale);
   if (effect.slow && t < .85) halo(ctx, x, y + 10, 11 + 12 * t, "#79f3e5", 2);
   ctx.globalAlpha = clamp((1 - age / .95) * 1.4, 0, 1);
   const text = example || effect.factor === 0 ? style.name :
@@ -464,8 +455,15 @@ function render(now) {
   const ctx = worldContext;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(backdrop, 0, 0);
-  drawFront(ctx);
+  const reserves = battle.reserves;
+  const reserveOffset = reserves && !reducedMotion.matches ? Math.max(0, 1 - (battle.time - reserves.startedAt) / .5) ** 2 : 0;
+  drawFront(ctx, reserveOffset);
   const actorOrder = battle.units.map(actor => {
+    const offset = reserves?.offsets.get(actor.id);
+    if (offset) {
+      const [x, y] = project(actor.u + offset.u * reserveOffset, across(actor.lane + offset.lane * reserveOffset));
+      return {actor, x, y};
+    }
     const join = actor.recoil || actor.attack || atLine(battle, actor) ? 1 : clamp((battle.time - actor.born) / .78, 0, 1);
     const spread = join * join * (3 - 2 * join);
     const u = actor.u + (rules.forts[actor.team] - rules.homes[actor.team]) * (1 - spread);
@@ -699,8 +697,25 @@ function updateBattleMusic() {
   let id = "battle";
   if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
-  else if (stage.boss) id = bossReserve ? "boss" : "reserve";
+  else if (battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
   SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
+}
+
+function showReserveStatus() {
+  const reserve = battle.reserves;
+  const counter = get("reserve-counter");
+  counter.hidden = !reserve;
+  const marks = get("reserve-marks");
+  marks.replaceChildren();
+  if (!reserve) return;
+  const remaining = reserve.thresholds.slice(reserve.sent);
+  counter.textContent = remaining.length ? "増援 残り" + remaining.length + "回" : "増援完了";
+  get("enemy-bar").setAttribute("aria-label", "敵拠点の残り体力" + (remaining.length ? "。増援の発動HPは" + remaining.join("、") : ""));
+  for (const hp of remaining) {
+    const mark = make("i");
+    mark.style.left = (hp / battle.settings.baseHealth * 100) + "%";
+    marks.append(mark);
+  }
 }
 
 function updateHud() {
@@ -743,7 +758,7 @@ function updateHud() {
   const finished = battle.winner !== null;
   const engaged = battle.front !== null && !finished;
   if (stage && !finished && battle.teams.some((army, i) => army.health < lastBaseHp[i])) {
-    lastBreachAt = battle.time;
+    lastBreachAt = engaged ? -Infinity : battle.time;
     const damagedWall = battle.teams.some((army, i) => [.65,.30].some(mark => {
       const hp = battle.settings.baseHealth * mark;
       return lastBaseHp[i] >= hp && army.health < hp;
@@ -753,7 +768,7 @@ function updateHud() {
   lastBaseHp = battle.teams.map(army => army.health);
   const sieging = battle.time - lastBreachAt < 1.8;
   get("phase").textContent = finished ? "決着" : loading || countdownRemaining ? "出撃準備" : paused ? "一時停止"
-    : sieging ? "攻城中" : engaged ? "会敵中" : "進軍中";
+    : engaged ? "会敵中" : sieging ? "攻城中" : "進軍中";
   get("phase").classList.toggle("engaged", engaged);
   get("time").textContent = drill ? "残り " + clock(Math.ceil(Math.max(0, drill.limit - activeSeconds))) : clock(battle.time);
   const frontCount = team => contact[team] + "体" + (returning[team] ? "（復帰中 " + returning[team] + "体）" : "");
@@ -766,11 +781,6 @@ function updateHud() {
   const pauseKey = stage && !paused ? "Space" : "F";
   if (get("pause").getAttribute("aria-keyshortcuts") !== pauseKey) {
     get("pause").setAttribute("aria-keyshortcuts", pauseKey);
-  }
-  const autoButton = get("auto-summon"), autoKey = paused ? ";" : "Shift+J";
-  if (autoButton.getAttribute("aria-keyshortcuts") !== autoKey) {
-    autoButton.setAttribute("aria-keyshortcuts", autoKey);
-    autoButton.querySelector("kbd").textContent = autoKey;
   }
   document.body.toggleAttribute("data-key-typing", Boolean(stage && !finished && !paused));
   if (stage) get("reset").hidden = !(paused && !finished);
@@ -819,6 +829,7 @@ function campaignLinks() {
   if (drill) {
     get("result-map").href = session.href("../index.html");
     get("result-map").textContent = "作戦本部へ";
+    get("result-map").setAttribute("aria-keyshortcuts", "1");
   }
 }
 
@@ -852,7 +863,14 @@ function showRecruit(card) {
   });
   get("join-tags").replaceChildren(make("span", card.roleName), ...labels);
   reveal.style.setProperty("--type-glow", art.names[card.type[0]][2]);
+  get("join-map").href = get("result-map").href;
+  get("join-map").textContent = get("result-map").textContent;
   get("join-team").href = session.href("formation.html", stage.id, {unit: card.id});
+  get("join-next").href = get("result-next").href;
+  get("join-next").textContent = get("result-next").textContent;
+  get("join-next").setAttribute("aria-keyshortcuts", get("result-next").getAttribute("aria-keyshortcuts"));
+  const actions = reveal.querySelector(".join-actions");
+  actions.inert = true;
   const sparks = get("join-sparks");
   sparks.replaceChildren();
   if (motion) for (let i = 0; i < 40; i++) {
@@ -865,6 +883,7 @@ function showRecruit(card) {
     particle.style.setProperty("--delay", (.64 + i % 6 * .045) + "s");
     sparks.append(particle);
   }
+  showResultWeather(reveal.querySelector(".join-room"), true);
   reveal.showModal();
   radio.present("recruit", {offset:motion ? 0 : .64});
   const canvas = get("join-actor");
@@ -887,6 +906,11 @@ function showRecruit(card) {
     ctx.imageSmoothingEnabled = false;
     ctx.filter = t < .40 ? "brightness(.32)" : t < .78 ? "brightness(1.22)" : "none";
     packed(ctx, frame, 100 - 63 * (1 - progress) ** 2, 123 - Math.sin(progress * Math.PI) * 8, scale);
+    if (t >= end && actions.inert) {
+      setRecruitPending(false);
+      actions.inert = false;
+      get("join-next").focus({preventScroll: true});
+    }
     if (reveal.open && t < end) joinFrame = requestAnimationFrame(draw);
   }
   draw(start);
@@ -901,10 +925,18 @@ function guardResultKeys(event) {
 window.addEventListener("keydown", guardResultKeys, true);
 window.addEventListener("keyup", guardResultKeys, true);
 get("result-join").addEventListener("click", () => showRecruit(cardsById.get(stage.recruit)));
+get("join-again").addEventListener("click", retryBattle);
+reveal.addEventListener("cancel", event => {
+  if (reveal.querySelector(".join-actions").inert) event.preventDefault();
+});
 reveal.addEventListener("close", () => {
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
-  if (outcome.open && resultShown && !loading) playResultMusic(true);
+  if (outcome.open && resultShown && !loading) {
+    showResultWeather(outcome.querySelector(".result-hero"), true);
+    get("result-next").focus({preventScroll: true});
+    playResultMusic(true);
+  }
 });
 get("strategy-open").addEventListener("click", () => strategy.showModal());
 
@@ -931,25 +963,22 @@ function recordCampaignBattle(won, stats) {
   if (first) front.cleared.push(stage.id);
   if (first && !progress.members.includes(stage.recruit)) {
     progress.members.push(stage.recruit);
-    const recruit = cardsById.get(stage.recruit);
-    get("recruit-name").textContent = recruit.name;
-    drawPortrait(get("recruit-portrait"), recruit.portrait);
     get("result-join").hidden = false;
   }
-  const next = frontStages[stage.frontNumber];
+  let next = frontStages[stage.frontNumber];
   get("result-next").hidden = false;
   if (front.cleared.length === frontStages.length && (first || !next)) {
     outcome.classList.add("final-clear");
     if (session.country === "japan") {
       get("result-kind").textContent = "日本戦線・全拠点制圧";
       get("result-advice").textContent = first ? "アメリカ戦線を解放。味方のレベル上限がLv." + allyLevelCap(progress) + "に上がりました。"
-        : "日本の全47拠点を制圧しました。作戦本部からアメリカ戦線に出撃できます。";
+        : "日本の全47拠点を制圧しました。アメリカマップで次の攻略先を選べます。";
+      next = campaignFront(progress).nextBase;
     } else {
       get("result-kind").textContent = "日米全97拠点制圧";
       get("result-advice").textContent = "アメリカ全50州を制圧しました。両戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
-  get("result-next").textContent = next ? next.name + "へ" : "作戦本部へ";
   return next;
 }
 
@@ -959,7 +988,7 @@ function playResultMusic(musicOnly = false) {
   const frontClear = outcome.classList.contains("final-clear");
   const id = drill ? "drill-score" : frontClear ? (session.country === "japan" ? "unlock" : "finale") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, musicOnly,
-    follow: get("result-join").hidden ? null : "joinMark"});
+    follow: get("result-destinations").hidden ? "joinMark" : null});
 }
 
 function showResult() {
@@ -968,11 +997,11 @@ function showResult() {
   const won = battle.winner === 1;
   outcome.classList.remove("final-clear");
   outcome.dataset.win = String(won);
-  get("winner").textContent = won ? "勝利" : "敗北";
+  const scenery = campaignStage && commandData.stages.find(item => item.country === session.country && item.id === campaignStage.id)?.image;
+  if (scenery) outcome.style.setProperty("--report-scenery", 'url("media/' + scenery + '")');
+  get("winner").textContent = won && stage && !drill ? "攻略完了" : won ? "勝利" : "敗北";
   get("result-stage").textContent = stage?.name ?? "草丘の関所";
   get("result-time").textContent = clock(stage ? activeSeconds : battle.time);
-  get("result-ally-hp").textContent = battle.teams[1].health;
-  get("result-enemy-hp").textContent = battle.teams[0].health;
   get("result-reward").hidden = !(stage && !drill && won);
   get("result-join").hidden = true;
   get("result-next").hidden = true;
@@ -982,14 +1011,16 @@ function showResult() {
   get("result-kind").textContent = "";
   const report = reviewBattle(battle);
   if (session) session.sync();
-  if (!won) renderStrategy(report);
+  const advice = won ? null : battleStrategy(report);
   if (stage) {
     const stats = FieldOrders.metrics(score, activeSeconds);
     get("typing-result").hidden = false;
     get("result-accuracy").textContent = score.correct || score.misses ? stats.accuracy + "%" : "—";
-    get("result-kpm").textContent = stats.kpm + " 打/分";
+    get("result-kpm").textContent = stats.kpm;
     get("result-chain").textContent = score.longest + " 語";
-    get("result-advice").textContent = "完了 " + score.words + "語　／　発令 " + score.orders + "回";
+    get("result-words").textContent = score.words + " 語";
+    get("result-orders").textContent = score.orders + " 回";
+    get("result-advice").textContent = "";
     get("result-medals").replaceChildren();
     let next;
     if (drill) showExerciseScore(won, stats);
@@ -999,34 +1030,96 @@ function showResult() {
       if (target.country === stage.country && target.id === stage.id) {
         session.state.sortieGuide = {country: stage.country, id: stage.id,
           enemies: battle.teams[0].cards.map(card => card.name + "　Lv." + card.level + "　" + typeNames(card.type) + " ／ " + card.roleName),
-          types: get("strategy-types").textContent, roles: get("strategy-roles").textContent, pick: get("strategy-pick").textContent};
+          types: advice.types.join(" "), roles: advice.roles[1] ?? "", pick: advice.picks.map(lines => lines.join(" ")).join("\n")};
       }
     } else if (!drill && won && session.state.sortieGuide?.country === stage.country && session.state.sortieGuide.id === stage.id) {
       session.state.sortieGuide = null;
     }
     session.save();
     campaignLinks();
-    if (!get("result-next").hidden) {
-      get("result-next").href = next
-        ? session.href(session.mapFile, next.id, {sortie: 1, fromStage: stage.id})
-        : session.href("../index.html");
+    const advance = get("result-next");
+    if (!advance.hidden) {
+      advance.setAttribute("aria-keyshortcuts", next ? "S" : "1");
+      if (next && next.country !== session.country) {
+        advance.textContent = "アメリカマップへ";
+        advance.href = session.href("usa-stage-map.html", next.id, {country: next.country});
+        get("result-map").textContent = "日本マップへ";
+      } else {
+        advance.textContent = next ? next.name + "へ" : "作戦本部へ";
+        advance.href = next ? session.href(session.mapFile, next.id, {sortie: 1, fromStage: stage.id}) : session.href("../index.html");
+      }
     }
+  }
+  if (advice) {
+    const formationHref = advice.formation ? session.href("formation.html", stage.id, advice.formation) : null;
+    if (formationHref) get("result-team").href = formationHref;
+    showBattleStrategy(advice, formationHref);
   }
   renderBattleReview(report);
   renderResultSquad();
+  const pending = !get("result-join").hidden;
+  setRecruitPending(pending);
   if (details.open) details.close();
+  const intro = get("result-intro");
+  intro.textContent = won ? "勝利" : "敗北";
+  intro.hidden = false;
+  showResultWeather(intro, won);
+  outcome.setAttribute("aria-labelledby", "result-intro");
   outcome.showModal();
-  resultKeysUnlockAt = performance.now() + 2000;
-  const action = get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
-  action.focus({preventScroll: true});
-  outcome.querySelector(".play-dialog-body").scrollTop = 0;
+  intro.focus({preventScroll: true});
+  const introTime = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 2000;
+  resultKeysUnlockAt = performance.now() + introTime;
+  const action = pending ? get("result-join") : get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
+  const resultId = restartId;
+  setTimeout(() => {
+    if (!outcome.open || restartId !== resultId) return;
+    intro.hidden = true;
+    showResultWeather(outcome.querySelector(".result-hero"), won);
+    outcome.setAttribute("aria-labelledby", "winner");
+    paginateBattleReview();
+    action.focus({preventScroll: true});
+  }, introTime);
   playResultMusic();
+}
+
+function fitPromptText(element, lines) {
+  if (!element.clientWidth) return;
+  element.style.removeProperty("font-size");
+  const style = getComputedStyle(element);
+  const fits = () => element.getBoundingClientRect().height <= parseFloat(style.lineHeight) * lines + .5 &&
+    element.scrollWidth <= element.clientWidth;
+  if (fits()) return;
+
+  let lower = 1;
+  let upper = Math.ceil(parseFloat(style.fontSize));
+  while (upper - lower > 1) {
+    const size = Math.floor((lower + upper) / 2);
+    element.style.fontSize = size + "px";
+    if (fits()) lower = size;
+    else upper = size;
+  }
+  element.style.fontSize = lower + "px";
+}
+
+function fitPromptLabels() {
+  const word = get("typing-word");
+  const lines = Number(getComputedStyle(word).getPropertyValue("--prompt-label-lines"));
+  fitPromptText(word, lines);
+  fitPromptText(get("typing-reading"), lines);
+}
+
+function fitPromptGuide() {
+  fitPromptText(get("to-type").closest("code"), 2);
+  const feedback = get("type-feedback");
+  const lines = Number(getComputedStyle(feedback).getPropertyValue("--prompt-feedback-lines"));
+  fitPromptText(feedback, lines);
 }
 
 function setPrompt([word, reading]) {
   typingEngine = new RomajiEngine(reading);
   get("typing-word").textContent = word;
   get("typing-reading").textContent = reading === word ? "" : reading;
+  fitPromptLabels();
 }
 
 function showPrompt(message, fault = false) {
@@ -1037,6 +1130,7 @@ function showPrompt(message, fault = false) {
   get("type-feedback").textContent = message;
   get("type-console").classList.toggle("fault", fault);
   get("chain").textContent = score.chain + " 語連続";
+  fitPromptGuide();
   const charge = score.charge;
   get("charge-text").textContent = charge === FieldOrders.fullCharge ? "発令可能" : charge + " / 6";
   get("charge-meter").setAttribute("aria-valuenow", charge);
@@ -1063,7 +1157,8 @@ function receiveLetter(letter) {
   let message = gain ? "出撃コスト ＋" + gain : "コスト上限";
   let cue = "key";
   if (result.completed) {
-    setPrompt(promptDeck.next());
+    const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
+    setPrompt(promptDeck.next(tpm));
     message = score.chain ? "ノーミス達成" : "指令完了";
     cue = "word";
     if (score.charge > previousCharge) message += "　指揮 ＋" + (score.charge - previousCharge);
@@ -1206,6 +1301,7 @@ function tick(now) {
       activeSeconds += playable;
       accumulator += Math.min(elapsed, playable) * Number(get("speed").value);
       const beforeStep = battle.time;
+      const beforeWave = battle.reserves?.sent;
       while (accumulator >= step && battle.winner === null) {
         stepBattle(battle, step);
         accumulator -= step;
@@ -1219,16 +1315,10 @@ function tick(now) {
         }
         if (hits.length) radio.playHits(hits);
       }
-      if (bossReserve && battle.winner === null && battle.teams[0].health <= battle.settings.baseHealth / 2) {
-        bossReserve = false;
+      if (battle.reserves?.sent !== beforeWave) {
+        showReserveStatus();
         updateBattleMusic();
-        const enemy = battle.teams[0];
-        enemy.cost = Math.min(battle.settings.costLimit, enemy.cost + 140);
-        enemy.ready.set(enemy.cards[0].id, battle.time);
-        enemy.nextCard = enemy.cards[0].id;
-        enemy.nextBuy = battle.time;
-        fieldMessage("敵拠点から増援！　守備隊が反撃");
-        recordEvent(battle, "敵の増援が到着", 0);
+        fieldMessage(reserveLabel(battle.reserves) + "　守備隊が中央へ進出");
         radio.play("reinforce");
       }
       if (drill && activeSeconds >= drill.limit && battle.winner === null) {
@@ -1272,6 +1362,7 @@ async function restart(opening = false) {
   const typing = Boolean(stage) && !autoDemo;
   const seed = drill?.seed ?? (stage ? Math.floor(Math.random() * 0x100000000) : initialSeed);
   const prepared = createBattle(art, seed, {
+    reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
     settings: typing ? {teamIncome: [drill ? 14 : Math.min(14, 9 + stage.number), 0]} : undefined,
   });
@@ -1326,14 +1417,14 @@ async function restart(opening = false) {
   score = typing ? FieldOrders.scorecard() : null;
   activeSeconds = 0;
   timeout = false;
-  bossReserve = Boolean(stage?.boss);
+  showReserveStatus();
   orderPulse = null;
   lastBreachAt = -Infinity;
   lastBaseHp = [battle.settings.baseHealth, battle.settings.baseHealth];
   messageUntil = 0;
   get("field-message").hidden = true;
   if (typing) {
-    promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed);
+    promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed, drill ? 150 : 0);
     setPrompt(promptDeck.first);
     showPrompt("");
     showTouchKeys();
@@ -1457,6 +1548,11 @@ if (stage) {
   position.value = session.state.guidePosition;
   document.body.classList.toggle("field-prompt", position.value === "field");
   const wordPanel = document.querySelector(".input-module");
+  new ResizeObserver(() => {
+    if (!typingEngine) return;
+    fitPromptLabels();
+    fitPromptGuide();
+  }).observe(wordPanel.querySelector(".prompt-block"));
   const cornerLayout = new ResizeObserver(() => {
     if (!document.body.classList.contains("field-prompt")) return;
     const canvas = field.getBoundingClientRect();
@@ -1489,9 +1585,9 @@ if (stage) {
   if (drill) get("screen-label").textContent = "日替わり演習";
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
-    : (session.country === "usa" ? "アメリカ " : "") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (stage.boss ? "　地方ボス・半壊で増援" : "");
+    : (session.country === "usa" ? "アメリカ " : "") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
-  if (stage.boss) get("battle-guide-title").textContent = "地方ボス戦　敵拠点の半壊で増援";
+  if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
   showTouchKeys();
   get("show-battle-guide").hidden = false;
   campaignLinks();

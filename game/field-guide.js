@@ -4,6 +4,8 @@
   const get = id => document.getElementById(id);
   const {units, districts, entryNumber, numberOf, types, roles, typeCodes, multiplier, metrics} = CharacterCatalog;
   const session = openCampaign(commandData.starters);
+  const radio = fieldRadio(session.state.volume ?? .6);
+  let bookSoundTimer;
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get("unit"));
   const formNames = ["第1形態", "第2形態", "第3形態"];
@@ -119,8 +121,8 @@
   function normalize(text) {
     return text.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
   }
-  for (const [id, options] of [["volume-type", Object.entries(types)], ["volume-role", Object.entries(roles)]]) {
-    for (const [key, [label]] of options) get(id).add(new Option(label, key));
+  for (const [id, label, options] of [["volume-type", "タイプ", types], ["volume-role", "役割", roles]]) {
+    FilterPicker.bind(get(id), label, Object.entries(options).map(([key, [name]]) => [key, name]), renderIndex);
   }
   for (const [name] of districts) get("volume-district").add(new Option(name, name));
   function renderIndex() {
@@ -263,6 +265,10 @@
     book.style.setProperty("--cover", types[unit.type[0]][1]);
     book.showModal();
     alignWithShelf();
+    const cover = book.querySelector(".book-leaf").getAnimations().find(a => a.animationName === "open-cover");
+    const swingStart = cover ? cover.effect.getTiming().duration * .206 : 0;
+    clearTimeout(bookSoundTimer);
+    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), swingStart);
   }
   function returnBook(event) {
     event?.preventDefault();
@@ -270,6 +276,12 @@
     alignWithShelf();
     const animations = book.getAnimations({subtree: true}).filter(a =>
       ["lift-book", "open-cover", "dim-bookshelf"].includes(a.animationName));
+    clearTimeout(bookSoundTimer);
+    radio.stop("cue");
+    const cover = animations.find(a => a.animationName === "open-cover");
+    // 表紙が閉じ切る瞬間に録音の打音を合わせる。
+    const untilContact = cover ? cover.currentTime - cover.effect.getTiming().duration * .206 : 0;
+    bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
     if (!animations.some(a => a.currentTime > 0)) {
       book.close();
       return;
@@ -295,7 +307,13 @@
     get("book-role").textContent = roles[unit.role][0];
     book.querySelector(".book-abilities").open = false;
     const ratings = roles[unit.role][1];
-    get("book-attributes").textContent = metrics.map((label, i) => label + " " + ratings[i] + "/5").join("　");
+    get("book-attributes").replaceChildren(...metrics.map((label, index) => {
+      const row = element("div");
+      const value = element("dd");
+      value.append(TypeGuide.abilityMeter(index, ratings[index]));
+      row.append(element("dt", null, label), value);
+      return row;
+    }));
     const effects = typeCodes.map(code => [types[code][0], multiplier(code, unit.type)])
       .filter(([, value]) => value !== 1).sort((a, b) => b[1] - a[1]);
     get("book-defense").textContent = "受けるダメージ　" + effects.map(([label, value]) => label + " ×" + value).join("、");
@@ -361,7 +379,7 @@
     const index = shelves[district].findIndex(entry => entry.unit === requested && entry.stage === requestedForm);
     if (index >= 0) shelfPage = Math.floor(index / perShelf);
   }
-  CommandShell.bind(session, {onSettingsChange: refreshProgress});
+  CommandShell.bind(session, {radio, onSettingsChange: refreshProgress});
   renderShelf();
   route();
   if (requested && Number.isInteger(requestedForm) && requestedForm >= 0 && requestedForm <= 2) openBook(requested, requestedForm);

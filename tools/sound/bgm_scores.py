@@ -122,7 +122,7 @@ SCENES = [
         Song("赤銅の大広間", 105, "C4", "minor", "3/4", "anthem", "horn organ strings",
              "1 3 4 5! 6 4 5! 5!", "1--5,13|5-7-3-|4--61'6|5--#72'5|6-1'3'--|1'--64-|2-5-#7-|2'--#7-."),
     )),
-    Scene("reserve", "ボスの増援", BATTLE, "ボスの拠点HPが半分に達し、増援が押し寄せる後半戦。", "scenery/japan/46.webp", True, (
+    Scene("reserve", "ボスの増援", BATTLE, "門番と護衛が中央へ進出し、再び前線でぶつかるボス戦。", "scenery/japan/46.webp", True, (
         Song("城門がもう一度開く", 160, "E4", "minor", "4/4", "drive", "synthbrass overdrive strings",
              "1 6 7 5! 4 6 2 5!", "151'1'.71'5|61'3'1'.6-3|72'42'7-42|5#72'5.2'-#7|4-1'6.41'6|63'1'6-431|24.6-42-|#75-2.5-#7"),
         Song("逆巻く陣太鼓", 148, "D4", "minor", "6/8", "matsuri", "shamisen koto strings",

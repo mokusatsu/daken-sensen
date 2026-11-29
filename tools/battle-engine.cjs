@@ -19,7 +19,7 @@ const balance = {
   hp: [110, 147, 188, 232, 272],
   power: [21, 35, 38, 60, 155],
   range: [57, 87, 113, 206, 255],
-  speed: [86, 105, 124, 148, 174],
+  speed: [48, 62, 74, 84, 94, 108, 116, 124, 148, 174],
   recovery: [1.05, .78, .46, .27, .12],
   cost: [44, 79, 101, 118, 131],
   redeploy: [7, 5.8, 4.4, 3, 1.7],
@@ -74,8 +74,13 @@ function createBattle(data, seed, options = {}) {
   const tuning = options.tuning ?? balance;
   const byId = new Map(data.cards.map(card => [card.id, card]));
   const decks = options.decks ?? data.opening;
+  const waves = options.reserveCount ?? 0;
   return {
     data, settings, tuning, trace: options.trace ?? true,
+    reserves: waves ? {
+      thresholds: Array.from({length: waves}, (_, i) => Math.round(settings.baseHealth * (waves - i) / (waves + 1))),
+      sent: 0, carriedDamage: 0, pending: false, startedAt: -Infinity, offsets: new Map(),
+    } : null,
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     teams: decks.map((deck, team) => {
       const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning));
@@ -112,15 +117,25 @@ function enlist(battle, team, card, lane) {
   return unit;
 }
 
+function countDeployment(army, card, time) {
+  army.ready.set(card.id, time + card.redeploy);
+  army.purchases.set(card.id, army.purchases.get(card.id) + 1);
+  if (army.nextCard === card.id) army.nextCard = null;
+}
+
 function deploy(battle, team, cardId) {
   const army = battle.teams[team];
   const card = army.cards.find(entry => entry.id === cardId);
   if (battle.winner !== null || !card || army.cost < card.cost || battle.time < army.ready.get(cardId)) return false;
   const counts = Array(rules.lanes).fill(0);
   const blocked = new Set();
+  const opposingLanes = new Set();
   let size = 0;
   for (const unit of battle.units) {
-    if (unit.team !== team) continue;
+    if (unit.team !== team) {
+      opposingLanes.add(unit.lane);
+      continue;
+    }
     size++;
     counts[unit.lane]++;
     if (Math.abs(unit.u - rules.homes[team]) < rules.queueSpacing) blocked.add(unit.lane);
@@ -130,11 +145,11 @@ function deploy(battle, team, cardId) {
   if (!open.length) return false;
   const fewest = Math.min(...open.map(slot => slot.count));
   const lanes = open.filter(slot => slot.count === fewest);
-  enlist(battle, team, card, lanes[Math.floor(random(army) * lanes.length)].lane);
+  const unopposed = lanes.filter(slot => slot.count === 0 && opposingLanes.has(slot.lane));
+  const candidates = unopposed.length ? unopposed : lanes;
+  enlist(battle, team, card, candidates[Math.floor(random(army) * candidates.length)].lane);
   army.cost -= card.cost;
-  army.ready.set(cardId, battle.time + card.redeploy);
-  army.purchases.set(cardId, army.purchases.get(cardId) + 1);
-  if (army.nextCard === cardId) army.nextCard = null;
+  countDeployment(army, card, battle.time);
   recordEvent(battle, sides[team] + "の " + card.name + " が出撃", team);
   return true;
 }
@@ -159,6 +174,87 @@ function buyUnits(battle, dt) {
 
 function laneStop(battle, team) {
   return battle.front === null ? rules.homes[1 - team] : battle.front - rules.directions[team] * rules.gap;
+}
+
+function frontCardOrder(a, b) {
+  return Number(b.ratings[2] <= 2) - Number(a.ratings[2] <= 2) || b.hp - a.hp || a.range - b.range;
+}
+
+function reserveDefenders(battle, target) {
+  const enemy = battle.teams[0];
+  const [gate, ...escorts] = enemy.cards;
+  const front = [...escorts].sort(frontCardOrder)[0];
+  const support = ["a", "c", "h", "l"].map(role => escorts.find(card => card !== front && card.role === role)).find(Boolean);
+  const roster = [...new Set([gate, front, support, ...escorts].filter(Boolean))];
+  const waiting = battle.units.filter(unit => unit.team === 0);
+  let vacancies = Math.max(0, target - waiting.length);
+  const defenders = [];
+  const counts = new Map(roster.map(card => [card, 0]));
+  let heavy = 0;
+  while (defenders.length < target) {
+    const eligible = roster.filter(card => counts.get(card) < (card === gate ? 1 : 2) &&
+      (card.role !== "h" || heavy < 2) && (vacancies || waiting.some(unit => unit.card === card)));
+    const card = eligible.sort((a, b) => counts.get(a) - counts.get(b))[0];
+    if (!card) break;
+    const index = waiting.findIndex(unit => unit.card === card);
+    if (index >= 0) {
+      defenders.push(waiting.splice(index, 1)[0]);
+    } else {
+      defenders.push(enlist(battle, 0, card, (rules.lanes - 1) / 2));
+      countDeployment(enemy, card, battle.time);
+      vacancies--;
+    }
+    counts.set(card, counts.get(card) + 1);
+    if (card.role === "h") heavy++;
+  }
+  enemy.nextCard = counts.get(gate) ? null : gate.id;
+  return defenders;
+}
+
+function reserveLabel(reserves) {
+  const total = reserves.thresholds.length;
+  return (reserves.sent === total ? "最終増援 " : "敵増援 ") + reserves.sent + "/" + total;
+}
+
+function positionForReserve(battle, unit, u, lane) {
+  if (battle.trace) battle.reserves.offsets.set(unit.id, {u: unit.u - u, lane: unit.lane - lane});
+  unit.u = u;
+  unit.lane = lane;
+  unit.attack = null;
+  unit.recoil = null;
+  unit.returnTo = null;
+}
+
+function sendReserves(battle) {
+  const reserves = battle.reserves;
+  reserves.sent++;
+  reserves.pending = false;
+  reserves.startedAt = battle.time;
+  reserves.offsets.clear();
+  battle.front = (rules.homes[0] + rules.homes[1]) / 2;
+  const allies = battle.units.filter(unit => unit.team === 1).sort((a, b) => a.u - b.u);
+  const strength = allies.reduce((sum, unit) => sum + (unit.hp < unit.card.hp / 2 ? .5 : 1), 0);
+  const target = Math.min(battle.settings.unitLimit, 9, strength <= 2 ? 1 : Math.ceil(strength * .6));
+  const defenders = reserveDefenders(battle, target);
+  const depth = unit => Math.max(0, (unit.card.range - 75) * battle.tuning.cover);
+  const allyStop = laneStop(battle, 1);
+  const heads = allies.filter((unit, index) => unit.u <= allyStop && allies.findIndex(other => other.lane === unit.lane) === index);
+  const anchor = heads.find(unit => unit.card.ratings[2] <= 2) ?? heads[0];
+  const covered = allies.some(unit => unit.u <= allyStop && unit.card.ratings[2] <= 2);
+  const room = Array(rules.lanes).fill(allyStop);
+  for (const unit of allies) {
+    const rear = unit.u < allyStop && covered && unit.card.ratings[2] >= 3 && unit !== anchor;
+    const u = Math.min(rules.forts[1], Math.max(unit.u, room[unit.lane], allyStop + (rear ? depth(unit) : 0)));
+    if (unit.u <= allyStop || unit.u !== u || unit.returnTo !== null) positionForReserve(battle, unit, u, unit.lane);
+    room[unit.lane] = u + rules.queueSpacing;
+  }
+  const lanes = [4, 6, 2, 8, 0, 5, 3, 7, 1, 9];
+  defenders.sort((a, b) => frontCardOrder(a.card, b.card) || b.hp - a.hp || a.id - b.id);
+  defenders.forEach((unit, index) => {
+    const front = index < (defenders.length >= 4 ? 2 : 1) || unit.card.ratings[2] <= 2;
+    positionForReserve(battle, unit, laneStop(battle, 0) - (front ? 0 : depth(unit)), lanes[index]);
+  });
+  recordEvent(battle, reserveLabel(reserves) + "　守備隊が中央へ進出", 0);
 }
 
 function activeUnit(unit) {
@@ -284,7 +380,8 @@ function recordStrike(battle, attacker, target, damage) {
       hits: 0, damage: 0, defeats: 0, frontDamage: 0, frontDefeats: 0, breaks: 0};
     strikes.set(key, entry);
   }
-  const lost = Math.min(damage, unit ? unit.hp : battle.teams[baseTeam].health);
+  const carried = baseTeam === 0 ? battle.reserves?.carriedDamage ?? 0 : 0;
+  const lost = Math.min(damage, unit ? unit.hp : battle.teams[baseTeam].health - carried);
   entry.hits++;
   entry.damage += lost;
   if (unit) {
@@ -352,7 +449,20 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
     return;
   }
   const base = battle.teams[baseTeam];
-  base.health = Math.max(0, base.health - damage);
+  const reserves = baseTeam === 0 && battle.reserves;
+  if (reserves && damage > 0) {
+    const health = Math.max(0, base.health - damage - reserves.carriedDamage);
+    reserves.carriedDamage = 0;
+    if (reserves.sent < reserves.thresholds.length && health <= reserves.thresholds[reserves.sent]) {
+      // 同じ打撃時刻の攻撃をすべて精算し、次の発動位置の直前で止める。
+      const floor = (reserves.thresholds[reserves.sent + 1] ?? 0) + 1;
+      reserves.carriedDamage = Math.max(0, floor - health);
+      reserves.pending = true;
+    }
+    base.health = health + reserves.carriedDamage;
+  } else {
+    base.health = Math.max(0, base.health - damage);
+  }
   if (!base.health) {
     battle.winner = attacker.team;
     recordEvent(battle, sides[attacker.team] + "の勝利", attacker.team);
@@ -410,6 +520,7 @@ function stepBattle(battle, dt = rules.step) {
   findFront(battle);
   fight(battle);
   battle.units = battle.units.filter(unit => unit.hp > 0);
+  if (battle.reserves?.pending && battle.winner === null) sendReserves(battle);
   if (battle.front !== null) {
     const holding = [false, false];
     for (const unit of battle.units) {

@@ -44,11 +44,11 @@
 #join-tags span { border: 1px solid #b6c9be; padding: 2px 10px; font: 750 12px/1.4 "Yu Gothic UI",sans-serif; border-radius: 3px; background: #213c44; }
 #join-name { color: #fff8e4; font-size: clamp(29px,4.5vw,65px); line-height: 1.22; font-weight: 900; letter-spacing: -.055em; text-shadow: 0 3px #193038; margin: 3px 0 6px; }
 #join-description { color: #e2ebe1; font-size: clamp(12px,1.3vw,17px); }
-.join-actions { display: flex; align-items: center; justify-content: center; gap: clamp(10px,2vw,28px); width: 100%; margin-top: clamp(13px,2.7vh,28px); }
-.join-actions button, .join-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 19px; min-height: 43px; border-radius: 5px; padding: 6px 18px; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; }
-.join-actions a { color: #e2efe6; border: 1px solid #8caaa2; background: #213c43; }
-.join-actions button { border: 1px solid #ffeaa8; background: #f6cf80; color: #332b1e; box-shadow: 0 3px #976d3c; }
-.join-actions button:hover { background: #ffe3a4; } .join-actions a:hover { background: #32514f; }
+.join-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: clamp(13px,2.7vh,28px); }
+.join-actions button, .join-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 43px; border-radius: 5px; padding: 6px 11px; font-size: 14px; font-weight: 800; cursor: pointer; text-decoration: none; color: #e2efe6; border: 1px solid #8caaa2; background: #213c43; }
+.join-actions :is(button, a):hover { background: #32514f; }
+.join-actions[inert] { visibility: hidden; }
+.join-actions #join-next { border: 1px solid #ffeaa8; background: #f6cf80; color: #332b1e; box-shadow: 0 3px #976d3c; }
 .join-actions :focus-visible { outline: 3px solid #b7e8d4; outline-offset: 4px; }
 @keyframes join-wheels { to { transform: rotate(360deg); } }
 @keyframes join-spark {

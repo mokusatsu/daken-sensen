@@ -1,5 +1,27 @@
 "use strict";
 
+// 地図の引きは遠ざかる風、寄りは近づく風。単独出撃には低い発進音を重ねる。
+function sortieSweep(context, motion, duration) {
+  const rate = 24000;
+  const buffer = context.createBuffer(1, Math.ceil(rate * duration), rate);
+  const samples = buffer.getChannelData(0);
+  const outward = motion === "out";
+  let air = 0, rumble = 0, phase = 0, seed = 71;
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / (samples.length - 1);
+    const near = outward ? 1 - t : t;
+    const speed = near ** 1.55;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    air += (.05 + .31 * speed) * (seed / 2147483648 - 1 - air);
+    rumble += .03 * (air - rumble);
+    phase += 2 * Math.PI * (80 + 135 * speed) / rate;
+    const launch = motion === "solo" ? .18 * Math.sin(phase) * (1 - t) ** 3 : 0;
+    const edge = Math.min(1, t / .06, (1 - t) / .12);
+    samples[i] = edge * ((air - rumble) * (.28 + .72 * near) + launch);
+  }
+  return buffer;
+}
+
 function fieldRadio(volume, attacks) {
   let context, master, battlefield, hitLevel, resume;
   let generation = 0, sceneNumber = 0, warming = false;
@@ -184,7 +206,13 @@ function fieldRadio(volume, attacks) {
   document.addEventListener("visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
   window.addEventListener("pagehide", () => stop());
   return {
-    play, present, playHits, stop,
+    play, present, playHits, stop, unlock,
+    mapSweep(motion, duration, elapsed) {
+      if (!volume || document.hidden || context?.state !== "running") return false;
+      const buffer = sortieSweep(context, motion, duration / 1000);
+      start(buffer, "cue", .68, context.currentTime, {offset: elapsed / 1000});
+      return true;
+    },
     prepare(hits, scores = []) {
       resultScores = scores;
       warmScores();

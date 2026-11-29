@@ -8,11 +8,11 @@
 <title>打鍵戦線｜%%TITLE%%</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="play-layout.css">
-<link rel="stylesheet" href="command-shell.css?v=e2f86040">
+<link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="stage-map.css?v=5afd6ada">
-<link rel="stylesheet" href="type-guide.css">
+<link rel="stylesheet" href="type-guide.css?v=fbdc3b01">
 <link rel="stylesheet" href="players.css">
-<link rel="stylesheet" href="keyboard.css">
+<link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 </head>
 <body class="campaign-map" data-country="%%COUNTRY%%">
 <header class="mast" data-screen="map"></header>
@@ -70,7 +70,7 @@
         <ol id="enemy-lineup"></ol>
       </section>
       <div class="stage-actions">
-        <a class="play-button" id="edit-stage-team" aria-keyshortcuts="G">編成を変更</a>
+        <a class="play-button" id="edit-stage-team">編成を変更</a>
         <a class="launch" id="launch-stage" aria-keyshortcuts="S">出撃</a>
       </div>
     </aside>
@@ -93,13 +93,13 @@
   <header class="play-dialog-head"><h2 id="sources-title">地形データ</h2><form method="dialog"><button class="play-button" type="submit" autofocus>閉じる</button></form></header>
   <div class="play-dialog-body"><p>%%MAP_DESCRIPTION%%</p><div class="source-list">%%CREDITS%%</div></div>
 </dialog>
-<script src="campaign.js?v=be798091"></script>
+<script src="campaign.js?v=9e0fc47a"></script>
 <script src="command-data.js?v=dcd591ac"></script>
-<script src="character-catalog.js"></script><script src="type-guide.js?v=b80c5792"></script>
+<script src="character-catalog.js"></script><script src="type-guide.js?v=e96432bf"></script>
 <script src="character-evolution.js"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
-<script src="media/sfx/bank.js"></script><script src="sound.js?v=639a82a6"></script>
-<script src="command-shell.js?v=40f6198f"></script>
+<script src="media/sfx/bank.js"></script><script src="sound.js?v=961909e0"></script>
+<script src="command-shell.js?v=b8ee1c6a"></script>
 <script id="map-assets" type="application/json">%%MAP_ASSETS%%</script>
 <template id="campaign-screen" data-players="map"><script>
 "use strict";
@@ -161,7 +161,8 @@ let selected = areas.get(stageData.has(session.stageId) ? session.stageId :
 function mapView() {
   return [activeRegion?.id ?? "", camera.x.toFixed(2), camera.y.toFixed(2), (camera.scale / camera.fit).toFixed(3)].join(",");
 }
-CommandShell.bind(session, {stageId: selected.id, mapView, onSettingsChange: () => showDispatch(selected)});
+const sortieRadio = fieldRadio(session.state.volume ?? .6);
+CommandShell.bind(session, {radio: sortieRadio, stageId: selected.id, mapView, onSettingsChange: () => showDispatch(selected)});
 let hovered = null;
 let previewWidth = 0;
 let previewHeight = 0;
@@ -656,7 +657,7 @@ function showStage(stage) {
   const src = "media/" + scenery.get(stage.id);
   if (image.getAttribute("src") !== src) image.src = src;
   get("stage-boss").hidden = !stage.boss;
-  if (stage.boss) get("stage-boss").textContent = "◆ 地方ボス・半壊で増援";
+  if (stage.boss) get("stage-boss").textContent = "◆ 地方ボス・増援" + bossWaveCount(stageData.get(stage.id)) + "回";
   const ownedLevel = allyLevel(session.state.levels[guard.id], allyLevelCap(session.state));
   const form = CharacterEvolution.stageAt(guard.id, ownedLevel);
   get("guard-name").textContent = CharacterEvolution.nameAt(guard, form);
@@ -774,14 +775,15 @@ guide.addEventListener("close", () => {
   showDispatch(selected);
 });
 get("open-sources").addEventListener("click", () => get("map-sources").showModal());
-function animateSortie(duration, hold, paint) {
+function animateSortie(duration, hold, motion, paint) {
   cancelAnimationFrame(renderFrame);
   paint(0);
   return new Promise(resolve => {
-    let firstFrame;
+    let firstFrame, sounded = false;
     function advance(now) {
       firstFrame ??= now;
       const t = Math.min(1, Math.max(0, (now - firstFrame - hold) / duration));
+      if (motion && !sounded && t > 0 && t < 1) sounded = sortieRadio.mapSweep(motion, duration, t * duration);
       if (t > 0) paint(t);
       if (t < 1) requestAnimationFrame(advance);
       else requestAnimationFrame(resolve);
@@ -835,14 +837,14 @@ async function zoomIntoBase(stage, overview, origin) {
   }
   if (source) {
     showStage(origin);
-    await animateSortie(reduced ? 150 : 720, reduced ? 0 : 160, t => {
+    await animateSortie(reduced ? 150 : 720, reduced ? 0 : 160, reduced ? null : "out", t => {
       if (!reduced) approach(source, 1 - t);
       if (!reduced || t === 0) render();
     });
     showStage(stage);
   }
   const hold = source ? 150 : overview ? (reduced ? 180 : 360) : 0;
-  await animateSortie(reduced ? 160 : 980, hold, t => {
+  await animateSortie(reduced ? 160 : 980, hold, reduced ? null : source ? "in" : "solo", t => {
     if (!reduced) departureZoom = approach(target, t);
     if (!reduced || t === 0) render();
     water.style.setProperty("--sortie-shade", String(reduced ? t : Math.max(0, (t - .74) / .26)));
@@ -852,6 +854,7 @@ async function zoomIntoBase(stage, overview, origin) {
 async function launchBattle(href, overview = false, origin) {
   if (departing) return;
   departing = true;
+  sortieRadio.unlock();
   document.body.inert = true;
   try {
     await terrainReady;
@@ -998,6 +1001,6 @@ if (autoSortie) {
   } else document.documentElement.classList.remove("sortie-map");
 }
 </script></template>
-<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
+<script src="keyboard.js?v=71d42c89"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>
