@@ -6,22 +6,21 @@
   <meta name="theme-color" content="#141c24">
   <title>打鍵戦線｜作戦本部</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="preview/command-shell.css?v=a44e2202">
-  <link rel="stylesheet" href="preview/headquarters.css?v=b53cdffa">
-  <link rel="stylesheet" href="preview/players.css">
-  <link rel="stylesheet" href="preview/keyboard.css">
+  <link rel="stylesheet" href="game/command-shell.css?v=e2f86040">
+  <link rel="stylesheet" href="game/headquarters.css?v=b53cdffa">
+  <link rel="stylesheet" href="game/players.css">
+  <link rel="stylesheet" href="game/keyboard.css">
 </head>
 <body>
-  <header class="mast"></header>
+  <header class="mast" data-screen="home"></header>
   <main class="shell" id="main">
-    <nav class="fronts" aria-label="戦線マップ"></nav>
     <section class="hero" aria-labelledby="title">
       <img id="target-scenery" class="hero-image" width="1440" height="480" alt="" decoding="async" fetchpriority="high">
       <div class="hero-content">
         <p class="theatre"><span></span><b id="front-name">日本戦線</b> <i>/</i> 拠点攻略</p>
         <h1 id="title">打鍵戦線</h1>
         <p class="objective">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>
-        <div class="hero-actions"><a class="launch" id="launch" aria-keyshortcuts="S" data-key-start href="preview/japan-stage-map.html">前線へ出撃 <span aria-hidden="true">→</span></a><button class="how" id="open-help" aria-keyshortcuts="H">遊び方</button></div>
+        <div class="hero-actions"><a class="launch" id="launch" aria-keyshortcuts="S" data-key-start href="game/japan-stage-map.html">前線へ出撃 <span aria-hidden="true">→</span></a><button class="how" id="open-help" aria-keyshortcuts="H">遊び方</button></div>
       </div>
       <div class="target-tab"><span class="target-mark" aria-hidden="true"></span><div><small id="target-index"></small><strong id="target-place"></strong><span id="target-enemy-level"></span><span id="target-landmark"></span></div></div>
     </section>
@@ -32,21 +31,22 @@
     </section>
     <div class="operations">
       <section class="squad-pane" aria-labelledby="squad-title">
-        <header class="panel-top"><h2 id="squad-title"><i class="section-mark" aria-hidden="true"></i>出撃部隊</h2><a class="text-button" id="team-link" aria-keyshortcuts="D" href="preview/formation-demo.html">編成・育成 <span aria-hidden="true">→</span></a></header>
+        <header class="panel-top"><h2 id="squad-title"><i class="section-mark" aria-hidden="true"></i>出撃部隊</h2><a class="text-button" id="team-link" aria-keyshortcuts="D" href="game/formation.html">編成・育成 <span aria-hidden="true">→</span></a></header>
         <ul class="squad" id="squad"></ul>
       </section>
       <section class="drill-pane" aria-labelledby="drill-title">
         <div class="radar" aria-hidden="true"><i></i><b></b></div>
         <div class="drill-info"><p class="drill-label"><span></span>日替わり演習 <time id="drill-date"></time></p><h2 id="drill-title"></h2><p id="drill-brief">貸与部隊で挑む、90秒の拠点戦。</p>
-        <a id="drill-link" aria-keyshortcuts=";" class="drill-action" href="preview/battle-demo.html">演習に出撃 <span aria-hidden="true">→</span></a></div>
+        <a id="drill-link" aria-keyshortcuts=";" class="drill-action" href="game/battle.html">演習に出撃 <span aria-hidden="true">→</span></a></div>
       </section>
     </div>
     <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
   </main>
-  <script src="preview/campaign.js?v=0936d174"></script><script src="preview/orders.js"></script><script src="preview/command-data.js?v=dcd591ac"></script>
-  <script src="preview/media/sfx/bank.js"></script><script src="preview/sound.js"></script>
-  <script src="preview/command-shell.js?v=746c9211"></script>
-  <template id="campaign-screen" data-players="home"><script src="preview/headquarters.js?v=c27904e1"></script></template>
-  <script src="preview/keyboard.js"></script><script src="preview/players.js"></script>
+  <script src="game/campaign.js?v=be798091"></script><script src="game/orders.js"></script><script src="game/command-data.js?v=dcd591ac"></script>
+  <script src="game/character-evolution.js"></script>
+  <script src="game/media/sfx/bank.js"></script><script src="game/sound.js"></script>
+  <script src="game/command-shell.js?v=e0c0737d"></script>
+  <template id="campaign-screen" data-players="home"><script src="game/headquarters.js?v=a6396cd7"></script></template>
+  <script src="game/keyboard.js"></script><script src="game/players.js"></script>
 </body>
 </html>

@@ -15,9 +15,11 @@ const formations = [
   ["均衡", "mwsau"],
 ];
 
-function readData(path = resolve(__dirname, "../preview/battle-demo.html")) {
+function readData(path) {
+  if (!path || path.endsWith("battle-art.js")) return require(path ? resolve(path) : "../game/battle-art.js");
   const source = readFileSync(path, "utf8");
   const payload = source.match(/<script id="battle-art" type="application\/json">([^<]+)<\/script>/);
+  if (!payload && source.includes('<script src="battle-art.js">')) return require("../game/battle-art.js");
   return JSON.parse(payload ? payload[1] : source);
 }
 

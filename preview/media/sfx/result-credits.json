@@ -1,0 +1,2395 @@
+{
+  "sources": {
+    "organ-open": {
+      "title": "Rode_Man3Open_C4.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C4.wav",
+      "license": "CC0-1.0"
+    },
+    "organ-soft": {
+      "title": "NT5_Man3Quiet_C4_rr1.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C4_rr1.wav",
+      "license": "CC0-1.0"
+    },
+    "audience-cheer": {
+      "title": "Crowd Cheer",
+      "author": "FoolBoyMedia",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/FoolBoyMedia/sounds/397434/",
+      "assetUrl": "https://github.com/gopherbone/deadball/blob/656c15cf66add97af02342175f96a3250a9d450b/playdate/source/audio/sfx/crowd_roar_2.wav"
+    },
+    "terrace-roar": {
+      "title": "terrace-roar",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A small packed grandstand of people at a match erupting in joy, An immediate natural collective YEAH roar, several hands clap and a distant upward whoop trails off, no words, layered excited human voices and scattered handclaps, outdoors, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653829,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "hand-slap": {
+      "title": "Clap_rr3.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Claps/Clap_rr3.wav",
+      "license": "CC0-1.0"
+    },
+    "match-whistle": {
+      "title": "Main_BallWhistle_Short-001.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Ball%20Whistle/Main_BallWhistle_Short-001.wav",
+      "license": "CC0-1.0"
+    },
+    "audience-boo": {
+      "title": "Voice_Crowd_Small_Expression_Boo_Stereo",
+      "author": "Nox_Sound",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/752707/",
+      "assetUrl": "https://github.com/gopherbone/deadball/blob/656c15cf66add97af02342175f96a3250a9d450b/playdate/source/audio/sfx/crowd_boo_2.wav"
+    },
+    "terrace-groan": {
+      "title": "terrace-groan",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A stand of sport spectators all watching a last shot miss, A highly audible collective disappointed AWWW falling slowly in pitch to a sigh, then silence, no claps or words, a mass of open human vowel sounds dropping together, outdoors, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653966,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "isolated-key-firm": {
+      "title": "Keyboard Typing 001.wav",
+      "author": "ristooooo1",
+      "url": "https://freesound.org/people/ristooooo1/sounds/539146/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "desk-piano": {
+      "title": "UR1_C4_mf_RR1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Nr1/UR1_C4_mf_RR1.wav",
+      "license": "CC0-1.0"
+    },
+    "desk-bass": {
+      "title": "UR1_C3_mf_RR2.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Nr1/UR1_C3_mf_RR2.wav",
+      "license": "CC0-1.0"
+    },
+    "desk-treble": {
+      "title": "UR1_G4_f_RR1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Keys/Upright%20Nr1/UR1_G4_f_RR1.wav",
+      "license": "CC0-1.0"
+    },
+    "return-bell": {
+      "title": "return-bell",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A manual typewriter at the very end of a fast line, One carriage bell rings brightly as a metal lever swoops to the left and seats, small real brass bell, a short spring-loaded carriage and warm mechanical clack, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653281,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "jammed-keys": {
+      "title": "jammed-keys",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A mechanical typewriter whose two typebars get stuck halfway through a word, Two dry taps collide, then a stuttering lower spring buzz ends abruptly with a dull wood stop, old metal typebars, felt, tight spring, no musical notes, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653418,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "festival-skin": {
+      "title": "festival-skin",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A large Japanese festival taiko struck with one hardwood bachi in front of the player, A single decisive deep don with a crisp wooden front and a taut resonant decay, broad hide membrane, hard wood, bass with an audible midrange shell, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653555,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "festival-rim": {
+      "title": "festival-rim",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Bachi striking the hardwood rim of a large taiko, A pair of crisp woody ka-ka rim strikes with a short woody ring, dry hard wood, full and hollow, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 653692,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "fife-short": {
+      "title": "SopRecorder_Stac_G5_rr1_Main.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Soprano%20Recorder/Staccato/SopRecorder_Stac_G5_rr1_Main.wav",
+      "license": "CC0-1.0"
+    },
+    "fife-long": {
+      "title": "SopRecorder_Sus_G5_rr1_Main.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Aerophones/Edge-blown%20Aerophones/Baroque%20Soprano%20Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav",
+      "license": "CC0-1.0"
+    },
+    "band-bass": {
+      "title": "BKCtbss_Pizz_D1_v1_rr1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+      "license": "CC0-1.0"
+    },
+    "clarinet": {
+      "title": "DCClar_stac_D4_v2_rr1_sum.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav",
+      "license": "CC0-1.0"
+    },
+    "kit-hat": {
+      "title": "HiHat_HitC_v2_rr1_Mid.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hi-Hat%20Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+      "license": "CC0-1.0"
+    },
+    "band-slide": {
+      "title": "Trombone_Sustain_F2_v2_1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Brass/OldTrombone/Sustain/Trombone_Sustain_F2_v2_1.wav",
+      "license": "CC0-1.0"
+    },
+    "fiddle-short": {
+      "title": "LLVln_spic_C4_v2_rr1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/spic/LLVln_spic_C4_v2_rr1.wav",
+      "license": "CC0-1.0"
+    },
+    "viola-long": {
+      "title": "ViolaEns_susvib_D3_v2_1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Viola%20Section/susvib/ViolaEns_susvib_D3_v2_1.wav",
+      "license": "CC0-1.0"
+    },
+    "fiddle-long": {
+      "title": "LLVln_ArcoVib_A3_f.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Solo%20Violin/Arco%20Vib/LLVln_ArcoVib_A3_f.wav",
+      "license": "CC0-1.0"
+    },
+    "retreat-cello": {
+      "title": "susvib_D2_v3_1.wav",
+      "collection": "VSCO-2-CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE/blob/440300901dfe9275fd84e0b7763af1f8443ae62e/Strings/Cello%20Section/susvib/susvib_D2_v3_1.wav",
+      "license": "CC0-1.0"
+    },
+    "chip-pulse": {
+      "title": "Pulse, 25% duty cycle",
+      "origin": "Original chip synthesis"
+    },
+    "chip-triangle": {
+      "title": "16-step triangle",
+      "origin": "Original chip synthesis"
+    },
+    "isolated-milestone-ratchet": {
+      "title": "Ratchet Wrench Fast Multiple",
+      "author": "Rudmer_Rotteveel",
+      "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/591529/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "box-tine": {
+      "title": "MBira3_pluck_Main_C#4_k5_50_100_rr2.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Plucked%20Idiophones/Kalimba%2C%20Tanzania/MBira3_pluck_Main_C%234_k5_50_100_rr2.wav",
+      "license": "CC0-1.0"
+    },
+    "clock-stop": {
+      "title": "clock-stop",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A small hand wound music box running out of tension, A slowing irregular series of tiny gear ticks followed by the escapement catching with a dry clunk, no melody, delicate brass gears, key spring and wooden case, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 654377,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "guitar-mid": {
+      "title": "Electric guitar C3",
+      "collection": "tonejs-instruments",
+      "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+      "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/C3.wav",
+      "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "bass-drum": {
+      "title": "bassdrum_hit_mf1.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Bass%20Drum%202/bassdrum_hit_mf1.wav",
+      "license": "CC0-1.0"
+    },
+    "snare-right": {
+      "title": "snare_mf3.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Membranophones/Struck%20Membranophones/Legacy%20Snares/OldSnare/snare_mf3.wav",
+      "license": "CC0-1.0"
+    },
+    "amp-harmonic": {
+      "title": "amp-harmonic",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A high gain electric guitarist flicks a single pinch harmonic hard, One bright soaring bent harmonic squeals instantly from the attack, then cuts off cleanly, amplified nickeled guitar string, blues-rock amplifier, isolated one-shot, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 840410,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "guitar-low": {
+      "title": "Electric guitar Cs2",
+      "collection": "tonejs-instruments",
+      "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+      "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/Cs2.wav",
+      "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "amp-slide": {
+      "title": "amp-slide",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A pick rakes down tightly wound overdriven electric guitar strings, One fast biting pick scrape blooms into a very short downward power slide, heavy distortion, wound steel strings and a real electric guitar amplifier, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 841123,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "amp-mute": {
+      "title": "amp-mute",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A real overdriven electric guitar amplified through a close miked speaker cabinet, A single tightly palm-muted low power chord CHUG with a sharp pick attack and a quick rhythmic stop, distorted electric guitar strings and speaker cone, isolated one-shot no tune, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 839697,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "ship-high": {
+      "title": "ship-high",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A small harbor ferry steam whistle giving one short greeting blast, A cheerful firm higher steam toot swells slightly then cuts cleanly, with steam hiss under the pitch, warm pipe resonance with breath, close harbour recording without music, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 654103,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "quay-bell": {
+      "title": "HB_1.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Hand%20Bells%2C%20Nepalese/HB_1.wav",
+      "license": "CC0-1.0"
+    },
+    "ship-low": {
+      "title": "ship-low",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A distant ocean-going ship sounding one long foghorn at night, A single foreboding very low foghorn call decays slowly into a breath of wind, large low brass horn pipes, coarse maritime air and soft mist, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+      "seed": 654240,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "chain-rattle-short": {
+      "title": "Light Metal Chain Shake",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/874471/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    }
+  },
+  "arrangements": [
+    {
+      "id": "organ-terrace",
+      "name": "礼拝堂のオルガンと歓声",
+      "room": "hall",
+      "victory": {
+        "sha256": "58523262d678d75d2f5136db67ad6110f143eaaa2d671acb88f4fd3bde992a98",
+        "layers": [
+          {
+            "source": "organ-open",
+            "at": 0,
+            "pitch": 0,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": -0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.009,
+            "pitch": 5,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": 0,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.018,
+            "pitch": 9,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": 0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.016,
+            "pitch": -7,
+            "length": 0.66,
+            "gain": 0.49,
+            "fadeIn": 0.06,
+            "pan": -0.1,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.65,
+            "pitch": 4,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": -0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.659,
+            "pitch": 7,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": 0,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.668,
+            "pitch": 12,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": 0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29,
+            "room": "hall"
+          },
+          {
+            "source": "organ-open",
+            "at": 0.66,
+            "pitch": -12,
+            "length": 1.2,
+            "gain": 0.47,
+            "fadeIn": 0.06,
+            "fadeOut": 0.31,
+            "pan": -0.18,
+            "room": "hall"
+          },
+          {
+            "source": "audience-cheer",
+            "at": 0,
+            "pitch": 0,
+            "length": 1.78,
+            "gain": 1.504,
+            "pan": -0.12,
+            "fadeOut": 0.29,
+            "room": "yard"
+          },
+          {
+            "source": "terrace-roar",
+            "at": 0.14,
+            "pitch": 2,
+            "length": 1.19,
+            "gain": 0.41600000000000004,
+            "start": 0.08,
+            "pan": 0.55,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.32,
+            "pitch": -2,
+            "length": 0.15,
+            "gain": 0.35200000000000004,
+            "pan": -0.4,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.49,
+            "pitch": 1,
+            "length": 0.11,
+            "gain": 0.36800000000000005,
+            "pan": -0.4,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.71,
+            "pitch": -3,
+            "length": 0.14,
+            "gain": 0.41600000000000004,
+            "pan": -0.4,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.99,
+            "pitch": 2,
+            "length": 0.13,
+            "gain": 0.384,
+            "pan": -0.4,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.28,
+            "pitch": 1,
+            "length": 0.16,
+            "gain": 0.336,
+            "pan": -0.4,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.45,
+            "pitch": 3,
+            "length": 0.14,
+            "gain": 0.288,
+            "pan": 0.61,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.78,
+            "pitch": -2,
+            "length": 0.11,
+            "gain": 0.32000000000000006,
+            "pan": 0.61,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.03,
+            "pitch": -1,
+            "length": 0.16,
+            "gain": 0.30400000000000005,
+            "pan": 0.61,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.17,
+            "pitch": 4,
+            "length": 0.12,
+            "gain": 0.272,
+            "pan": 0.61,
+            "room": "yard"
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.49,
+            "pitch": 1,
+            "length": 0.15,
+            "gain": 0.22400000000000003,
+            "pan": 0.61,
+            "room": "yard"
+          },
+          {
+            "source": "match-whistle",
+            "at": 0.83,
+            "pitch": 3,
+            "length": 0.27,
+            "gain": 0.288,
+            "pan": 0.44,
+            "room": "yard"
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "3a0ce027cdb1ada95021b2932d6ec2cf04cab2f2e92cd8fc1a5b1f5b177d5833",
+        "layers": [
+          {
+            "source": "organ-soft",
+            "at": 0,
+            "pitch": -10,
+            "length": 1.91,
+            "gain": 0.57,
+            "fadeIn": 0.06,
+            "fadeOut": 0.59,
+            "pan": -0.15,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.012,
+            "pitch": 5,
+            "length": 0.62,
+            "gain": 0.48,
+            "pan": -0.11,
+            "fadeIn": 0.07,
+            "fadeOut": 0.12,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.020999999999999998,
+            "pitch": 8,
+            "length": 0.62,
+            "gain": 0.48,
+            "pan": 0.11,
+            "fadeIn": 0.07,
+            "fadeOut": 0.12,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.61,
+            "pitch": 4,
+            "length": 0.57,
+            "gain": 0.4,
+            "pan": -0.11,
+            "fadeIn": 0.06,
+            "fadeOut": 0.14,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.619,
+            "pitch": 7,
+            "length": 0.57,
+            "gain": 0.4,
+            "pan": 0.11,
+            "fadeIn": 0.06,
+            "fadeOut": 0.14,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 1.17,
+            "pitch": 2,
+            "length": 0.94,
+            "gain": 0.34,
+            "pan": -0.11,
+            "fadeIn": 0.065,
+            "fadeOut": 0.42,
+            "room": "hall"
+          },
+          {
+            "source": "organ-soft",
+            "at": 1.1789999999999998,
+            "pitch": 5,
+            "length": 0.94,
+            "gain": 0.34,
+            "pan": 0.11,
+            "fadeIn": 0.065,
+            "fadeOut": 0.42,
+            "room": "hall"
+          },
+          {
+            "source": "match-whistle",
+            "at": 0,
+            "pitch": -1,
+            "length": 0.2,
+            "gain": 0.91,
+            "pan": 0.27,
+            "room": "yard"
+          },
+          {
+            "source": "audience-boo",
+            "at": 0.16,
+            "pitch": 0,
+            "length": 1.84,
+            "gain": 1.6275000000000002,
+            "pan": -0.15,
+            "fadeOut": 0.32,
+            "room": "yard"
+          },
+          {
+            "source": "terrace-groan",
+            "at": 0.29,
+            "pitch": -3,
+            "length": 1.45,
+            "gain": 0.5075,
+            "pan": 0.46,
+            "fadeOut": 0.44,
+            "room": "yard"
+          }
+        ]
+      }
+    },
+    {
+      "id": "keys",
+      "name": "打鍵フィニッシュ",
+      "room": "desk",
+      "victory": {
+        "sha256": "3dfc0c822358fb274df30b99accbade7ecd0ad1186abc5a967ec07a370603a96",
+        "layers": [
+          {
+            "source": "isolated-key-firm",
+            "at": 0,
+            "pitch": 0,
+            "length": 0.1,
+            "gain": 0.43,
+            "pan": -0.23
+          },
+          {
+            "source": "isolated-key-firm",
+            "at": 0.092,
+            "pitch": 3,
+            "length": 0.09,
+            "gain": 0.3,
+            "pan": -0.23
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.022,
+            "pitch": 4,
+            "length": 0.14,
+            "gain": 0.51
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.177,
+            "pitch": 7,
+            "length": 0.15,
+            "gain": 0.61
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.32,
+            "pitch": 9,
+            "length": 0.2,
+            "gain": 0.53
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.57,
+            "pitch": 7,
+            "length": 0.115,
+            "gain": 0.49
+          },
+          {
+            "source": "desk-bass",
+            "at": 0.021,
+            "pitch": 0,
+            "length": 0.35,
+            "gain": 0.48,
+            "pan": -0.15
+          },
+          {
+            "source": "desk-bass",
+            "at": 0.35,
+            "pitch": -5,
+            "length": 0.29,
+            "gain": 0.42,
+            "pan": -0.15
+          },
+          {
+            "source": "desk-bass",
+            "at": 0.687,
+            "pitch": 0,
+            "length": 0.8,
+            "gain": 0.7,
+            "pan": -0.15
+          },
+          {
+            "source": "desk-treble",
+            "at": 0.688,
+            "pitch": -3,
+            "length": 0.94,
+            "gain": 0.49,
+            "pan": -0.22,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "desk-treble",
+            "at": 0.697,
+            "pitch": 0,
+            "length": 0.94,
+            "gain": 0.49,
+            "pan": 0,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "desk-treble",
+            "at": 0.706,
+            "pitch": 5,
+            "length": 0.94,
+            "gain": 0.49,
+            "pan": 0.22,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "return-bell",
+            "at": 0.735,
+            "pitch": 0,
+            "length": 0.72,
+            "gain": 0.26,
+            "pan": 0.34
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "2e00d170143f3f4a1252cfca17e2a1caaa7a58302b285bb36f2d2f2ca847c31b",
+        "layers": [
+          {
+            "source": "jammed-keys",
+            "at": 0,
+            "pitch": 0,
+            "length": 0.31,
+            "gain": 0.54,
+            "pan": -0.13
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.035,
+            "pitch": 3,
+            "length": 0.31,
+            "gain": 0.57
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.39,
+            "pitch": 2,
+            "length": 0.29,
+            "gain": 0.47,
+            "pan": 0.09
+          },
+          {
+            "source": "isolated-key-firm",
+            "at": 0.59,
+            "pitch": -6,
+            "length": 0.1,
+            "gain": 0.25
+          },
+          {
+            "source": "desk-bass",
+            "at": 0.84,
+            "pitch": -3,
+            "length": 1.03,
+            "gain": 0.7,
+            "fadeOut": 0.38,
+            "pan": -0.13
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.859,
+            "pitch": -8,
+            "length": 0.88,
+            "gain": 0.34,
+            "pan": -0.11,
+            "cutoffHz": 2300,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "desk-piano",
+            "at": 0.868,
+            "pitch": 0,
+            "length": 0.88,
+            "gain": 0.34,
+            "pan": 0.11,
+            "cutoffHz": 2300,
+            "fadeOut": 0.29
+          }
+        ]
+      }
+    },
+    {
+      "id": "matsuri",
+      "name": "祭り太鼓",
+      "room": "yard",
+      "victory": {
+        "sha256": "5828dc6d973b0eaa011e940022099143ecdafbd6aa98721548edb6bbee6ea791",
+        "layers": [
+          {
+            "source": "festival-skin",
+            "at": 0,
+            "pitch": -2,
+            "length": 0.31,
+            "gain": 0.85,
+            "pan": -0.13
+          },
+          {
+            "source": "festival-skin",
+            "at": 0.33,
+            "pitch": 1,
+            "length": 0.26,
+            "gain": 0.64,
+            "pan": -0.13
+          },
+          {
+            "source": "festival-skin",
+            "at": 0.65,
+            "pitch": -2,
+            "length": 0.35,
+            "gain": 0.86,
+            "pan": -0.13
+          },
+          {
+            "source": "festival-skin",
+            "at": 0.86,
+            "pitch": 2,
+            "length": 0.22,
+            "gain": 0.56,
+            "pan": -0.13
+          },
+          {
+            "source": "festival-skin",
+            "at": 1.091,
+            "pitch": -4,
+            "length": 0.56,
+            "gain": 0.91,
+            "pan": -0.13
+          },
+          {
+            "source": "festival-rim",
+            "at": 0.218,
+            "pitch": 0,
+            "length": 0.13,
+            "gain": 0.49,
+            "pan": 0.29
+          },
+          {
+            "source": "festival-rim",
+            "at": 0.443,
+            "pitch": 2,
+            "length": 0.12,
+            "gain": 0.44,
+            "pan": 0.29
+          },
+          {
+            "source": "festival-rim",
+            "at": 0.542,
+            "pitch": -1,
+            "length": 0.13,
+            "gain": 0.5,
+            "pan": 0.29
+          },
+          {
+            "source": "festival-rim",
+            "at": 0.98,
+            "pitch": 1,
+            "length": 0.11,
+            "gain": 0.49,
+            "pan": 0.29
+          },
+          {
+            "source": "fife-short",
+            "at": 0.315,
+            "pitch": -5,
+            "length": 0.15,
+            "gain": 0.38
+          },
+          {
+            "source": "fife-short",
+            "at": 0.54,
+            "pitch": 0,
+            "length": 0.125,
+            "gain": 0.49
+          },
+          {
+            "source": "fife-short",
+            "at": 0.76,
+            "pitch": 2,
+            "length": 0.12,
+            "gain": 0.47
+          },
+          {
+            "source": "fife-short",
+            "at": 0.875,
+            "pitch": 5,
+            "length": 0.15,
+            "gain": 0.51
+          },
+          {
+            "source": "fife-long",
+            "at": 1.08,
+            "pitch": 7,
+            "length": 0.56,
+            "gain": 0.58,
+            "pan": 0.18,
+            "fadeOut": 0.13
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "a9f410d99330e2558fa2971f3035efcdc8195988f7f4e14b972c8f239b51dbd1",
+        "layers": [
+          {
+            "source": "festival-skin",
+            "at": 0,
+            "pitch": -5,
+            "length": 0.47,
+            "gain": 0.84
+          },
+          {
+            "source": "festival-rim",
+            "at": 0.11,
+            "pitch": -4,
+            "length": 0.14,
+            "gain": 0.28,
+            "pan": 0.3
+          },
+          {
+            "source": "fife-long",
+            "at": 0.032,
+            "pitch": -7,
+            "length": 0.4,
+            "gain": 0.39,
+            "bend": -2
+          },
+          {
+            "source": "fife-long",
+            "at": 0.47,
+            "pitch": -11,
+            "length": 0.47,
+            "gain": 0.3,
+            "fadeOut": 0.19,
+            "bend": -2
+          },
+          {
+            "source": "festival-skin",
+            "at": 0.69,
+            "pitch": -8,
+            "length": 0.43,
+            "gain": 0.73,
+            "cutoffHz": 1350
+          },
+          {
+            "source": "festival-skin",
+            "at": 1.35,
+            "pitch": -12,
+            "length": 0.68,
+            "gain": 0.47,
+            "cutoffHz": 1070,
+            "pan": -0.22
+          }
+        ]
+      }
+    },
+    {
+      "id": "swing",
+      "name": "スウィング楽団",
+      "room": "desk",
+      "victory": {
+        "sha256": "6a5628e908d52abea9f366e8dc1aee46c842cb72d0566d55597b1972cad0ef8e",
+        "layers": [
+          {
+            "source": "band-bass",
+            "at": 0,
+            "pitch": 10,
+            "length": 0.24,
+            "gain": 0.72,
+            "pan": -0.24
+          },
+          {
+            "source": "band-bass",
+            "at": 0.28,
+            "pitch": 14,
+            "length": 0.23,
+            "gain": 0.54,
+            "pan": -0.24
+          },
+          {
+            "source": "band-bass",
+            "at": 0.56,
+            "pitch": 17,
+            "length": 0.23,
+            "gain": 0.62,
+            "pan": -0.24
+          },
+          {
+            "source": "band-bass",
+            "at": 0.84,
+            "pitch": 19,
+            "length": 0.19,
+            "gain": 0.51,
+            "pan": -0.24
+          },
+          {
+            "source": "band-bass",
+            "at": 1.12,
+            "pitch": 22,
+            "length": 0.58,
+            "gain": 0.65,
+            "pan": -0.24
+          },
+          {
+            "source": "clarinet",
+            "at": 0.014,
+            "pitch": 0,
+            "length": 0.14,
+            "gain": 0.5,
+            "pan": 0.25
+          },
+          {
+            "source": "clarinet",
+            "at": 0.19,
+            "pitch": 3,
+            "length": 0.1,
+            "gain": 0.45,
+            "pan": 0.25
+          },
+          {
+            "source": "clarinet",
+            "at": 0.285,
+            "pitch": 5,
+            "length": 0.19,
+            "gain": 0.56,
+            "pan": 0.25
+          },
+          {
+            "source": "clarinet",
+            "at": 0.484,
+            "pitch": 7,
+            "length": 0.12,
+            "gain": 0.48,
+            "pan": 0.25
+          },
+          {
+            "source": "clarinet",
+            "at": 0.755,
+            "pitch": 10,
+            "length": 0.2,
+            "gain": 0.58,
+            "pan": 0.25
+          },
+          {
+            "source": "clarinet",
+            "at": 1.115,
+            "pitch": 12,
+            "length": 0.4,
+            "gain": 0.66,
+            "pan": 0.25
+          },
+          {
+            "source": "kit-hat",
+            "at": 0.181,
+            "pitch": -2,
+            "length": 0.08,
+            "gain": 0.26,
+            "pan": 0.37
+          },
+          {
+            "source": "kit-hat",
+            "at": 0.455,
+            "pitch": 0,
+            "length": 0.09,
+            "gain": 0.33,
+            "pan": 0.37
+          },
+          {
+            "source": "kit-hat",
+            "at": 0.745,
+            "pitch": -3,
+            "length": 0.1,
+            "gain": 0.2,
+            "pan": 0.37
+          },
+          {
+            "source": "kit-hat",
+            "at": 1.025,
+            "pitch": 0,
+            "length": 0.08,
+            "gain": 0.27,
+            "pan": 0.37
+          },
+          {
+            "source": "band-slide",
+            "at": 0.84,
+            "pitch": 4,
+            "length": 0.19,
+            "gain": 0.33
+          },
+          {
+            "source": "band-slide",
+            "at": 1.12,
+            "pitch": 9,
+            "length": 0.35,
+            "gain": 0.4
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "b1150c3e39de822b3367b54529ff0f14ba4a12e8e6573402cb6a1c1648ff93d6",
+        "layers": [
+          {
+            "source": "band-bass",
+            "at": 0,
+            "pitch": 10,
+            "length": 0.26,
+            "gain": 0.52,
+            "pan": -0.28
+          },
+          {
+            "source": "kit-hat",
+            "at": 0.19,
+            "pitch": -4,
+            "length": 0.09,
+            "gain": 0.25,
+            "pan": 0.33
+          },
+          {
+            "source": "band-slide",
+            "at": 0.045,
+            "pitch": 12,
+            "length": 0.32,
+            "gain": 0.51
+          },
+          {
+            "source": "band-slide",
+            "at": 0.39,
+            "pitch": 9,
+            "length": 1,
+            "gain": 0.76,
+            "bend": -15,
+            "fadeOut": 0.22
+          },
+          {
+            "source": "band-bass",
+            "at": 1.37,
+            "pitch": 2,
+            "length": 0.39,
+            "gain": 0.54
+          },
+          {
+            "source": "kit-hat",
+            "at": 1.49,
+            "pitch": -3,
+            "length": 0.09,
+            "gain": 0.29,
+            "pan": 0.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "strings",
+      "name": "弦のカーテンコール",
+      "room": "hall",
+      "victory": {
+        "sha256": "c275460e8ffc67ea2459888ab843b428f3aacabf8152e9ce22801545eb73df4d",
+        "layers": [
+          {
+            "source": "fiddle-short",
+            "at": 0,
+            "pitch": 2,
+            "length": 0.14,
+            "gain": 0.62,
+            "pan": -0.3
+          },
+          {
+            "source": "fiddle-short",
+            "at": 0.142,
+            "pitch": 6,
+            "length": 0.16,
+            "gain": 0.63,
+            "pan": -0.3
+          },
+          {
+            "source": "fiddle-short",
+            "at": 0.3,
+            "pitch": 9,
+            "length": 0.19,
+            "gain": 0.67,
+            "pan": -0.3
+          },
+          {
+            "source": "fiddle-short",
+            "at": 0.5,
+            "pitch": 14,
+            "length": 0.24,
+            "gain": 0.74,
+            "pan": -0.3
+          },
+          {
+            "source": "viola-long",
+            "at": 0.02,
+            "pitch": 0,
+            "length": 0.52,
+            "gain": 0.37,
+            "pan": 0.35,
+            "fadeIn": 0.07
+          },
+          {
+            "source": "fiddle-long",
+            "at": 0.71,
+            "pitch": 5,
+            "length": 1.01,
+            "gain": 0.46,
+            "pan": -0.22,
+            "fadeIn": 0.075,
+            "fadeOut": 0.33
+          },
+          {
+            "source": "fiddle-long",
+            "at": 0.719,
+            "pitch": 9,
+            "length": 1.01,
+            "gain": 0.46,
+            "pan": 0,
+            "fadeIn": 0.075,
+            "fadeOut": 0.33
+          },
+          {
+            "source": "fiddle-long",
+            "at": 0.728,
+            "pitch": 14,
+            "length": 1.01,
+            "gain": 0.46,
+            "pan": 0.22,
+            "fadeIn": 0.075,
+            "fadeOut": 0.33
+          },
+          {
+            "source": "viola-long",
+            "at": 0.7,
+            "pitch": 0,
+            "length": 1.13,
+            "gain": 0.52,
+            "pan": 0.32,
+            "fadeOut": 0.34
+          },
+          {
+            "source": "retreat-cello",
+            "at": 0.71,
+            "pitch": 0,
+            "length": 1.03,
+            "gain": 0.41,
+            "pan": -0.28,
+            "fadeIn": 0.07,
+            "fadeOut": 0.24
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "36039aa3f7153c1692031b1b48469bee619e43ed8be8426415217352c7d6e1d2",
+        "layers": [
+          {
+            "source": "retreat-cello",
+            "at": 0,
+            "pitch": 5,
+            "length": 0.75,
+            "gain": 0.65,
+            "pan": -0.25,
+            "fadeIn": 0.045,
+            "fadeOut": 0.16
+          },
+          {
+            "source": "viola-long",
+            "at": 0.055,
+            "pitch": 5,
+            "length": 0.64,
+            "gain": 0.48,
+            "pan": 0.26,
+            "fadeIn": 0.08,
+            "fadeOut": 0.18
+          },
+          {
+            "source": "viola-long",
+            "at": 0.69,
+            "pitch": 3,
+            "length": 0.55,
+            "gain": 0.42,
+            "pan": 0.26,
+            "fadeOut": 0.16
+          },
+          {
+            "source": "retreat-cello",
+            "at": 0.75,
+            "pitch": 0,
+            "length": 1.21,
+            "gain": 0.59,
+            "pan": -0.24,
+            "fadeOut": 0.47
+          },
+          {
+            "source": "viola-long",
+            "at": 1.22,
+            "pitch": 1,
+            "length": 0.74,
+            "gain": 0.34,
+            "pan": 0.24,
+            "fadeOut": 0.34,
+            "bend": -0.7
+          }
+        ]
+      }
+    },
+    {
+      "id": "chip",
+      "name": "8ビット決着",
+      "room": "dry",
+      "victory": {
+        "sha256": "24ebd59d8b8939e4d90c5c26c14dd44bb67b80bd6103190fd5985bb2ddf45c01",
+        "layers": [
+          {
+            "source": "chip-pulse",
+            "at": 0,
+            "pitch": 12,
+            "length": 0.075,
+            "gain": 0.67,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.1,
+            "pitch": 7,
+            "length": 0.075,
+            "gain": 0.52,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.2,
+            "pitch": 16,
+            "length": 0.145,
+            "gain": 0.69,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.4,
+            "pitch": 14,
+            "length": 0.075,
+            "gain": 0.55,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.5,
+            "pitch": 19,
+            "length": 0.15,
+            "gain": 0.69,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.7,
+            "pitch": 16,
+            "length": 0.075,
+            "gain": 0.48,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.8,
+            "pitch": 24,
+            "length": 0.32,
+            "gain": 0.71,
+            "pan": -0.12,
+            "fadeOut": 0.021
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0,
+            "pitch": -12,
+            "length": 0.17,
+            "gain": 0.63,
+            "pan": 0.13
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.2,
+            "pitch": -5,
+            "length": 0.17,
+            "gain": 0.53,
+            "pan": 0.13
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.4,
+            "pitch": -8,
+            "length": 0.17,
+            "gain": 0.57,
+            "pan": 0.13
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.6,
+            "pitch": -5,
+            "length": 0.17,
+            "gain": 0.53,
+            "pan": 0.13
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.8,
+            "pitch": 0,
+            "length": 0.34,
+            "gain": 0.7,
+            "pan": 0.13
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.815,
+            "pitch": 19,
+            "length": 0.26,
+            "gain": 0.24,
+            "pan": 0.4
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "5784e9aaf12a4d053b16f999d6ed0dc65581741e4a6a6122973eccf71dd79746",
+        "layers": [
+          {
+            "source": "chip-pulse",
+            "at": 0,
+            "pitch": 12,
+            "length": 0.135,
+            "gain": 0.63,
+            "fadeOut": 0.016
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.168,
+            "pitch": 11,
+            "length": 0.135,
+            "gain": 0.58,
+            "fadeOut": 0.016
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.346,
+            "pitch": 7,
+            "length": 0.15,
+            "gain": 0.54,
+            "fadeOut": 0.016
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.55,
+            "pitch": 3,
+            "length": 0.17,
+            "gain": 0.51,
+            "fadeOut": 0.016
+          },
+          {
+            "source": "chip-pulse",
+            "at": 0.78,
+            "pitch": -1,
+            "length": 0.15,
+            "gain": 0.45,
+            "fadeOut": 0.016
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.025,
+            "pitch": -5,
+            "length": 0.3,
+            "gain": 0.45
+          },
+          {
+            "source": "chip-triangle",
+            "at": 0.446,
+            "pitch": -9,
+            "length": 0.29,
+            "gain": 0.46
+          },
+          {
+            "source": "chip-pulse",
+            "at": 1.02,
+            "pitch": -7,
+            "length": 0.42,
+            "gain": 0.42,
+            "bend": -12,
+            "fadeOut": 0.018,
+            "pan": -0.16
+          },
+          {
+            "source": "chip-triangle",
+            "at": 1.02,
+            "pitch": -17,
+            "length": 0.45,
+            "gain": 0.63,
+            "bend": -7,
+            "fadeOut": 0.009
+          }
+        ]
+      }
+    },
+    {
+      "id": "clockwork",
+      "name": "ねじ巻きの音楽箱",
+      "room": "desk",
+      "victory": {
+        "sha256": "cbfe6eb4de7b8d216ec7b75944b7b490cf2ac05131eb67c47b2081f2ba2ff1b9",
+        "layers": [
+          {
+            "source": "isolated-milestone-ratchet",
+            "at": 0,
+            "pitch": 3,
+            "length": 0.2,
+            "gain": 0.3,
+            "pan": 0.37
+          },
+          {
+            "source": "box-tine",
+            "at": 0.03,
+            "pitch": 11,
+            "length": 0.52,
+            "gain": 0.48,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.2,
+            "pitch": 15,
+            "length": 0.48,
+            "gain": 0.37,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.37,
+            "pitch": 18,
+            "length": 0.49,
+            "gain": 0.42,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.54,
+            "pitch": 20,
+            "length": 0.49,
+            "gain": 0.55,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.71,
+            "pitch": 18,
+            "length": 0.44,
+            "gain": 0.36,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.88,
+            "pitch": 15,
+            "length": 0.36,
+            "gain": 0.4,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 1.05,
+            "pitch": 23,
+            "length": 0.66,
+            "gain": 0.61,
+            "pan": -0.1
+          },
+          {
+            "source": "box-tine",
+            "at": 0.035,
+            "pitch": -1,
+            "length": 0.65,
+            "gain": 0.48,
+            "pan": 0.24
+          },
+          {
+            "source": "box-tine",
+            "at": 0.545,
+            "pitch": 4,
+            "length": 0.6,
+            "gain": 0.39,
+            "pan": 0.24
+          },
+          {
+            "source": "box-tine",
+            "at": 1.06,
+            "pitch": 11,
+            "length": 0.84,
+            "gain": 0.41,
+            "pan": 0.24
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "5e56b1363319330b2db17b50770c3bfc5e8a89c8a0abb722b93bb458dbcde58e",
+        "layers": [
+          {
+            "source": "box-tine",
+            "at": 0,
+            "pitch": 14,
+            "length": 0.34,
+            "gain": 0.58,
+            "pan": -0.12
+          },
+          {
+            "source": "box-tine",
+            "at": 0.245,
+            "pitch": 11,
+            "length": 0.32,
+            "gain": 0.49,
+            "pan": -0.12
+          },
+          {
+            "source": "box-tine",
+            "at": 0.54,
+            "pitch": 8,
+            "length": 0.33,
+            "gain": 0.43,
+            "pan": -0.12
+          },
+          {
+            "source": "box-tine",
+            "at": 0.97,
+            "pitch": 4,
+            "length": 0.46,
+            "gain": 0.39,
+            "pan": -0.12
+          },
+          {
+            "source": "box-tine",
+            "at": 1.59,
+            "pitch": -2,
+            "length": 0.43,
+            "gain": 0.32,
+            "bend": -3,
+            "cutoffHz": 1550
+          },
+          {
+            "source": "clock-stop",
+            "at": 0.36,
+            "pitch": -3,
+            "length": 1.32,
+            "gain": 0.33,
+            "pan": 0.3,
+            "cutoffHz": 3500
+          },
+          {
+            "source": "isolated-milestone-ratchet",
+            "at": 1.96,
+            "pitch": -9,
+            "length": 0.115,
+            "gain": 0.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage",
+      "name": "ガレージロック",
+      "room": "yard",
+      "victory": {
+        "sha256": "9fdaf4c7c16eb18a455606c2466131ec1fc5730b1b0375c6884c543e6c57ca6c",
+        "layers": [
+          {
+            "source": "guitar-mid",
+            "at": 0,
+            "pitch": 4,
+            "length": 0.2,
+            "gain": 0.73,
+            "drive": 4.5,
+            "pan": -0.25
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.265,
+            "pitch": 7,
+            "length": 0.16,
+            "gain": 0.6,
+            "drive": 4.5,
+            "pan": -0.25
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.5,
+            "pitch": 9,
+            "length": 0.21,
+            "gain": 0.67,
+            "drive": 4.5,
+            "pan": -0.25
+          },
+          {
+            "source": "bass-drum",
+            "at": 0,
+            "pitch": 0,
+            "length": 0.26,
+            "gain": 0.56
+          },
+          {
+            "source": "bass-drum",
+            "at": 0.495,
+            "pitch": 0,
+            "length": 0.25,
+            "gain": 0.5
+          },
+          {
+            "source": "bass-drum",
+            "at": 0.88,
+            "pitch": 2,
+            "length": 0.45,
+            "gain": 0.59
+          },
+          {
+            "source": "snare-right",
+            "at": 0.265,
+            "pitch": 0,
+            "length": 0.16,
+            "gain": 0.42,
+            "pan": 0.2
+          },
+          {
+            "source": "snare-right",
+            "at": 0.76,
+            "pitch": 1,
+            "length": 0.14,
+            "gain": 0.36,
+            "pan": 0.2
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.88,
+            "pitch": 4,
+            "length": 0.9,
+            "gain": 0.45,
+            "pan": -0.22,
+            "drive": 5,
+            "fadeOut": 0.24
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.889,
+            "pitch": 11,
+            "length": 0.9,
+            "gain": 0.45,
+            "pan": 0,
+            "drive": 5,
+            "fadeOut": 0.24
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.898,
+            "pitch": 16,
+            "length": 0.9,
+            "gain": 0.45,
+            "pan": 0.22,
+            "drive": 5,
+            "fadeOut": 0.24
+          },
+          {
+            "source": "kit-hat",
+            "at": 0.88,
+            "pitch": 3,
+            "length": 0.39,
+            "gain": 0.25,
+            "pan": 0.42
+          },
+          {
+            "source": "amp-harmonic",
+            "at": 1.12,
+            "pitch": 2,
+            "length": 0.57,
+            "gain": 0.24,
+            "pan": 0.29
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "2cca18a666c68855a8c845cbb1bad966fdd4a66bd94555972f8b2c60cd2a0768",
+        "layers": [
+          {
+            "source": "guitar-low",
+            "at": 0,
+            "pitch": 5,
+            "length": 0.34,
+            "gain": 0.63,
+            "drive": 3.5,
+            "pan": -0.22
+          },
+          {
+            "source": "bass-drum",
+            "at": 0,
+            "pitch": -5,
+            "length": 0.3,
+            "gain": 0.53
+          },
+          {
+            "source": "guitar-mid",
+            "at": 0.31,
+            "pitch": 3,
+            "length": 0.91,
+            "gain": 0.72,
+            "drive": 4,
+            "bend": -9,
+            "pan": 0.13,
+            "fadeOut": 0.14
+          },
+          {
+            "source": "amp-slide",
+            "at": 0.92,
+            "pitch": -3,
+            "length": 0.35,
+            "gain": 0.33,
+            "pan": -0.23
+          },
+          {
+            "source": "amp-mute",
+            "at": 1.27,
+            "pitch": -3,
+            "length": 0.29,
+            "gain": 0.54
+          }
+        ]
+      }
+    },
+    {
+      "id": "terrace",
+      "name": "スタンドの歓声",
+      "room": "yard",
+      "victory": {
+        "sha256": "d2bcbe9b8ea47d7645db2dfce7f3972b9ffe4e78d75789bd02c75ad8aac3577d",
+        "layers": [
+          {
+            "source": "audience-cheer",
+            "at": 0,
+            "pitch": 0,
+            "length": 1.78,
+            "gain": 0.94,
+            "pan": -0.12,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "terrace-roar",
+            "at": 0.14,
+            "pitch": 2,
+            "length": 1.19,
+            "gain": 0.26,
+            "start": 0.08,
+            "pan": 0.55
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.32,
+            "pitch": -2,
+            "length": 0.15,
+            "gain": 0.22,
+            "pan": -0.4
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.49,
+            "pitch": 1,
+            "length": 0.11,
+            "gain": 0.23,
+            "pan": -0.4
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.71,
+            "pitch": -3,
+            "length": 0.14,
+            "gain": 0.26,
+            "pan": -0.4
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.99,
+            "pitch": 2,
+            "length": 0.13,
+            "gain": 0.24,
+            "pan": -0.4
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.28,
+            "pitch": 1,
+            "length": 0.16,
+            "gain": 0.21,
+            "pan": -0.4
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.45,
+            "pitch": 3,
+            "length": 0.14,
+            "gain": 0.18,
+            "pan": 0.61
+          },
+          {
+            "source": "hand-slap",
+            "at": 0.78,
+            "pitch": -2,
+            "length": 0.11,
+            "gain": 0.2,
+            "pan": 0.61
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.03,
+            "pitch": -1,
+            "length": 0.16,
+            "gain": 0.19,
+            "pan": 0.61
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.17,
+            "pitch": 4,
+            "length": 0.12,
+            "gain": 0.17,
+            "pan": 0.61
+          },
+          {
+            "source": "hand-slap",
+            "at": 1.49,
+            "pitch": 1,
+            "length": 0.15,
+            "gain": 0.14,
+            "pan": 0.61
+          },
+          {
+            "source": "match-whistle",
+            "at": 0.83,
+            "pitch": 3,
+            "length": 0.27,
+            "gain": 0.18,
+            "pan": 0.44
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "5f0282ce1f6aa0fca0592b77b6b6fabe7b0fe0029a3a00b87f1f715c8f61e388",
+        "layers": [
+          {
+            "source": "match-whistle",
+            "at": 0,
+            "pitch": -1,
+            "length": 0.2,
+            "gain": 0.52,
+            "pan": 0.27
+          },
+          {
+            "source": "audience-boo",
+            "at": 0.16,
+            "pitch": 0,
+            "length": 1.84,
+            "gain": 0.93,
+            "pan": -0.15,
+            "fadeOut": 0.32
+          },
+          {
+            "source": "terrace-groan",
+            "at": 0.29,
+            "pitch": -3,
+            "length": 1.45,
+            "gain": 0.29,
+            "pan": 0.46,
+            "fadeOut": 0.44
+          }
+        ]
+      }
+    },
+    {
+      "id": "harbor",
+      "name": "港の汽笛",
+      "room": "yard",
+      "victory": {
+        "sha256": "252e7f56800598ff79c04c358addb3f4c8ed8a7d880682f5f9bf24c7fe90f1e6",
+        "layers": [
+          {
+            "source": "ship-high",
+            "at": 0,
+            "pitch": -2,
+            "length": 0.31,
+            "gain": 0.68,
+            "pan": -0.35,
+            "fadeOut": 0.08
+          },
+          {
+            "source": "ship-high",
+            "at": 0.37,
+            "pitch": 2,
+            "length": 0.33,
+            "gain": 0.65,
+            "pan": 0.34,
+            "fadeOut": 0.09
+          },
+          {
+            "source": "ship-high",
+            "at": 0.72,
+            "pitch": 5,
+            "length": 0.69,
+            "gain": 0.68,
+            "pan": 0.18,
+            "fadeOut": 0.17
+          },
+          {
+            "source": "quay-bell",
+            "at": 1.05,
+            "pitch": 5,
+            "length": 0.45,
+            "gain": 0.34,
+            "pan": -0.39
+          },
+          {
+            "source": "quay-bell",
+            "at": 1.35,
+            "pitch": 5,
+            "length": 0.64,
+            "gain": 0.4,
+            "pan": -0.39
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "2dd125022185ccab0160488a900ead663026dc726f790eab6ced97ce9820f6d5",
+        "layers": [
+          {
+            "source": "ship-low",
+            "at": 0,
+            "pitch": -4,
+            "length": 1.58,
+            "gain": 0.89,
+            "pan": -0.15,
+            "fadeOut": 0.48
+          },
+          {
+            "source": "ship-low",
+            "at": 0.26,
+            "pitch": -9,
+            "length": 1.29,
+            "gain": 0.27,
+            "pan": 0.39,
+            "cutoffHz": 1000,
+            "fadeOut": 0.53
+          },
+          {
+            "source": "chain-rattle-short",
+            "at": 1.4,
+            "pitch": -6,
+            "length": 0.6,
+            "gain": 0.39,
+            "pan": 0.31,
+            "cutoffHz": 2900,
+            "fadeOut": 0.19
+          }
+        ]
+      }
+    },
+    {
+      "id": "organ",
+      "name": "礼拝堂のオルガン",
+      "room": "hall",
+      "victory": {
+        "sha256": "8642302736abc9f5fc209ec9f471c1fea2b818a09ced8003c6f7463ba968e066",
+        "layers": [
+          {
+            "source": "organ-open",
+            "at": 0,
+            "pitch": 0,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": -0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11
+          },
+          {
+            "source": "organ-open",
+            "at": 0.009,
+            "pitch": 5,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": 0,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11
+          },
+          {
+            "source": "organ-open",
+            "at": 0.018,
+            "pitch": 9,
+            "length": 0.67,
+            "gain": 0.4,
+            "pan": 0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.11
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.016,
+            "pitch": -7,
+            "length": 0.66,
+            "gain": 0.49,
+            "fadeIn": 0.06,
+            "pan": -0.1
+          },
+          {
+            "source": "organ-open",
+            "at": 0.65,
+            "pitch": 4,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": -0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "organ-open",
+            "at": 0.659,
+            "pitch": 7,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": 0,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "organ-open",
+            "at": 0.668,
+            "pitch": 12,
+            "length": 1.11,
+            "gain": 0.47,
+            "pan": 0.22,
+            "fadeIn": 0.05,
+            "fadeOut": 0.29
+          },
+          {
+            "source": "organ-open",
+            "at": 0.66,
+            "pitch": -12,
+            "length": 1.2,
+            "gain": 0.47,
+            "fadeIn": 0.06,
+            "fadeOut": 0.31,
+            "pan": -0.18
+          }
+        ]
+      },
+      "defeat": {
+        "sha256": "33ec7fd6f58542a7465faaa69d41c01a4503e067c95c946e8ae85bf0fb7344b7",
+        "layers": [
+          {
+            "source": "organ-soft",
+            "at": 0,
+            "pitch": -10,
+            "length": 1.91,
+            "gain": 0.57,
+            "fadeIn": 0.06,
+            "fadeOut": 0.59,
+            "pan": -0.15
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.012,
+            "pitch": 5,
+            "length": 0.62,
+            "gain": 0.48,
+            "pan": -0.11,
+            "fadeIn": 0.07,
+            "fadeOut": 0.12
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.020999999999999998,
+            "pitch": 8,
+            "length": 0.62,
+            "gain": 0.48,
+            "pan": 0.11,
+            "fadeIn": 0.07,
+            "fadeOut": 0.12
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.61,
+            "pitch": 4,
+            "length": 0.57,
+            "gain": 0.4,
+            "pan": -0.11,
+            "fadeIn": 0.06,
+            "fadeOut": 0.14
+          },
+          {
+            "source": "organ-soft",
+            "at": 0.619,
+            "pitch": 7,
+            "length": 0.57,
+            "gain": 0.4,
+            "pan": 0.11,
+            "fadeIn": 0.06,
+            "fadeOut": 0.14
+          },
+          {
+            "source": "organ-soft",
+            "at": 1.17,
+            "pitch": 2,
+            "length": 0.94,
+            "gain": 0.34,
+            "pan": -0.11,
+            "fadeIn": 0.065,
+            "fadeOut": 0.42
+          },
+          {
+            "source": "organ-soft",
+            "at": 1.1789999999999998,
+            "pitch": 5,
+            "length": 0.94,
+            "gain": 0.34,
+            "pan": 0.11,
+            "fadeIn": 0.065,
+            "fadeOut": 0.42
+          }
+        ]
+      }
+    }
+  ]
+}

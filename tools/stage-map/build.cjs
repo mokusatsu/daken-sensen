@@ -2,14 +2,13 @@ const assert = require("node:assert/strict");
 const {execFileSync} = require("node:child_process");
 const {mkdir, readFile, writeFile} = require("node:fs/promises");
 const {resolve} = require("node:path");
-const {pathToFileURL} = require("node:url");
 const {parseArgs} = require("node:util");
 const configs = require("./maps.json");
 const {prepareGeometry} = require("./geometry.cjs");
 const {bake} = require("./bake.cjs");
 
 const root = resolve(__dirname, "../..");
-const preview = resolve(root, "preview");
+const game = resolve(root, "game");
 const loadJson = async file => JSON.parse(await readFile(file, "utf8"));
 const escapeHtml = text => String(text).replace(/[&<>"]/g, char =>
   ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[char]);
@@ -40,7 +39,7 @@ function markup(country, config, template, assets) {
 
 async function reservedGuards(config) {
   if (!config.excludeAtlas) return [];
-  const reference = await readFile(resolve(preview, config.excludeAtlas), "utf8");
+  const reference = await readFile(resolve(game, config.excludeAtlas), "utf8");
   const embedded = reference.match(/<script id="map-assets" type="application\/json">([\s\S]*?)<\/script>/);
   assert(embedded, "門番の参照データを読み込めません " + config.excludeAtlas);
   return JSON.parse(embedded[1]).gates.map(({guard}) => guard.id);
@@ -56,7 +55,7 @@ async function main() {
     throw new Error("使い方: node tools/stage-map/build.cjs japan|usa");
   }
   const config = configs[country];
-  const output = resolve(values["out-dir"] ?? preview);
+  const output = resolve(values["out-dir"] ?? game);
   const work = resolve(root, ".codex-temp/stage-maps", country);
   const playwright = values.playwright ? resolve(values.playwright) : require.resolve("playwright", {
     paths: [resolve(root, ".codex-temp/stage-map-runtime"), __dirname],
@@ -84,7 +83,9 @@ async function main() {
   let result;
   try {
     const page = context.pages()[0];
-    await page.goto(pathToFileURL(resolve(preview, "character-roster.html")).href);
+    await page.goto("about:blank");
+    await page.addScriptTag({path: resolve(game, "character-catalog.js")});
+    await page.addScriptTag({path: resolve(game, "character-sprites.js")});
     result = await bake(page, {
       ...geometry, seedNumber: config.seed, starterIds: config.starterIds, excludedIds, elevations: dem.images,
     });

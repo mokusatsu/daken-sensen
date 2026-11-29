@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#141c24">
+  <title>サウンドシミュレーター｜打鍵戦線</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../game/command-shell.css">
+  <link rel="stylesheet" href="sound-demo.css?v=8">
+  <script defer src="../game/command-data.js"></script>
+  <script defer src="../game/media/sfx/attack-bank.js"></script>
+  <script defer src="../game/attack-audio.js"></script>
+  <script defer src="media/sfx/result-options.js"></script>
+  <script defer src="attack-audio.js?v=8"></script>
+  <script defer src="effect-desk.js"></script>
+  <script defer src="sound-demo.js?v=8"></script>
+</head>
+<body>
+  <header class="mast"><div class="shell mast-inner">
+    <a class="wordmark" href="../index.html"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
+    <nav aria-label="メイン"><a href="index.html">デモ一覧</a><a aria-current="page" href="sound-demo.html">試聴室</a></nav>
+  </div></header>
+  <main class="shell desk">
+    <header class="title-row"><h1>サウンドシミュレーター</h1>
+      <nav class="desk-modes" aria-label="試聴する音"><a href="#attacks" id="mode-attacks">攻撃音</a><a href="#effects" id="mode-effects">勝敗・効果音</a><kbd aria-label="画面切り替え">Shift+Enter</kbd></nav>
+      <button type="button" class="series-control" id="open-blind" data-desk="attacks">名前を隠して聴く <kbd>Shift+J</kbd></button>
+    </header>
+    <div class="listening">
+      <section class="monitor panel" aria-labelledby="voice-title">
+        <div class="voice-head">
+          <div class="portraits" id="portraits" aria-hidden="true"></div>
+          <div class="voice-copy"><h2 id="voice-title">でんき × 量産</h2><p id="pair-name"></p></div>
+          <strong id="current-factor"></strong>
+        </div>
+        <div class="scope">
+          <div class="scope-head"><span id="listen-status" role="status">試聴待機</span><span id="clock"></span></div>
+          <div class="trace"><canvas id="wave" aria-label="選んだ攻撃音の波形"></canvas><i id="playhead" hidden></i></div>
+        </div>
+        <div class="transport">
+          <button id="play" class="transport-play" aria-keyshortcuts="Space"><i class="triangle" aria-hidden="true"></i>試聴 <kbd>Space</kbd></button>
+          <button id="stop" class="transport-stop" aria-keyshortcuts="H" disabled><i class="square" aria-hidden="true"></i>停止 <kbd>H</kbd></button>
+          <label class="volume">音量 <input id="volume" type="range" min="0" max="100" value="72"><output id="volume-value" for="volume">72%</output></label>
+        </div>
+      </section>
+      <aside class="comparisons panel" aria-labelledby="compare-title" data-desk="attacks">
+        <header class="comparison-head"><h2 id="compare-title">聴き比べ</h2></header>
+        <div id="comparison-buttons"></div>
+      </aside>
+      <aside class="panel result-player" data-desk="effects" aria-labelledby="result-selected" hidden>
+        <header><h2 id="result-selected"></h2><span id="result-position"></span></header>
+        <div class="result-sides">
+          <button type="button" id="result-victory" aria-keyshortcuts="F"><strong>勝利 <kbd>F</kbd></strong><small id="victory-detail"></small></button>
+          <button type="button" id="result-defeat" aria-keyshortcuts="J"><strong>敗北 <kbd>J</kbd></strong><small id="defeat-detail"></small></button>
+        </div>
+        <div class="result-transport">
+          <button type="button" id="result-pair" aria-keyshortcuts="G">勝利 → 敗北 <kbd>G</kbd></button>
+          <button type="button" id="result-series" aria-keyshortcuts="Shift+G"><span></span> <kbd>Shift+G</kbd></button>
+        </div>
+      </aside>
+    </div>
+    <div class="selector-grid" data-desk="attacks">
+      <section class="panel selector type-selector" aria-labelledby="type-heading">
+        <header>
+          <h2 id="type-heading">技タイプ</h2>
+          <button id="play-types" class="series-control" type="button"><i class="triangle" aria-hidden="true"></i><span id="type-action">18タイプを連続再生</span><kbd>Shift+S</kbd></button>
+          <div class="cycle" id="type-cycle"></div>
+        </header>
+        <div class="options type-options" id="types" role="group" aria-labelledby="type-heading"></div>
+        <p id="material-detail" class="selection-detail"></p>
+      </section>
+      <section class="panel selector role-selector" aria-labelledby="role-heading">
+        <header><h2 id="role-heading">役割と攻め方</h2>
+          <button id="play-roles" class="series-control" type="button"><i class="triangle" aria-hidden="true"></i><span id="role-action">10役割を聴き比べ</span><kbd>Shift+D</kbd></button>
+          <div class="cycle" id="role-cycle"></div>
+        </header>
+        <div class="options role-options" id="roles" role="group" aria-labelledby="role-heading"></div>
+        <p id="role-detail" class="selection-detail"></p>
+      </section>
+    </div>
+    <section class="panel selector response" data-desk="attacks" aria-labelledby="factor-heading">
+      <header>
+        <h2 id="factor-heading">相性と着弾音</h2>
+        <button id="play-stages" class="series-control" type="button"><i class="triangle" aria-hidden="true"></i><span id="stage-action">6段階を連続再生</span><kbd>G</kbd></button>
+        <div class="cycle" id="factor-cycle"></div>
+      </header>
+      <div class="options factor-options" id="factors" role="group" aria-labelledby="factor-heading"></div>
+    </section>
+    <div class="effects-grid" data-desk="effects" hidden>
+      <section class="panel selector" aria-labelledby="patterns-heading">
+        <header><h2 id="patterns-heading">勝敗のサウンド</h2><a class="reel-link" href="media/sfx/result-pairs.mp3" target="_blank" rel="noopener">全パターンを聴く ↗</a><div class="cycle">
+          <button type="button" id="pattern-prev" aria-label="前のパターン" aria-keyshortcuts="A">‹ <kbd>A</kbd></button>
+          <button type="button" id="pattern-next" aria-label="次のパターン" aria-keyshortcuts="D">› <kbd>D</kbd></button>
+        </div></header>
+        <div class="options patterns" id="result-patterns" role="group" aria-labelledby="patterns-heading"></div>
+      </section>
+      <section class="panel selector" aria-labelledby="game-cues-heading">
+        <header><h2 id="game-cues-heading">ゲームの効果音</h2><a class="reel-link" href="media/sfx/field-feedback.mp3" target="_blank" rel="noopener">打鍵・戦場・育成を聴く ↗</a><div class="cycle">
+          <button type="button" id="cue-prev" aria-label="前の効果音" aria-keyshortcuts="K">‹ <kbd>K</kbd></button>
+          <button type="button" id="cue-next" aria-label="次の効果音" aria-keyshortcuts="L">› <kbd>L</kbd></button>
+        </div></header>
+        <div id="game-cues"></div>
+      </section>
+    </div>
+    <noscript>試聴にはJavaScriptを有効にしてください。</noscript>
+    <dialog id="blind-desk" aria-labelledby="blind-heading">
+      <div class="blind-head"><h2 id="blind-heading">名前を隠して聴く</h2><button id="blind-close" type="button" aria-keyshortcuts="H Escape">閉じる <kbd>H</kbd></button></div>
+      <div class="blind-modes" role="group" aria-label="出題する音">
+        <button id="blind-type" type="button" aria-keyshortcuts="D">技タイプ <kbd>D</kbd></button>
+        <button id="blind-role" type="button" aria-keyshortcuts="F">役割 <kbd>F</kbd></button>
+      </div>
+      <p id="blind-answer" aria-live="polite"></p>
+      <div class="blind-actions">
+        <button type="button" id="blind-replay" aria-keyshortcuts="Space">もう一度 <kbd>Space</kbd></button>
+        <button type="button" id="blind-reveal" aria-keyshortcuts="Enter" autofocus><span>答えを見る</span> <kbd>Enter</kbd></button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

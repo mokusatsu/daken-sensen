@@ -56,8 +56,9 @@ function makeCard(card, level = 1, tuning = balance) {
   const [stamina, power, range, speed, speedOfAttack, price, speedOfDeploy] = card.ratings.map(rank => rank - 1);
   const growth = 9 + level;
   const role = traits[card.role];
+  const form = card.evolutions?.findLast(entry => level >= entry.fromLevel);
   return {
-    ...card, level,
+    ...card, ...form, level,
     hp: Math.round((role?.hp ?? tuning.hp[stamina]) * growth / 10),
     power: Math.round((role?.power ?? tuning.power[power]) * growth / 10),
     range: role?.range ?? tuning.range[range],
@@ -84,7 +85,7 @@ function createBattle(data, seed, options = {}) {
         health: settings.baseHealth, cost: settings.initialCost, nextBuy: 0, nextCard: null, assaultUntil: 0,
         ready: new Map(cards.map(card => [card.id, 0])),
         purchases: new Map(cards.map(card => [card.id, 0])),
-        stats: {hits: 0, damage: 0, splash: 0, slowed: 0, rear: 0},
+        stats: {hits: 0, damage: 0, splash: 0, slowed: 0, rear: 0, strikes: new Map()},
       };
     }),
   };
@@ -273,7 +274,33 @@ function bestTarget(battle, attacker) {
   return best;
 }
 
-function hitTarget(battle, attacker, target, ratio = 1) {
+function recordStrike(battle, attacker, target, damage) {
+  const {unit, type, factor, baseTeam} = target;
+  const strikes = battle.teams[attacker.team].stats.strikes;
+  const key = attacker.card.id + "/" + type + "/" + (unit?.card.id ?? "base");
+  let entry = strikes.get(key);
+  if (!entry) {
+    entry = {attacker: attacker.card, defender: unit?.card ?? null, type, factor,
+      hits: 0, damage: 0, defeats: 0, frontDamage: 0, frontDefeats: 0, breaks: 0};
+    strikes.set(key, entry);
+  }
+  const lost = Math.min(damage, unit ? unit.hp : battle.teams[baseTeam].health);
+  entry.hits++;
+  entry.damage += lost;
+  if (unit) {
+    const defeated = damage >= unit.hp;
+    if (defeated) entry.defeats++;
+    if (holdsFront(battle, unit)) {
+      entry.frontDamage += lost;
+      if (defeated) {
+        entry.frontDefeats++;
+        if (!battle.units.some(other => other !== unit && other.team === unit.team && holdsFront(battle, other))) entry.breaks++;
+      }
+    }
+  }
+}
+
+function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
   const {unit, baseTeam, factor, type} = target;
   const card = attacker.card;
   const strength = battle.time < battle.teams[attacker.team].assaultUntil ? 1.5 : 1;
@@ -281,10 +308,11 @@ function hitTarget(battle, attacker, target, ratio = 1) {
   const role = traits[card.role];
   const stats = battle.teams[attacker.team].stats;
   const splash = ratio !== 1;
+  recordStrike(battle, attacker, target, damage);
   if (battle.trace) {
     const victim = unit ? unit.card.name : sides[baseTeam] + "拠点";
     battle.effects.push({
-      time: battle.time, factor, damage, type, role: card.role, splash,
+      time: battle.time, factor, damage, type, role: card.role, strikeIndex, splash,
       slow: !!unit && !!damage && !!role.slow,
       u: unit ? unit.u : rules.homes[baseTeam], lane: unit ? unit.lane : 4.5,
       fromU: attacker.u, fromLane: attacker.lane, team: attacker.team,
@@ -331,10 +359,10 @@ function hitTarget(battle, attacker, target, ratio = 1) {
   }
 }
 
-function queueStrike(battle, attacker, target, attacks) {
+function queueStrike(battle, attacker, target, attacks, strikeIndex) {
   const role = traits[attacker.card.role];
   const primary = target.unit;
-  attacks.push({attacker, target, ratio: 1});
+  attacks.push({attacker, target, ratio: 1, strikeIndex});
   if (!primary || !role.spread || !battle.tuning.splash) return;
   const nearby = battle.units.filter(unit => unit !== primary && inRange(attacker, unit) &&
     Math.abs(unit.u - primary.u) <= 52 && Math.abs(unit.lane - primary.lane) <= role.spread);
@@ -342,7 +370,7 @@ function queueStrike(battle, attacker, target, attacks) {
     Math.abs(a.u - primary.u) - Math.abs(b.u - primary.u));
   for (const unit of nearby.slice(0, role.extra ?? 2)) {
     const factor = affinity(battle.data.matchups, target.type, unit.card.type);
-    attacks.push({attacker, target: {unit, type: target.type, factor}, ratio: role.splash * battle.tuning.splash});
+    attacks.push({attacker, target: {unit, type: target.type, factor}, ratio: role.splash * battle.tuning.splash, strikeIndex});
   }
 }
 
@@ -357,9 +385,9 @@ function fight(battle) {
     const elapsed = battle.time - actor.attack.start;
     const {impactFrames, frames, recovery} = actor.card;
     while (actor.attack.next < impactFrames.length && elapsed >= impactFrames[actor.attack.next] / battle.data.fps) {
-      actor.attack.next++;
+      const strikeIndex = actor.attack.next++;
       const target = bestTarget(battle, actor);
-      if (target) queueStrike(battle, actor, target, attacks);
+      if (target) queueStrike(battle, actor, target, attacks, strikeIndex);
     }
     if (elapsed >= frames / battle.data.fps) {
       actor.attack = null;
@@ -367,10 +395,10 @@ function fight(battle) {
     }
   }
   // 同じ時刻に命中した攻撃は、出撃順だけで片方が取り消されないようにする。
-  for (const {attacker, target, ratio} of attacks) {
+  for (const {attacker, target, ratio, strikeIndex} of attacks) {
     if (battle.winner !== null) break;
     if (target.unit?.hp <= 0) continue;
-    hitTarget(battle, attacker, target, ratio);
+    hitTarget(battle, attacker, target, ratio, strikeIndex);
   }
 }
 

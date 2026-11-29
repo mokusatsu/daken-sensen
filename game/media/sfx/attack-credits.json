@@ -1,0 +1,3505 @@
+{
+  "renderer": "Lumina SFX",
+  "version": "1.5.0",
+  "renderedPcmSha256": "b486cf8dc4e659476d37b50cc356f5793a1945b6163a3c27e7680828dd058643",
+  "edits": "Mono excerpts selected, filtered, levelled and mixed for game playback. Per-cut timing and processing are listed under cuts.",
+  "sources": {
+    "padded-blow": {
+      "title": "padded-blow",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A leather wrapped training pad struck with a padded mallet, one firm plain dull thump in the center, brief compression then immediate silence, filled leather and solid wood, short dry low-mid knock, close Foley in a dead room.",
+      "seed": 77112,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "leather-strap-flex": {
+      "title": "Leather",
+      "author": "Vendarro",
+      "url": "https://freesound.org/people/Vendarro/sounds/399540/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "snap-green-stalk": {
+      "title": "Celery Snap.wav",
+      "author": "saturdaysoundguy",
+      "url": "https://freesound.org/people/saturdaysoundguy/sounds/388019/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "isolated-dry-maize-leaf": {
+      "title": "wind medium brisk breeze through stiff dry corn stalks or grass gusty rustling.flac",
+      "author": "kyles",
+      "url": "https://freesound.org/people/kyles/sounds/454363/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "flame-bloom": {
+      "title": "flame-bloom",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A gas burner igniting with a single open flame, a small pilot catches; the flame blooms immediately in a short forceful hollow whoomph, then a soft rushing burn dies away, hot moving air and gas, broad low soft-edged body, close outdoor recording, isolated one-shot.",
+      "seed": 82531,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "isolated-hearth-wood": {
+      "title": "Fireplace wood crackling",
+      "author": "Sadiquecat",
+      "url": "https://freesound.org/people/Sadiquecat/sounds/707262/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-25"
+    },
+    "isolated-swimmer-entry": {
+      "title": "splash body dive into water pool.flac",
+      "author": "kyles",
+      "url": "https://freesound.org/people/kyles/sounds/637823/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-25"
+    },
+    "water-drops-from-spout": {
+      "title": "Waterdrop falling on water surface",
+      "author": "damarlo",
+      "url": "https://freesound.org/people/damarlo/sounds/736528/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "tesla-stream": {
+      "title": "continuousspark.wav",
+      "author": "Brian MacIntosh (BMacZero)",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/electricity-sound-effects-0",
+      "assetUrl": "https://opengameart.org/sites/default/files/continuousspark.wav"
+    },
+    "guitar-low": {
+      "title": "Electric guitar Cs2",
+      "collection": "tonejs-instruments",
+      "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+      "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/Cs2.wav",
+      "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "gap-snap": {
+      "title": "gap-snap",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A close field recording of an electrical contactor snapping across an open air gap, Instant dry jagged CRACK and a short spray of ragged sizzling sparks, cutting abruptly as the gap widens, thin electrical plasma, granular bright static on the strike, no pitched note, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 973533,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "atlas-thunder-roll": {
+      "title": "Thunderclap",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/534023/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "isolated-thunder-attack": {
+      "title": "Thunderclap",
+      "author": "Fission9",
+      "url": "https://freesound.org/people/Fission9/sounds/534023/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "arc-runner": {
+      "title": "arc-runner",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A loose high voltage contact skating along a grounded rail in one violent pass, A snapping electrical discharge already at full strength, tearing sideways in an uneven zip that sputters out, ionised air and racing sparks, throaty raspy midrange, no engine or metal scrape, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 974472,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "amp-slide": {
+      "title": "amp-slide",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A pick rakes down tightly wound overdriven electric guitar strings, One fast biting pick scrape blooms into a very short downward power slide, heavy distortion, wound steel strings and a real electric guitar amplifier, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 841123,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "recorded-arc": {
+      "title": "Jacob's ladder.wav",
+      "author": "jensfelger",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/jensfelger/sounds/367456/"
+    },
+    "tesla-point": {
+      "title": "spark.wav",
+      "author": "Brian MacIntosh (BMacZero)",
+      "license": "CC0-1.0",
+      "url": "https://opengameart.org/content/electricity-sound-effects-0",
+      "assetUrl": "https://opengameart.org/sites/default/files/spark.wav"
+    },
+    "guitar-mid": {
+      "title": "Electric guitar C3",
+      "collection": "tonejs-instruments",
+      "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+      "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/C3.wav",
+      "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "guitar-high": {
+      "title": "Electric guitar A4",
+      "collection": "tonejs-instruments",
+      "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+      "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/A4.wav",
+      "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "arc-needle": {
+      "title": "arc-needle",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A thin violet corona arc repeatedly finding and losing a needle electrode, A sharp bite right at the start, fine sizzling forks flutter around one buzzing hot spot and collapse irregularly, close air discharge, fizz and buzzing harmonics without a steady tone, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 975411,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "amp-harmonic": {
+      "title": "amp-harmonic",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A high gain electric guitarist flicks a single pinch harmonic hard, One bright soaring bent harmonic squeals instantly from the attack, then cuts off cleanly, amplified nickeled guitar string, blues-rock amplifier, isolated one-shot, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 840410,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "thunder-fork": {
+      "title": "thunder-fork",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Lightning striking close to a recorder in the open countryside, An explosive tearing double-edged thunder crack from the first instant, low rolling air radiates outward, lightning heated air and deep thunder, no rain, no wind, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 841836,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "breaker-burst": {
+      "title": "breaker-burst",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A heavy electrical substation contactor throwing a hot arc across a copper bus, One broad tearing snap, dense distorted arcing roar with an irregular scatter of sputtering sparks, cracking pressurised air, hot broad spectrum overdrive and a compact low shock, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 976350,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "field-cricket": {
+      "title": "Gryllus campestris",
+      "author": "Marino Linić",
+      "url": "https://www.inaturalist.org/observations/219272343",
+      "assetUrl": "https://static.inaturalist.org/sounds/1068422.mp3?1717052707",
+      "license": "CC0-1.0",
+      "attribution": "no rights reserved"
+    },
+    "beetle-shell": {
+      "title": "beetle-shell",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A heavy stag beetle opening its very hard elytra against bark with the close microphone at its feet, A woody click of two wing cases and leathery wing rattle all at once, short and coarse, rigid chitin, dry bark, leathery hindwings, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 843262,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "field-mosquito": {
+      "title": "Culicidae",
+      "author": "deefinder200 - Adam",
+      "url": "https://www.inaturalist.org/observations/398213461",
+      "assetUrl": "https://static.inaturalist.org/sounds/2150411.mp3?1788809562",
+      "license": "CC-BY",
+      "attribution": "(c) deefinder200, some rights reserved (CC BY)"
+    },
+    "field-grasshopper": {
+      "title": "Chorthippus brunneus",
+      "author": "ahabo",
+      "url": "https://www.inaturalist.org/observations/172342825",
+      "assetUrl": "https://static.inaturalist.org/sounds/766192.m4a?1689087749",
+      "license": "CC0-1.0",
+      "attribution": "no rights reserved"
+    },
+    "field-katydid": {
+      "title": "Pterophylla camellifolia",
+      "author": "Claire Herzog",
+      "url": "https://www.inaturalist.org/observations/188440552",
+      "assetUrl": "https://static.inaturalist.org/sounds/834799.m4a?1697927694",
+      "license": "CC-BY",
+      "attribution": "(c) Claire Herzog, some rights reserved (CC BY)"
+    },
+    "inside-beehive-loop": {
+      "title": "inside a beehive",
+      "author": "pillonoise",
+      "url": "https://freesound.org/people/pillonoise/sounds/353199/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "field-bumblebee": {
+      "title": "Bombus impatiens",
+      "author": "Kristi Zoebelein",
+      "url": "https://www.inaturalist.org/observations/176953885",
+      "assetUrl": "https://static.inaturalist.org/sounds/786816.m4a?1691326445",
+      "license": "CC0-1.0",
+      "attribution": "no rights reserved"
+    },
+    "field-cicada": {
+      "title": "Hyalessa maculaticollis",
+      "author": "岸本年郎",
+      "url": "https://www.inaturalist.org/observations/314446818",
+      "assetUrl": "https://static.inaturalist.org/sounds/1638976.m4a?1758061418",
+      "license": "CC-BY",
+      "attribution": "(c) 岸本年郎, some rights reserved (CC BY)"
+    },
+    "burrow-song": {
+      "title": "Gryllotalpa gryllotalpa",
+      "author": "Jan Ebr & Ivana Ebrová",
+      "url": "https://www.inaturalist.org/observations/81554958",
+      "assetUrl": "https://static.inaturalist.org/sounds/244248.wav?1622812456",
+      "license": "CC-BY",
+      "attribution": "(c) Jan Ebr & Ivana Ebrová, some rights reserved (CC BY)"
+    },
+    "bark-longhorn": {
+      "title": "Cerambycidae",
+      "author": "sum_rye_",
+      "url": "https://www.inaturalist.org/observations/240443485",
+      "assetUrl": "https://static.inaturalist.org/sounds/1466312.m4a?1747421739",
+      "license": "CC-BY",
+      "attribution": "(c) sum_rye_, some rights reserved (CC BY)"
+    },
+    "natural-sparrow": {
+      "title": "House sparrow.wav",
+      "author": "straget",
+      "url": "https://freesound.org/people/straget/sounds/404663/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "field-bird-flutter": {
+      "title": "Bird chirps then takes off flapping wings .wav",
+      "author": "Ambient-X",
+      "url": "https://freesound.org/people/Ambient-X/sounds/682534/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "owl-wing": {
+      "title": "owl-wing",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A huge owl forcing its soft wings downward close to a microphone, One cushioned broad rush of feathers and displaced air with one brief wingtip flutter, layered owl feathers, air, almost silent fringes, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 842549,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "natural-owl": {
+      "title": "Tawny owl hooting",
+      "author": "Patrick_Corra",
+      "url": "https://freesound.org/people/Patrick_Corra/sounds/745208/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "swallow-call": {
+      "title": "Hirundo rustica",
+      "author": "Kieran Roy Powell",
+      "url": "https://www.inaturalist.org/observations/306704982",
+      "assetUrl": "https://static.inaturalist.org/sounds/1606281.wav?1755345772",
+      "license": "CC-BY",
+      "attribution": "(c) Kieran Roy Powell, some rights reserved (CC BY)"
+    },
+    "field-wings": {
+      "title": "wingflap_fast.wav",
+      "author": "philberts",
+      "url": "https://freesound.org/people/philberts/sounds/71417/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "falcon-call": {
+      "title": "Falco peregrinus",
+      "author": "Wich’yanan (Jay) Limparungpatthanakij",
+      "url": "https://www.inaturalist.org/observations/261141262",
+      "assetUrl": "https://static.inaturalist.org/sounds/1303540.wav?1739120286",
+      "license": "CC-BY",
+      "attribution": "(c) Wich’yanan (Jay) Limparungpatthanakij, some rights reserved (CC BY)"
+    },
+    "geese-warning-flock": {
+      "title": "Geese Honking",
+      "author": "Navadaux",
+      "url": "https://freesound.org/people/Navadaux/sounds/554039/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "goose-single-honk": {
+      "title": "Geese honking",
+      "author": "iamkaylagreen",
+      "url": "https://freesound.org/people/iamkaylagreen/sounds/470035/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "eagle-call": {
+      "title": "Haliaeetus albicilla",
+      "author": "Thorsten Hackbarth",
+      "url": "https://www.inaturalist.org/observations/343360714",
+      "assetUrl": "https://static.inaturalist.org/sounds/1809174.mp3?1773690398",
+      "license": "CC-BY",
+      "attribution": "(c) Thorsten Hackbarth, some rights reserved (CC BY)"
+    },
+    "natural-crow": {
+      "title": "Crow Caw",
+      "author": "Mish7913 (recordist), qubodup (edit)",
+      "url": "https://freesound.org/people/qubodup/sounds/813115/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "redtail-call": {
+      "title": "Buteo jamaicensis",
+      "author": "Mason Holum",
+      "url": "https://www.inaturalist.org/observations/244314959",
+      "assetUrl": "https://static.inaturalist.org/sounds/1215122.wav?1727488371",
+      "license": "CC-BY",
+      "attribution": "(c) Mason Holum, some rights reserved (CC BY)"
+    },
+    "natural-gravel": {
+      "title": "Footsteps_Mountain_Boots_Gravel_Mono.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "pebble-skid": {
+      "title": "pebble-skid",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Flat little shale chips being flung along a rough flagstone path, A fast crunchy airborne stutter and one dry crumbling landing; no pitched ringing, crumbly slate, sandy dust, dry small stones, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 830428,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "basalt-crush": {
+      "title": "basalt-crush",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Two rough chunks of volcanic basalt crushed together under a weight, A deep dry crunch splinters in one downward burst; short gritty gravel tail with no metallic ring, rough porous stone faces, coarse grit and heavy rocks, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 829002,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "natural-gravel-drag": {
+      "title": "Footsteps_Mountain_Boots_Gravel_Mono.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/556002/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "rock-pile-impact": {
+      "title": "Foley_Rocks_Stones_Impacts_Mono.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/567701/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "loose-gravel-landing": {
+      "title": "Jump Into Gravel.MP3",
+      "author": "EchoCinematics",
+      "url": "https://freesound.org/people/EchoCinematics/sounds/132901/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "boulder-stop": {
+      "title": "boulder-stop",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A massive uneven granite boulder collides with another boulder in a dry quarry, A blunt chesty stone knock and a scraping crunch, three little chips skitter away, matte rock face crushing coarse grains, dead dusty decay, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 829715,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "atlas-stone": {
+      "title": "Concrete Breaks Several Denoised",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/843339/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "tumbling-stone": {
+      "title": "Tumbling Rocks",
+      "author": "Fission9",
+      "license": "CC0-1.0",
+      "url": "https://freesound.org/people/Fission9/sounds/488660/"
+    },
+    "splat-fold": {
+      "title": "impactsplat04",
+      "author": "Independent.nu",
+      "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+      "license": "CC0-1.0"
+    },
+    "pool-bubbling": {
+      "title": "Bubbling Acid",
+      "author": "spookymodem",
+      "url": "https://opengameart.org/content/bubbling-acid",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    "venom-froth": {
+      "title": "venom-froth",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An effervescent tablet crushed into thick syrup on a hot damp ceramic plate, An immediate tight boiling fizz with clusters of tiny popping bubbles and a short seething finish, corrosive sounding tacky foam, small gas bubbles bursting in liquid, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 825437,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "splat-rope": {
+      "title": "impactsplat05",
+      "author": "Independent.nu",
+      "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+      "license": "CC0-1.0"
+    },
+    "venom-jet": {
+      "title": "venom-jet",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A narrow rubber nozzle expelling a pressurized rope of thick custard into wet rubber, One immediate high wet BZHUT, an elastic downward glurp and tacky little spits, all within one expulsion, heavy viscous liquid with small resonant air pockets, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 824011,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "splat-pinch": {
+      "title": "impactsplat07",
+      "author": "Independent.nu",
+      "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+      "license": "CC0-1.0"
+    },
+    "slime-suck": {
+      "title": "slime_12.ogg",
+      "author": "rubberduck",
+      "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+      "license": "CC0-1.0"
+    },
+    "splat-spray": {
+      "title": "impactsplat01",
+      "author": "Independent.nu",
+      "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+      "license": "CC0-1.0"
+    },
+    "splat-thick": {
+      "title": "impactsplat03",
+      "author": "Independent.nu",
+      "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+      "license": "CC0-1.0"
+    },
+    "ground-piston": {
+      "title": "ground-piston",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A massive compacted bank of earth pushed vertically into a clay foundation, a contact mic against the soil, A blunt heavy impact immediately, sustained coarse low rolling vibrations with dirt sifting across the surface, densely packed loam and crushing bedrock, audible chesty 90 to 180 Hz body, no metal or wood, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 977289,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "fault-split": {
+      "title": "fault-split",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Two enormous dry clay plates shearing over and splitting below a wooden platform, One sudden ripping CRAAACK fans outward at once above a prolonged deep thunderous ground vibration, grit rains down, massive fractured dry earth, laden timber under tension, dirt friction, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 826863,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "ground-shear": {
+      "title": "ground-shear",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Two underground limestone shelves sliding past each other under immense compression, contact microphone inside the earth, A low broad ripping impact from the first instant, irregular series of rolling lower-mid judders and a granular dirt tail, saturated soil and crumbling limestone layers, palpable bass vibration, no cavern reverb or metallic ring, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 978228,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "fault-rumble": {
+      "title": "fault-rumble",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An earthquake shaking the earth and a wooden floor beneath a contact microphone, Subsoil rolls hard from the first instant in low irregular waves, furniture jitters, ends in gritty crumbling, deep low frequency seismic vibration with a clearly audible woody lower-mid shake, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 827576,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "earth-heave": {
+      "title": "earth-heave",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A bank of heavy packed earth giving way, a short deep rolling upheaval pushes upward and a thick layer of loose earth slides and settles, dense low granular rumble, heavy damp soil and sand, close to the ground, dry outdoor recording.",
+      "seed": 66122,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "ground-subsidence": {
+      "title": "ground-subsidence",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An enormous block of packed earth collapsing onto deeper layers in a natural cave-in, Immediate concussive heavy WHUMM, a swell of rough rolling upper bass that holds before sinking away, wet packed earth and massive porous stone, irregular subterranean air pressure, no buildings, music or explosion, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 979167,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "dry-branch-snap": {
+      "title": "Wooden Object Snapping",
+      "author": "CheatinSloth",
+      "url": "https://freesound.org/people/CheatinSloth/sounds/738787/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "mixed-rubble-footstep": {
+      "title": "Wood and Metal Rubble Steps",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/878286/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "fault-sink": {
+      "title": "fault-sink",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An underground cavity collapses and sucks down a layer of dry earth, An immediate deep hollow crunch, then earth sliding inward and granular dust rustling, heavy soil, subterranean resonance, packed earth, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 828289,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "milestone-ice": {
+      "title": "Break Ice",
+      "author": "davilca",
+      "url": "https://freesound.org/people/davilca/sounds/677230/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "frozen-fissure": {
+      "title": "frozen-fissure",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A frozen sheet of lake ice under pressure, one taut high crack shoots across the surface in a few fast branching ticks, then a handful of thin ice chips settle, brittle clear ice, narrow pinging fractures, close, no ambient activity.",
+      "seed": 28114,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "fist-leather": {
+      "title": "Punch SFX – punch 1",
+      "author": "David W",
+      "url": "https://opengameart.org/node/165354",
+      "assetUrl": "https://opengameart.org/sites/default/files/punch_1_0.wav",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "hook-body": {
+      "title": "hook-body",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An experienced boxer drives a heavy padded glove into the ribs of a dense canvas body bag, A hard close broad WHUMP compresses the chest of the bag, rough leather folds and stuffing shakes once, thick glove leather and dense weighted padding, no voice, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 831141,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "gauntlet-block": {
+      "title": "gauntlet-block",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Two heavily padded boxing forearms clash with a forceful blunt cross punch, One compact dense double thickness smack, air punches out of the pads, immediate muted stop, thick old leather upholstery and dense rubber backing, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 832567,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "fist-body": {
+      "title": "Punch SFX – punch 5",
+      "author": "David W",
+      "url": "https://opengameart.org/node/165354",
+      "assetUrl": "https://opengameart.org/sites/default/files/punch_5_0.wav",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "fist-cross": {
+      "title": "Punch SFX – punch 3",
+      "author": "David W",
+      "url": "https://opengameart.org/node/165354",
+      "assetUrl": "https://opengameart.org/sites/default/files/punch_3_0.wav",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "fist-knuckle": {
+      "title": "Punch SFX – punch 7",
+      "author": "David W",
+      "url": "https://opengameart.org/node/165354",
+      "assetUrl": "https://opengameart.org/sites/default/files/punch_7_0.wav",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "fist-slam": {
+      "title": "Punch SFX – punch 9",
+      "author": "David W",
+      "url": "https://opengameart.org/node/165354",
+      "assetUrl": "https://opengameart.org/sites/default/files/punch_9_0.wav",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "uppercut": {
+      "title": "uppercut",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An enormous tightly wrapped leather medicine ball struck from underneath with a boxing glove, A sudden low concussive thud and short upward scraping skin snap fuse on contact, weighted leather, canvas and densely packed fibers, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 831854,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "glass-bow": {
+      "title": "glass4_D5_Fast_1_Main.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Friction%20Idiophones/Wine%20Glasses/Sustains/Fast/glass4_D5_Fast_1_Main.wav",
+      "license": "CC0-1.0"
+    },
+    "mind-resonance": {
+      "title": "mind-resonance",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Two thin crystal bowls set into motion by rubbing their rims, a pair of thin beating resonances slowly draw together and hover, then release in a short glassy shimmer, smooth pure singing glass, soft friction, slowly shifting interference, isolated, intimate, quiet.",
+      "seed": 44313,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "ghost-exhale": {
+      "title": "ghost-exhale",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, An unseen breath just behind the listener in an empty stone hallway, a narrow unvoiced inhalation rises from silence, swells into an airy exhale then recedes into space, cold human breath, a hollow whisper without words, close breath with a distant soft reflection.",
+      "seed": 78925,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "crypt-wind": {
+      "title": "crypt-wind",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, Cold air forced through the narrow mouth of a half empty stone well in a crypt, A hollow moan at full presence from the first moment, breath breaks up as its reflection recedes into the well, resonating air and damp limestone, empty otherworldly space, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 838271,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "crypt-lid": {
+      "title": "crypt-lid",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A sealed wooden coffin lid groans against a heavy damp stone slab, A sudden ancient wooden wail with a cold cavernous echo that drifts sideways into an empty chamber, dry old timber, resonant cavity, stone echo, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 838984,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "crypt-voice": {
+      "title": "crypt-voice",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A single wordless breathy human lament resonating inside a stone burial niche, An eerie hollow falling vowel present at once breaks into airy whispers, empty stone behind it, no language, breath, lips, throat and long hollow stone resonance, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 837558,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "cupboard-door-creak": {
+      "title": "Kitchen cupboard door creak open",
+      "author": "ApeinCave",
+      "url": "https://freesound.org/people/ApeinCave/sounds/855584/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "barn-timber-creak": {
+      "title": "Big door creak.wav",
+      "author": "jemburyturner",
+      "url": "https://freesound.org/people/jemburyturner/sounds/273466/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "dragon-throat": {
+      "title": "dragon-throat",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A vast reptile's throat and lungs, a low throaty intake breaks into one short open-mouthed chest roar with a rasping end, heavy chest resonance, coarse vibrating throat tissue and hot breath, close, outdoors, an isolated creature call.",
+      "seed": 33411,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "natural-lion": {
+      "title": "Lions screaming during the night",
+      "author": "felix.blume",
+      "url": "https://freesound.org/people/felix.blume/sounds/405211/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "drake-jaw": {
+      "title": "drake-jaw",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A gigantic imaginary reptile clamping its jaws and growling through a closed mouth, extremely close to its rib cage, Immediate guttural KHRROMPH followed by thick fluttering low vocal folds and turbulent nasal breath, adducting irregularly, organic chest growl, moist guttural resonances, large animal power and audible low-mid formants, no metallic effects, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 980106,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "natural-bear": {
+      "title": "Grizzly Bear growl eating",
+      "author": "National Park Service (recording), Nivatius (edit)",
+      "url": "https://freesound.org/people/Nivatius/sounds/519599/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "drake-bellow": {
+      "title": "drake-bellow",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A huge aged reptilian creature roaring full force from the bottom of a vast chest, A bellow attacks instantly with its jaws open, a broad roaring chest note tears into a rough layered throat and tails into breath, deep irregular organic vocal fold rattle and enormous chest resonance, gritty low midrange, no music, speech or synthetic bass, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 981045,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "drake-landing": {
+      "title": "drake-landing",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, The great padded forelimbs of an enormous winged animal hitting compacted earth and exhaling through its nostrils, One close physical wallop right at contact, heavy leathery impact and a short explosive chesty exhale, deep body percussion, leathery hide, gust of breath, no drum instrument or tonal note, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 981984,
+      "steps": 12,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "night-trap": {
+      "title": "night-trap",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A sprung wooden jaw trap bites shut over a thick leather strap in a dead quiet alley, One vicious snap and a short choking rasp cut off instantly, no room tail, blackened hardwood teeth, taut leather and a muffled spring, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 835419,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "isolated-cloth-pass": {
+      "title": "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav",
+      "author": "Nox_Sound",
+      "url": "https://freesound.org/people/Nox_Sound/sounds/495390/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "natural-wolf": {
+      "title": "wolves.wav",
+      "author": "Paresh",
+      "url": "https://freesound.org/people/Paresh/sounds/158780/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "door-chain-latch-slide": {
+      "title": "door lock slide chain rattle.flac",
+      "author": "kyles",
+      "url": "https://freesound.org/people/kyles/sounds/453961/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "dog-double-bark": {
+      "title": "Dog Double Bark",
+      "author": "Jace",
+      "url": "https://freesound.org/people/Jace/sounds/155309/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "night-whip": {
+      "title": "night-whip",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A cruel leather crop cuts sideways against tightly stretched hide, One dry close slashing crack with an abrupt choked leathery finish, braided hide, thick leather, dry friction, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 836845,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "cloak-slice": {
+      "title": "cloak-slice",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A leather cloak and a short blade, a single low swift sideways blade swish emerging from under a cloak, keen cutting hiss and abruptly caught ending, smooth steel shearing heavy cloth, close-up dry Foley.",
+      "seed": 88093,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "field-heavy-hatch": {
+      "title": "Metal_Hatch_Small_Fumble_Close_01",
+      "author": "Rudmer_Rotteveel",
+      "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/718442/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "steel-forge": {
+      "title": "steel-forge",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A drop hammer hits a thick hot steel beam in a large empty foundry, An abrupt mighty low metallic CLANG, a rough vibrating beam tone with a slowly decaying lower octave, thick steel girder and heavy steel hammer, no small bell, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 833993,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "steel-vault": {
+      "title": "steel-vault",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A two-ton steel vault door slamming into its steel frame, A single huge LOW metallic KA-DUM, thick plates resonate down low, bolts chatter on the same impact, massive cold steel panels and iron bolts, very little treble, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 833280,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "heavy-metal-door-slam": {
+      "title": "Door Smash 1",
+      "author": "qubodup",
+      "url": "https://freesound.org/people/qubodup/sounds/218890/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "steel-drag": {
+      "title": "steel-drag",
+      "origin": "generated",
+      "tool": "Audio Studio MCP",
+      "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+      "toolRevision": "5dc6311",
+      "model": "stabilityai/stable-audio-3-small-sfx",
+      "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+      "modelLicense": "stable-audio-community",
+      "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+      "prompt": "TrackType: SFX, A heavy steel ship anchor grinding against a thick steel hull, An immediate ripping bass-metal scrape that ends with a dull shudder, thick iron flukes and a resonant hollow ship hull, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+      "seed": 834706,
+      "steps": 8,
+      "durationSeconds": 2,
+      "cfg": 1,
+      "edit": [
+        "trim_silence -45.0 dB",
+        "mono",
+        "fade 0.0/12.0 ms"
+      ]
+    },
+    "chain-rattle-short": {
+      "title": "Light Metal Chain Shake",
+      "author": "loganzsound",
+      "url": "https://freesound.org/people/loganzsound/sounds/874471/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "response-metal-pressure": {
+      "title": "Explosion in a can",
+      "author": "SamsterBirdies",
+      "url": "https://freesound.org/people/SamsterBirdies/sounds/587887/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "isolated-rail-bend": {
+      "title": "Squeaking tram departing.wav",
+      "author": "dersinnsspace",
+      "url": "https://freesound.org/people/dersinnsspace/sounds/417657/",
+      "license": "CC0-1.0",
+      "verifiedOn": "2026-11-21"
+    },
+    "bell-tree": {
+      "title": "BellTree_Stroke_3_Mid.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Bell%20Tree/Stroke/BellTree_Stroke_3_Mid.wav",
+      "license": "CC0-1.0"
+    },
+    "bell-high": {
+      "title": "BellTree_Hit_G#5_rr1_Mid.wav",
+      "collection": "VCSL",
+      "url": "https://github.com/sgossner/VCSL/blob/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e/Idiophones/Struck%20Idiophones/Bell%20Tree/Individual/BellTree_Hit_G%235_rr1_Mid.wav",
+      "license": "CC0-1.0"
+    }
+  },
+  "cuts": {
+    "pad": {
+      "source": "padded-blow",
+      "duration": 0.23,
+      "start": 0,
+      "take": 0
+    },
+    "leather": {
+      "source": "leather-strap-flex",
+      "duration": 0.12,
+      "start": 0.01,
+      "take": 0
+    },
+    "stalk": {
+      "source": "snap-green-stalk",
+      "duration": 0.23,
+      "start": 0.014,
+      "take": 0
+    },
+    "leaf": {
+      "source": "isolated-dry-maize-leaf",
+      "duration": 0.43,
+      "start": 0.04,
+      "take": 1
+    },
+    "flame": {
+      "source": "flame-bloom",
+      "duration": 0.66,
+      "start": 0.044,
+      "take": 0,
+      "highpassHz": 155
+    },
+    "embers": {
+      "source": "isolated-hearth-wood",
+      "duration": 0.67,
+      "start": 1.4,
+      "take": 1,
+      "highpassHz": 550
+    },
+    "splash": {
+      "source": "isolated-swimmer-entry",
+      "duration": 0.52,
+      "start": 0.345,
+      "take": 0
+    },
+    "drops": {
+      "source": "water-drops-from-spout",
+      "duration": 0.42,
+      "start": 0,
+      "take": 1
+    },
+    "coilChop": {
+      "source": "tesla-stream",
+      "duration": 0.26,
+      "start": 0,
+      "take": 0,
+      "string": "guitar-low",
+      "stringMs": 64
+    },
+    "sparkBite": {
+      "source": "gap-snap",
+      "duration": 0.21,
+      "start": 0,
+      "take": 0
+    },
+    "thunderRoll": {
+      "source": "atlas-thunder-roll",
+      "duration": 1.06,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2100
+    },
+    "thunderClap": {
+      "source": "isolated-thunder-attack",
+      "duration": 0.7,
+      "start": 0,
+      "take": 0
+    },
+    "railArc": {
+      "source": "arc-runner",
+      "duration": 0.36,
+      "start": 0,
+      "take": 0,
+      "string": "amp-slide",
+      "stringMs": 115
+    },
+    "liveArc": {
+      "source": "recorded-arc",
+      "duration": 0.41,
+      "start": 0.66,
+      "take": 0,
+      "highpassHz": 730
+    },
+    "pickArc": {
+      "source": "tesla-point",
+      "duration": 0.28,
+      "start": 0,
+      "take": 0,
+      "string": "guitar-mid",
+      "stringMs": 75
+    },
+    "backArc": {
+      "source": "gap-snap",
+      "duration": 0.27,
+      "start": 0,
+      "take": 0,
+      "string": "guitar-high",
+      "stringMs": 67
+    },
+    "needleArc": {
+      "source": "arc-needle",
+      "duration": 0.47,
+      "start": 0,
+      "take": 0,
+      "string": "amp-harmonic",
+      "stringMs": 115
+    },
+    "sparkTip": {
+      "source": "tesla-point",
+      "duration": 0.25,
+      "start": 0,
+      "take": 0
+    },
+    "thunderFork": {
+      "source": "thunder-fork",
+      "duration": 0.91,
+      "start": 0,
+      "take": 0
+    },
+    "breakerArc": {
+      "source": "breaker-burst",
+      "duration": 0.67,
+      "start": 0,
+      "take": 0,
+      "string": "guitar-low",
+      "stringMs": 134
+    },
+    "cricket": {
+      "source": "field-cricket",
+      "duration": 0.36,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 2000
+    },
+    "shell": {
+      "source": "beetle-shell",
+      "duration": 0.32,
+      "start": 0,
+      "take": 0
+    },
+    "mosquito": {
+      "source": "field-mosquito",
+      "duration": 0.38,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 340,
+      "cutoffHz": 1650
+    },
+    "grasshopper": {
+      "source": "field-grasshopper",
+      "duration": 0.33,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 3100
+    },
+    "grasshopperBack": {
+      "source": "field-grasshopper",
+      "duration": 0.3,
+      "start": 0.32,
+      "take": 0,
+      "highpassHz": 2700
+    },
+    "katydid": {
+      "source": "field-katydid",
+      "duration": 0.42,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 2700
+    },
+    "hive": {
+      "source": "inside-beehive-loop",
+      "duration": 0.82,
+      "start": 0.83,
+      "take": 0
+    },
+    "bumble": {
+      "source": "field-bumblebee",
+      "duration": 0.59,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 85
+    },
+    "cicada": {
+      "source": "field-cicada",
+      "duration": 0.95,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 1350
+    },
+    "mole": {
+      "source": "burrow-song",
+      "duration": 0.64,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 850,
+      "cutoffHz": 3100
+    },
+    "longhorn": {
+      "source": "bark-longhorn",
+      "duration": 0.53,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 410
+    },
+    "sparrow": {
+      "source": "natural-sparrow",
+      "duration": 0.32,
+      "start": 0,
+      "take": 0
+    },
+    "wingBeat": {
+      "source": "field-bird-flutter",
+      "duration": 0.43,
+      "start": 0.105,
+      "take": 1
+    },
+    "softWing": {
+      "source": "owl-wing",
+      "duration": 0.43,
+      "start": 0,
+      "take": 0
+    },
+    "owl": {
+      "source": "natural-owl",
+      "duration": 0.61,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 120
+    },
+    "swallow": {
+      "source": "swallow-call",
+      "duration": 0.43,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 1100
+    },
+    "wing": {
+      "source": "field-wings",
+      "duration": 0.39,
+      "start": 0.07,
+      "take": 1
+    },
+    "falcon": {
+      "source": "falcon-call",
+      "duration": 0.55,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 800
+    },
+    "flock": {
+      "source": "geese-warning-flock",
+      "duration": 0.76,
+      "start": 0,
+      "take": 0
+    },
+    "goose": {
+      "source": "goose-single-honk",
+      "duration": 0.39,
+      "start": 0,
+      "take": 0
+    },
+    "eagle": {
+      "source": "eagle-call",
+      "duration": 0.85,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 400
+    },
+    "crow": {
+      "source": "natural-crow",
+      "duration": 0.52,
+      "start": 0,
+      "take": 0
+    },
+    "redtail": {
+      "source": "redtail-call",
+      "duration": 0.66,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 580
+    },
+    "gravel": {
+      "source": "natural-gravel",
+      "duration": 0.44,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 3100
+    },
+    "chips": {
+      "source": "pebble-skid",
+      "duration": 0.52,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 4200
+    },
+    "basalt": {
+      "source": "basalt-crush",
+      "duration": 0.56,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2300
+    },
+    "grind": {
+      "source": "natural-gravel-drag",
+      "duration": 0.52,
+      "start": 0.015,
+      "take": 1,
+      "cutoffHz": 2100
+    },
+    "rockPile": {
+      "source": "rock-pile-impact",
+      "duration": 0.44,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2250
+    },
+    "gravelDrop": {
+      "source": "loose-gravel-landing",
+      "duration": 0.55,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2600
+    },
+    "boulder": {
+      "source": "boulder-stop",
+      "duration": 0.59,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 1550
+    },
+    "bedrock": {
+      "source": "atlas-stone",
+      "duration": 0.79,
+      "start": 0.045,
+      "take": 0,
+      "speed": 0.52,
+      "cutoffHz": 400
+    },
+    "rockTurn": {
+      "source": "tumbling-stone",
+      "duration": 0.45,
+      "start": 4.15,
+      "take": 0,
+      "speed": 0.82,
+      "cutoffHz": 1500
+    },
+    "wetFold": {
+      "source": "splat-fold",
+      "duration": 0.59,
+      "start": 0.2,
+      "take": 0,
+      "cutoffHz": 3000
+    },
+    "smallBubbles": {
+      "source": "pool-bubbling",
+      "duration": 0.49,
+      "start": 0.626,
+      "take": 0,
+      "speed": 1.08
+    },
+    "acid": {
+      "source": "venom-froth",
+      "duration": 0.57,
+      "start": 0,
+      "take": 0,
+      "highpassHz": 1450,
+      "cutoffHz": 4700
+    },
+    "wetRope": {
+      "source": "splat-rope",
+      "duration": 0.64,
+      "start": 0.108,
+      "take": 0,
+      "cutoffHz": 2800
+    },
+    "deepBubbles": {
+      "source": "pool-bubbling",
+      "duration": 0.71,
+      "start": 0.884,
+      "take": 0,
+      "speed": 0.83
+    },
+    "squirt": {
+      "source": "venom-jet",
+      "duration": 0.34,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 3100
+    },
+    "wetPinch": {
+      "source": "splat-pinch",
+      "duration": 0.28,
+      "start": 0.161,
+      "take": 0,
+      "cutoffHz": 2950
+    },
+    "suck": {
+      "source": "slime-suck",
+      "duration": 0.22,
+      "start": 0,
+      "take": 0
+    },
+    "wetSpray": {
+      "source": "splat-spray",
+      "duration": 0.51,
+      "start": 0.067,
+      "take": 0,
+      "cutoffHz": 3450
+    },
+    "wetChunk": {
+      "source": "splat-thick",
+      "duration": 0.4,
+      "start": 0.112,
+      "take": 0,
+      "speed": 0.87,
+      "cutoffHz": 2550
+    },
+    "soilThump": {
+      "source": "ground-piston",
+      "duration": 0.72,
+      "start": 0,
+      "take": 0,
+      "speed": 0.86,
+      "highpassHz": 38,
+      "cutoffHz": 520
+    },
+    "fault": {
+      "source": "fault-split",
+      "duration": 0.87,
+      "start": 0,
+      "take": 0
+    },
+    "plateSlip": {
+      "source": "ground-shear",
+      "duration": 1.05,
+      "start": 0,
+      "take": 0,
+      "speed": 0.89,
+      "highpassHz": 39,
+      "cutoffHz": 880
+    },
+    "quake": {
+      "source": "fault-rumble",
+      "duration": 1.04,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 1900
+    },
+    "subsoil": {
+      "source": "earth-heave",
+      "duration": 0.75,
+      "start": 0.52,
+      "take": 0,
+      "speed": 0.77,
+      "cutoffHz": 700
+    },
+    "caveIn": {
+      "source": "ground-subsidence",
+      "duration": 1.27,
+      "start": 0,
+      "take": 0,
+      "speed": 0.84,
+      "highpassHz": 36,
+      "cutoffHz": 1150
+    },
+    "woodSnap": {
+      "source": "dry-branch-snap",
+      "duration": 0.3,
+      "start": 0,
+      "take": 0
+    },
+    "rubble": {
+      "source": "mixed-rubble-footstep",
+      "duration": 0.44,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2000
+    },
+    "quakeBed": {
+      "source": "fault-rumble",
+      "duration": 1.04,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 1900,
+      "compression": {
+        "thresholdDb": -22,
+        "ratio": 4,
+        "releaseMs": 80
+      }
+    },
+    "sink": {
+      "source": "fault-sink",
+      "duration": 0.86,
+      "start": 0,
+      "take": 0,
+      "cutoffHz": 2350
+    },
+    "ice": {
+      "source": "milestone-ice",
+      "duration": 0.32,
+      "start": 0.113,
+      "take": 0
+    },
+    "fissure": {
+      "source": "frozen-fissure",
+      "duration": 0.42,
+      "start": 0.53,
+      "take": 0
+    },
+    "jab": {
+      "source": "fist-leather",
+      "duration": 0.33,
+      "start": 0,
+      "take": 0
+    },
+    "hook": {
+      "source": "hook-body",
+      "duration": 0.38,
+      "start": 0,
+      "take": 0
+    },
+    "block": {
+      "source": "gauntlet-block",
+      "duration": 0.3,
+      "start": 0,
+      "take": 0
+    },
+    "body": {
+      "source": "fist-body",
+      "duration": 0.48,
+      "start": 0,
+      "take": 0
+    },
+    "cross": {
+      "source": "fist-cross",
+      "duration": 0.45,
+      "start": 0,
+      "take": 0
+    },
+    "knuckle": {
+      "source": "fist-knuckle",
+      "duration": 0.35,
+      "start": 0,
+      "take": 0
+    },
+    "slam": {
+      "source": "fist-slam",
+      "duration": 0.68,
+      "start": 0,
+      "take": 0
+    },
+    "upper": {
+      "source": "uppercut",
+      "duration": 0.3,
+      "start": 0,
+      "take": 0
+    },
+    "glass": {
+      "source": "glass-bow",
+      "duration": 0.58,
+      "start": 0.23,
+      "take": 0
+    },
+    "mind": {
+      "source": "mind-resonance",
+      "duration": 0.52,
+      "start": 0.07,
+      "take": 0
+    },
+    "breath": {
+      "source": "ghost-exhale",
+      "duration": 0.59,
+      "start": 0.16,
+      "take": 0
+    },
+    "well": {
+      "source": "crypt-wind",
+      "duration": 0.83,
+      "start": 0,
+      "take": 0
+    },
+    "cryptLid": {
+      "source": "crypt-lid",
+      "duration": 0.47,
+      "start": 0,
+      "take": 0
+    },
+    "wail": {
+      "source": "crypt-voice",
+      "duration": 0.78,
+      "start": 0,
+      "take": 0
+    },
+    "hinge": {
+      "source": "cupboard-door-creak",
+      "duration": 0.42,
+      "start": 0,
+      "take": 0
+    },
+    "timber": {
+      "source": "barn-timber-creak",
+      "duration": 0.53,
+      "start": 0,
+      "take": 0
+    },
+    "dragon": {
+      "source": "dragon-throat",
+      "duration": 0.71,
+      "start": 0.22,
+      "take": 0
+    },
+    "lion": {
+      "source": "natural-lion",
+      "duration": 0.58,
+      "start": 0.39,
+      "take": 2,
+      "speed": 0.87
+    },
+    "dragonJaw": {
+      "source": "drake-jaw",
+      "duration": 0.84,
+      "start": 0,
+      "take": 0,
+      "speed": 0.86,
+      "highpassHz": 39
+    },
+    "dragonChest": {
+      "source": "natural-bear",
+      "duration": 0.86,
+      "start": 0.18,
+      "take": 1,
+      "speed": 0.83,
+      "highpassHz": 42,
+      "cutoffHz": 1750
+    },
+    "dragonKing": {
+      "source": "drake-bellow",
+      "duration": 1.32,
+      "start": 0,
+      "take": 0,
+      "speed": 0.86,
+      "highpassHz": 38
+    },
+    "dragonLanding": {
+      "source": "drake-landing",
+      "duration": 0.92,
+      "start": 0,
+      "take": 0,
+      "speed": 0.83,
+      "highpassHz": 39,
+      "cutoffHz": 1100
+    },
+    "snare": {
+      "source": "night-trap",
+      "duration": 0.27,
+      "start": 0,
+      "take": 0
+    },
+    "cloak": {
+      "source": "isolated-cloth-pass",
+      "duration": 0.21,
+      "start": 0,
+      "take": 2
+    },
+    "growl": {
+      "source": "natural-wolf",
+      "duration": 0.63,
+      "start": 0,
+      "take": 0,
+      "speed": 0.85
+    },
+    "latch": {
+      "source": "door-chain-latch-slide",
+      "duration": 0.31,
+      "start": 0,
+      "take": 0,
+      "speed": 0.87
+    },
+    "bark": {
+      "source": "dog-double-bark",
+      "duration": 0.63,
+      "start": 0.04,
+      "take": 0,
+      "speed": 0.77,
+      "cutoffHz": 3100
+    },
+    "whip": {
+      "source": "night-whip",
+      "duration": 0.43,
+      "start": 0,
+      "take": 0
+    },
+    "blade": {
+      "source": "cloak-slice",
+      "duration": 0.35,
+      "start": 0.17,
+      "take": 0
+    },
+    "hatch": {
+      "source": "field-heavy-hatch",
+      "duration": 0.49,
+      "start": 0.15,
+      "take": 0,
+      "speed": 0.82
+    },
+    "forge": {
+      "source": "steel-forge",
+      "duration": 0.64,
+      "start": 0,
+      "take": 0
+    },
+    "vault": {
+      "source": "steel-vault",
+      "duration": 1.03,
+      "start": 0,
+      "take": 0
+    },
+    "ironDoor": {
+      "source": "heavy-metal-door-slam",
+      "duration": 0.68,
+      "start": 0,
+      "take": 0,
+      "speed": 0.74
+    },
+    "anchor": {
+      "source": "steel-drag",
+      "duration": 0.7,
+      "start": 0,
+      "take": 0
+    },
+    "bolt": {
+      "source": "chain-rattle-short",
+      "duration": 0.29,
+      "start": 0,
+      "take": 0,
+      "speed": 0.79
+    },
+    "plate": {
+      "source": "response-metal-pressure",
+      "duration": 0.75,
+      "start": 0,
+      "take": 0,
+      "speed": 0.8
+    },
+    "beam": {
+      "source": "isolated-rail-bend",
+      "duration": 0.6,
+      "start": 0,
+      "take": 0,
+      "speed": 0.69,
+      "cutoffHz": 3400
+    },
+    "bells": {
+      "source": "bell-tree",
+      "duration": 0.62,
+      "start": 0.215,
+      "take": 0
+    },
+    "chime": {
+      "source": "bell-high",
+      "duration": 0.49,
+      "start": 0,
+      "take": 0
+    }
+  },
+  "types": {
+    "N": {
+      "m": {
+        "name": "小突き",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "w": {
+        "name": "受け身",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "r": {
+        "name": "体当たり",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "s": {
+        "name": "往復打ち",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "l": {
+        "name": "一点打ち",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "a": {
+        "name": "振り払い",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "b": {
+        "name": "押し込み",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "h": {
+        "name": "重い直撃",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "c": {
+        "name": "引っかけ",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      },
+      "u": {
+        "name": "打ち込み",
+        "sources": [
+          "padded-blow",
+          "leather-strap-flex"
+        ]
+      }
+    },
+    "G": {
+      "m": {
+        "name": "種の弾",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "w": {
+        "name": "茎の盾",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "r": {
+        "name": "走る若葉",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "s": {
+        "name": "二つの実",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "l": {
+        "name": "茎の針",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "a": {
+        "name": "葉の吹雪",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "b": {
+        "name": "根の締め付け",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "h": {
+        "name": "大枝の落下",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "c": {
+        "name": "絡みつく蔓",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      },
+      "u": {
+        "name": "枝の一突き",
+        "sources": [
+          "snap-green-stalk",
+          "isolated-dry-maize-leaf"
+        ]
+      }
+    },
+    "F": {
+      "m": {
+        "name": "火の粉",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "w": {
+        "name": "火壁",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "r": {
+        "name": "走り火",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "s": {
+        "name": "二連火花",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "l": {
+        "name": "火の矢",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "a": {
+        "name": "広がる火炎",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "b": {
+        "name": "火柱",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "h": {
+        "name": "業火",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "c": {
+        "name": "とぐろを巻く火",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      },
+      "u": {
+        "name": "火炎弾",
+        "sources": [
+          "flame-bloom",
+          "isolated-hearth-wood"
+        ]
+      }
+    },
+    "W": {
+      "m": {
+        "name": "水滴弾",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "w": {
+        "name": "水の壁",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "r": {
+        "name": "急流",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "s": {
+        "name": "二段しぶき",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "l": {
+        "name": "水の針",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "a": {
+        "name": "扇の飛沫",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "b": {
+        "name": "波の圧力",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "h": {
+        "name": "大波",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "c": {
+        "name": "渦潮",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      },
+      "u": {
+        "name": "水の柱",
+        "sources": [
+          "isolated-swimmer-entry",
+          "water-drops-from-spout"
+        ]
+      }
+    },
+    "E": {
+      "m": {
+        "name": "刻む火花",
+        "sources": [
+          "tesla-stream",
+          "guitar-low",
+          "gap-snap"
+        ]
+      },
+      "w": {
+        "name": "雷・壁を打つ轟き",
+        "sources": [
+          "atlas-thunder-roll",
+          "isolated-thunder-attack"
+        ]
+      },
+      "r": {
+        "name": "走る電弧",
+        "sources": [
+          "arc-runner",
+          "amp-slide",
+          "recorded-arc"
+        ]
+      },
+      "s": {
+        "name": "往復する火花",
+        "sources": [
+          "tesla-point",
+          "guitar-mid",
+          "gap-snap",
+          "guitar-high"
+        ]
+      },
+      "l": {
+        "name": "針先の放電",
+        "sources": [
+          "arc-needle",
+          "amp-harmonic",
+          "tesla-point"
+        ]
+      },
+      "a": {
+        "name": "雷・枝分かれ",
+        "sources": [
+          "thunder-fork",
+          "recorded-arc"
+        ]
+      },
+      "b": {
+        "name": "雷・地を打つ圧",
+        "sources": [
+          "isolated-thunder-attack",
+          "atlas-thunder-roll"
+        ]
+      },
+      "h": {
+        "name": "雷・頭上の落雷",
+        "sources": [
+          "thunder-fork",
+          "atlas-thunder-roll"
+        ]
+      },
+      "c": {
+        "name": "雷・地を這う稲妻",
+        "sources": [
+          "recorded-arc",
+          "thunder-fork"
+        ]
+      },
+      "u": {
+        "name": "うなる雷撃",
+        "sources": [
+          "breaker-burst",
+          "guitar-low",
+          "isolated-thunder-attack",
+          "recorded-arc"
+        ]
+      }
+    },
+    "B": {
+      "m": {
+        "name": "コオロギ",
+        "sources": [
+          "field-cricket"
+        ]
+      },
+      "w": {
+        "name": "クワガタ・鞘翅",
+        "sources": [
+          "beetle-shell"
+        ]
+      },
+      "r": {
+        "name": "蚊",
+        "sources": [
+          "field-mosquito"
+        ]
+      },
+      "s": {
+        "name": "バッタ",
+        "sources": [
+          "field-grasshopper"
+        ]
+      },
+      "l": {
+        "name": "キリギリスの仲間",
+        "sources": [
+          "field-katydid"
+        ]
+      },
+      "a": {
+        "name": "ミツバチの群れ",
+        "sources": [
+          "inside-beehive-loop"
+        ]
+      },
+      "b": {
+        "name": "マルハナバチ",
+        "sources": [
+          "field-bumblebee"
+        ]
+      },
+      "h": {
+        "name": "ミンミンゼミ",
+        "sources": [
+          "field-cicada"
+        ]
+      },
+      "c": {
+        "name": "ケラ・地中の声",
+        "sources": [
+          "burrow-song"
+        ]
+      },
+      "u": {
+        "name": "カミキリムシ・樹皮",
+        "sources": [
+          "bark-longhorn"
+        ]
+      }
+    },
+    "V": {
+      "m": {
+        "name": "スズメのひと跳び",
+        "sources": [
+          "natural-sparrow",
+          "field-bird-flutter"
+        ]
+      },
+      "w": {
+        "name": "フクロウの翼",
+        "sources": [
+          "owl-wing",
+          "natural-owl"
+        ]
+      },
+      "r": {
+        "name": "ツバメの低空飛行",
+        "sources": [
+          "swallow-call",
+          "field-wings"
+        ]
+      },
+      "s": {
+        "name": "羽の往復打ち",
+        "sources": [
+          "field-bird-flutter",
+          "natural-sparrow",
+          "field-wings"
+        ]
+      },
+      "l": {
+        "name": "ハヤブサの急降下",
+        "sources": [
+          "falcon-call",
+          "field-wings"
+        ]
+      },
+      "a": {
+        "name": "ガンの編隊",
+        "sources": [
+          "geese-warning-flock",
+          "field-bird-flutter"
+        ]
+      },
+      "b": {
+        "name": "ガンの翼圧",
+        "sources": [
+          "goose-single-honk",
+          "owl-wing"
+        ]
+      },
+      "h": {
+        "name": "オジロワシの強襲",
+        "sources": [
+          "eagle-call",
+          "owl-wing"
+        ]
+      },
+      "c": {
+        "name": "カラスの威嚇",
+        "sources": [
+          "natural-crow",
+          "field-bird-flutter"
+        ]
+      },
+      "u": {
+        "name": "アカオノスリの旋回",
+        "sources": [
+          "redtail-call",
+          "field-wings"
+        ]
+      }
+    },
+    "R": {
+      "m": {
+        "name": "豆砂利",
+        "sources": [
+          "natural-gravel",
+          "pebble-skid"
+        ]
+      },
+      "w": {
+        "name": "岩壁のきしみ",
+        "sources": [
+          "basalt-crush",
+          "natural-gravel-drag"
+        ]
+      },
+      "r": {
+        "name": "滑る頁岩",
+        "sources": [
+          "pebble-skid",
+          "natural-gravel-drag"
+        ]
+      },
+      "s": {
+        "name": "角石の二打",
+        "sources": [
+          "rock-pile-impact",
+          "natural-gravel",
+          "basalt-crush"
+        ]
+      },
+      "l": {
+        "name": "石片の直撃",
+        "sources": [
+          "rock-pile-impact",
+          "pebble-skid"
+        ]
+      },
+      "a": {
+        "name": "斜面の落石",
+        "sources": [
+          "loose-gravel-landing",
+          "pebble-skid"
+        ]
+      },
+      "b": {
+        "name": "岩塊の圧砕",
+        "sources": [
+          "boulder-stop",
+          "atlas-stone",
+          "natural-gravel"
+        ]
+      },
+      "h": {
+        "name": "巨岩の崩落",
+        "sources": [
+          "tumbling-stone",
+          "atlas-stone",
+          "loose-gravel-landing"
+        ]
+      },
+      "c": {
+        "name": "砕石の擦れ",
+        "sources": [
+          "natural-gravel-drag",
+          "loose-gravel-landing"
+        ]
+      },
+      "u": {
+        "name": "ごつごつした転石",
+        "sources": [
+          "basalt-crush",
+          "tumbling-stone"
+        ]
+      }
+    },
+    "P": {
+      "m": {
+        "name": "毒の飛沫",
+        "sources": [
+          "splat-fold",
+          "pool-bubbling",
+          "venom-froth"
+        ]
+      },
+      "w": {
+        "name": "泡立つ粘膜",
+        "sources": [
+          "splat-rope",
+          "pool-bubbling",
+          "venom-froth"
+        ]
+      },
+      "r": {
+        "name": "一筋の毒噴射",
+        "sources": [
+          "splat-rope",
+          "pool-bubbling",
+          "venom-jet"
+        ]
+      },
+      "s": {
+        "name": "二連の毒吐き",
+        "sources": [
+          "splat-pinch",
+          "pool-bubbling",
+          "splat-fold",
+          "venom-froth"
+        ]
+      },
+      "l": {
+        "name": "毒針の一滴",
+        "sources": [
+          "splat-pinch",
+          "slime-suck",
+          "venom-froth"
+        ]
+      },
+      "a": {
+        "name": "腐食液の飛散",
+        "sources": [
+          "splat-spray",
+          "pool-bubbling",
+          "venom-froth"
+        ]
+      },
+      "b": {
+        "name": "重い毒の塊",
+        "sources": [
+          "splat-thick",
+          "pool-bubbling",
+          "venom-froth"
+        ]
+      },
+      "h": {
+        "name": "毒沼の噴出",
+        "sources": [
+          "pool-bubbling",
+          "splat-rope",
+          "venom-froth"
+        ]
+      },
+      "c": {
+        "name": "溶かす粘液",
+        "sources": [
+          "splat-fold",
+          "slime-suck",
+          "venom-froth"
+        ]
+      },
+      "u": {
+        "name": "毒の液柱",
+        "sources": [
+          "splat-rope",
+          "pool-bubbling",
+          "venom-froth"
+        ]
+      }
+    },
+    "D": {
+      "m": {
+        "name": "直下の突き上げ",
+        "sources": [
+          "ground-piston",
+          "fault-split"
+        ]
+      },
+      "w": {
+        "name": "隆起する断層",
+        "sources": [
+          "ground-shear",
+          "fault-rumble",
+          "earth-heave"
+        ]
+      },
+      "r": {
+        "name": "走る地割れ",
+        "sources": [
+          "ground-piston",
+          "fault-split",
+          "ground-shear"
+        ]
+      },
+      "s": {
+        "name": "二度の余震",
+        "sources": [
+          "ground-piston",
+          "fault-rumble",
+          "ground-subsidence"
+        ]
+      },
+      "l": {
+        "name": "深く裂ける地層",
+        "sources": [
+          "ground-shear",
+          "ground-piston",
+          "dry-branch-snap"
+        ]
+      },
+      "a": {
+        "name": "広がる震源",
+        "sources": [
+          "ground-shear",
+          "ground-piston",
+          "mixed-rubble-footstep"
+        ]
+      },
+      "b": {
+        "name": "地層の圧壊",
+        "sources": [
+          "ground-subsidence",
+          "earth-heave",
+          "ground-shear"
+        ]
+      },
+      "h": {
+        "name": "大地震",
+        "sources": [
+          "ground-piston",
+          "fault-split",
+          "fault-rumble"
+        ]
+      },
+      "c": {
+        "name": "沈む地盤",
+        "sources": [
+          "fault-sink",
+          "ground-shear",
+          "natural-gravel-drag"
+        ]
+      },
+      "u": {
+        "name": "迫る地震波",
+        "sources": [
+          "ground-shear",
+          "fault-rumble",
+          "fault-split"
+        ]
+      }
+    },
+    "I": {
+      "m": {
+        "name": "小氷片",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "w": {
+        "name": "氷壁",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "r": {
+        "name": "氷の走線",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "s": {
+        "name": "二つの氷片",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "l": {
+        "name": "氷針",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "a": {
+        "name": "氷晶の散弾",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "b": {
+        "name": "氷塊",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "h": {
+        "name": "氷棚の崩落",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "c": {
+        "name": "凍てつく裂け目",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      },
+      "u": {
+        "name": "氷の槍",
+        "sources": [
+          "milestone-ice",
+          "frozen-fissure"
+        ]
+      }
+    },
+    "K": {
+      "m": {
+        "name": "重いジャブ",
+        "sources": [
+          "fist-leather",
+          "hook-body"
+        ]
+      },
+      "w": {
+        "name": "腕で受ける強打",
+        "sources": [
+          "gauntlet-block",
+          "fist-body"
+        ]
+      },
+      "r": {
+        "name": "踏み込みストレート",
+        "sources": [
+          "fist-cross",
+          "fist-knuckle"
+        ]
+      },
+      "s": {
+        "name": "ワンツー",
+        "sources": [
+          "fist-leather",
+          "fist-knuckle",
+          "fist-cross"
+        ]
+      },
+      "l": {
+        "name": "拳の芯を当てる",
+        "sources": [
+          "fist-knuckle",
+          "fist-cross"
+        ]
+      },
+      "a": {
+        "name": "大きな胴フック",
+        "sources": [
+          "hook-body",
+          "fist-slam"
+        ]
+      },
+      "b": {
+        "name": "ボディーブロー",
+        "sources": [
+          "fist-body",
+          "hook-body"
+        ]
+      },
+      "h": {
+        "name": "重いアッパー",
+        "sources": [
+          "uppercut",
+          "fist-slam"
+        ]
+      },
+      "c": {
+        "name": "短い脇腹打ち",
+        "sources": [
+          "gauntlet-block",
+          "hook-body"
+        ]
+      },
+      "u": {
+        "name": "腰を入れたクロス",
+        "sources": [
+          "fist-cross",
+          "fist-body"
+        ]
+      }
+    },
+    "S": {
+      "m": {
+        "name": "念の粒",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "w": {
+        "name": "念の壁",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "r": {
+        "name": "念動の走線",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "s": {
+        "name": "二重の念波",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "l": {
+        "name": "思念の針",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "a": {
+        "name": "波紋",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "b": {
+        "name": "念圧",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "h": {
+        "name": "共鳴の渦",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "c": {
+        "name": "思考の干渉",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      },
+      "u": {
+        "name": "念動弾",
+        "sources": [
+          "glass-bow",
+          "mind-resonance"
+        ]
+      }
+    },
+    "H": {
+      "m": {
+        "name": "霊のささやき",
+        "sources": [
+          "ghost-exhale",
+          "crypt-wind"
+        ]
+      },
+      "w": {
+        "name": "石棺の呻き",
+        "sources": [
+          "crypt-lid",
+          "crypt-voice",
+          "crypt-wind"
+        ]
+      },
+      "r": {
+        "name": "通り抜ける亡霊",
+        "sources": [
+          "crypt-voice",
+          "ghost-exhale"
+        ]
+      },
+      "s": {
+        "name": "戸を叩く霊",
+        "sources": [
+          "cupboard-door-creak",
+          "ghost-exhale",
+          "crypt-lid"
+        ]
+      },
+      "l": {
+        "name": "遠井戸の呼び声",
+        "sources": [
+          "crypt-wind",
+          "crypt-voice"
+        ]
+      },
+      "a": {
+        "name": "回廊の合唱",
+        "sources": [
+          "crypt-voice",
+          "crypt-wind"
+        ]
+      },
+      "b": {
+        "name": "地下室の扉",
+        "sources": [
+          "barn-timber-creak",
+          "crypt-lid"
+        ]
+      },
+      "h": {
+        "name": "石室の慟哭",
+        "sources": [
+          "crypt-voice",
+          "crypt-lid"
+        ]
+      },
+      "c": {
+        "name": "耳元の残留思念",
+        "sources": [
+          "ghost-exhale",
+          "cupboard-door-creak"
+        ]
+      },
+      "u": {
+        "name": "壁越しの霊声",
+        "sources": [
+          "crypt-wind",
+          "ghost-exhale"
+        ]
+      }
+    },
+    "L": {
+      "m": {
+        "name": "小さな牙",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "w": {
+        "name": "竜の守り",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "r": {
+        "name": "飛竜の突進",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "s": {
+        "name": "二連の牙",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "l": {
+        "name": "竜牙",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "a": {
+        "name": "咆哮の輪",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "b": {
+        "name": "竜顎の圧砕",
+        "sources": [
+          "drake-jaw",
+          "natural-bear",
+          "dragon-throat"
+        ]
+      },
+      "h": {
+        "name": "竜王の咆哮",
+        "sources": [
+          "drake-bellow",
+          "drake-landing",
+          "natural-bear"
+        ]
+      },
+      "c": {
+        "name": "喉の威嚇",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      },
+      "u": {
+        "name": "竜の息吹",
+        "sources": [
+          "dragon-throat",
+          "natural-lion"
+        ]
+      }
+    },
+    "A": {
+      "m": {
+        "name": "路地の隠し罠",
+        "sources": [
+          "night-trap",
+          "isolated-cloth-pass"
+        ]
+      },
+      "w": {
+        "name": "牙の門",
+        "sources": [
+          "natural-wolf",
+          "door-chain-latch-slide",
+          "dog-double-bark"
+        ]
+      },
+      "r": {
+        "name": "闇を裂く革鞭",
+        "sources": [
+          "night-whip",
+          "isolated-cloth-pass"
+        ]
+      },
+      "s": {
+        "name": "影の二連刃",
+        "sources": [
+          "cloak-slice",
+          "night-trap",
+          "night-whip"
+        ]
+      },
+      "l": {
+        "name": "暗がりの一閃",
+        "sources": [
+          "cloak-slice",
+          "night-trap",
+          "door-chain-latch-slide"
+        ]
+      },
+      "a": {
+        "name": "影の猟犬たち",
+        "sources": [
+          "natural-wolf",
+          "dog-double-bark"
+        ]
+      },
+      "b": {
+        "name": "黒犬の噛み締め",
+        "sources": [
+          "dog-double-bark",
+          "natural-wolf",
+          "night-trap"
+        ]
+      },
+      "h": {
+        "name": "夜の獣の襲撃",
+        "sources": [
+          "natural-wolf",
+          "night-whip",
+          "dog-double-bark"
+        ]
+      },
+      "c": {
+        "name": "締まる拘束罠",
+        "sources": [
+          "door-chain-latch-slide",
+          "night-trap"
+        ]
+      },
+      "u": {
+        "name": "闇討ち",
+        "sources": [
+          "night-trap",
+          "cloak-slice",
+          "door-chain-latch-slide"
+        ]
+      }
+    },
+    "M": {
+      "m": {
+        "name": "鋼のボルト",
+        "sources": [
+          "field-heavy-hatch",
+          "steel-forge"
+        ]
+      },
+      "w": {
+        "name": "鋼鉄の隔壁",
+        "sources": [
+          "steel-vault",
+          "heavy-metal-door-slam"
+        ]
+      },
+      "r": {
+        "name": "滑走する鋼材",
+        "sources": [
+          "steel-drag",
+          "chain-rattle-short"
+        ]
+      },
+      "s": {
+        "name": "鋼板の二打",
+        "sources": [
+          "steel-forge",
+          "response-metal-pressure",
+          "heavy-metal-door-slam"
+        ]
+      },
+      "l": {
+        "name": "鉄芯の打ち込み",
+        "sources": [
+          "steel-forge",
+          "field-heavy-hatch"
+        ]
+      },
+      "a": {
+        "name": "鉄橋の共振",
+        "sources": [
+          "response-metal-pressure",
+          "isolated-rail-bend"
+        ]
+      },
+      "b": {
+        "name": "厚板の圧締",
+        "sources": [
+          "heavy-metal-door-slam",
+          "steel-vault"
+        ]
+      },
+      "h": {
+        "name": "鍛造プレス",
+        "sources": [
+          "steel-vault",
+          "steel-forge"
+        ]
+      },
+      "c": {
+        "name": "錨の引きずり",
+        "sources": [
+          "steel-drag",
+          "isolated-rail-bend"
+        ]
+      },
+      "u": {
+        "name": "鋼桁への一撃",
+        "sources": [
+          "steel-forge",
+          "heavy-metal-door-slam"
+        ]
+      }
+    },
+    "Y": {
+      "m": {
+        "name": "光の粒",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "w": {
+        "name": "妖精の守り",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "r": {
+        "name": "光の尾",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "s": {
+        "name": "二つの星",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "l": {
+        "name": "星の針",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "a": {
+        "name": "星のひろがり",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "b": {
+        "name": "光の結晶",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "h": {
+        "name": "星の雨",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "c": {
+        "name": "惑いの光",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      },
+      "u": {
+        "name": "光弾",
+        "sources": [
+          "bell-tree",
+          "bell-high"
+        ]
+      }
+    }
+  }
+}

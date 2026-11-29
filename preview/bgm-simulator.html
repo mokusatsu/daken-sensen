@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141c24">
+  <title>BGMシミュレーター｜打鍵戦線</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../game/command-shell.css">
+  <link rel="stylesheet" href="bgm-simulator.css?v=2">
+  <script defer src="../game/bgm-plan.js"></script>
+  <script defer src="../game/result-music.js"></script>
+  <script defer src="media/bgm/catalog.js?v=2"></script>
+  <script defer src="bgm-simulator.js?v=2"></script>
+</head>
+<body>
+  <header class="mast"><div class="shell mast-inner">
+    <a class="wordmark" href="../index.html"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
+    <nav aria-label="試聴とデモ"><a href="index.html">デモ一覧</a><a href="sound-demo.html#effects">効果音試聴</a><a href="bgm-simulator.html" aria-current="page">BGM</a></nav>
+  </div></header>
+  <main class="shell studio">
+    <header class="studio-title"><h1>BGMシミュレーター</h1><p id="catalog-size"></p></header>
+    <div class="studio-grid">
+      <section class="library" aria-labelledby="library-title">
+        <h2 id="library-title">シーンを選ぶ</h2>
+        <div class="groups" id="groups" role="group" aria-label="シーンの分類"></div>
+        <div id="fronts" class="front-choice" role="group" aria-label="戦線" hidden>
+          <button type="button" data-front="japan">日本戦線</button><button type="button" data-front="usa">アメリカ戦線</button>
+        </div>
+        <div class="scene-list" id="scenes" role="group" aria-label="シーン"></div>
+      </section>
+      <div class="deck">
+        <section class="player" aria-labelledby="track-title">
+          <div class="sleeve">
+            <img id="cover" src="../game/media/fortress.webp" alt="">
+            <div class="sleeve-copy">
+              <p class="scene-line"><b id="scene-name"></b><span aria-hidden="true">/</span><span id="pattern-name"></span></p>
+              <h2 id="track-title"></h2>
+              <p class="setting" id="setting"></p>
+            </div>
+          </div>
+          <div class="console">
+            <div class="meter-line">
+              <p class="listen-status"><i class="lamp" aria-hidden="true"></i><span id="status" role="status">停止中</span></p>
+              <p class="clock"><span id="elapsed">0:00</span> / <span id="duration"></span></p>
+            </div>
+            <div class="timeline">
+              <canvas id="wave" aria-hidden="true"></canvas>
+              <input id="seek" type="range" min="0" max="1" value="0" step="0.1" aria-label="再生位置">
+            </div>
+            <div class="transport">
+              <button id="play" type="button"><i class="play-icon" aria-hidden="true"></i><span id="play-label">再生</span></button>
+              <button id="stop" type="button" disabled><i class="stop-icon" aria-hidden="true"></i>停止</button>
+              <label class="repeat"><input type="checkbox" id="loop"> ループ</label>
+              <label class="volume" id="volume-control">音量 <input type="range" id="volume" min="0" max="100" value="70"><output for="volume" id="volume-label">70%</output></label>
+              <span id="device-volume" hidden>音量は端末で調整</span>
+            </div>
+          </div>
+        </section>
+        <section class="takes" aria-labelledby="takes-title">
+          <div class="takes-head"><h2 id="takes-title">パターンを聴き比べる <small id="decision"></small></h2><a id="audio-file" target="_blank" rel="noopener"><span id="file-label">MP3を開く</span> <span aria-hidden="true">↗</span></a></div>
+          <div id="patterns" class="patterns" role="group" aria-labelledby="takes-title"></div>
+        </section>
+      </div>
+    </div>
+    <audio id="audio" preload="metadata" playsinline></audio>
+    <noscript>曲を選んで試聴するにはJavaScriptを有効にしてください。</noscript>
+  </main>
+</body>
+</html>

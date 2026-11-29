@@ -1,0 +1,133 @@
+.evolution-scene {
+  --evolution-time: 4.6s;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: #fff8df;
+  background: radial-gradient(ellipse at 50% 48%, #254151 0, #142837 40%, #0a1725 78%);
+}
+.evolution-scene::backdrop { background: #0a1725; }
+.evolution-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  place-items: center;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+}
+.evolution-stage::after {
+  content: "";
+  position: absolute;
+  inset: clamp(10px, 2.6vmin, 25px);
+  pointer-events: none;
+  border: 1px solid #d6b77a36;
+}
+.evolution-medallion {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: .9em;
+  margin: 0 0 .65em;
+  color: #f2cd8b;
+  font: 700 clamp(12px, 1.8vmin, 16px)/1.5 var(--mono);
+  letter-spacing: .1em;
+}
+.evolution-medallion::before, .evolution-medallion::after {
+  content: ""; width: clamp(28px, 5vw, 75px); height: 1px; background: #c79d61a8;
+}
+.evolution-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(90vw, 71vh, 650px);
+  height: min(48vh, 445px);
+}
+.evolution-art canvas {
+  position: absolute;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.evolution-before { opacity: 1; }
+.evolution-after { opacity: 0; }
+.evolution-rays, .evolution-aura, .evolution-orbit {
+  position: absolute;
+  pointer-events: none;
+}
+.evolution-rays {
+  width: 170vmax;
+  aspect-ratio: 1;
+  opacity: 0;
+  background:
+    conic-gradient(from 13deg, transparent 0deg 11deg, #fff7cdcf 12deg, #ffe9a252 15deg, transparent 18deg 69deg, #fff4bba1 71deg, transparent 75deg 144deg, #fff0aa99 146deg, transparent 152deg 250deg, #fff5c9bd 251deg, transparent 255deg),
+    repeating-conic-gradient(from 4deg, transparent 0deg 14deg, #ffe5a488 15deg, #ffda8314 19deg, transparent 23deg 32deg);
+  mask-image: radial-gradient(closest-side, #000 5%, #0009 34%, transparent 79%);
+}
+.evolution-aura {
+  width: 115%; aspect-ratio: 1; border-radius: 50%;
+  opacity: .23;
+  background: radial-gradient(closest-side, #fffce3 0%, #ffedabbb 20%, #ffd06b52 48%, transparent 83%);
+}
+.evolution-orbit {
+  width: 76%; height: 15%; bottom: -1%;
+  border: 1px solid #ffdfa35e; border-radius: 50%;
+  box-shadow: 0 0 18px #ffe2a522, inset 0 0 16px #ffdfa514;
+}
+.evolution-copy { z-index: 1; align-self: start; padding: .8em 1em 0; }
+.evolution-copy .evolution-name {
+  margin: 0;
+  color: #fff7db;
+  font: 800 clamp(27px, 4.7vmin, 52px)/1.3 "Yu Mincho", "Hiragino Mincho ProN", serif;
+  text-shadow: 0 3px 15px #0b1a28;
+}
+.evolution-caption { margin: .35em 0 .95em; font-size: clamp(14px, 2.1vmin, 20px); color: #e6d5b5; }
+.evolution-action {
+  min-height: 38px; padding: .45em 1.45em;
+  border: 1px solid #dbbe81; border-radius: 5px;
+  background: #1c303b; color: #fff1cf; font: inherit; font-weight: 700; cursor: pointer;
+}
+.evolution-action:hover, .evolution-action:focus-visible { background: #354752; outline: 2px solid #ffda90; outline-offset: 3px; }
+[data-phase="playing"] .evolution-before { animation: evolution-depart var(--evolution-time) both; }
+[data-phase="playing"] .evolution-after { animation: evolution-arrive var(--evolution-time) both; }
+[data-phase="playing"] .evolution-rays { animation: evolution-rays var(--evolution-time) both; }
+[data-phase="playing"] .evolution-aura { animation: evolution-aura var(--evolution-time) both; }
+[data-phase="result"] .evolution-before { opacity: 0; }
+[data-phase="result"] .evolution-after { opacity: 1; }
+[data-phase="result"] .evolution-rays { opacity: .28; transform: rotate(20deg); }
+[data-phase="result"] .evolution-aura { opacity: .45; }
+@keyframes evolution-depart {
+  0%, 18% { opacity: 1; filter: brightness(1) invert(0); }
+  41%, 48% { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 8px #fff7cc); }
+  58%, 100% { opacity: 0; filter: brightness(0) invert(1) drop-shadow(0 0 8px #fff7cc); }
+}
+@keyframes evolution-arrive {
+  0%, 48% { opacity: 0; filter: brightness(0) invert(1) drop-shadow(0 0 9px #fff7cc); }
+  59%, 68% { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 9px #fff7cc); }
+  91%, 100% { opacity: 1; filter: brightness(1) invert(0) drop-shadow(0 0 0 transparent); }
+}
+@keyframes evolution-rays {
+  0%, 12% { opacity: 0; transform: rotate(-14deg) scale(.7); }
+  44%, 62% { opacity: 1; }
+  100% { opacity: .28; transform: rotate(20deg) scale(1); }
+}
+@keyframes evolution-aura {
+  0%, 14% { opacity: .15; transform: scale(.74); }
+  48%, 60% { opacity: .96; transform: scale(1.25); }
+  100% { opacity: .45; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .evolution-scene { --evolution-time: .65s; }
+  [data-phase="playing"] .evolution-rays, [data-phase="playing"] .evolution-aura { animation: none; opacity: .25; }
+}

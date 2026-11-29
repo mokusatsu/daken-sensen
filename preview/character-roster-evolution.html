@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#18352f">
+  <title>進化図鑑 | 打鍵戦線</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="evolution-guide.css">
+  <link rel="stylesheet" href="../game/players.css"><link rel="stylesheet" href="../game/keyboard.css">
+</head>
+<body>
+  <header class="mast"><div class="mast-inner">
+    <a class="brand" data-command-home href="../index.html"><b aria-hidden="true">打</b>打鍵戦線</a>
+    <nav aria-label="図鑑のメニュー"><a href="index.html">デモ一覧</a><a id="catalog" data-key-back aria-keyshortcuts="F" href="character-roster.html">キャラクター図鑑</a><span aria-current="page">進化図鑑</span></nav>
+  </div></header>
+  <main class="book">
+    <header class="book-title"><h1>進化図鑑</h1><p><b>200</b> 系統<span>／</span><b>600</b> 形態</p><a class="pick-unit" href="#index-title">キャラを選ぶ ↓</a></header>
+    <div class="layout">
+      <aside class="index" aria-labelledby="index-title">
+        <div class="index-head"><h2 id="index-title">キャラクター索引</h2><output id="total" aria-live="polite"></output></div>
+        <label class="search"><i aria-hidden="true"></i><input id="search" type="search" aria-label="名前・図鑑番号・地区で検索" placeholder="名前・図鑑番号・地区" autocomplete="off"></label>
+        <div class="filters">
+          <label>進化パターン<select id="path"><option value="">すべて</option></select></label>
+          <label>進化の速さ<select id="speed"><option value="">すべて</option></select></label>
+        </div>
+        <ul class="results" id="results" aria-label="該当するキャラクター"></ul>
+        <div class="page-turn"><button type="button" id="prev" aria-label="前のページ">‹</button><output id="page"></output><button type="button" id="next" aria-label="次のページ">›</button></div>
+      </aside>
+      <section class="dossier" id="dossier" aria-labelledby="unit-name">
+        <div class="identity"><div><p class="location"><b id="number"></b><span id="district"></span></p><h2 id="unit-name"></h2></div>
+          <div class="labels" id="labels"></div>
+        </div>
+        <div class="traits"><span>進化パターン <b id="growth"></b></span><span>進化の速さ <b id="pace"></b></span></div>
+        <div class="forms" id="forms" aria-label="3形態の比較"></div>
+        <div class="rotation"><span>3体の向き</span><button id="left" type="button" aria-label="左に45度回転">↶</button><button id="front" type="button">正面</button><button id="right" type="button" aria-label="右に45度回転">↷</button></div>
+        <div class="level-panel">
+          <div class="level-heading"><label for="level">レベルで進化を試す</label><output id="level-readout" for="level"></output></div>
+          <input id="level" type="range" min="1" max="50" value="1" step="1" aria-describedby="level-state">
+          <div class="level-scale"><span>Lv.1</span><span>Lv.50</span></div>
+          <p id="level-state" role="status"></p>
+        </div>
+      </section>
+      <section class="empty" id="empty" hidden><h2>該当するキャラクターがいません</h2><button id="clear" type="button">検索条件をクリア</button></section>
+    </div>
+    <noscript>進化図鑑を開くにはJavaScriptを有効にしてください。</noscript>
+  </main>
+  <script src="../game/character-catalog.js"></script>
+  <script src="../game/character-sprites.js"></script>
+  <script src="../game/character-evolution.js"></script>
+  <script src="../game/evolution-bodies.js"></script><script src="../game/evolution-models.js"></script>
+  <script src="../game/campaign.js"></script><script src="../game/command-data.js"></script>
+  <template id="campaign-screen" data-players="demo"><script src="evolution-guide.js"></script></template>
+  <script src="../game/keyboard.js"></script><script src="../game/players.js"></script>
+</body>
+</html>

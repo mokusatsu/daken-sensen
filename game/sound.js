@@ -1,0 +1,201 @@
+"use strict";
+
+function fieldRadio(volume, attacks) {
+  let context, master, battlefield, hitLevel, resume;
+  let generation = 0, sceneNumber = 0, warming = false;
+  const voices = new Set(), buffers = new Map(), hitBuffers = new Map(), lastHit = new Map();
+  const library = typeof fieldScenes === "undefined" ? fieldSounds : {...fieldSounds,...fieldScenes};
+  const levels = {key:.38, word:.63, miss:.55, ready:.85, start:.8, deploy:.48, breach:.36, assault:.86, supply:.83,
+    reinforce:.76, level:.65, victory:.86, defeat:.82, recruit:.88, joinMark:.64, evolve:.62, evolved:.78};
+  const hitKey = hit => [hit.type,hit.role,hit.factor,hit.strikeIndex].join("/");
+  let warmList = [];
+  let resultScores = [], resultPlayback, currentResult, suspendedResult;
+
+  function warmScores() {
+    if (context && volume) for (const key of resultScores) ResultMusic.score(context, key).catch(() => {});
+  }
+
+  function soundBuffer(name) {
+    if (!buffers.has(name) && Object.hasOwn(library,name)) {
+      const bytes = Uint8Array.from(atob(library[name]), ch => ch.charCodeAt(0));
+      buffers.set(name, context.decodeAudioData(bytes.buffer).catch(() => null));
+    }
+    return buffers.get(name);
+  }
+  function hitBuffer(hit) {
+    const key = hitKey(hit);
+    let buffer = hitBuffers.get(key);
+    if (!buffer) {
+      const clip = attacks.compose(hit);
+      buffer = context.createBuffer(2, clip.left.length, clip.rate);
+      buffer.copyToChannel(clip.left, 0);
+      buffer.copyToChannel(clip.right, 1);
+      if (hitBuffers.size >= 72) hitBuffers.delete(hitBuffers.keys().next().value);
+      hitBuffers.set(key, buffer);
+    }
+    return buffer;
+  }
+  function warm() {
+    if (warming || !volume || !warmList.length || context?.state !== "running" || document.hidden) return;
+    warming = true;
+    const next = () => {
+      warming = false;
+      if (!volume || document.hidden || context?.state !== "running") return;
+      const hit = warmList.shift();
+      if (hit) hitBuffer(hit);
+      warm();
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(next, {timeout:180});
+    else setTimeout(next, 20);
+  }
+  function unlock(event) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !volume || document.hidden) return;
+    try {
+      if (!context) {
+        context = new Audio({latencyHint:"interactive"});
+        master = context.createGain();
+        master.gain.value = volume;
+        master.connect(context.destination);
+        if (attacks) {
+          battlefield = context.createDynamicsCompressor();
+          battlefield.threshold.value = -13;
+          battlefield.knee.value = 8;
+          battlefield.ratio.value = 4;
+          hitLevel = context.createGain();
+          battlefield.connect(hitLevel).connect(master);
+        }
+        for (const name of Object.keys(library)) soundBuffer(name);
+        warmScores();
+      }
+      if (context.state === "running") { warm(); return; }
+      if (!resume || event?.isTrusted) resume = context.resume().then(warm).catch(() => {}).finally(() => { resume = null; });
+      return resume;
+    } catch { /* The game also runs when the browser has no audio output. */ }
+  }
+  function release(voice, fade = .018) {
+    voices.delete(voice);
+    const now = context.currentTime;
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setTargetAtTime(0, now, fade / 4);
+    voice.source.stop(now + fade);
+  }
+  function stop(group, fade) {
+    if (!group) generation++;
+    if (!group || group === "scene") {
+      sceneNumber++;
+      resultPlayback?.stop(fade);
+      resultPlayback = null;
+      currentResult = suspendedResult = null;
+    }
+    for (const voice of voices) if (!group || voice.group === group) release(voice, fade);
+    if (!group || group === "hit") lastHit.clear();
+  }
+  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0} = {}) {
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    source.connect(gain);
+    const position = pan && context.createStereoPanner ? context.createStereoPanner() : null;
+    if (position) { position.pan.value = pan; gain.connect(position); }
+    (position || gain).connect(group === "hit" ? battlefield : master);
+    const voice = {source, gain, group, priority, when};
+    voices.add(voice);
+    source.onended = () => {
+      voices.delete(voice);
+      source.disconnect(); gain.disconnect(); position?.disconnect();
+    };
+    source.start(when, Math.min(offset, buffer.duration));
+  }
+  async function play(name) {
+    if (!volume || document.hidden) return;
+    const id = generation, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const buffer = await soundBuffer(name);
+    if (!buffer || id !== generation || !volume || document.hidden || performance.now() - requested > 200) return;
+    const when = context.currentTime;
+    if (hitLevel && (name === "assault" || name === "supply")) {
+      hitLevel.gain.cancelScheduledValues(when);
+      hitLevel.gain.setTargetAtTime(.50, when, .012);
+      hitLevel.gain.setTargetAtTime(1, when + .48, .075);
+    }
+    start(buffer, "cue", levels[name] ?? .85, when, {rate:name === "key" ? .95 + Math.random() * .1 : 1});
+  }
+  async function present(name, {follow, offset = 0, score, loop = true, musicOnly = false} = {}) {
+    stop("scene");
+    stop("hit", .09);
+    stop("cue", .035);
+    generation++;
+    if (score) currentResult = {name, score, loop, offset};
+    if (!volume || document.hidden) {
+      suspendedResult = currentResult;
+      return;
+    }
+    const id = sceneNumber, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const [buffer, tag, music] = await Promise.all([
+      soundBuffer(name), follow && soundBuffer(follow), score && ResultMusic.score(context, score).catch(() => null),
+    ]);
+    if (!buffer || id !== sceneNumber || !volume || document.hidden || (!score && performance.now() - requested > 500)) return;
+    const when = context.currentTime;
+    if (music) {
+      resultPlayback = ResultMusic.start(context, master, name, buffer, music,
+        {loop, offset: musicOnly ? Math.max(buffer.duration, offset) : offset,
+          ended() { resultPlayback = currentResult = null; }});
+    } else if (!musicOnly) start(buffer, "scene", levels[name], when, {offset});
+    if (tag && !musicOnly) start(tag, "scene", levels[follow], when + buffer.duration - offset + .04);
+  }
+  function suspendAudio() {
+    const saved = currentResult || suspendedResult;
+    if (saved && resultPlayback) saved.offset = resultPlayback.position();
+    stop();
+    suspendedResult = saved;
+  }
+  function resumeAudio() {
+    if (suspendedResult && volume && !document.hidden) {
+      const saved = suspendedResult;
+      present(saved.name, {...saved, musicOnly: true});
+    }
+  }
+  function playHits(hits) {
+    if (!battlefield || !volume || document.hidden || context.state !== "running") return;
+    const priority = h => (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
+    hits.sort((a,b) => priority(b) - priority(a));
+    const now = context.currentTime;
+    let started = 0;
+    for (const hit of hits) {
+      const key = hit.team + "/" + hitKey(hit);
+      if (now - (lastHit.get(key) ?? -Infinity) < .085) continue;
+      const sounding = [...voices].filter(v => v.group === "hit");
+      if (sounding.length >= 5) {
+        const oldest = sounding.reduce((a,b) => a.priority < b.priority || (a.priority === b.priority && a.when <= b.when) ? a : b);
+        if (now - oldest.when < .12 && oldest.priority >= priority(hit)) continue;
+        release(oldest);
+      }
+      lastHit.set(key, now);
+      start(hitBuffer(hit), "hit", hit.team === 1 ? .46 : .32, context.currentTime, {pan:hit.pan, priority:priority(hit)});
+      if (++started === 3) break;
+    }
+  }
+  for (const event of ["pointerdown","keydown","click"]) document.addEventListener(event, unlock, {capture:true,passive:true});
+  document.addEventListener("visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
+  window.addEventListener("pagehide", () => stop());
+  return {
+    play, present, playHits, stop,
+    prepare(hits, scores = []) {
+      resultScores = scores;
+      warmScores();
+      warmList = [...new Map(hits.map(hit => [hitKey(hit), hit])).values()].filter(hit => !hitBuffers.has(hitKey(hit)));
+      if (context || navigator.userActivation?.hasBeenActive) unlock();
+    },
+    setVolume(next) {
+      volume = next;
+      if (master) master.gain.setTargetAtTime(next, context.currentTime, .004);
+      if (next) { unlock(); resumeAudio(); }
+      else suspendAudio();
+    },
+  };
+}

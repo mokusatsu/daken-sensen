@@ -1,0 +1,181 @@
+// Pitches are semitones relative to the recorded note. Times and releases are in seconds.
+const note = (source,at,pitch,length,gain,options={}) => ({source,at,pitch,length,gain,...options});
+const line = (source,notes,options) => notes.map(([at,pitch,length,gain])=>note(source,at,pitch,length,gain,options));
+function chord(source,at,pitches,length,gain,options={}) {
+  return pitches.map((pitch,i)=>note(source,at+i*.009,pitch,length,gain,{pan:(i-(pitches.length-1)/2)*.22,...options}));
+}
+
+const soloScores = [
+  {
+    id:"keys", name:"打鍵フィニッシュ", instruments:"ピアノとタイプライター", room:"desk",
+    victoryText:"キーを二度叩くと、ピアノが跳ね上がり、行末のベルが鳴る。",
+    defeatText:"キーがつかえ、低いピアノが一音ずつ沈む。",
+    victory:[
+      ...line("isolated-key-firm",[[0,0,.10,.43],[.092,3,.09,.30]],{pan:-.23}),
+      ...line("desk-piano",[[.022,4,.14,.51],[.177,7,.15,.61],[.32,9,.20,.53],[.57,7,.115,.49]]),
+      ...line("desk-bass",[[.021,0,.35,.48],[.35,-5,.29,.42],[.687,0,.80,.70]],{pan:-.15}),
+      ...chord("desk-treble",.688,[-3,0,5],.94,.49,{fadeOut:.29}),
+      note("return-bell",.735,0,.72,.26,{pan:.34}),
+    ],
+    defeat:[
+      note("jammed-keys",0,0,.31,.54,{pan:-.13}),note("desk-piano",.035,3,.31,.57),
+      note("desk-piano",.39,2,.29,.47,{pan:.09}),note("isolated-key-firm",.59,-6,.10,.25),
+      note("desk-bass",.84,-3,1.03,.70,{fadeOut:.38,pan:-.13}),
+      ...chord("desk-piano",.859,[-8,0],.88,.34,{cutoffHz:2300,fadeOut:.29}),
+    ],
+  },
+  {
+    id:"matsuri",name:"祭り太鼓",instruments:"太鼓の胴・縁と笛",room:"yard",
+    victoryText:"太鼓の胴と縁が掛け合い、笛が高く抜ける。",defeatText:"笛が息を引き、間を空けて太鼓が二度響く。",
+    victory:[
+      ...line("festival-skin",[[0,-2,.31,.85],[.33,1,.26,.64],[.65,-2,.35,.86],[.86,2,.22,.56],[1.091,-4,.56,.91]],{pan:-.13}),
+      ...line("festival-rim",[[.218,0,.13,.49],[.443,2,.12,.44],[.542,-1,.13,.50],[.98,1,.11,.49]],{pan:.29}),
+      ...line("fife-short",[[.315,-5,.15,.38],[.54,0,.125,.49],[.76,2,.12,.47],[.875,5,.15,.51]]),
+      note("fife-long",1.08,7,.56,.58,{pan:.18,fadeOut:.13}),
+    ],
+    defeat:[
+      note("festival-skin",0,-5,.47,.84),note("festival-rim",.11,-4,.14,.28,{pan:.3}),
+      note("fife-long",.032,-7,.40,.39,{bend:-2}),note("fife-long",.47,-11,.47,.30,{fadeOut:.19,bend:-2}),
+      note("festival-skin",.69,-8,.43,.73,{cutoffHz:1350}),note("festival-skin",1.35,-12,.68,.47,{cutoffHz:1070,pan:-.22}),
+    ],
+  },
+  {
+    id:"swing",name:"スウィング楽団",instruments:"クラリネット・トロンボーン・ベース",room:"desk",
+    victoryText:"ベースが歩く裏拍でクラリネットが踊り、金管が短く締める。",defeatText:"伸ばしたトロンボーンが滑り落ち、ハイハットが閉じる。",
+    victory:[
+      ...line("band-bass",[[0,10,.24,.72],[.28,14,.23,.54],[.56,17,.23,.62],[.84,19,.19,.51],[1.12,22,.58,.65]],{pan:-.24}),
+      ...line("clarinet",[[.014,0,.14,.50],[.19,3,.10,.45],[.285,5,.19,.56],[.484,7,.12,.48],[.755,10,.20,.58],[1.115,12,.40,.66]],{pan:.25}),
+      ...line("kit-hat",[[.181,-2,.08,.26],[.455,0,.09,.33],[.745,-3,.10,.20],[1.025,0,.08,.27]],{pan:.37}),
+      note("band-slide",.84,4,.19,.33),note("band-slide",1.12,9,.35,.40),
+    ],
+    defeat:[
+      note("band-bass",0,10,.26,.52,{pan:-.28}),note("kit-hat",.19,-4,.09,.25,{pan:.33}),
+      note("band-slide",.045,12,.32,.51),note("band-slide",.39,9,1.0,.76,{bend:-15,fadeOut:.22}),
+      note("band-bass",1.37,2,.39,.54),note("kit-hat",1.49,-3,.09,.29,{pan:.35}),
+    ],
+  },
+  {
+    id:"strings",name:"弦のカーテンコール",instruments:"ヴァイオリン・ヴィオラ・チェロ",room:"hall",
+    victoryText:"弓が短く弾んだあと、左右の弦が厚い和音に広がる。",defeatText:"チェロの低音に、ヴィオラがため息のように寄り添う。",
+    victory:[
+      ...line("fiddle-short",[[0,2,.14,.62],[.142,6,.16,.63],[.30,9,.19,.67],[.50,14,.24,.74]],{pan:-.30}),
+      note("viola-long",.02,0,.52,.37,{pan:.35,fadeIn:.07}),
+      ...chord("fiddle-long",.71,[5,9,14],1.01,.46,{fadeIn:.075,fadeOut:.33}),
+      note("viola-long",.70,0,1.13,.52,{pan:.32,fadeOut:.34}),note("retreat-cello",.71,0,1.03,.41,{pan:-.28,fadeIn:.07,fadeOut:.24}),
+    ],
+    defeat:[
+      note("retreat-cello",0,5,.75,.65,{pan:-.25,fadeIn:.045,fadeOut:.16}),
+      note("viola-long",.055,5,.64,.48,{pan:.26,fadeIn:.08,fadeOut:.18}),
+      note("viola-long",.69,3,.55,.42,{pan:.26,fadeOut:.16}),
+      note("retreat-cello",.75,0,1.21,.59,{pan:-.24,fadeOut:.47}),
+      note("viola-long",1.22,1,.74,.34,{pan:.24,fadeOut:.34,bend:-.7}),
+    ],
+  },
+  {
+    id:"chip",name:"8ビット決着",instruments:"矩形波と三角波",room:"dry",
+    victoryText:"矩形波が跳躍し、三角波のベースと同時に着地する。",defeatText:"音程が階段を下り、低い電子音がぶつりと切れる。",
+    victory:[
+      ...line("chip-pulse",[[0,12,.075,.67],[.10,7,.075,.52],[.20,16,.145,.69],[.40,14,.075,.55],[.50,19,.15,.69],[.70,16,.075,.48],[.80,24,.32,.71]],{pan:-.12,fadeOut:.021}),
+      ...line("chip-triangle",[[0,-12,.17,.63],[.20,-5,.17,.53],[.40,-8,.17,.57],[.60,-5,.17,.53],[.80,0,.34,.70]],{pan:.13}),
+      note("chip-pulse",.815,19,.26,.24,{pan:.40}),
+    ],
+    defeat:[
+      ...line("chip-pulse",[[0,12,.135,.63],[.168,11,.135,.58],[.346,7,.15,.54],[.55,3,.17,.51],[.78,-1,.15,.45]],{fadeOut:.016}),
+      note("chip-triangle",.025,-5,.30,.45),note("chip-triangle",.446,-9,.29,.46),
+      note("chip-pulse",1.02,-7,.42,.42,{bend:-12,fadeOut:.018,pan:-.16}),note("chip-triangle",1.02,-17,.45,.63,{bend:-7,fadeOut:.009}),
+    ],
+  },
+  {
+    id:"clockwork",name:"ねじ巻きの音楽箱",instruments:"金属の爪とぜんまい",room:"desk",
+    victoryText:"金属の爪が三拍子を奏で、最後の一音がきらりと残る。",defeatText:"歯が一度空回りし、音の間隔が開いて機械が止まる。",
+    victory:[
+      note("isolated-milestone-ratchet",0,3,.20,.30,{pan:.37}),
+      ...line("box-tine",[[.03,11,.52,.48],[.20,15,.48,.37],[.37,18,.49,.42],[.54,20,.49,.55],[.71,18,.44,.36],[.88,15,.36,.40],[1.05,23,.66,.61]],{pan:-.10}),
+      ...line("box-tine",[[.035,-1,.65,.48],[.545,4,.60,.39],[1.06,11,.84,.41]],{pan:.24}),
+    ],
+    defeat:[
+      ...line("box-tine",[[0,14,.34,.58],[.245,11,.32,.49],[.54,8,.33,.43],[.97,4,.46,.39]],{pan:-.12}),
+      note("box-tine",1.59,-2,.43,.32,{bend:-3,cutoffHz:1550}),
+      note("clock-stop",.36,-3,1.32,.33,{pan:.30,cutoffHz:3500}),note("isolated-milestone-ratchet",1.96,-9,.115,.35),
+    ],
+  },
+  {
+    id:"garage",name:"ガレージロック",instruments:"エレキギターとドラム",room:"yard",
+    victoryText:"ギターとスネアが一緒に切れ、開放的なパワーコードを鳴らす。",defeatText:"弦の音がずり落ち、手のひらでアンプの響きを止める。",
+    victory:[
+      ...line("guitar-mid",[[0,4,.20,.73],[.265,7,.16,.60],[.50,9,.21,.67]],{drive:4.5,pan:-.25}),
+      ...line("bass-drum",[[0,0,.26,.56],[.495,0,.25,.50],[.88,2,.45,.59]]),
+      ...line("snare-right",[[.265,0,.16,.42],[.76,1,.14,.36]],{pan:.20}),
+      ...chord("guitar-mid",.88,[4,11,16],.90,.45,{drive:5,fadeOut:.24}),
+      note("kit-hat",.88,3,.39,.25,{pan:.42}),note("amp-harmonic",1.12,2,.57,.24,{pan:.29}),
+    ],
+    defeat:[
+      note("guitar-low",0,5,.34,.63,{drive:3.5,pan:-.22}),note("bass-drum",0,-5,.30,.53),
+      note("guitar-mid",.31,3,.91,.72,{drive:4,bend:-9,pan:.13,fadeOut:.14}),
+      note("amp-slide",.92,-3,.35,.33,{pan:-.23}),note("amp-mute",1.27,-3,.29,.54),
+    ],
+  },
+  {
+    id:"terrace",name:"スタンドの歓声",instruments:"観客の声・手拍子・ホイッスル",room:"yard",
+    victoryText:"歓声が広がり、まばらだった拍手が重なる。",defeatText:"短い笛のあと、スタンドから落胆の声が漏れる。",
+    victory:[
+      note("audience-cheer",0,0,1.78,.94,{pan:-.12,fadeOut:.29}),note("terrace-roar",.14,2,1.19,.26,{start:.08,pan:.55}),
+      ...line("hand-slap",[[.32,-2,.15,.22],[.49,1,.11,.23],[.71,-3,.14,.26],[.99,2,.13,.24],[1.28,1,.16,.21]],{pan:-.40}),
+      ...line("hand-slap",[[.45,3,.14,.18],[.78,-2,.11,.20],[1.03,-1,.16,.19],[1.17,4,.12,.17],[1.49,1,.15,.14]],{pan:.61}),
+      note("match-whistle",.83,3,.27,.18,{pan:.44}),
+    ],
+    defeat:[
+      note("match-whistle",0,-1,.20,.52,{pan:.27}),
+      note("audience-boo",.16,0,1.84,.93,{pan:-.15,fadeOut:.32}),
+      note("terrace-groan",.29,-3,1.45,.29,{pan:.46,fadeOut:.44}),
+    ],
+  },
+  {
+    id:"harbor",name:"港の汽笛",instruments:"汽笛・船鐘・係留鎖",room:"yard",
+    victoryText:"短い汽笛に向こう岸の船が応え、船鐘が二度鳴る。",defeatText:"低い霧笛が遠ざかり、たるんだ鎖が落ちる。",
+    victory:[
+      note("ship-high",0,-2,.31,.68,{pan:-.35,fadeOut:.08}),note("ship-high",.37,2,.33,.65,{pan:.34,fadeOut:.09}),
+      note("ship-high",.72,5,.69,.68,{pan:.18,fadeOut:.17}),
+      ...line("quay-bell",[[1.05,5,.45,.34],[1.35,5,.64,.40]],{pan:-.39}),
+    ],
+    defeat:[
+      note("ship-low",0,-4,1.58,.89,{pan:-.15,fadeOut:.48}),note("ship-low",.26,-9,1.29,.27,{pan:.39,cutoffHz:1000,fadeOut:.53}),
+      note("chain-rattle-short",1.40,-6,.60,.39,{pan:.31,cutoffHz:2900,fadeOut:.19}),
+    ],
+  },
+  {
+    id:"organ",name:"礼拝堂のオルガン",instruments:"パイプオルガンの鍵盤とペダル",room:"hall",
+    victoryText:"上声が開き、足鍵盤とともに長い長調の終止を響かせる。",defeatText:"細いパイプの半音進行が、低いペダルの上で消える。",
+    victory:[
+      ...chord("organ-open",0,[0,5,9],.67,.40,{fadeIn:.05,fadeOut:.11}),
+      note("organ-soft",.016,-7,.66,.49,{fadeIn:.06,pan:-.10}),
+      ...chord("organ-open",.65,[4,7,12],1.11,.47,{fadeIn:.05,fadeOut:.29}),
+      note("organ-open",.66,-12,1.20,.47,{fadeIn:.06,fadeOut:.31,pan:-.18}),
+    ],
+    defeat:[
+      note("organ-soft",0,-10,1.91,.57,{fadeIn:.06,fadeOut:.59,pan:-.15}),
+      ...chord("organ-soft",.012,[5,8],.62,.48,{fadeIn:.07,fadeOut:.12}),
+      ...chord("organ-soft",.61,[4,7],.57,.40,{fadeIn:.06,fadeOut:.14}),
+      ...chord("organ-soft",1.17,[2,5],.94,.34,{fadeIn:.065,fadeOut:.42}),
+    ],
+  },
+];
+
+const organ = soloScores.find(score=>score.id==="organ");
+const terrace = soloScores.find(score=>score.id==="terrace");
+function organWithCrowd(side,crowdGain) {
+  return [
+    ...organ[side].map(note=>({...note,room:organ.room})),
+    ...terrace[side].map(note=>({...note,room:terrace.room,gain:note.gain*crowdGain})),
+  ];
+}
+export const defaultResultId = "organ-terrace";
+export const resultScores = [
+  {
+    id:defaultResultId,name:"礼拝堂のオルガンと歓声",instruments:"パイプオルガンとスタンドの観客",room:organ.room,
+    victoryText:"オルガンの明るい和音に、スタンドの歓声と拍手が重なる。",
+    defeatText:"オルガンの旋律が下がるなか、笛が鳴り、観客から落胆の声が上がる。",
+    victory:organWithCrowd("victory",1.60),defeat:organWithCrowd("defeat",1.75),
+  },
+  ...soloScores,
+];

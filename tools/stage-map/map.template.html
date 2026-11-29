@@ -4,18 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141c24">
+<script>if (new URLSearchParams(location.search).get("sortie") === "1") document.documentElement.classList.add("sortie-map");</script>
 <title>打鍵戦線｜%%TITLE%%</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="play-layout.css">
-<link rel="stylesheet" href="command-shell.css?v=a44e2202">
-<link rel="stylesheet" href="stage-map.css?v=53d1889a">
+<link rel="stylesheet" href="command-shell.css?v=e2f86040">
+<link rel="stylesheet" href="stage-map.css?v=5afd6ada">
+<link rel="stylesheet" href="type-guide.css">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css">
 </head>
 <body class="campaign-map" data-country="%%COUNTRY%%">
-<header class="mast"></header>
+<header class="mast" data-screen="map"></header>
 <main class="shell" id="main">
-  <nav class="fronts" aria-label="戦線マップ"></nav>
   <div class="workbench">
     <section class="sheet map-card" aria-labelledby="map-title">
       <header class="map-heading"><h1 id="map-title"><i class="section-mark" aria-hidden="true"></i>%%TITLE%%</h1>
@@ -33,7 +34,7 @@
       </div>
       <div class="map-bottom">
         <div class="legend" aria-label="地図の凡例">
-          <span><i class="under" aria-hidden="true"></i>挑戦可能</span>
+          <span><i class="under" aria-hidden="true"></i>次の攻略先</span>
           <span><i class="free" aria-hidden="true"></i>攻略済み</span>
           <span><i class="locked" aria-hidden="true"></i>未解放</span>
           <span><i class="boss" aria-hidden="true"></i>地方ボス</span>
@@ -65,7 +66,7 @@
       </div>
       <section class="stage-deck" aria-labelledby="stage-deck-title">
         <header class="deck-head"><h3 id="stage-deck-title">敵の編成</h3><span id="enemy-average"></span>
-          <a class="map-link" id="map-matchups" href="character-roster.html#matchups">相性表</a></header>
+          <button class="map-link" id="map-matchups" type="button" data-type-guide aria-haspopup="dialog">タイプ相性</button></header>
         <ol id="enemy-lineup"></ol>
       </section>
       <div class="stage-actions">
@@ -92,10 +93,12 @@
   <header class="play-dialog-head"><h2 id="sources-title">地形データ</h2><form method="dialog"><button class="play-button" type="submit" autofocus>閉じる</button></form></header>
   <div class="play-dialog-body"><p>%%MAP_DESCRIPTION%%</p><div class="source-list">%%CREDITS%%</div></div>
 </dialog>
-<script src="campaign.js?v=0936d174"></script>
+<script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
+<script src="character-catalog.js"></script><script src="type-guide.js"></script>
+<script src="character-evolution.js"></script>
 <script src="media/sfx/bank.js"></script><script src="sound.js"></script>
-<script src="command-shell.js?v=746c9211"></script>
+<script src="command-shell.js?v=e0c0737d"></script>
 <script id="map-assets" type="application/json">%%MAP_ASSETS%%</script>
 <template id="campaign-screen" data-players="map"><script>
 "use strict";
@@ -114,6 +117,7 @@ const regions = assets.regions.map(data => ({
   ...data,
   stages: data.ids.map(id => areas.get(id)),
 }));
+const cleared = new Set(session.front.cleared);
 let order = 0;
 for (const region of regions) {
   for (const stage of region.stages) {
@@ -121,31 +125,42 @@ for (const region of regions) {
     stage.number = ++order;
     stage.selectionLabel = stage.name + "　" + enemyLevelLabel(stageData.get(stage.id).averageEnemyLevel);
     stage.guard = guards.get(stage.id);
+    stage.guardForm = CharacterEvolution.stageAt(stage.guard.id, stageData.get(stage.id).enemies[0].level);
+    if (stage.guardForm) {
+      stage.guardSheet = CharacterEvolution.portraitSheet(stage.guard.id);
+      stage.guardSheet.addEventListener("load", schedule, {once: true});
+    }
     stage.boss = stage.id === region.ids.at(-1);
+    stage.status = cleared.has(stage.id) ? "released" :
+      stageAvailable(journey, stage.id, session.front.cleared) ? "available" : "locked";
   }
 }
-const cleared = new Set(session.front.cleared);
-const playable = new Set(journey.filter(stage => stageAvailable(journey, stage.id, [...cleared])).map(stage => stage.id));
-const openColors = [[123, 209, 175], [140, 215, 172], [117, 200, 171], [128, 204, 188]];
-const heldColors = [[244, 161, 141], [236, 151, 133], [245, 168, 147], [235, 150, 145]];
-const lockedColors = [[155, 149, 181], [144, 151, 179], [162, 151, 173]];
+const challengeRGB = getComputedStyle(document.body).getPropertyValue("--challenge-rgb").trim();
+const challengeColor = `rgb(${challengeRGB})`;
+const terrainColors = {
+  available: [challengeRGB.split(/\s+/).map(Number)],
+  released: [[123, 209, 175], [140, 215, 172], [117, 200, 171], [128, 204, 188]],
+  locked: [[100, 113, 133], [96, 112, 130], [105, 116, 135]],
+};
 const selector = get("stage-select");
 const regionBar = get("region-bar");
 const map = get("map");
 const water = get("water");
 const ctx = map.getContext("2d");
 const camera = {x: 0, y: 0, scale: 1, fit: 1};
-const returnView = new URLSearchParams(location.search).get("view")?.split(",");
+const mapParams = new URLSearchParams(location.search);
+const returnView = mapParams.get("view")?.split(",");
 const dispatchLinks = [
-  [get("nav-roster"), "character-roster.html", ""],
-  [get("map-matchups"), "character-roster.html", "#matchups"],
-  [get("edit-stage-team"), "formation-demo.html", ""],
-  [get("launch-stage"), "battle-demo.html", ""],
+  [get("edit-stage-team"), "formation.html"],
+  [get("launch-stage"), "battle.html"],
 ];
 let activeRegion = null;
 let selected = areas.get(stageData.has(session.stageId) ? session.stageId :
   (journey.find(stage => !cleared.has(stage.id)) ?? journey.at(-1)).id);
-CommandShell.bind(session, session.country, selected.id, () => showDispatch(selected));
+function mapView() {
+  return [activeRegion?.id ?? "", camera.x.toFixed(2), camera.y.toFixed(2), (camera.scale / camera.fit).toFixed(3)].join(",");
+}
+CommandShell.bind(session, {stageId: selected.id, mapView, onSettingsChange: () => showDispatch(selected)});
 let hovered = null;
 let previewWidth = 0;
 let previewHeight = 0;
@@ -155,6 +170,9 @@ let loaded = false;
 let renderFrame = 0;
 let markers = [];
 let selectedOutline;
+const autoSortie = document.documentElement.classList.contains("sortie-map");
+let departing = false;
+let departureZoom = 1;
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -195,7 +213,7 @@ function buildSurface(region) {
   const pixels = context.createImageData(stride, height);
   const {data} = pixels;
   const tones = new Map(region.ids.map(id => {
-    const palette = cleared.has(id) ? openColors : !playable.has(id) ? lockedColors : heldColors;
+    const palette = terrainColors[areas.get(id).status];
     return [id, palette[id % palette.length]];
   }));
   // 上面までの高さを1セルずつ保ち、表面と斜面に%%AREA%%の色を付ける。
@@ -261,7 +279,34 @@ function fitView() {
   schedule();
 }
 
+function stageCenter(stage) {
+  return [stage.anchor[0], stage.anchor[1] - stageLift(stage) / pitch];
+}
+
+function centerOnStage(stage, scale = camera.fit * 2.5) {
+  [camera.x, camera.y] = stageCenter(stage);
+  camera.scale = scale;
+  schedule();
+}
+
+function setInitialView() {
+  if (returnView?.length === 4) {
+    const [name, ...position] = returnView;
+    const [x, y, zoom] = position.map(Number);
+    if ((!name || name === selected.region.id) && position.every(value => value.trim())
+        && Math.abs(x) < 20000 && Math.abs(y) < 20000 && zoom >= .48 && zoom <= 25) {
+      showRegion(name ? selected.region : null);
+      camera.x = x;
+      camera.y = y;
+      camera.scale = camera.fit * zoom;
+      return;
+    }
+  }
+  centerOnStage(selected);
+}
+
 function resize() {
+  if (!loaded) return;
   const bounds = map.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -275,7 +320,9 @@ function resize() {
   map.width = Math.round(previewWidth * dpr);
   map.height = Math.round(previewHeight * dpr);
   fitView();
-  if (!first && Math.abs(ratio - 1) > .001) {
+  if (first) {
+    if (!autoSortie || !departing) setInitialView();
+  } else {
     [camera.x, camera.y] = oldPosition;
     camera.scale = camera.fit * ratio;
   }
@@ -317,13 +364,14 @@ function layoutMarkers(visible) {
   const compact = previewWidth < 560;
   const showAll = !compact || activeRegion || ratio >= 1.5;
   const size = Math.min(39, (compact ? 17 : 23) + Math.max(0, Math.log2(ratio)) * 6 + (activeRegion ? 7 : 0));
-  const priorities = visible.flatMap(region => region.stages).slice().sort((a, b) =>
-    Number(b === selected) - Number(a === selected) || Number(b.boss) - Number(a.boss) || a.anchor[1] - b.anchor[1]);
+  const priority = stage => stage === selected ? 3 : stage.status === "available" ? 2 : Number(stage.boss);
+  const priorities = visible.flatMap(region => region.stages).sort((a, b) =>
+    priority(b) - priority(a) || a.anchor[1] - b.anchor[1]);
   const placed = [];
   for (const stage of priorities) {
     const [atX, atY] = screen(...stage.anchor, stageLift(stage));
     if (atX < -36 || atY < -36 || atX > previewWidth + 36 || atY > previewHeight + 36) continue;
-    if (!showAll && stage !== selected && !stage.boss) {
+    if (!showAll && !priority(stage)) {
       placed.push({stage, x: atX, y: atY, size: 7, dot: true});
       continue;
     }
@@ -351,20 +399,24 @@ function layoutMarkers(visible) {
 }
 
 function drawMarker(pin) {
-  const {stage, x, y, atX, atY, size} = pin;
+  const {stage, x, y, atX, atY} = pin;
+  const size = pin.size * departureZoom;
   const active = stage === selected;
-  const released = cleared.has(stage.id);
+  const released = stage.status === "released";
+  const target = stage.status === "available";
   if (pin.dot) {
     ctx.beginPath();
     ctx.arc(x, y, 2.7, 0, Math.PI * 2);
-    ctx.fillStyle = released ? "#d3ffde" : "#fff1d4";
-    ctx.strokeStyle = released ? "#295b53" : "#65374c";
+    ctx.fillStyle = released ? "#d3ffde" : "#a6b4c4";
+    ctx.strokeStyle = released ? "#295b53" : "#354351";
     ctx.lineWidth = 1.25;
     ctx.fill();
     ctx.stroke();
     return;
   }
-  const [, , width, height] = stage.guard.frame;
+  const sheet = stage.guardSheet?.naturalWidth ? stage.guardSheet : null;
+  const width = sheet ? sheet.naturalWidth / 3 : stage.guard.frame[2];
+  const height = sheet ? sheet.naturalHeight : stage.guard.frame[3];
   const scale = size / Math.max(width, height);
   if (Math.abs(x - atX) + Math.abs(y - atY) > 1) {
     ctx.beginPath();
@@ -378,12 +430,23 @@ function drawMarker(pin) {
   }
   ctx.beginPath();
   ctx.ellipse(x, y, size * .34, size * .15, 0, 0, Math.PI * 2);
-  ctx.fillStyle = released ? "#b7ebd3" : "#f2bdab";
+  ctx.fillStyle = target ? challengeColor : released ? "#b7ebd3" : "#a1adbf";
   ctx.strokeStyle = active ? "#fcf2d8" : stage.boss ? "#f2ce78" : "#46405e";
   ctx.lineWidth = active ? 2 : 1.1;
   ctx.fill();
   ctx.stroke();
-  drawSprite(ctx, stage.guard, Math.round(x - width * scale / 2), Math.round(y - height * scale + 2),
+  if (target) {
+    ctx.beginPath();
+    ctx.arc(x, y - size * .45, size * .47, 0, Math.PI * 2);
+    ctx.fillStyle = "#302910";
+    ctx.fill();
+    ctx.strokeStyle = challengeColor;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+  const source = sheet ? [stage.guardForm * width, 0, width, height] : stage.guard.frame;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sheet || gateAtlas, ...source, Math.round(x - width * scale / 2), Math.round(y - height * scale + 2),
     Math.round(width * scale), Math.round(height * scale));
   if (stage.boss) {
     const left = Math.round(x + size * .27);
@@ -510,7 +573,7 @@ function drawOutline(visible) {
   ctx.strokeStyle = "#33263f";
   ctx.lineWidth = 4.4 / camera.scale;
   ctx.stroke(selectedOutline.path);
-  ctx.strokeStyle = "#fff1b7";
+  ctx.strokeStyle = "#f5f8fa";
   ctx.lineWidth = 2.2 / camera.scale;
   ctx.stroke(selectedOutline.path);
   ctx.restore();
@@ -556,11 +619,16 @@ function render() {
       else ctx.drawImage(region.surface, (z - baseLand) * w, 0, w, h, x, y, w, h);
     }
   }
-  drawOutline(visible);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  markers = layoutMarkers(visible);
-  for (const pin of markers) drawMarker(pin);
-  drawLabel(markers.find(pin => pin.stage === (hovered || selected)));
+  const markerOpacity = Math.max(0, 1 - (departureZoom - 1) / 2);
+  if (markerOpacity > 0) {
+    ctx.globalAlpha = markerOpacity;
+    drawOutline(visible);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    markers = layoutMarkers(visible);
+    for (const pin of markers) drawMarker(pin);
+    drawLabel(markers.find(pin => pin.stage === (hovered || selected)));
+    ctx.globalAlpha = 1;
+  }
   get("zoom").value = Math.round(camera.scale / camera.fit * 100) + "%";
 }
 
@@ -588,17 +656,20 @@ function showStage(stage) {
   if (image.getAttribute("src") !== src) image.src = src;
   get("stage-boss").hidden = !stage.boss;
   if (stage.boss) get("stage-boss").textContent = "◆ 地方ボス・半壊で増援";
-  get("guard-name").textContent = guard.name;
+  const ownedLevel = allyLevel(session.state.levels[guard.id], allyLevelCap(session.state));
+  const form = CharacterEvolution.stageAt(guard.id, ownedLevel);
+  get("guard-name").textContent = CharacterEvolution.nameAt(guard, form);
+  CharacterEvolution.paintPortrait(get("guard-canvas"), guard.id, form);
   showDispatch(stage);
-  if (gateAtlas) portrait(get("guard-canvas"), guard);
   hovered = null;
   schedule();
 }
 
 function showDispatch(stage) {
+  CommandShell.refresh(stage.id);
   const details = stageData.get(stage.id);
-  const released = cleared.has(stage.id);
-  const available = playable.has(stage.id);
+  const released = stage.status === "released";
+  const available = stage.status !== "locked";
   const status = get("stage-status");
   status.textContent = released ? "攻略済み" : available ? "挑戦可能" : "未解放";
   status.classList.toggle("released", released);
@@ -622,15 +693,16 @@ function showDispatch(stage) {
       meta.append(type);
     }
     meta.append(element("span", unit.role, "role"));
-    line.append(element("strong", unit.name), element("span", "Lv." + level, "rank"), meta);
+    const name = CharacterEvolution.nameAt(unit, CharacterEvolution.stageAt(id, level));
+    line.append(element("strong", name), element("span", "Lv." + level, "rank"), meta);
     return line;
   }));
   const launch = get("launch-stage");
   const ready = available && session.state.slots.some(Boolean);
   launch.textContent = !available ? "ひとつ前の拠点を攻略" : !ready ? "編成が必要" : released ? "再挑戦" : "出撃";
   launch.setAttribute("aria-disabled", String(!ready));
-  for (const [link, path, hash] of dispatchLinks) {
-    if (link !== launch || ready) link.href = session.href(path, stage.id, {}, hash);
+  for (const [link, path] of dispatchLinks) {
+    if (link !== launch || ready) link.href = session.href(path, stage.id);
     else link.removeAttribute("href");
   }
 }
@@ -675,9 +747,7 @@ selector.addEventListener("change", () => {
   showStage(stage);
   const [x, y] = screen(...stage.anchor, stageLift(stage));
   if (x < 35 || x > previewWidth - 35 || y < 35 || y > previewHeight - 35) {
-    camera.x = stage.anchor[0];
-    camera.y = stage.anchor[1] - stageLift(stage) / pitch;
-    schedule();
+    centerOnStage(stage, camera.scale);
   }
 });
 const guide = get("map-guide");
@@ -689,8 +759,9 @@ if (session.country === "usa") {
 get("open-guide").addEventListener("click", () => guide.showModal());
 get("guide-first-stage").addEventListener("click", () => {
   const first = areas.get(journey[0].id);
-  showRegion(first.region);
+  showRegion(null);
   showStage(first);
+  centerOnStage(first);
   guide.close();
   selector.focus({preventScroll: true});
 });
@@ -702,10 +773,100 @@ guide.addEventListener("close", () => {
   showDispatch(selected);
 });
 get("open-sources").addEventListener("click", () => get("map-sources").showModal());
-for (const [link, path, hash] of dispatchLinks) link.addEventListener("click", () => {
+function animateSortie(duration, hold, paint) {
+  cancelAnimationFrame(renderFrame);
+  paint(0);
+  return new Promise(resolve => {
+    let firstFrame;
+    function advance(now) {
+      firstFrame ??= now;
+      const t = Math.min(1, Math.max(0, (now - firstFrame - hold) / duration));
+      if (t > 0) paint(t);
+      if (t < 1) requestAnimationFrame(advance);
+      else requestAnimationFrame(resolve);
+    }
+    requestAnimationFrame(advance);
+  });
+}
+
+async function zoomIntoBase(stage, overview, origin) {
+  const panel = water.getBoundingClientRect();
+  const initial = {...camera};
+  const [pinX, pinY] = screen(...stage.anchor, stageLift(stage));
+  const inView = pinX >= 0 && pinX <= previewWidth && pinY >= 0 && pinY <= previewHeight;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.classList.add("sortie-map");
+  resize();
+  if (overview || !inView) {
+    fitView();
+  } else {
+    // 全画面にしても、最初のフレームでは地図を元のパネルと同じ位置・縮尺に描く。
+    camera.scale = initial.scale;
+    camera.x = initial.x + (previewWidth / 2 - panel.left - panel.width / 2) / camera.scale;
+    camera.y = initial.y + (previewHeight / 2 - panel.top - panel.height / 2) / (camera.scale * pitch);
+    if (!reduced) {
+      const inset = [panel.top, previewWidth - panel.right, previewHeight - panel.bottom, panel.left];
+      water.animate([{clipPath: "inset(" + inset.map(n => Math.max(0, n) + "px").join(" ") + ")"}, {clipPath: "inset(0px)"}],
+        {duration: 240, easing: "ease-out"});
+    }
+  }
+  hovered = null;
+  const target = stageCenter(stage);
+  const source = origin && stageCenter(origin);
+  if (source) {
+    // 引きの画角に両方の拠点を収め、近い拠点同士なら周辺の地形も見える縮尺にする。
+    camera.x = (source[0] + target[0]) / 2;
+    camera.y = (source[1] + target[1]) / 2;
+    camera.scale = Math.min(camera.fit * 3,
+      previewWidth * .62 / Math.max(1, Math.abs(source[0] - target[0])),
+      previewHeight * .56 / Math.max(1, Math.abs(source[1] - target[1]) * pitch));
+  }
+  const wide = {...camera};
+  const wideRatio = wide.scale / wide.fit;
+  const magnification = source ? 14 / wideRatio : 2 ** 3.8;
+  function approach([x, y], t) {
+    const zoom = magnification ** (t ** 1.55);
+    const remaining = (1 - t) ** 2 / zoom;
+    camera.x = x + (wide.x - x) * remaining;
+    camera.y = y + (wide.y - y) * remaining;
+    camera.scale = camera.fit * wideRatio * zoom;
+    return zoom;
+  }
+  if (source) {
+    showStage(origin);
+    await animateSortie(reduced ? 150 : 720, reduced ? 0 : 160, t => {
+      if (!reduced) approach(source, 1 - t);
+      if (!reduced || t === 0) render();
+    });
+    showStage(stage);
+  }
+  const hold = source ? 150 : overview ? (reduced ? 180 : 360) : 0;
+  await animateSortie(reduced ? 160 : 980, hold, t => {
+    if (!reduced) departureZoom = approach(target, t);
+    if (!reduced || t === 0) render();
+    water.style.setProperty("--sortie-shade", String(reduced ? t : Math.max(0, (t - .74) / .26)));
+  });
+}
+
+async function launchBattle(href, overview = false, origin) {
+  if (departing) return;
+  departing = true;
+  document.body.inert = true;
+  try {
+    await terrainReady;
+    if (loaded) await zoomIntoBase(selected, overview, origin);
+  } finally {
+    GamePlayers.go(href, {replace: overview});
+  }
+}
+
+for (const [link, path] of dispatchLinks) link.addEventListener("click", event => {
   if (!link.hasAttribute("href")) return;
-  const view = [activeRegion?.id ?? "", camera.x.toFixed(2), camera.y.toFixed(2), (camera.scale / camera.fit).toFixed(3)].join(",");
-  link.href = session.href(path, selected.id, {view}, hash);
+  link.href = session.href(path, selected.id, loaded ? {view: mapView()} : {});
+  if (path === "battle.html" && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    event.preventDefault();
+    launchBattle(link.href);
+  }
 });
 window.addEventListener("focus", () => { if (session.sync()) GamePlayers.refresh(); });
 
@@ -807,7 +968,7 @@ get("north").style.transform = "rotate(" + Math.atan2(Math.sin(yaw), Math.cos(ya
 showStage(selected);
 const observer = new ResizeObserver(resize);
 observer.observe(water);
-Promise.all([imageFor(assets.guardAtlas), ...regions.map(region => Promise.all([imageFor(region.sheet), imageFor(region.index)]))])
+const terrainReady = Promise.all([imageFor(assets.guardAtlas), ...regions.map(region => Promise.all([imageFor(region.sheet), imageFor(region.index)]))])
   .then(([atlas, ...tiles]) => {
     gateAtlas = atlas;
     for (const [index, region] of regions.entries()) {
@@ -826,20 +987,16 @@ Promise.all([imageFor(assets.guardAtlas), ...regions.map(region => Promise.all([
     loaded = true;
     showStage(selected);
     resize();
-    if (returnView?.length === 4) {
-      const [name, ...position] = returnView;
-      const [x, y, zoom] = position.map(Number);
-      if ((!name || name === selected.region.id) && Math.abs(x) < 20000 && Math.abs(y) < 20000 && zoom >= .5 && zoom <= 25) {
-        showRegion(name ? selected.region : null);
-        camera.x = x;
-        camera.y = y;
-        camera.scale = camera.fit * zoom;
-        schedule();
-      }
-    }
-    if (session.country === "japan" && !session.state.mapGuide && !cleared.size) guide.showModal();
-  });
+    if (!departing && session.country === "japan" && !session.state.mapGuide && !cleared.size) guide.showModal();
+  }).catch(error => console.error("地図の読み込みに失敗しました", error));
+if (autoSortie) {
+  const origin = areas.get(Number(mapParams.get("fromStage")));
+  const validRoute = !mapParams.has("fromStage") || (origin?.status === "released" && origin.number + 1 === selected.number);
+  if (validRoute && session.stageId === selected.id && get("launch-stage").hasAttribute("href")) {
+    launchBattle(session.href("battle.html", selected.id), true, origin);
+  } else document.documentElement.classList.remove("sortie-map");
+}
 </script></template>
-<script src="keyboard.js"></script><script src="players.js"></script>
+<script src="keyboard.js"></script><script src="players.js?v=8b536a67"></script>
 </body>
 </html>

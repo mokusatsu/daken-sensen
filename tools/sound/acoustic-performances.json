@@ -1,0 +1,2813 @@
+{
+  "sampleRate": 32000,
+  "sha256Pcm": "6ba0e3d01059cc471dc16f77b66019e8a33dc44f96e2703138f62c388951b60d",
+  "collections": {
+    "VCSL": {
+      "url": "https://github.com/sgossner/VCSL",
+      "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e",
+      "license": "CC0-1.0"
+    },
+    "VSCO-2-CE": {
+      "url": "https://github.com/sgossner/VSCO-2-CE",
+      "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e",
+      "license": "CC0-1.0"
+    }
+  },
+  "takes": {
+    "exertion": {
+      "firstFrame": 0,
+      "frames": 9600,
+      "credit": {
+        "title": "ShoutingPunches_Male",
+        "author": "BaggoNotes",
+        "url": "https://freesound.org/people/BaggoNotes/sounds/718967/",
+        "license": "CC0-1.0"
+      },
+      "sourceSha256": "5de2cc59ee06f1be607c96ecd8958bfc399fb42a09aba38adbe17887d77587fa",
+      "sourceStartSeconds": 0.059
+    },
+    "hand-slap": {
+      "firstFrame": 9600,
+      "frames": 17600,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Claps/Clap_rr3.wav",
+      "sourceBlob": "045be34ec05a829f38d42cb643c4d1cda70e9cd0",
+      "sourceStartSeconds": 0.0
+    },
+    "anvil": {
+      "firstFrame": 27200,
+      "frames": 33600,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Anvil/Anvil_Hit1_v3_rr1_Mid.wav",
+      "sourceBlob": "719fe95886cc0fab8df9694e83e0482bd5357708",
+      "sourceStartSeconds": 0.004219
+    },
+    "glass-bow": {
+      "firstFrame": 60800,
+      "frames": 36800,
+      "collection": "VCSL",
+      "path": "Idiophones/Friction Idiophones/Wine Glasses/Sustains/Fast/glass4_D5_Fast_1_Main.wav",
+      "sourceBlob": "53e8fb2848bac7feb5da201de3291a79bd1d68d7",
+      "sourceStartSeconds": 0.0
+    },
+    "bell-tree": {
+      "firstFrame": 97600,
+      "frames": 38400,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Bell Tree/Stroke/BellTree_Stroke_3_Mid.wav",
+      "sourceBlob": "f9d451c269d1ef72d71e5ccfbd647ae52a621f61",
+      "sourceStartSeconds": 0.004969
+    },
+    "bell-high": {
+      "firstFrame": 136000,
+      "frames": 32000,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Bell Tree/Individual/BellTree_Hit_G#5_rr1_Mid.wav",
+      "sourceBlob": "64ac9c047e09fff1851415cbec68284c508edd7e",
+      "sourceStartSeconds": 0.004344
+    },
+    "claves": {
+      "firstFrame": 168000,
+      "frames": 26240,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Claves/Claves1_Hit_v2_rr1_Mid.wav",
+      "sourceBlob": "4b5fd3123833f205db154e4aeed85fc5b627b9f9",
+      "sourceStartSeconds": 0.004406
+    },
+    "stopped-horn": {
+      "firstFrame": 194240,
+      "frames": 26240,
+      "collection": "VSCO-2-CE",
+      "path": "Brass/F Horn/mute/MOHorn_mute_C3_v2_1.wav",
+      "sourceBlob": "b1f101c95251d1ee49d406b42f1fcbbf135be5e9",
+      "sourceStartSeconds": 0.0
+    },
+    "piccolo-g": {
+      "firstFrame": 220480,
+      "frames": 14509,
+      "collection": "VSCO-2-CE",
+      "path": "Woodwinds/Piccolo/Stac/piccolo_G5_staccato1.wav",
+      "sourceBlob": "a3e7467224b27a67f792a49e34e8de7db7d0602e",
+      "sourceStartSeconds": 0.0
+    },
+    "piccolo-bb": {
+      "firstFrame": 234989,
+      "frames": 13702,
+      "collection": "VSCO-2-CE",
+      "path": "Woodwinds/Piccolo/Stac/piccolo_A#5_staccato1.wav",
+      "sourceBlob": "f20ce8ef66558c5edd2b5d2d61d17c2af5df783b",
+      "sourceStartSeconds": 0.0
+    },
+    "snare-left": {
+      "firstFrame": 248691,
+      "frames": 5298,
+      "collection": "VCSL",
+      "path": "Membranophones/Struck Membranophones/Legacy Snares/OldSnare/snare_mf1.wav",
+      "sourceBlob": "79ea59e60a52d50fe5f917f20309c3e399edaae5",
+      "sourceStartSeconds": 0.004219
+    },
+    "snare-right": {
+      "firstFrame": 253989,
+      "frames": 5991,
+      "collection": "VCSL",
+      "path": "Membranophones/Struck Membranophones/Legacy Snares/OldSnare/snare_mf3.wav",
+      "sourceBlob": "0cd9b69146a4802b2473228559eefd56e3fcdc30",
+      "sourceStartSeconds": 0.002875
+    },
+    "violin-pluck": {
+      "firstFrame": 259980,
+      "frames": 26240,
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Solo Violin/Pizz/LLVln_Pizz_E5_f_RR2.wav",
+      "sourceBlob": "54f85086b5d772b993ae3b763b835aaab46e4402",
+      "sourceStartSeconds": 0.0
+    },
+    "bass-drum": {
+      "firstFrame": 286220,
+      "frames": 26240,
+      "collection": "VCSL",
+      "path": "Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav",
+      "sourceBlob": "9a34afe4256e5ef3756bdd90fb2143cfe8621634",
+      "sourceStartSeconds": 0.048625
+    },
+    "timpani-roll": {
+      "firstFrame": 312460,
+      "frames": 69760,
+      "collection": "VSCO-2-CE",
+      "path": "Percussion/Timpani/Rolls/Timpani3_Roll_v3_rr1_Sum.wav",
+      "sourceBlob": "89d70965a543aaf65003eaecd2668373d0f3ad6e",
+      "sourceStartSeconds": 0.0
+    },
+    "timpani-hit": {
+      "firstFrame": 382220,
+      "frames": 26240,
+      "collection": "VSCO-2-CE",
+      "path": "Percussion/Timpani/Timpani3_Hit_v4_rr2_Sum.wav",
+      "sourceBlob": "f724d0f32e5ee8dc0ed7231707843f92ab0cde0f",
+      "sourceStartSeconds": 0.0
+    },
+    "guiro-fast": {
+      "firstFrame": 408460,
+      "frames": 26240,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Guiro/Guiro_Fast_rr1_Mid.wav",
+      "sourceBlob": "cc72d7293736dff3a532b4c58fd7b15236ebe49d",
+      "sourceStartSeconds": 0.004344
+    },
+    "guiro-slow": {
+      "firstFrame": 434700,
+      "frames": 45440,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Guiro/Guiro_Slow_rr2_Mid.wav",
+      "sourceBlob": "f474c5fc10e319e0018f50608a44cc5fe8fe229b",
+      "sourceStartSeconds": 0.005125
+    },
+    "clarinet": {
+      "firstFrame": 480140,
+      "frames": 21209,
+      "collection": "VSCO-2-CE",
+      "path": "Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav",
+      "sourceBlob": "15cae66a6eeaa570819a580f1673d52af9518929",
+      "sourceStartSeconds": 0.0
+    },
+    "clash-left": {
+      "firstFrame": 501349,
+      "frames": 44800,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_ff3.wav",
+      "sourceBlob": "45309899f1a987cd5b0d06140336702caf4473e7",
+      "sourceChannel": "left",
+      "sourceStartSeconds": 0.0
+    },
+    "clash-right": {
+      "firstFrame": 546149,
+      "frames": 44800,
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_ff3.wav",
+      "sourceBlob": "45309899f1a987cd5b0d06140336702caf4473e7",
+      "sourceChannel": "right",
+      "sourceStartSeconds": 0.0
+    },
+    "recorded-arc": {
+      "firstFrame": 590949,
+      "frames": 92800,
+      "sourceStartSeconds": 4.75,
+      "sourceSha256": "3cb2d2d48db42f1b5fb579cf2a81077edc9a9dabf03b10029375cc5a1a94e813",
+      "credit": {
+        "title": "Jacob's ladder.wav",
+        "author": "jensfelger",
+        "license": "CC0-1.0",
+        "url": "https://freesound.org/people/jensfelger/sounds/367456/"
+      }
+    },
+    "tumbling-stone": {
+      "firstFrame": 683749,
+      "frames": 179200,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "f51903cf268d6a787aaa57a4221c3739a9e5889fdad4c3088b35883f7cbeb23d",
+      "credit": {
+        "title": "Tumbling Rocks",
+        "author": "Fission9",
+        "license": "CC0-1.0",
+        "url": "https://freesound.org/people/Fission9/sounds/488660/"
+      }
+    },
+    "flame-bloom": {
+      "firstFrame": 862949,
+      "frames": 39752,
+      "credit": {
+        "title": "flame-bloom",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A gas burner igniting with a single open flame, a small pilot catches; the flame blooms immediately in a short forceful hollow whoomph, then a soft rushing burn dies away, hot moving air and gas, broad low soft-edged body, close outdoor recording, isolated one-shot.",
+        "seed": 82531,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "02a93c63165f708f5581a0f9a84d0464309b674eb2fbd9284894eea0416f75ee"
+    },
+    "arc-gap": {
+      "firstFrame": 902701,
+      "frames": 28098,
+      "credit": {
+        "title": "arc-gap",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A high voltage spark jumping across a narrow air gap between copper electrodes, the electric arc strikes instantly with an irregular series of tearing snaps, sizzling and cutting off fast, ionised air, prickly sharp dry electrical crackle and a ragged buzzing core, isolated close-up recording in a quiet workshop.",
+        "seed": 56104,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "18dff818a0a1a9f3f779fcf69260bcd747bf8f93c3f29ee905561d32dccbc74d"
+    },
+    "coil-buzz": {
+      "firstFrame": 930799,
+      "frames": 29854,
+      "credit": {
+        "title": "coil-buzz",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A small Tesla coil throwing a continuous violet streamer, an abrupt zap opens into a tearing sustained electrical rasp that changes length, then stops suddenly, rough modulated electrical buzz with a fine sizzling edge, very close, dry bench recording.",
+        "seed": 56132,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "2176e079acab99298a0f2acb0a7992211bb77d44b45dc5ac52aa19a1db4468c7"
+    },
+    "earth-heave": {
+      "firstFrame": 960653,
+      "frames": 50128,
+      "credit": {
+        "title": "earth-heave",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A bank of heavy packed earth giving way, a short deep rolling upheaval pushes upward and a thick layer of loose earth slides and settles, dense low granular rumble, heavy damp soil and sand, close to the ground, dry outdoor recording.",
+        "seed": 66122,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "123c4df70b9154fe3d86748d9432bad76e10ab5f5749d656f69b4553de950359"
+    },
+    "frozen-fissure": {
+      "firstFrame": 1010781,
+      "frames": 40709,
+      "credit": {
+        "title": "frozen-fissure",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A frozen sheet of lake ice under pressure, one taut high crack shoots across the surface in a few fast branching ticks, then a handful of thin ice chips settle, brittle clear ice, narrow pinging fractures, close, no ambient activity.",
+        "seed": 28114,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "f999ce6f18b3755b20af46972d31e8d06ad58373a1588987d644bbbb6edf8886"
+    },
+    "mind-resonance": {
+      "firstFrame": 1051490,
+      "frames": 16764,
+      "credit": {
+        "title": "mind-resonance",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Two thin crystal bowls set into motion by rubbing their rims, a pair of thin beating resonances slowly draw together and hover, then release in a short glassy shimmer, smooth pure singing glass, soft friction, slowly shifting interference, isolated, intimate, quiet.",
+        "seed": 44313,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "567160933b6599d79483f810005f9fe35db46d78b0aa7659f1ff0513d3d0267f"
+    },
+    "ghost-exhale": {
+      "firstFrame": 1068254,
+      "frames": 34164,
+      "credit": {
+        "title": "ghost-exhale",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An unseen breath just behind the listener in an empty stone hallway, a narrow unvoiced inhalation rises from silence, swells into an airy exhale then recedes into space, cold human breath, a hollow whisper without words, close breath with a distant soft reflection.",
+        "seed": 78925,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "efb9ecbf8e03165bbff64deedd3dbfc119c9aab6fe20a0e8a8eb9c10295405c8"
+    },
+    "dragon-throat": {
+      "firstFrame": 1102418,
+      "frames": 27619,
+      "credit": {
+        "title": "dragon-throat",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A vast reptile's throat and lungs, a low throaty intake breaks into one short open-mouthed chest roar with a rasping end, heavy chest resonance, coarse vibrating throat tissue and hot breath, close, outdoors, an isolated creature call.",
+        "seed": 33411,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "45db4b8baaa044f1da165763830c4449d39a97d21f7aca36bcdfd980ddae44ae"
+    },
+    "tar-bubbles": {
+      "firstFrame": 1130037,
+      "frames": 28417,
+      "credit": {
+        "title": "tar-bubbles",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A pot of thick bubbling tar, several large wet bubbles swell and pop slowly, ending on a single sticky glop, heavy viscous liquid, hollow rounded glugs and a tacky wet release, isolated close microphone at the surface.",
+        "seed": 63374,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "c5bf623c7318035ae9682c0ac75268f328caa9a988eadbac61ee8e5daa5d9d01"
+    },
+    "padded-blow": {
+      "firstFrame": 1158454,
+      "frames": 7186,
+      "credit": {
+        "title": "padded-blow",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A leather wrapped training pad struck with a padded mallet, one firm plain dull thump in the center, brief compression then immediate silence, filled leather and solid wood, short dry low-mid knock, close Foley in a dead room.",
+        "seed": 77112,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "5d68ea86b7d763e3712da2aa85428db76c7042c04c0c86eac1af30c8526aa21b"
+    },
+    "cloak-slice": {
+      "firstFrame": 1165640,
+      "frames": 18041,
+      "credit": {
+        "title": "cloak-slice",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A leather cloak and a short blade, a single low swift sideways blade swish emerging from under a cloak, keen cutting hiss and abruptly caught ending, smooth steel shearing heavy cloth, close-up dry Foley.",
+        "seed": 88093,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "5da310e300c6b1594794c96c1d204895a36b9ac75f6f0f7f711c4221beee57dc"
+    },
+    "mud-blister": {
+      "firstFrame": 1183681,
+      "frames": 24586,
+      "credit": {
+        "title": "mud-blister",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A single pocket of air bursting through dense waterlogged clay under a palm, Instantly the clay gives with a chunky wet plock. The skin of mud tears with a descending gurgle and sticks shut very fast, waterlogged clay and trapped air, syrupy resonant cavities and a little grit, extreme close microphone in a quiet room, one impact.",
+        "seed": 513981,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "8269ab37b27dbdbbba0355fd93e4da6b1db01ba0389f7b75a91a515e8c365da7"
+    },
+    "wet-gel": {
+      "firstFrame": 1208267,
+      "frames": 14080,
+      "sourceStartSeconds": 3.126,
+      "sourceSha256": "0add84d24bd65f434527e50ed82b6e713a31836c8f72c10b364c82b557530e2b",
+      "credit": {
+        "title": "Gelatinous Cube Approach",
+        "author": "e_r_r_1012",
+        "license": "CC0-1.0",
+        "url": "https://freesound.org/people/e_r_r_1012/sounds/837146/"
+      }
+    },
+    "venom-jet": {
+      "firstFrame": 1222347,
+      "frames": 23808,
+      "sourceStartSeconds": 0.159,
+      "sourceSha256": "f5bde7dcf99517ecce1b491cdcdea081af99a528297811396ad396e41f86fcce",
+      "credit": {
+        "title": "venom-jet",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A narrow rubber nozzle expelling a pressurized rope of thick custard into wet rubber, One immediate high wet BZHUT, an elastic downward glurp and tacky little spits, all within one expulsion, heavy viscous liquid with small resonant air pockets, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 824011,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "venom-froth": {
+      "firstFrame": 1246155,
+      "frames": 33390,
+      "sourceStartSeconds": 0.099,
+      "sourceSha256": "6d1f048fe1721c563c43a1c9d6377e61cde9f470e1cf88a4b843b4590a20e187",
+      "credit": {
+        "title": "venom-froth",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An effervescent tablet crushed into thick syrup on a hot damp ceramic plate, An immediate tight boiling fizz with clusters of tiny popping bubbles and a short seething finish, corrosive sounding tacky foam, small gas bubbles bursting in liquid, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 825437,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "fault-split": {
+      "firstFrame": 1279545,
+      "frames": 41600,
+      "sourceStartSeconds": 0.399,
+      "sourceSha256": "18ade5a61b5f56b82a52430f0cf493f1037ab1de875fff6ce7597ea44bdb291b",
+      "credit": {
+        "title": "fault-split",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Two enormous dry clay plates shearing over and splitting below a wooden platform, One sudden ripping CRAAACK fans outward at once above a prolonged deep thunderous ground vibration, grit rains down, massive fractured dry earth, laden timber under tension, dirt friction, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 826863,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "fault-rumble": {
+      "firstFrame": 1321145,
+      "frames": 31001,
+      "sourceStartSeconds": 0.029,
+      "sourceSha256": "de5d748a2a4b21ec0fb868065e2adf8957e4b8a7d1a22b2903b315a5d9d8ba5a",
+      "credit": {
+        "title": "fault-rumble",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An earthquake shaking the earth and a wooden floor beneath a contact microphone, Subsoil rolls hard from the first instant in low irregular waves, furniture jitters, ends in gritty crumbling, deep low frequency seismic vibration with a clearly audible woody lower-mid shake, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 827576,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "fault-sink": {
+      "firstFrame": 1352146,
+      "frames": 28742,
+      "sourceStartSeconds": 0.369,
+      "sourceSha256": "aacbc643f4137a733f5e8e924b5212da5b5e7fb3afa0fbf755be8be3a880c32f",
+      "credit": {
+        "title": "fault-sink",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An underground cavity collapses and sucks down a layer of dry earth, An immediate deep hollow crunch, then earth sliding inward and granular dust rustling, heavy soil, subterranean resonance, packed earth, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 828289,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "basalt-crush": {
+      "firstFrame": 1380888,
+      "frames": 23008,
+      "sourceStartSeconds": 0.189,
+      "sourceSha256": "637db20ed6735df78aca41ac79fa6e713d6076e148b95698598bcc3acc74ed37",
+      "credit": {
+        "title": "basalt-crush",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Two rough chunks of volcanic basalt crushed together under a weight, A deep dry crunch splinters in one downward burst; short gritty gravel tail with no metallic ring, rough porous stone faces, coarse grit and heavy rocks, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 829002,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "boulder-stop": {
+      "firstFrame": 1403896,
+      "frames": 18824,
+      "sourceStartSeconds": 0.639,
+      "sourceSha256": "bd3ef471ccb7c200c32e849430fa4c88d9be35accef2ab3c7df9a386fc6a9090",
+      "credit": {
+        "title": "boulder-stop",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A massive uneven granite boulder collides with another boulder in a dry quarry, A blunt chesty stone knock and a scraping crunch, three little chips skitter away, matte rock face crushing coarse grains, dead dusty decay, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 829715,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "pebble-skid": {
+      "firstFrame": 1422720,
+      "frames": 29247,
+      "sourceStartSeconds": 0.009,
+      "sourceSha256": "e2609e575a2de14738cf21beffc8049bc6c55f85a23e386415aa8bbe2758d3fa",
+      "credit": {
+        "title": "pebble-skid",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Flat little shale chips being flung along a rough flagstone path, A fast crunchy airborne stutter and one dry crumbling landing; no pitched ringing, crumbly slate, sandy dust, dry small stones, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 830428,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "hook-body": {
+      "firstFrame": 1451967,
+      "frames": 12432,
+      "sourceStartSeconds": 0.739,
+      "sourceSha256": "c242454b80df5e165370a8efb527c9d9bf8d1ce8b05ab07f7fd8dc34a5918337",
+      "credit": {
+        "title": "hook-body",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An experienced boxer drives a heavy padded glove into the ribs of a dense canvas body bag, A hard close broad WHUMP compresses the chest of the bag, rough leather folds and stuffing shakes once, thick glove leather and dense weighted padding, no voice, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 831141,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "uppercut": {
+      "firstFrame": 1464399,
+      "frames": 8960,
+      "sourceStartSeconds": 0.283781,
+      "sourceSha256": "43f08c8cdb44bfcff53de961cd7cbcfe3cecd20a6da87598c75d3bf88dcfa08f",
+      "credit": {
+        "title": "uppercut",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An enormous tightly wrapped leather medicine ball struck from underneath with a boxing glove, A sudden low concussive thud and short upward scraping skin snap fuse on contact, weighted leather, canvas and densely packed fibers, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 831854,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "gauntlet-block": {
+      "firstFrame": 1473359,
+      "frames": 8960,
+      "sourceStartSeconds": 0.453406,
+      "sourceSha256": "c5f325dff5f0e5d2711c11d22e6843f93e062f25f5f0ca79bb91951948c676a9",
+      "credit": {
+        "title": "gauntlet-block",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Two heavily padded boxing forearms clash with a forceful blunt cross punch, One compact dense double thickness smack, air punches out of the pads, immediate muted stop, thick old leather upholstery and dense rubber backing, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 832567,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "steel-vault": {
+      "firstFrame": 1482319,
+      "frames": 41600,
+      "sourceStartSeconds": 0.099,
+      "sourceSha256": "7fc0aedef364a1855eaf0213ae187baf8763eb1f323de1c15d055f39c378a94f",
+      "credit": {
+        "title": "steel-vault",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A two-ton steel vault door slamming into its steel frame, A single huge LOW metallic KA-DUM, thick plates resonate down low, bolts chatter on the same impact, massive cold steel panels and iron bolts, very little treble, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 833280,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "steel-forge": {
+      "firstFrame": 1523919,
+      "frames": 15837,
+      "sourceStartSeconds": 0.009,
+      "sourceSha256": "eb067834cc2bc88cdfa5befde6ba950ccc912e70bfc0fd99369e2604f0e205ed",
+      "credit": {
+        "title": "steel-forge",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A drop hammer hits a thick hot steel beam in a large empty foundry, An abrupt mighty low metallic CLANG, a rough vibrating beam tone with a slowly decaying lower octave, thick steel girder and heavy steel hammer, no small bell, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 833993,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "steel-drag": {
+      "firstFrame": 1539756,
+      "frames": 22215,
+      "sourceStartSeconds": 0.119,
+      "sourceSha256": "8adb14e9793a2863cb0ab7aff6fc2524f63dceaecd25d6d74984805132b812f1",
+      "credit": {
+        "title": "steel-drag",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A heavy steel ship anchor grinding against a thick steel hull, An immediate ripping bass-metal scrape that ends with a dull shudder, thick iron flukes and a resonant hollow ship hull, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 834706,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "night-trap": {
+      "firstFrame": 1561971,
+      "frames": 8960,
+      "sourceStartSeconds": 1.261562,
+      "sourceSha256": "ebf292a84498d0a9de5796e5ee1f132534298234f36d7501e26648b9b31663c8",
+      "credit": {
+        "title": "night-trap",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A sprung wooden jaw trap bites shut over a thick leather strap in a dead quiet alley, One vicious snap and a short choking rasp cut off instantly, no room tail, blackened hardwood teeth, taut leather and a muffled spring, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 835419,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "night-whip": {
+      "firstFrame": 1570931,
+      "frames": 31322,
+      "sourceStartSeconds": 0.009,
+      "sourceSha256": "7dc317f417c05d3ddb30b4af90f35de079afac3a17f5fa9a085c983a0f65c147",
+      "credit": {
+        "title": "night-whip",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A cruel leather crop cuts sideways against tightly stretched hide, One dry close slashing crack with an abrupt choked leathery finish, braided hide, thick leather, dry friction, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 836845,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "crypt-voice": {
+      "firstFrame": 1602253,
+      "frames": 26365,
+      "sourceStartSeconds": 0.119,
+      "sourceSha256": "dc61970c4222ffad57ae07aaf302b1f82936745dc932fd54df5398164c96802d",
+      "credit": {
+        "title": "crypt-voice",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A single wordless breathy human lament resonating inside a stone burial niche, An eerie hollow falling vowel present at once breaks into airy whispers, empty stone behind it, no language, breath, lips, throat and long hollow stone resonance, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 837558,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "crypt-wind": {
+      "firstFrame": 1628618,
+      "frames": 41600,
+      "sourceStartSeconds": 0.049,
+      "sourceSha256": "cf11da72375d891a23f3ff8fe4942677ba8f8fc6b33e0565e4c4ee5ea435fc47",
+      "credit": {
+        "title": "crypt-wind",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Cold air forced through the narrow mouth of a half empty stone well in a crypt, A hollow moan at full presence from the first moment, breath breaks up as its reflection recedes into the well, resonating air and damp limestone, empty otherworldly space, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 838271,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "crypt-lid": {
+      "firstFrame": 1670218,
+      "frames": 15001,
+      "sourceStartSeconds": 0.539,
+      "sourceSha256": "a291ca56bf15717fadcc9d4baad952e4b96e4dac17f7a4327e82e4a7c9d631f5",
+      "credit": {
+        "title": "crypt-lid",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A sealed wooden coffin lid groans against a heavy damp stone slab, A sudden ancient wooden wail with a cold cavernous echo that drifts sideways into an empty chamber, dry old timber, resonant cavity, stone echo, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 838984,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "amp-mute": {
+      "firstFrame": 1685219,
+      "frames": 38345,
+      "sourceStartSeconds": 0.009,
+      "sourceSha256": "04516eb0edbb2f19b4f3efa8881aeeafb76831976e0c5455d836a63d6f1b922c",
+      "credit": {
+        "title": "amp-mute",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A real overdriven electric guitar amplified through a close miked speaker cabinet, A single tightly palm-muted low power chord CHUG with a sharp pick attack and a quick rhythmic stop, distorted electric guitar strings and speaker cone, isolated one-shot no tune, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 839697,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "amp-harmonic": {
+      "firstFrame": 1723564,
+      "frames": 8960,
+      "sourceStartSeconds": 0.877437,
+      "sourceSha256": "684704c6e9fb7b817c584549ca27699ff13307fbff997d55302e367dabeacfce",
+      "credit": {
+        "title": "amp-harmonic",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A high gain electric guitarist flicks a single pinch harmonic hard, One bright soaring bent harmonic squeals instantly from the attack, then cuts off cleanly, amplified nickeled guitar string, blues-rock amplifier, isolated one-shot, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 840410,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "amp-slide": {
+      "firstFrame": 1732524,
+      "frames": 20120,
+      "sourceStartSeconds": 0.389,
+      "sourceSha256": "0d9ddf59bbdfd68b1303a335025cc8307854c8a2e89542affe0ca2a583140eb2",
+      "credit": {
+        "title": "amp-slide",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A pick rakes down tightly wound overdriven electric guitar strings, One fast biting pick scrape blooms into a very short downward power slide, heavy distortion, wound steel strings and a real electric guitar amplifier, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 841123,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "thunder-fork": {
+      "firstFrame": 1752644,
+      "frames": 41600,
+      "sourceStartSeconds": 0.269,
+      "sourceSha256": "9fbc28930046975fdc8e96c34d002a302e5a6eb727eb5aaac85c8592ba633232",
+      "credit": {
+        "title": "thunder-fork",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Lightning striking close to a recorder in the open countryside, An explosive tearing double-edged thunder crack from the first instant, low rolling air radiates outward, lightning heated air and deep thunder, no rain, no wind, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 841836,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "owl-wing": {
+      "firstFrame": 1794244,
+      "frames": 13720,
+      "sourceStartSeconds": 0.589,
+      "sourceSha256": "31787621fef76ecc9b51856fe42018d5a261a012a1217759af63b0937ef74780",
+      "credit": {
+        "title": "owl-wing",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A huge owl forcing its soft wings downward close to a microphone, One cushioned broad rush of feathers and displaced air with one brief wingtip flutter, layered owl feathers, air, almost silent fringes, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 842549,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "beetle-shell": {
+      "firstFrame": 1807964,
+      "frames": 10365,
+      "sourceStartSeconds": 0.629,
+      "sourceSha256": "a2e744780b280fddd9a840aa511be81d93226189fcab3ddeb4ab6cca7ee34955",
+      "credit": {
+        "title": "beetle-shell",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A heavy stag beetle opening its very hard elytra against bark with the close microphone at its feet, A woody click of two wing cases and leathery wing rattle all at once, short and coarse, rigid chitin, dry bark, leathery hindwings, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 843262,
+        "steps": 8,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "field-cricket": {
+      "firstFrame": 1818329,
+      "frames": 46400,
+      "sourceStartSeconds": 13.199,
+      "sourceSha256": "2fe350bb9bb96044321deb9829f56fde4e772ce9c9f0f0fb6568cb95526ee28c",
+      "credit": {
+        "title": "Gryllus campestris",
+        "author": "Marino Linić",
+        "url": "https://www.inaturalist.org/observations/219272343",
+        "assetUrl": "https://static.inaturalist.org/sounds/1068422.mp3?1717052707",
+        "license": "CC0-1.0",
+        "attribution": "no rights reserved"
+      }
+    },
+    "bark-longhorn": {
+      "firstFrame": 1864729,
+      "frames": 46400,
+      "sourceStartSeconds": 9.469,
+      "sourceSha256": "92c169167c4b4a4711271ee40a314689b0c06e94c5c990313345edfa629c3e55",
+      "credit": {
+        "title": "Cerambycidae",
+        "author": "sum_rye_",
+        "url": "https://www.inaturalist.org/observations/240443485",
+        "assetUrl": "https://static.inaturalist.org/sounds/1466312.m4a?1747421739",
+        "license": "CC-BY",
+        "attribution": "(c) sum_rye_, some rights reserved (CC BY)"
+      }
+    },
+    "field-mosquito": {
+      "firstFrame": 1911129,
+      "frames": 46400,
+      "sourceStartSeconds": 1.759,
+      "sourceSha256": "67c396a332f1c881840cc8f55a050fad9791ee6b7832601aee93b4533d15a5f6",
+      "credit": {
+        "title": "Culicidae",
+        "author": "deefinder200 - Adam",
+        "url": "https://www.inaturalist.org/observations/398213461",
+        "assetUrl": "https://static.inaturalist.org/sounds/2150411.mp3?1788809562",
+        "license": "CC-BY",
+        "attribution": "(c) deefinder200, some rights reserved (CC BY)"
+      }
+    },
+    "field-grasshopper": {
+      "firstFrame": 1957529,
+      "frames": 46400,
+      "sourceStartSeconds": 4.539,
+      "sourceSha256": "da110ea27916471d7d2e3f42ddfd2e20cd352bc1c0eca39b9c8ab483daf2f931",
+      "credit": {
+        "title": "Chorthippus brunneus",
+        "author": "ahabo",
+        "url": "https://www.inaturalist.org/observations/172342825",
+        "assetUrl": "https://static.inaturalist.org/sounds/766192.m4a?1689087749",
+        "license": "CC0-1.0",
+        "attribution": "no rights reserved"
+      }
+    },
+    "field-katydid": {
+      "firstFrame": 2003929,
+      "frames": 46400,
+      "sourceStartSeconds": 24.869,
+      "sourceSha256": "34d18da7e09f379bf68fc854080c442c9d9a7d2a1f9f0d24185a0271e2c5dd2b",
+      "credit": {
+        "title": "Pterophylla camellifolia",
+        "author": "Claire Herzog",
+        "url": "https://www.inaturalist.org/observations/188440552",
+        "assetUrl": "https://static.inaturalist.org/sounds/834799.m4a?1697927694",
+        "license": "CC-BY",
+        "attribution": "(c) Claire Herzog, some rights reserved (CC BY)"
+      }
+    },
+    "field-bumblebee": {
+      "firstFrame": 2050329,
+      "frames": 46400,
+      "sourceStartSeconds": 1.299,
+      "sourceSha256": "09cad371104c2a4397b3a21238206c0bb56a12cb1da068c1260814e22559973d",
+      "credit": {
+        "title": "Bombus impatiens",
+        "author": "Kristi Zoebelein",
+        "url": "https://www.inaturalist.org/observations/176953885",
+        "assetUrl": "https://static.inaturalist.org/sounds/786816.m4a?1691326445",
+        "license": "CC0-1.0",
+        "attribution": "no rights reserved"
+      }
+    },
+    "field-cicada": {
+      "firstFrame": 2096729,
+      "frames": 46400,
+      "sourceStartSeconds": 9.019,
+      "sourceSha256": "6ed00c27667fdf8b7c368101ba7ea6c7cf4c859220b36ce6f21355094fe97ee8",
+      "credit": {
+        "title": "Hyalessa maculaticollis",
+        "author": "岸本年郎",
+        "url": "https://www.inaturalist.org/observations/314446818",
+        "assetUrl": "https://static.inaturalist.org/sounds/1638976.m4a?1758061418",
+        "license": "CC-BY",
+        "attribution": "(c) 岸本年郎, some rights reserved (CC BY)"
+      }
+    },
+    "redtail-call": {
+      "firstFrame": 2143129,
+      "frames": 46400,
+      "sourceStartSeconds": 2.689,
+      "sourceSha256": "6309d7d9544abdd119700d15de3886e0aadcef79be3e5127e63060dbf6aacaeb",
+      "credit": {
+        "title": "Buteo jamaicensis",
+        "author": "Mason Holum",
+        "url": "https://www.inaturalist.org/observations/244314959",
+        "assetUrl": "https://static.inaturalist.org/sounds/1215122.wav?1727488371",
+        "license": "CC-BY",
+        "attribution": "(c) Mason Holum, some rights reserved (CC BY)"
+      }
+    },
+    "falcon-call": {
+      "firstFrame": 2189529,
+      "frames": 46400,
+      "sourceStartSeconds": 32.829,
+      "sourceSha256": "7cf4152a2e9c26dce5f91c7969c599fec4ea99d4a85fcb7eebe4ef85fdec3f50",
+      "credit": {
+        "title": "Falco peregrinus",
+        "author": "Wich’yanan (Jay) Limparungpatthanakij",
+        "url": "https://www.inaturalist.org/observations/261141262",
+        "assetUrl": "https://static.inaturalist.org/sounds/1303540.wav?1739120286",
+        "license": "CC-BY",
+        "attribution": "(c) Wich’yanan (Jay) Limparungpatthanakij, some rights reserved (CC BY)"
+      }
+    },
+    "eagle-call": {
+      "firstFrame": 2235929,
+      "frames": 46400,
+      "sourceStartSeconds": 27.999,
+      "sourceSha256": "14bb8da6a8868ea618cd819bf99342110dc2a345eabcd6f255a50cf887725b5d",
+      "credit": {
+        "title": "Haliaeetus albicilla",
+        "author": "Thorsten Hackbarth",
+        "url": "https://www.inaturalist.org/observations/343360714",
+        "assetUrl": "https://static.inaturalist.org/sounds/1809174.mp3?1773690398",
+        "license": "CC-BY",
+        "attribution": "(c) Thorsten Hackbarth, some rights reserved (CC BY)"
+      }
+    },
+    "swallow-call": {
+      "firstFrame": 2282329,
+      "frames": 46400,
+      "sourceStartSeconds": 6.639,
+      "sourceSha256": "5dd044967d1d5c743ad5f92222bac0818f54645f4d403031b1a6d73c94a48e1d",
+      "credit": {
+        "title": "Hirundo rustica",
+        "author": "Kieran Roy Powell",
+        "url": "https://www.inaturalist.org/observations/306704982",
+        "assetUrl": "https://static.inaturalist.org/sounds/1606281.wav?1755345772",
+        "license": "CC-BY",
+        "attribution": "(c) Kieran Roy Powell, some rights reserved (CC BY)"
+      }
+    },
+    "guitar-low": {
+      "firstFrame": 2328729,
+      "frames": 41600,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "7aa3a7086d2b233e706f4eaf7dff233483ade63542f5221f4858d991d0ee5973",
+      "credit": {
+        "title": "Electric guitar Cs2",
+        "collection": "tonejs-instruments",
+        "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+        "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/Cs2.wav",
+        "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    "guitar-mid": {
+      "firstFrame": 2370329,
+      "frames": 41600,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "21e33e8d4babafd7497bc5e37b28fdc576be15942e8c627124e507b39f655d68",
+      "credit": {
+        "title": "Electric guitar C3",
+        "collection": "tonejs-instruments",
+        "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+        "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/C3.wav",
+        "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    "guitar-high": {
+      "firstFrame": 2411929,
+      "frames": 41600,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "5482fa95a7cbf9a1ba6b1f4735d01e9219463f5050fb64d5df70e9c45750c622",
+      "credit": {
+        "title": "Electric guitar A4",
+        "collection": "tonejs-instruments",
+        "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+        "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/A4.wav",
+        "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    "guitar-oct": {
+      "firstFrame": 2453529,
+      "frames": 41600,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "42b03c0478f4f2c0494fcfe8dc1b882b2be54d92e99f13bdf05ba8dc5dd9b8e9",
+      "credit": {
+        "title": "Electric guitar A3",
+        "collection": "tonejs-instruments",
+        "author": "Karoryfer Samples; edited by Nicholas Brosowsky",
+        "url": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/samples/guitar-electric/A3.wav",
+        "attributionPage": "https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    "fist-leather": {
+      "firstFrame": 2495129,
+      "frames": 34426,
+      "sourceStartSeconds": 0.239,
+      "sourceSha256": "9656b014980815cc1d43cb58d632f695d0264940c1b677aca1dc37f5558dc8d2",
+      "credit": {
+        "title": "Punch SFX – punch 1",
+        "author": "David W",
+        "url": "https://opengameart.org/node/165354",
+        "assetUrl": "https://opengameart.org/sites/default/files/punch_1_0.wav",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "fist-cross": {
+      "firstFrame": 2529555,
+      "frames": 22120,
+      "sourceStartSeconds": 0.219,
+      "sourceSha256": "3b330e0369e1003513e4d8b3e2c4a08bef85f5d0ccfd40b993fc1e9b00f284fe",
+      "credit": {
+        "title": "Punch SFX – punch 3",
+        "author": "David W",
+        "url": "https://opengameart.org/node/165354",
+        "assetUrl": "https://opengameart.org/sites/default/files/punch_3_0.wav",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "fist-body": {
+      "firstFrame": 2551675,
+      "frames": 27670,
+      "sourceStartSeconds": 0.349,
+      "sourceSha256": "4a3d0c3bbdd9dfc1e0b7e2fa8b941358e7568f3048a08fb952e1093bd3c41bc4",
+      "credit": {
+        "title": "Punch SFX – punch 5",
+        "author": "David W",
+        "url": "https://opengameart.org/node/165354",
+        "assetUrl": "https://opengameart.org/sites/default/files/punch_5_0.wav",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "fist-knuckle": {
+      "firstFrame": 2579345,
+      "frames": 27971,
+      "sourceStartSeconds": 0.289,
+      "sourceSha256": "1af330373295a65b8ac255f3dfe0d47b4a946ddb0f3e853079b24c39ae79ac9d",
+      "credit": {
+        "title": "Punch SFX – punch 7",
+        "author": "David W",
+        "url": "https://opengameart.org/node/165354",
+        "assetUrl": "https://opengameart.org/sites/default/files/punch_7_0.wav",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "fist-slam": {
+      "firstFrame": 2607316,
+      "frames": 29927,
+      "sourceStartSeconds": 0.329,
+      "sourceSha256": "430a87c6cb6a61a4264aa7863e7873f57cc2920e3ff236a7ff87d447670f03da",
+      "credit": {
+        "title": "Punch SFX – punch 9",
+        "author": "David W",
+        "url": "https://opengameart.org/node/165354",
+        "assetUrl": "https://opengameart.org/sites/default/files/punch_9_0.wav",
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    },
+    "slime-suck": {
+      "firstFrame": 2637243,
+      "frames": 7354,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "de5437b5ad2af49f6914679011bb212934986c1e13e9a4c9cf45537490f66f6e",
+      "credit": {
+        "title": "slime_12.ogg",
+        "author": "rubberduck",
+        "url": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+        "license": "CC0-1.0"
+      }
+    },
+    "splat-spray": {
+      "firstFrame": 2644597,
+      "frames": 32635,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "6aee77f43f194cb4ec58058644d8a9f7ec3825b4d1bf95db9efacf5a8897c449",
+      "credit": {
+        "title": "impactsplat01",
+        "author": "Independent.nu",
+        "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+        "license": "CC0-1.0"
+      }
+    },
+    "splat-thick": {
+      "firstFrame": 2677232,
+      "frames": 30964,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "036e610ddbf8767232b3bf084e134dd2d162d913fd3d0880305acbfd9df2ba8e",
+      "credit": {
+        "title": "impactsplat03",
+        "author": "Independent.nu",
+        "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+        "license": "CC0-1.0"
+      }
+    },
+    "splat-fold": {
+      "firstFrame": 2708196,
+      "frames": 29292,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "7b97739eb84703bf9158e909c9edb33731ba9cde7b96a3a21304a67ffbebf6e7",
+      "credit": {
+        "title": "impactsplat04",
+        "author": "Independent.nu",
+        "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+        "license": "CC0-1.0"
+      }
+    },
+    "splat-rope": {
+      "firstFrame": 2737488,
+      "frames": 57713,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "adf9fbbe3d32c61dfd2c66de9aa42e8c8d2b5bbadceb0d4ee6e9298113e3f3f9",
+      "credit": {
+        "title": "impactsplat05",
+        "author": "Independent.nu",
+        "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+        "license": "CC0-1.0"
+      }
+    },
+    "splat-pinch": {
+      "firstFrame": 2795201,
+      "frames": 16753,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "adae57b90523d754a7b0221876d1c3e4c7b90d5ded732af4895c5b8d0489b640",
+      "credit": {
+        "title": "impactsplat07",
+        "author": "Independent.nu",
+        "url": "https://opengameart.org/content/8-wet-squish-slurp-impacts",
+        "license": "CC0-1.0"
+      }
+    },
+    "pool-bubbling": {
+      "firstFrame": 2811954,
+      "frames": 69980,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "c42df36cf285df06aabb3a46dccc34b1a116317b884ed0160a30b02cde3e486b",
+      "credit": {
+        "title": "Bubbling Acid",
+        "author": "spookymodem",
+        "url": "https://opengameart.org/content/bubbling-acid",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    },
+    "burrow-song": {
+      "firstFrame": 2881934,
+      "frames": 36800,
+      "sourceStartSeconds": 4.1,
+      "sourceSha256": "d156ff4a334f5ba735a87967c18b1b93ad5a1e52d5f469104293e74139ccf901",
+      "credit": {
+        "title": "Gryllotalpa gryllotalpa",
+        "author": "Jan Ebr & Ivana Ebrová",
+        "url": "https://www.inaturalist.org/observations/81554958",
+        "assetUrl": "https://static.inaturalist.org/sounds/244248.wav?1622812456",
+        "license": "CC-BY",
+        "attribution": "(c) Jan Ebr & Ivana Ebrová, some rights reserved (CC BY)"
+      }
+    },
+    "gap-snap": {
+      "firstFrame": 2918734,
+      "frames": 30221,
+      "sourceStartSeconds": 0.223,
+      "sourceSha256": "63ee69ed1b05d7ec75552f453fbbc88db54f1047a18217beac83ced9e754a549",
+      "credit": {
+        "title": "gap-snap",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A close field recording of an electrical contactor snapping across an open air gap, Instant dry jagged CRACK and a short spray of ragged sizzling sparks, cutting abruptly as the gap widens, thin electrical plasma, granular bright static on the strike, no pitched note, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 973533,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "arc-runner": {
+      "firstFrame": 2948955,
+      "frames": 44434,
+      "sourceStartSeconds": 0.153,
+      "sourceSha256": "8afa39a61e16d7a48ea9259e2909103b50e9483f88e47eff3a041168bb0c3398",
+      "credit": {
+        "title": "arc-runner",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A loose high voltage contact skating along a grounded rail in one violent pass, A snapping electrical discharge already at full strength, tearing sideways in an uneven zip that sputters out, ionised air and racing sparks, throaty raspy midrange, no engine or metal scrape, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 974472,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "arc-needle": {
+      "firstFrame": 2993389,
+      "frames": 31992,
+      "sourceStartSeconds": 0.013,
+      "sourceSha256": "ea555b7b15828bf447b1c50bed650d2bb365f6e281369cfb9f42f365f87662fe",
+      "credit": {
+        "title": "arc-needle",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A thin violet corona arc repeatedly finding and losing a needle electrode, A sharp bite right at the start, fine sizzling forks flutter around one buzzing hot spot and collapse irregularly, close air discharge, fizz and buzzing harmonics without a steady tone, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 975411,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "breaker-burst": {
+      "firstFrame": 3025381,
+      "frames": 22717,
+      "sourceStartSeconds": 0.243,
+      "sourceSha256": "1b3085b1e15b179adc56ee6a72cae9d0f870e00c72a240d34187a222020d94da",
+      "credit": {
+        "title": "breaker-burst",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A heavy electrical substation contactor throwing a hot arc across a copper bus, One broad tearing snap, dense distorted arcing roar with an irregular scatter of sputtering sparks, cracking pressurised air, hot broad spectrum overdrive and a compact low shock, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 976350,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "ground-piston": {
+      "firstFrame": 3048098,
+      "frames": 42688,
+      "sourceStartSeconds": 0.018,
+      "sourceSha256": "e1fc735b7e4565016862749132152688add79a25188b2b33baff7472a5103261",
+      "credit": {
+        "title": "ground-piston",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A massive compacted bank of earth pushed vertically into a clay foundation, a contact mic against the soil, A blunt heavy impact immediately, sustained coarse low rolling vibrations with dirt sifting across the surface, densely packed loam and crushing bedrock, audible chesty 90 to 180 Hz body, no metal or wood, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 977289,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "ground-shear": {
+      "firstFrame": 3090786,
+      "frames": 17103,
+      "sourceStartSeconds": 0.603,
+      "sourceSha256": "26890c7ed88d6876e7d1105ba114cb82cf93095b5f2368fd1bfb875e3ff61d9d",
+      "credit": {
+        "title": "ground-shear",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Two underground limestone shelves sliding past each other under immense compression, contact microphone inside the earth, A low broad ripping impact from the first instant, irregular series of rolling lower-mid judders and a granular dirt tail, saturated soil and crumbling limestone layers, palpable bass vibration, no cavern reverb or metallic ring, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 978228,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "ground-subsidence": {
+      "firstFrame": 3107889,
+      "frames": 24928,
+      "sourceStartSeconds": 0.568,
+      "sourceSha256": "ac83185b0bf800a23e32049fa409faa117e3ebf4c8bc517fe5358b60a219938b",
+      "credit": {
+        "title": "ground-subsidence",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An enormous block of packed earth collapsing onto deeper layers in a natural cave-in, Immediate concussive heavy WHUMM, a swell of rough rolling upper bass that holds before sinking away, wet packed earth and massive porous stone, irregular subterranean air pressure, no buildings, music or explosion, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 979167,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "drake-jaw": {
+      "firstFrame": 3132817,
+      "frames": 31664,
+      "sourceStartSeconds": 0.133,
+      "sourceSha256": "019a62009b929719b4a30b9f6f8290a9890ac8534c3457fceafb9c9e82a573d4",
+      "credit": {
+        "title": "drake-jaw",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A gigantic imaginary reptile clamping its jaws and growling through a closed mouth, extremely close to its rib cage, Immediate guttural KHRROMPH followed by thick fluttering low vocal folds and turbulent nasal breath, adducting irregularly, organic chest growl, moist guttural resonances, large animal power and audible low-mid formants, no metallic effects, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 980106,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "drake-bellow": {
+      "firstFrame": 3164481,
+      "frames": 44435,
+      "sourceStartSeconds": 0.133,
+      "sourceSha256": "378e8de34123a3ea2f1bdd6e086b3651772f549bb372072d5bf978e263ff519d",
+      "credit": {
+        "title": "drake-bellow",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A huge aged reptilian creature roaring full force from the bottom of a vast chest, A bellow attacks instantly with its jaws open, a broad roaring chest note tears into a rough layered throat and tails into breath, deep irregular organic vocal fold rattle and enormous chest resonance, gritty low midrange, no music, speech or synthetic bass, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 981045,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "drake-landing": {
+      "firstFrame": 3208916,
+      "frames": 23048,
+      "sourceStartSeconds": 0.083,
+      "sourceSha256": "44a28a3e0356ba7d8d23c4e7c89862afe448473081b6a8e30db4db1ff4270d63",
+      "credit": {
+        "title": "drake-landing",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, The great padded forelimbs of an enormous winged animal hitting compacted earth and exhaling through its nostrils, One close physical wallop right at contact, heavy leathery impact and a short explosive chesty exhale, deep body percussion, leathery hide, gust of breath, no drum instrument or tonal note, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 981984,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "tesla-point": {
+      "firstFrame": 3231964,
+      "frames": 10775,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "9a3d987bdf7f405570aa015f6da42596ce84c5073c18c0561be7cd3ae401bc97",
+      "credit": {
+        "title": "spark.wav",
+        "author": "Brian MacIntosh (BMacZero)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/electricity-sound-effects-0",
+        "assetUrl": "https://opengameart.org/sites/default/files/spark.wav"
+      }
+    },
+    "tesla-stream": {
+      "firstFrame": 3242739,
+      "frames": 6966,
+      "sourceStartSeconds": 0.0,
+      "sourceSha256": "4ec24045b4fb6a88b958d00f16cc39b8aa992cd6e6a5edb4ecb0f34b36ddb18b",
+      "credit": {
+        "title": "continuousspark.wav",
+        "author": "Brian MacIntosh (BMacZero)",
+        "license": "CC0-1.0",
+        "url": "https://opengameart.org/content/electricity-sound-effects-0",
+        "assetUrl": "https://opengameart.org/sites/default/files/continuousspark.wav"
+      }
+    },
+    "fanfare-tongue": {
+      "firstFrame": 3249705,
+      "frames": 20800,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v2_rr1.wav",
+      "sourceBlob": "2cde793a0c0b3e1657ec07b7dc03395eb39d1c84"
+    },
+    "fanfare-open": {
+      "firstFrame": 3270505,
+      "frames": 39040,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_F4_v2_rr1.wav",
+      "sourceBlob": "7efbcf69d646e70f8ea35df190235b4ad85290eb"
+    },
+    "retreat-cello": {
+      "firstFrame": 3309545,
+      "frames": 56000,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Cello Section/susvib/susvib_D2_v3_1.wav",
+      "sourceBlob": "fdb46242bb68876ad275b9b8ed10c4b8508b9292"
+    },
+    "arrival-harp": {
+      "firstFrame": 3365545,
+      "frames": 67200,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Harp/KSHarp_C5_mf.wav",
+      "sourceBlob": "748b4b1366616972c2a22e81fc48a86178801c45"
+    },
+    "level-marimba": {
+      "firstFrame": 3432745,
+      "frames": 33600,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav",
+      "sourceBlob": "fe3ec22b99ed4afdd007d0107d925669e7e1d4c9"
+    },
+    "arrival-glock": {
+      "firstFrame": 3466345,
+      "frames": 56000,
+      "sourceStartSeconds": 0,
+      "collection": "VSCO-2-CE",
+      "path": "Percussion/Glock/glock_medium_C6.wav",
+      "sourceBlob": "c02ff721d10eb3551372806653368f45ea5dc367"
+    },
+    "rally-banner": {
+      "firstFrame": 3522345,
+      "frames": 34560,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "e4def155709fe606f29760dbb77db20cb15d5f9f06adf79a69a4710a3e50b93b",
+      "credit": {
+        "title": "rally-banner",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A large silk regimental banner unfurling close to the microphone, A quick broad rush of air starts instantly, then the heavy cloth snaps open with one clean flutter and settles, layered woven silk, soft edges and one crisp cloth pop, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 815227,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "retreat-gate": {
+      "firstFrame": 3556905,
+      "frames": 53760,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "12d6993737242e21ce1bfc4c1ebf3824c2d1c6339eceab875616f0c41702f6d3",
+      "credit": {
+        "title": "retreat-gate",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A heavy timber fortress gate on iron hinges in a vaulted entrance, A short low creak cut off by a single heavy wooden closing thump, followed by a fading iron rattle, oak planks, dull wrought iron, compact earthy bottom end, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 816981,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "retreat-bolt": {
+      "firstFrame": 3610665,
+      "frames": 42465,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "010b9352f31fc9df7e3957360871d482579400fba2c91aa3de609715c0a685b7",
+      "credit": {
+        "title": "retreat-bolt",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A massive oak beam dropping across an old timber gate, An immediate wooden boom and a loose iron fastening that rattles to rest, deep resonant oak, heavy rusty hardware, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 817858,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "prism-unfold": {
+      "firstFrame": 3653130,
+      "frames": 37357,
+      "sourceStartSeconds": 0,
+      "sourceSha256": "3303ca24c3b9c3d5bc0b62c40c14310403a6576e045d9e9ca91dd5c050ead05e",
+      "credit": {
+        "title": "prism-unfold",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Thin layers of tuned lead crystal bowed with a damp finger, A smooth luminous friction tone swells, splinters into fine glass overtones and fades into air, bowed glass rims, airy resonant high partials, Isolated close Foley in a quiet recording, no music, speech or background scene.",
+        "seed": 818735,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      }
+    },
+    "desk-piano": {
+      "collection": "VSCO-2-CE",
+      "path": "Keys/Upright Nr1/UR1_C4_mf_RR1.wav",
+      "sourceBlob": "99c511c4d2d3fd91b68cdf530fa043e2b03f076f",
+      "firstFrame": 3690487,
+      "frames": 80000,
+      "sourceStartSeconds": 0.000438
+    },
+    "desk-bass": {
+      "collection": "VSCO-2-CE",
+      "path": "Keys/Upright Nr1/UR1_C3_mf_RR2.wav",
+      "sourceBlob": "32d8a3bcade4393952cb50bef37d8dc0eb09423e",
+      "firstFrame": 3770487,
+      "frames": 80000,
+      "sourceStartSeconds": 3.1e-05
+    },
+    "desk-treble": {
+      "collection": "VSCO-2-CE",
+      "path": "Keys/Upright Nr1/UR1_G4_f_RR1.wav",
+      "sourceBlob": "2df24b4e3a2e36591c8849bc6bd6b80a3412503d",
+      "firstFrame": 3850487,
+      "frames": 80000,
+      "sourceStartSeconds": 0.0
+    },
+    "band-bass": {
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav",
+      "sourceBlob": "623693ad1479a3e1da230fe62b8d012406412d86",
+      "firstFrame": 3930487,
+      "frames": 80000,
+      "sourceStartSeconds": 0.000687
+    },
+    "band-slide": {
+      "collection": "VSCO-2-CE",
+      "path": "Brass/OldTrombone/Sustain/Trombone_Sustain_F2_v2_1.wav",
+      "sourceBlob": "c3c8eda2f65411468503c6d1850ecb144fcab161",
+      "firstFrame": 4010487,
+      "frames": 80000,
+      "sourceStartSeconds": 0.056875
+    },
+    "fiddle-short": {
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Solo Violin/spic/LLVln_spic_C4_v2_rr1.wav",
+      "sourceBlob": "9ba721d1e32ea23a21668fb93a20b8c7baba8552",
+      "firstFrame": 4090487,
+      "frames": 38405,
+      "sourceStartSeconds": 0.000687
+    },
+    "fiddle-long": {
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A3_f.wav",
+      "sourceBlob": "82964f15bb0ca3d34dbdfdd43ad0148f9d8767af",
+      "firstFrame": 4128892,
+      "frames": 80000,
+      "sourceStartSeconds": 0.0
+    },
+    "viola-long": {
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Viola Section/susvib/ViolaEns_susvib_D3_v2_1.wav",
+      "sourceBlob": "2f6d74aa54f4f23889de311ff85d9f704fb600b9",
+      "firstFrame": 4208892,
+      "frames": 80000,
+      "sourceStartSeconds": 0.016438
+    },
+    "fife-short": {
+      "collection": "VCSL",
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_G5_rr1_Main.wav",
+      "sourceBlob": "526dbd526b8dfbcd6e5607dc113f5eb477034530",
+      "firstFrame": 4288892,
+      "frames": 16533,
+      "sourceStartSeconds": 0.003094
+    },
+    "fife-long": {
+      "collection": "VCSL",
+      "path": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Sustain/SopRecorder_Sus_G5_rr1_Main.wav",
+      "sourceBlob": "986d42b38f84a281c815ecc30d3d5680d2d8f4c8",
+      "firstFrame": 4305425,
+      "frames": 80000,
+      "sourceStartSeconds": 0.010875
+    },
+    "box-tine": {
+      "collection": "VCSL",
+      "path": "Idiophones/Plucked Idiophones/Kalimba, Tanzania/MBira3_pluck_Main_C#4_k5_50_100_rr2.wav",
+      "sourceBlob": "d5609bd3ca8d16fff82e4c380c189122a0d00484",
+      "firstFrame": 4385425,
+      "frames": 76605,
+      "sourceStartSeconds": 0.093844
+    },
+    "organ-open": {
+      "collection": "VCSL",
+      "path": "Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C4.wav",
+      "sourceBlob": "e1edb88fdb776827136e0c72cd37c1ea5f931cec",
+      "firstFrame": 4462030,
+      "frames": 80000,
+      "sourceStartSeconds": 0.049656
+    },
+    "organ-soft": {
+      "collection": "VCSL",
+      "path": "Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C4_rr1.wav",
+      "sourceBlob": "aaf898acca4946752d6ef5ddde411638fa28784d",
+      "firstFrame": 4542030,
+      "frames": 80000,
+      "sourceStartSeconds": 0.035437
+    },
+    "match-whistle": {
+      "collection": "VCSL",
+      "path": "Aerophones/Edge-blown Aerophones/Ball Whistle/Main_BallWhistle_Short-001.wav",
+      "sourceBlob": "5d6f10fa67189231eef2a4fb72f97e19983e056b",
+      "firstFrame": 4622030,
+      "frames": 34593,
+      "sourceStartSeconds": 0.012781
+    },
+    "kit-hat": {
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav",
+      "sourceBlob": "6855f948794d15bbc636996256cab0a14839e6a1",
+      "firstFrame": 4656623,
+      "frames": 44660,
+      "sourceStartSeconds": 0.005562
+    },
+    "quay-bell": {
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+      "sourceBlob": "97591ad05c27b2c9bd103170bc4f957d2b8d5d92",
+      "firstFrame": 4701283,
+      "frames": 80000,
+      "sourceStartSeconds": 0.0
+    },
+    "return-bell": {
+      "credit": {
+        "title": "return-bell",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A manual typewriter at the very end of a fast line, One carriage bell rings brightly as a metal lever swoops to the left and seats, small real brass bell, a short spring-loaded carriage and warm mechanical clack, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653281,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "fd060544e37fe3f2971b7a8293e8b3786a689e9ad8241850abd8404b80ce381c",
+      "firstFrame": 4781283,
+      "frames": 28805,
+      "sourceStartSeconds": 0.007844
+    },
+    "jammed-keys": {
+      "credit": {
+        "title": "jammed-keys",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A mechanical typewriter whose two typebars get stuck halfway through a word, Two dry taps collide, then a stuttering lower spring buzz ends abruptly with a dull wood stop, old metal typebars, felt, tight spring, no musical notes, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653418,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "91fb16933a73039a6a84e120f04e4158eb96df53c057e7f566efd14542504731",
+      "firstFrame": 4810088,
+      "frames": 31758,
+      "sourceStartSeconds": 0.005344
+    },
+    "festival-skin": {
+      "credit": {
+        "title": "festival-skin",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A large Japanese festival taiko struck with one hardwood bachi in front of the player, A single decisive deep don with a crisp wooden front and a taut resonant decay, broad hide membrane, hard wood, bass with an audible midrange shell, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653555,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "b72f364c0ac26495a64f287ef0575ca99721e233a4289452c57d60d879c2b2ab",
+      "firstFrame": 4841846,
+      "frames": 19477,
+      "sourceStartSeconds": 0.0
+    },
+    "festival-rim": {
+      "credit": {
+        "title": "festival-rim",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Bachi striking the hardwood rim of a large taiko, A pair of crisp woody ka-ka rim strikes with a short woody ring, dry hard wood, full and hollow, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653692,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "936ccf899a3f8901590b4f6c61bf9255e140428cda7e815878018420183865a1",
+      "firstFrame": 4861323,
+      "frames": 5220,
+      "sourceStartSeconds": 0.0215
+    },
+    "terrace-roar": {
+      "credit": {
+        "title": "terrace-roar",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A small packed grandstand of people at a match erupting in joy, An immediate natural collective YEAH roar, several hands clap and a distant upward whoop trails off, no words, layered excited human voices and scattered handclaps, outdoors, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653829,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "e6eebeb6870870497702fc56089bc6a148fda5c3716e0a4eba55ebf1c0c06c7f",
+      "firstFrame": 4866543,
+      "frames": 48722,
+      "sourceStartSeconds": 0.013969
+    },
+    "terrace-groan": {
+      "credit": {
+        "title": "terrace-groan",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A stand of sport spectators all watching a last shot miss, A highly audible collective disappointed AWWW falling slowly in pitch to a sigh, then silence, no claps or words, a mass of open human vowel sounds dropping together, outdoors, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 653966,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "2b11307d34d65dcaf02cc98d79ac0772c5c0b35094784ebadfe4ddbf7481285c",
+      "firstFrame": 4915265,
+      "frames": 49595,
+      "sourceStartSeconds": 0.021656
+    },
+    "ship-high": {
+      "credit": {
+        "title": "ship-high",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A small harbor ferry steam whistle giving one short greeting blast, A cheerful firm higher steam toot swells slightly then cuts cleanly, with steam hiss under the pitch, warm pipe resonance with breath, close harbour recording without music, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654103,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "2e01a4777e62bc87ba0cc0dac5b12b69d7727ec0cd4fe272719bc406a3bbba7b",
+      "firstFrame": 4964860,
+      "frames": 31318,
+      "sourceStartSeconds": 0.009125
+    },
+    "ship-low": {
+      "credit": {
+        "title": "ship-low",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A distant ocean-going ship sounding one long foghorn at night, A single foreboding very low foghorn call decays slowly into a breath of wind, large low brass horn pipes, coarse maritime air and soft mist, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654240,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "e813b0db0d0a9cd695ba97ba7a2d641dd49c21e41c20610e79d6150dd209a5ae",
+      "firstFrame": 4996178,
+      "frames": 44750,
+      "sourceStartSeconds": 0.018406
+    },
+    "clock-stop": {
+      "credit": {
+        "title": "clock-stop",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A small hand wound music box running out of tension, A slowing irregular series of tiny gear ticks followed by the escapement catching with a dry clunk, no melody, delicate brass gears, key spring and wooden case, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654377,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "f478d031eddc17c6cb5451320b253f6ff98c982e0bcb55fdb48e7d3950266150",
+      "firstFrame": 5040928,
+      "frames": 53086,
+      "sourceStartSeconds": 0.007344
+    },
+    "column-steps": {
+      "credit": {
+        "title": "column-steps",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A small group of fantasy marching boots surging forward at an arcade battle command, Two strong synchronized boots thrust off packed dirt and their gear jostles as they run out, immediate attack without a lead-in, thick leather soles, dirt, fabric and small metal buckles, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654514,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "3465c94c67a9e3ac3162f30f9f4d203e9fdd19b423eb2cf9e94722607d5b2db6",
+      "firstFrame": 5094014,
+      "frames": 37517,
+      "sourceStartSeconds": 0.0
+    },
+    "provision-crate": {
+      "credit": {
+        "title": "provision-crate",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A squat wooden provision crate arriving at a field camp, A single solid wooden set-down on earth with a short creak and a small latch rattle, beginning immediately, dry timber, strapped crate, damped low thud and a crisp wood knock, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654651,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "89e484d18f960de8227a90cb446106427ad28436195a39eddcb0c9dad40fbd52",
+      "firstFrame": 5131531,
+      "frames": 43779,
+      "sourceStartSeconds": 0.008844
+    },
+    "ration-parcels": {
+      "credit": {
+        "title": "ration-parcels",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, An opened wooden supply box filled with canteens and small cloth ration pouches, A brief scatter of wooden packages and bright little canteen taps, two quick contacts then a soft bag settles, small enamel canteens, wrapped ration bundles, straw lining and soft canvas, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 654788,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "09919a45711d830a60ba26677bd28fd768c4123d1bdef0361539c8b9c9a42fa6",
+      "firstFrame": 5175310,
+      "frames": 28438,
+      "sourceStartSeconds": 0.009344
+    },
+    "audience-cheer": {
+      "sourceSha256": "4768742f2c4098a90288258470ff51d675ec6417109739b688cbd6d3c1147675",
+      "credit": {
+        "title": "Crowd Cheer",
+        "author": "FoolBoyMedia",
+        "license": "CC0-1.0",
+        "url": "https://freesound.org/people/FoolBoyMedia/sounds/397434/",
+        "assetUrl": "https://github.com/gopherbone/deadball/blob/656c15cf66add97af02342175f96a3250a9d450b/playdate/source/audio/sfx/crowd_roar_2.wav"
+      },
+      "firstFrame": 5203748,
+      "frames": 80000,
+      "sourceStartSeconds": 0.022844
+    },
+    "audience-boo": {
+      "sourceSha256": "85b6188c12407d6612e3c4643b79429d0ac64d4c52c1ebc0c5b265c5c0000792",
+      "credit": {
+        "title": "Voice_Crowd_Small_Expression_Boo_Stereo",
+        "author": "Nox_Sound",
+        "license": "CC0-1.0",
+        "url": "https://freesound.org/people/Nox_Sound/sounds/752707/",
+        "assetUrl": "https://github.com/gopherbone/deadball/blob/656c15cf66add97af02342175f96a3250a9d450b/playdate/source/audio/sfx/crowd_boo_2.wav"
+      },
+      "firstFrame": 5283748,
+      "frames": 69532,
+      "sourceStartSeconds": 0.12325
+    },
+    "felt-keycap": {
+      "credit": {
+        "title": "felt-keycap",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A single small maple key bottoming out on felt in a manual typewriter, one quick close-miked soft tok sound, a firm rounded attack and a tiny damped rebound, dead stop, hard maple, thick felt, a quiet worn wooden typing desk, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 851301,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "6771dd81bcd0dc1be1ee734113687e52634b7a05faa306db4a747a0d1621cb33",
+      "firstFrame": 5353280,
+      "frames": 8563,
+      "sourceStartSeconds": 0.011844
+    },
+    "typebar-snag": {
+      "credit": {
+        "title": "typebar-snag",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A jammed metal ratchet tooth on a vintage typewriter ribbon wheel, one coarse short burr as three teeth scrape then stop abruptly, no ringing tail, small dry rusty teeth dragged on a dull spring, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 851494,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "5ac19de888e374cb709511dee9a3b76a31b29dde9839ac52b8c7518369314202",
+      "firstFrame": 5361843,
+      "frames": 27200,
+      "sourceStartSeconds": 0.010781
+    },
+    "dispatch-seal": {
+      "credit": {
+        "title": "dispatch-seal",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Rubber office stamp hitting a stack of dispatch papers on a desk, one firm flat pock as the entire rubber face hits paper, with a dry soft papery tail, stiff parchment, dense rubber die, a wood handle, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 851687,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "5a0d560c02f21b719b8968fa6264920aaffb2646986eb8403c45c78375e4cb41",
+      "firstFrame": 5389043,
+      "frames": 34910,
+      "sourceStartSeconds": 0.021594
+    },
+    "signal-bell-trill": {
+      "credit": {
+        "title": "signal-bell-trill",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Mechanical twin bell on an old field telephone, an immediate fierce short brrring of many fast light hammer blows against a bell, followed by a brief metallic ring, small brass telephone bells and an actual moving steel clapper, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 851880,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "41f906fc7e6651920f9f2d7b861eea2de4546eec1dd67c09af3b559310400ea7",
+      "firstFrame": 5423953,
+      "frames": 19797,
+      "sourceStartSeconds": 0.009969
+    },
+    "canteen-glug": {
+      "credit": {
+        "title": "canteen-glug",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Narrow-neck water canteen pouring water into an enamel mug close to the microphone, a deep liquid glug, interleaved hollow glug-glug air bubbles and a little final splash, with no pause at the start, real clean drinking water sloshing from a half-full bottle, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 852073,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "a293e31a1c3e860ac7470d884b5c8b8a797b9191362b9a47e3a779b173e4c252",
+      "firstFrame": 5443750,
+      "frames": 49935,
+      "sourceStartSeconds": 0.011031
+    },
+    "march-piece": {
+      "credit": {
+        "title": "march-piece",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Large hardwood board-game pawn landing on a solid wooden game board, one short polished wood slide into a strong distinct woody clack and a tiny quick rebound, then silence, maple chessman on an oak board, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 852266,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "3c8da5a02cd5f6aabbef15e51e4b4a8d7a8d94d002b7f6ba067081ea1e04e0c4",
+      "firstFrame": 5493685,
+      "frames": 17994,
+      "sourceStartSeconds": 0.026406
+    },
+    "wall-shear": {
+      "credit": {
+        "title": "wall-shear",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, A section of heavy old dry-stone wall collapsing on a stony floor, a sharp brutal stone fracture, two lower boulder knocks and loose chips skittering away in an uneven shower, rough granite and crunchy dry small chunks of masonry, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 852459,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "fde85cb7509e6fe8d1603edc9cefa24d28ce8dbe6201253fc2f9219ce790e9d9",
+      "firstFrame": 5511679,
+      "frames": 41009,
+      "sourceStartSeconds": 0.010594
+    },
+    "reserve-canter": {
+      "credit": {
+        "title": "reserve-canter",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, Several horses cantering closer across packed earth, a quick repeated three-beat galloping hoof rhythm, faint at first then close and heavy, distinct separate clops, horse hooves striking packed dirt and gravel outdoors, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 852652,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "896c3830d803949e2ef4daaaf660ecee07971c872a00b813b9ae1072fe5dccf3",
+      "firstFrame": 5552688,
+      "frames": 49648,
+      "sourceStartSeconds": 0.0
+    },
+    "hoof-strike": {
+      "credit": {
+        "title": "hoof-strike",
+        "origin": "generated",
+        "tool": "Audio Studio MCP",
+        "url": "https://github.com/kanaworksai-hue/audio-studio-mcp",
+        "toolRevision": "5dc6311",
+        "model": "stabilityai/stable-audio-3-small-sfx",
+        "modelRevision": "05ca3857881c94a2b84026b1111c537d78f5f9f0",
+        "modelLicense": "stable-audio-community",
+        "modelPage": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+        "prompt": "TrackType: SFX, One actual iron horseshoe landing close on compacted soil, a single solid hollow horse hoof clop with a gritty low thump and a short wooden-sounding top, hard hoof and earth, Isolated clean sound, silence before and after; no background music, narrator or unrelated sound.",
+        "seed": 853038,
+        "steps": 12,
+        "durationSeconds": 2.0,
+        "cfg": 1.0,
+        "edit": [
+          "trim_silence -45.0 dB",
+          "mono",
+          "fade 0.0/12.0 ms"
+        ]
+      },
+      "sourceSha256": "a698c60fc84e5d6207266c8cfda265348f4811d132f083dcac7d986f0171ebec",
+      "firstFrame": 5602336,
+      "frames": 36666,
+      "sourceStartSeconds": 0.011625
+    },
+    "gate-gong": {
+      "collection": "VCSL",
+      "path": "Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+      "sourceBlob": "fb946327a07e2ab62722c981a09f25f81f7c2be7",
+      "firstFrame": 5639002,
+      "frames": 80000,
+      "sourceStartSeconds": 0.037156
+    },
+    "violin-cantabile": {
+      "collection": "VSCO-2-CE",
+      "path": "Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E5_f.wav",
+      "sourceBlob": "269658d510e82345227ac10d22f928cfae428c99",
+      "firstFrame": 5719002,
+      "frames": 40000,
+      "sourceStartSeconds": 0.0
+    },
+    "masonry-break": {
+      "sourceSha256": "a4f7a3ccebff4e8211b6aa146b8ff708bdea1c4e41115ab3b8a0d0c33094d6ee",
+      "credit": {
+        "title": "bfh1_rock_breaking_03.ogg",
+        "author": "rubberduck",
+        "url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+        "license": "CC0-1.0"
+      },
+      "firstFrame": 5759002,
+      "frames": 14576,
+      "sourceStartSeconds": 0.0
+    },
+    "cave-in": {
+      "sourceSha256": "99106501d15c9ebec1e57ce1a092531ec201157c74354c488366737a055be96f",
+      "credit": {
+        "title": "Falling Rock",
+        "author": "spookymodem",
+        "url": "https://opengameart.org/content/falling-rock",
+        "license": "CC-BY-3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "edit": "Excerpted, resampled to mono, pitched, filtered, faded and mixed with other stone impacts."
+      },
+      "firstFrame": 5773578,
+      "frames": 63360,
+      "sourceStartSeconds": 0.622844
+    }
+  }
+}

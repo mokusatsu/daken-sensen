@@ -1,5 +1,7 @@
 function bake(page, input) {
   return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations}) => {
+    const {units, roles, types} = CharacterCatalog;
+    const {spriteFor, drawStack} = createCharacterSprites();
     let seed = seedNumber;
     function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;

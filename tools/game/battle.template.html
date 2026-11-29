@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+%%ENTRY_BASE%%
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141c24">
+<title>拠点戦 | 打鍵戦線</title>
+<link rel="stylesheet" href="play-layout.css">
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f7f6f1;
+    --sheet: #fffefa;
+    --ink: #25223a;
+    --muted: #61596e;
+    --rule: #dfd9e7;
+    --purple: #4a36ba;
+    --soft: #ece6ff;
+    --mono: "Cascadia Mono", "Consolas", monospace;
+    font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  body, h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }
+  [hidden] { display: none !important; }
+  button, select { font: inherit; color: inherit; }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  caption, label, output { color: inherit; }
+  :focus-visible { outline: 3px solid #7258e2; outline-offset: 3px; }
+  .wrap { max-width: 1430px; margin: 0 auto; padding-inline: clamp(14px, 3.2vw, 46px); }
+  main.wrap { padding-bottom: 30px; }
+  .intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 22px 15px; }
+  h1 { font-size: clamp(31px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.07; font-weight: 800; }
+  .intro p { color: var(--muted); margin-top: 7px; font-size: 13px; }
+  .tools { display: flex; align-items: end; gap: 6px; flex-wrap: wrap; }
+  .tools label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .button, .tools select, .plans select, .custom select {
+    min-height: 38px; border: 1px solid #ddd5e5; border-radius: 8px;
+    padding-inline: 11px; color: var(--ink); background: var(--sheet); font-size: 12px; font-weight: 700;
+  }
+  .button:hover, .tools select:hover { border-color: #ac9ad5; color: var(--purple); }
+  .button:disabled { cursor: default; opacity: .5; }
+  .button.primary { color: #fff; background: var(--purple); border-color: var(--purple); }
+  .button.primary:hover { background: #3b299f; }
+  .button.primary:focus-visible { outline-offset: 2px; }
+  .settings { margin-bottom: 11px; }
+  .plans, .custom-fields { display: flex; align-items: end; gap: 7px 12px; flex-wrap: wrap; }
+  .plans label, .custom label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .plans select { min-width: 116px; }
+  .custom { margin-top: 9px; color: var(--muted); font-size: 12px; }
+  .custom summary { cursor: pointer; font-weight: 700; }
+  .custom-fields { margin-top: 7px; }
+  .custom label { min-width: 0; flex: 1 1 138px; }
+  .custom select { width: 100%; }
+  #custom-error { color: #833c42; margin-top: 5px; }
+  .stage { overflow: hidden; border: 1px solid #4a4560; border-radius: 16px; background: #24253e; }
+  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 19px; background: #29253e; color: #fff6ec; border-bottom: 1px solid #474057; }
+  .side { display: grid; gap: 4px; align-items: start; }
+  .side-head { display: flex; align-items: baseline; gap: 5px 12px; justify-content: space-between; flex-wrap: wrap; }
+  .side h2 { font-size: 14px; font-weight: 800; color: var(--flag); white-space: nowrap; }
+  .side output { font: 700 13px/1.3 var(--mono); color: #fff4ed; white-space: nowrap; }
+  .side progress { width: 100%; height: 7px; border: none; border-radius: 8px; overflow: hidden; appearance: none; color: var(--flag); background: #4a435a; }
+  .side progress::-webkit-progress-bar { background: #4a435a; }
+  .side progress::-webkit-progress-value { background: var(--flag); }
+  .side progress::-moz-progress-bar { background: var(--flag); }
+  .side.enemy { --flag: #ffad8b; }
+  .side.ally { --flag: #b9b6ff; }
+  .line-status { display: grid; justify-items: center; gap: 3px; }
+  #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }
+  #phase.engaged { background: #f3d67f; color: #402d3a; }
+  #time { font: 700 13px/1.25 var(--mono); color: #e3dced; }
+  .arena { position: relative; min-width: 0; isolation: isolate; background: #212436; }
+  #field { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+  .caption { display: flex; gap: 7px 13px; flex-wrap: wrap; justify-content: space-between; padding: 8px 15px; align-items: center; background: #2a2741; border-top: 1px solid #4b465b; color: #e4ddeb; font-size: 11px; line-height: 1.45; }
+  .caption span:first-child { color: #fae2a1; font-weight: 700; }
+  .below { margin-top: 10px; }
+  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 13px; padding: 12px; min-width: 0; }
+  .panel h2 { font-size: 16px; font-weight: 800; }
+  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .deploy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 5px; }
+  .deploy-head .bank { margin-inline-start: auto; }
+  .summon-hint { font-size: 12px; color: var(--muted); }
+  .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .auto-toggle[aria-pressed="true"] { border-color: #a993da; background: var(--soft); color: var(--purple); }
+  .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }
+  .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }
+  .bank span { color: var(--muted); font: 700 11px/1.4 "Yu Gothic UI", "Meiryo", sans-serif; }
+  .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; }
+  .card { min-width: 0; }
+  .unit-card {
+    display: grid; grid-template-columns: clamp(36px, 4vw, 48px) minmax(0, 1fr); gap: 7px; align-items: center;
+    width: 100%; height: 100%; min-height: 62px; border: 1px solid #e8dfef; border-radius: 8px;
+    background: #fbf8fd; padding: 5px 6px; text-align: left;
+  }
+  button.unit-card:not(:disabled):hover { border-color: #9074c9; background: #f2eafa; }
+  .unit-card.ready { border-color: #9173d1; }
+  .portrait {
+    display: block; width: 100%; aspect-ratio: 1;
+    background: radial-gradient(circle, #7a629a40 1px, transparent 1.25px) center / 11px 11px, var(--tint, #f0eaf7);
+    border-radius: 5px; position: relative;
+  }
+  .portrait canvas { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+  .card-copy { display: grid; gap: 2px; min-width: 0; }
+  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }
+  .card-name { font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; }
+  .cost { border-radius: 4px; padding: 1px 4px; background: #f4ead9; color: #68491e; font: 700 11px/1.3 var(--mono); }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: #5a4a74; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .card-status { color: var(--muted); font-size: 11px; line-height: 1.3; }
+  .unit-card.ready .card-status { color: #4a36ba; font-weight: 800; }
+  .enemy-deck { margin-top: 8px; }
+  .enemy-deck summary { cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .enemy-deck .deck { margin-top: 6px; }
+  .log { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .log li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px; color: #554e66; font-size: 11px; line-height: 1.4; }
+  .log time { color: var(--muted); font: 700 11px/1.4 var(--mono); }
+  .log .enemy-event span { color: #895043; }
+  .log .ally-event span { color: #4c3897; }
+  .last-hit { min-height: 39px; margin: 0 0 8px; padding: 7px 8px; background: #f6f1fa; color: #4c405d; border-radius: 6px; font-size: 11px; line-height: 1.5; }
+  .last-hit b { color: var(--ink); font-weight: 800; }
+  .role-usage { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 7px; }
+  .role-table { margin-top: 11px; }
+  .table-wrap { overflow: auto; }
+  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; text-align: left; }
+  th, td { padding: 6px; border-bottom: 1px solid #e8e0ed; white-space: nowrap; }
+  th { color: #504366; background: #f4eef9; }
+  .effects { margin-top: 10px; display: flex; align-items: center; gap: 7px 11px; flex-wrap: wrap; padding-block: 8px; }
+  .effects h2 { font-size: 14px; }
+  #impact-buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+  .impact { border: 1px solid #e4dce9; border-radius: 7px; padding: 4px 7px; background: #faf7fc; min-height: 31px; color: #4d4162; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .impact:hover { border-color: #a894cf; color: var(--purple); }
+  .impact i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--trace); transform: rotate(45deg); border: 1px solid #544363; }
+  .type-console {
+    position: absolute; left: clamp(9px, 2vw, 25px); bottom: clamp(6px, 2vh, 20px); z-index: 1;
+    max-width: calc(100% - 32px); display: grid; gap: 3px; pointer-events: none;
+    color: #fff8ef; text-shadow: 0 1px 3px #151024, -1px 0 #211939, 1px 0 #211939;
+  }
+  .prompt-word { display: flex; align-items: baseline; gap: 8px; font-size: clamp(16px, 2.6vw, 29px); line-height: 1.12; }
+  .prompt-word span { font-size: .6em; }
+  .type-console p { font-size: clamp(11px, 1.35vw, 15px); }
+  .type-console code { font: 800 clamp(23px, 4.7vw, 54px)/1.08 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; }
+  .type-console code b { color: #98ffd0; }
+  .type-console.fault :is(code span, p) { color: #ffd0c1; }
+  .countdown { display: grid; place-items: center; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #1c183c54; }
+  .countdown output { color: #fff4d7; font: 850 clamp(44px, 12vh, 96px)/1 var(--mono); text-shadow: 0 4px 16px #170f35; }
+  .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .detail-tabs button[aria-pressed="true"] { background: var(--soft); color: var(--purple); }
+  #battle-details { width: min(900px, calc(100vw - 32px)); }
+  #battle-details .play-dialog-body { padding-block: 12px; gap: 9px; }
+  .guide-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }
+  .guide-notes li { padding-left: 4px; }
+  .guide-notes strong { display: block; margin-bottom: 2px; }
+  .guide-word { padding: 2px 5px; border-radius: 3px; background: var(--soft); color: #3d2c84; font-weight: 800; }
+  @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {
+    main.landscape-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-bottom: 10px; }
+    .intro { padding-block: 8px 0; align-items: center; }
+    .battle-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 11px; }
+    .intro h1 { font-size: clamp(24px, 2.6vw, 34px); }
+    .intro p { margin-top: 0; }
+    .button, .tools select, .plans select, .custom select { min-height: 44px; }
+    .stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+    .hud { padding-block: 7px; }
+    .line-status { display: flex; align-items: center; gap: 7px; }
+    .arena { min-height: 0; }
+    #field { height: 100%; object-fit: contain; }
+    .caption { padding-block: 5px; }
+    .below { margin-top: 0; }
+    .below .panel { padding: 7px 10px; }
+    .table-wrap { overflow: visible; }
+    th, td { white-space: normal; padding: 4px; }
+  }
+  @media (max-width: 850px) {
+    .intro { align-items: start; }
+    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 555px) {
+    .intro { flex-wrap: wrap; padding-block: 14px 11px; }
+    .intro p { font-size: 12px; }
+    .plans { gap: 5px; }
+    .plans label { flex: 1 1 100px; min-width: 0; }
+    .plans select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 11px; }
+    .hud { gap: 7px; padding: 8px 8px; }
+    .side h2 { font-size: 11px; }
+    .side output { font-size: 11px; }
+    .side-head { display: grid; gap: 2px; }
+    .caption { padding-inline: 7px; gap: 4px 7px; }
+    .panel { padding: 8px; }
+    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+<link rel="stylesheet" href="front.css?v=155c23e1">
+<link rel="stylesheet" href="command-shell.css">
+<link rel="stylesheet" href="recruit.css">
+<link rel="stylesheet" href="players.css">
+<link rel="stylesheet" href="keyboard.css">
+<link rel="stylesheet" href="battle-result.css">
+</head>
+<body class="play-page">
+<header class="mast" data-screen="battle"></header>
+%%DEMO_MENU%%
+<main id="main" class="wrap landscape-main">
+  <header class="intro">
+    <div class="battle-heading"><p id="battle-subtitle">10レーン</p><h1 id="battle-title">拠点戦</h1></div>
+    <div class="tools" role="group" aria-label="バトルの操作">
+      <button class="button primary" id="pause" aria-keyshortcuts="Space" data-key-start type="button" disabled>一時停止</button>
+      <label id="speed-label">速度 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <button class="button" id="reset" type="button" disabled>最初から</button>
+      <button class="button" id="show-battle-details" aria-keyshortcuts="S" type="button" aria-haspopup="dialog">戦況・設定</button>
+      <button class="button" id="show-battle-guide" aria-keyshortcuts="H" type="button" aria-haspopup="dialog" hidden>操作</button>
+    </div>
+  </header>
+  <section class="stage" aria-label="戦場">
+    <div class="hud">
+      <div class="side enemy">
+        <div class="side-head"><h2>左上の敵拠点</h2><output id="enemy-hp" aria-label="敵拠点のHP"></output></div>
+        <progress id="enemy-bar" aria-label="敵拠点の残り体力"></progress>
+      </div>
+      <div class="line-status"><strong id="phase">準備中</strong><time id="time">00:00</time></div>
+      <div class="side ally">
+        <div class="side-head"><h2>右下の味方拠点</h2><output id="ally-hp" aria-label="味方拠点のHP"></output></div>
+        <progress id="ally-bar" aria-label="味方拠点の残り体力"></progress>
+      </div>
+    </div>
+    <figure class="arena">
+      <canvas id="field" width="1280" height="535" aria-label="クオータービューの戦場"></canvas>
+      <div class="field-message" id="field-message" role="status" hidden></div>
+      <div class="countdown" id="countdown" hidden><output id="count-number" aria-label="出撃までの秒数"></output></div>
+    </figure>
+    <div class="caption"><span id="line-caption">会敵すると全レーンの前線が固定</span><span id="army-count">敵 0体 ／ 味方 0体</span></div>
+    <section class="type-console" id="type-console" aria-label="タイピングと号令" hidden>
+      <div class="input-module">
+        <div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong></div>
+        <div class="prompt-block">
+          <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
+          <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
+          <div class="typing-status"><p id="type-feedback"></p><span id="chain">0 語連続</span></div>
+        </div>
+      </div>
+      <div class="command-block">
+        <div class="command-head"><strong>指揮ゲージ</strong><span id="charge-text">0 / 6</span></div>
+        <div class="charge-meter" id="charge-meter" role="meter" aria-label="指揮ゲージ" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="order-buttons"><button id="assault" aria-keyshortcuts="ArrowUp" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↑</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="ArrowDown" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↓</kbd> 補給</strong><small>HP+120 <span>コスト+90</span></small></button></div>
+      </div>
+    </section>
+  </section>
+  <section id="touch-board" hidden aria-label="タッチキーボード"></section>
+  <div class="below">
+    <section class="panel" aria-labelledby="deploy-title">
+      <div class="deploy-head">
+        <h2 id="deploy-title">味方の出撃</h2>
+        <button class="button" id="toggle-keys" aria-pressed="false" type="button" hidden>画面キー</button>
+        <button class="button auto-toggle" id="auto-summon" type="button" aria-pressed="true" aria-keyshortcuts="Shift+J" disabled>オート召喚 <strong id="auto-state">ON</strong><kbd class="summon-key" aria-hidden="true">Shift+J</kbd></button>
+        <p class="bank"><span>コスト</span> <output id="ally-cost"></output> <span id="income"></span></p>
+      </div>
+      <ul class="deck" id="ally-deck"></ul>
+    </section>
+  </div>
+  <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>
+</main>
+<dialog id="recruit-reveal" aria-labelledby="join-title join-name" aria-describedby="join-description">
+  <div class="join-room">
+    <div class="join-rays" aria-hidden="true"></div>
+    <div class="join-frame">
+      <div class="join-mast"><span id="join-origin"></span><span class="join-call">部隊通信</span></div>
+      <h2 id="join-title">新たな仲間が加入！</h2>
+      <div class="join-stage" aria-hidden="true">
+        <div class="join-orbit"></div><div class="join-beam"></div>
+        <div class="join-platform"></div><canvas id="join-actor" width="200" height="145"></canvas>
+        <div class="join-sparks" id="join-sparks"></div>
+      </div>
+      <div class="join-identity"><div id="join-tags"></div><p id="join-name"></p><p id="join-description"></p></div>
+      <footer class="join-actions"><a id="join-team" aria-keyshortcuts="D">この仲間を編成</a><form method="dialog"><button type="submit" aria-keyshortcuts="S" autofocus>戦闘結果に戻る</button></form></footer>
+    </div>
+  </div>
+</dialog>
+<dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
+  <header class="result-hero">
+    <div class="result-sky" aria-hidden="true"><i class="result-wave"></i><span id="result-particles"></span></div>
+    <div class="result-heading">
+      <p class="result-stage" id="result-stage"></p>
+      <div class="result-verdict"><span class="result-emblem" aria-hidden="true"></span><h2 id="winner">戦闘結果</h2></div>
+      <p id="result-kind"></p>
+    </div>
+    <ul id="result-squad" aria-label="編成した味方キャラ"></ul>
+  </header>
+  <div class="play-dialog-body">
+    <dl class="result-metrics battle-metrics">
+      <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
+      <div><dt>味方拠点 HP</dt><dd id="result-ally-hp"></dd></div>
+      <div><dt>敵拠点 HP</dt><dd id="result-enemy-hp"></dd></div>
+      <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id="result-deployed"></dd></div>
+      <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id="result-defeats"></dd></div>
+      <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id="result-damage"></dd></div>
+    </dl>
+    <div class="result-review">
+      <section class="review-good"><h3 id="favorable-title">有利だったタイプ相性</h3><ul id="review-favorable" aria-labelledby="favorable-title"></ul></section>
+      <section class="review-bad"><h3 id="adverse-title">不利だったタイプ相性</h3><ul id="review-adverse" aria-labelledby="adverse-title"></ul></section>
+      <section class="review-pressure"><h3 id="pressure-title">前列・拠点を攻めた敵の役割</h3><ul id="review-pressure" aria-labelledby="pressure-title"></ul></section>
+    </div>
+    <div id="typing-result" hidden><dl class="result-metrics">
+      <div><dt>正確率</dt><dd id="result-accuracy"></dd></div><div><dt>打鍵速度</dt><dd id="result-kpm"></dd></div><div><dt>最長ノーミス</dt><dd id="result-chain"></dd></div>
+    </dl><p id="result-advice"></p><p class="award-strip" id="result-medals"></p></div>
+    <div id="result-reward" hidden>
+      <p class="result-xp">獲得経験値 <strong id="result-xp"></strong></p>
+      <button class="play-button" id="result-join" type="button" aria-haspopup="dialog" aria-controls="recruit-reveal" aria-keyshortcuts="G" hidden>
+        <canvas id="recruit-portrait" aria-hidden="true"></canvas><span>新しい仲間を見る <strong id="recruit-name"></strong></span>
+      </button>
+    </div>
+  </div>
+  <footer class="play-dialog-actions">
+    <a class="play-button" id="result-map" aria-keyshortcuts="A" href="japan-stage-map.html">地図へ</a>
+    <a class="play-button" id="result-team" aria-keyshortcuts="D" href="formation.html">編成を見直す</a>
+    <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
+    <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
+    <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
+  </footer>
+</dialog>
+<dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
+  <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
+  <div class="play-dialog-body">
+    <section><h3>有効なタイプ相性</h3><p id="strategy-types"></p></section>
+    <section><h3>敵の役割への対策</h3><p id="strategy-roles"></p></section>
+    <section><h3>次の出撃候補</h3><p id="strategy-pick"></p></section>
+  </div>
+  <form class="play-dialog-actions" method="dialog"><button class="play-button primary" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button></form>
+</dialog>
+<dialog class="play-dialog" id="battle-guide" aria-labelledby="battle-guide-title">
+  <header class="play-dialog-head"><h2 id="battle-guide-title">拠点攻略の指令</h2></header>
+  <div class="play-dialog-body">
+    <ol class="guide-notes">
+      <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
+      <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
+      <li><strong>送り出す部隊を選ぶ</strong><p>オート召喚はコストがたまると味方を送り出します。手動召喚では出撃させる仲間を選べます。</p></li>
+    </ol>
+  </div>
+  <footer class="play-dialog-actions">
+    <button class="play-button" id="guide-auto" aria-keyshortcuts="A" type="button">画面キーで始める</button>
+    <button class="play-button primary" id="guide-type" aria-keyshortcuts="S" type="button" autofocus>タイピングで始める</button>
+  </footer>
+</dialog>
+<dialog class="play-dialog" id="battle-details" aria-labelledby="battle-details-title">
+  <header class="play-dialog-head"><h2 id="battle-details-title">戦況・設定</h2><form method="dialog"><button class="play-button" type="submit" autofocus>閉じる</button></form></header>
+  <div class="play-dialog-body">
+    <div class="detail-tabs" role="group" aria-label="表示する項目">
+      <button class="play-button" type="button" aria-controls="battle-options" aria-pressed="true">対戦設定</button>
+      <button class="play-button" type="button" aria-controls="battle-log" aria-pressed="false">戦況</button>
+      <button class="play-button" type="button" aria-controls="battle-effects" aria-pressed="false">相性演出</button>
+      <button class="play-button" type="button" aria-controls="battle-roles" aria-pressed="false">能力値</button>
+    </div>
+    <section class="panel settings" id="battle-options" aria-label="対戦条件">
+      <div class="plans">
+        <label id="ally-plan-label">味方の編成<select id="ally-plan" disabled></select></label>
+        <label id="enemy-plan-label">敵の編成<select id="enemy-plan" disabled></select></label>
+        <label id="mode-label"><span id="battle-mode-label">味方の出撃</span><select id="deploy-mode" disabled><option value="auto">自動</option><option value="manual">手動</option></select></label>
+        <label>ゲーム音量 <input id="battle-volume" type="range" min="0" max="100" value="60"></label>
+        <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場の左下</option><option value="side">右サイドパネル</option></select></label>
+      </div>
+      <button class="play-button" type="button" data-player-switch aria-keyshortcuts="G" aria-haspopup="dialog" hidden>ユーザー切替</button>
+      <details class="custom" id="sandbox-custom">
+        <summary>味方の編成をカスタマイズ</summary>
+        <div class="custom-fields" id="custom-fields"></div>
+        <p id="custom-error" role="status" hidden></p>
+      </details>
+      <div class="enemy-deck"><h2 id="enemy-deck-label">敵の編成</h2><ul class="deck" id="enemy-deck"></ul></div>
+    </section>
+    <section class="panel" id="battle-log" aria-labelledby="log-title" hidden>
+      <div class="panel-head"><h2 id="log-title">戦況</h2><p class="bank"><span>敵コスト</span> <output id="enemy-cost"></output></p></div>
+      <p id="last-hit" class="last-hit">会敵すると最新の一撃がここに表示されます。</p>
+      <p id="role-usage" class="role-usage"></p>
+      <ul class="log" id="events"></ul>
+    </section>
+    <section class="panel effects" id="battle-effects" aria-labelledby="effects-title" hidden>
+      <h2 id="effects-title">相性エフェクトの見本</h2>
+      <div id="impact-buttons" role="group" aria-label="相性ごとのエフェクトを再生"></div>
+    </section>
+    <section class="panel role-table" id="battle-roles" aria-labelledby="battle-roles-title" hidden>
+      <h2 id="battle-roles-title">10役割の能力値</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="10役割の能力値">
+        <table>
+          <thead><tr><th scope="col">役割</th><th scope="col">体力</th><th scope="col">威力</th><th scope="col">射程</th><th scope="col">移動速度</th><th scope="col">初撃 / 最短周期</th><th scope="col">出撃費</th><th scope="col">再出撃</th><th scope="col">特徴</th></tr></thead>
+          <tbody id="roles"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</dialog>
+<script src="campaign.js?v=be798091"></script>
+<script src="command-data.js?v=dcd591ac"></script>
+<script src="bgm-plan.js"></script><script src="result-music.js"></script>
+<script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js"></script>
+<script src="media/sfx/attack-bank.js"></script><script src="attack-audio.js"></script>
+<script src="command-shell.js"></script><script src="battle-art.js"></script>
+<script id="typing-rules" type="application/json">%%TYPING_RULES%%</script>
+<script id="typing-engine">
+%%TYPING_ENGINE%%
+</script>
+<script id="battle-engine">
+%%SIMULATION%%
+</script>
+<template id="campaign-screen" %%ENTRY_MODE%%><script>
+%%BATTLE_REVIEW%%
+%%VIEW%%
+</script></template>
+<script src="keyboard.js"></script><script src="players.js"></script>
+</body>
+</html>
