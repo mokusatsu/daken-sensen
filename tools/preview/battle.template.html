@@ -215,7 +215,7 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=b9155aee">
+<link rel="stylesheet" href="front.css?v=4cba3405">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css">
@@ -238,7 +238,6 @@
       <button class="button" id="reset" type="button" disabled>最初から</button>
       <button class="button" id="show-battle-details" aria-keyshortcuts="S" type="button" aria-haspopup="dialog">戦況・設定</button>
       <button class="button" id="show-battle-guide" aria-keyshortcuts="H" type="button" aria-haspopup="dialog" hidden>操作</button>
-      <button class="button primary" id="show-outcome" aria-keyshortcuts=";" data-key-start type="button" aria-haspopup="dialog" hidden>結果を見る</button>
     </div>
   </header>
   <section class="stage" aria-label="戦場">
@@ -260,16 +259,18 @@
     </figure>
     <div class="caption"><span id="line-caption">会敵すると全レーンの前線が固定</span><span id="army-count">敵 0体 ／ 味方 0体</span></div>
     <section class="type-console" id="type-console" aria-label="タイピングと号令" hidden>
-      <div class="input-module"><div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong><span id="chain">0 連続</span></div>
-      <div class="prompt-block">
-        <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
-        <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
-        <p id="type-feedback"></p>
-      </div></div>
+      <div class="input-module">
+        <div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong></div>
+        <div class="prompt-block">
+          <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
+          <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
+          <div class="typing-status"><p id="type-feedback"></p><span id="chain">0 語連続</span></div>
+        </div>
+      </div>
       <div class="command-block">
         <div class="command-head"><strong>指揮ゲージ</strong><span id="charge-text">0 / 6</span></div>
         <div class="charge-meter" id="charge-meter" role="meter" aria-label="指揮ゲージ" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="order-buttons"><button id="assault" aria-keyshortcuts="1" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">1</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="2" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">2</kbd> 補給</strong><small>HP＋120・コスト＋90</small></button></div>
+        <div class="order-buttons"><button id="assault" aria-keyshortcuts="1" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">1</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="2" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">2</kbd> 補給</strong><small>HP+120 <span>コスト+90</span></small></button></div>
       </div>
     </section>
   </section>
@@ -303,8 +304,8 @@
     </div>
   </div>
 </dialog>
-<dialog class="play-dialog" id="outcome" aria-labelledby="winner">
-  <header class="play-dialog-head"><h2 id="winner">戦闘結果</h2><form method="dialog"><button class="play-button" type="submit">閉じる</button></form></header>
+<dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
+  <header class="play-dialog-head"><h2 id="winner">戦闘結果</h2></header>
   <div class="play-dialog-body">
     <div class="result-summary"><p class="result-stage" id="result-stage"></p><p id="result-kind"></p></div>
     <dl class="result-metrics">
@@ -358,7 +359,7 @@
         <label id="enemy-plan-label">敵の編成<select id="enemy-plan" disabled></select></label>
         <label id="mode-label"><span id="battle-mode-label">味方の出撃</span><select id="deploy-mode" disabled><option value="auto">自動</option><option value="manual">手動</option></select></label>
         <label>効果音 <input id="battle-volume" type="range" min="0" max="100" value="60"></label>
-        <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場下・中央</option><option value="side">右サイドパネル</option></select></label>
+        <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場の左下</option><option value="side">右サイドパネル</option></select></label>
       </div>
       <button class="play-button" type="button" data-player-switch aria-keyshortcuts="G" aria-haspopup="dialog" hidden>ユーザー切替</button>
       <details class="custom" id="sandbox-custom">

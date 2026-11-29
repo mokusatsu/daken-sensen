@@ -10,6 +10,10 @@ const compact = matchMedia("(max-width: 640px)");
 const yaw = art.camera.heading * Math.PI / 180;
 const cameraSin = Math.sin(yaw);
 const cameraCos = Math.cos(yaw);
+const nearEdge = [[58, 204], [953, 204]];
+const groundRim = [[37, -185], [59, -206], [948, -206], [974, -182],
+  [974, 183], nearEdge[1], nearEdge[0], [35, 185]];
+const groundDepth = 31;
 const flags = ["#ffad8b", "#b6b2ff"];
 const impactStyles = {
   .25: {name: "かなりいまひとつ", tone: "#c7b2df", edge: "#795f9a", radius: 9, rank: 1},
@@ -199,19 +203,17 @@ function makeBackdrop() {
     for (let x = 8 + (y % 36 ? 9 : 0); x < width; x += 18) ctx.fillRect(x, y, 1.5, 1.5);
   }
 
-  const rim = [[37, -185], [59, -206], [948, -206], [974, -182],
-    [974, 183], [953, 204], [58, 204], [35, 185]];
-  worldShape(ctx, rim, "#181729bb", -31);
-  worldShape(ctx, rim, "#34334a", -25);
-  worldShape(ctx, rim, "#534554", -21);
-  worldShape(ctx, rim, "#74614f", -15);
-  worldShape(ctx, rim, "#826d4d", -10);
-  worldShape(ctx, rim, "#6c7957", -5);
+  worldShape(ctx, groundRim, "#181729bb", -groundDepth);
+  worldShape(ctx, groundRim, "#34334a", -25);
+  worldShape(ctx, groundRim, "#534554", -21);
+  worldShape(ctx, groundRim, "#74614f", -15);
+  worldShape(ctx, groundRim, "#826d4d", -10);
+  worldShape(ctx, groundRim, "#6c7957", -5);
   const grass = ctx.createLinearGradient(...project(26, 0), ...project(970, 0));
   grass.addColorStop(0, colors[3]);
   grass.addColorStop(.50, colors[4]);
   grass.addColorStop(1, colors[5]);
-  worldShape(ctx, rim, grass);
+  worldShape(ctx, groundRim, grass);
   ctx.save();
   ctx.clip();
   strip(ctx, 35, 237, -205, 205, "#f2b8872a");
@@ -266,7 +268,7 @@ function makeBackdrop() {
     }
   }
   ctx.restore();
-  polygon(ctx, rim.map(point => project(...point)));
+  polygon(ctx, groundRim.map(point => project(...point)));
   ctx.strokeStyle = "#c8c795ba";
   ctx.lineWidth = 1.7;
   ctx.stroke();
@@ -753,7 +755,6 @@ function updateHud() {
     get("field-message").hidden = !messageUntil || battle.time >= messageUntil;
     get("touch-board").classList.toggle("inactive", paused || !canOrder);
   }
-  get("show-outcome").hidden = !finished;
   if (finished && !resultShown) showResult();
 
   if (eventHead !== battle.events[0]) {
@@ -864,6 +865,7 @@ function openOutcome() {
   const action = get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
   action.focus();
 }
+outcome.addEventListener("cancel", event => event.preventDefault());
 reveal.addEventListener("close", () => {
   cancelAnimationFrame(joinFrame);
   if (resultShown && !outcome.open) openOutcome();
@@ -1188,10 +1190,12 @@ async function restart(opening = false) {
   const autoDemo = !stage && get("deploy-mode").value === "auto";
   loading = true;
   if (stage) document.body.setAttribute("data-key-typing", "");
+  if (outcome.open) {
+    get("again").disabled = true;
+    get("again").textContent = "出撃準備中…";
+  }
   get("pause").disabled = true;
   showCountdown();
-  if (outcome.open) outcome.close();
-  get("show-outcome").hidden = true;
   get("phase").textContent = "準備中";
   try {
     await Promise.all([...new Set([0, ...ally.ids, ...enemy.ids])].map(loadAtlas));
@@ -1202,6 +1206,10 @@ async function restart(opening = false) {
       get("phase").textContent = "素材の読み込みに失敗";
       get("reset").disabled = false;
       get("reset").hidden = false;
+      if (outcome.open) {
+        get("again").disabled = false;
+        get("again").textContent = "読み込み失敗・再試行";
+      }
     }
     return;
   }
@@ -1248,6 +1256,11 @@ async function restart(opening = false) {
   sample = null;
   accumulator = 0;
   priorTime = 0;
+  if (outcome.open) {
+    outcome.close();
+    get("again").disabled = false;
+    get("again").textContent = "再挑戦";
+  }
   if (opening && stage && !session.state.battleGuide && !guide.open) guide.showModal();
   showCountdown();
   get("reset").disabled = false;
@@ -1265,7 +1278,6 @@ get("pause").addEventListener("click", () => {
 get("reset").addEventListener("click", () => restart());
 get("auto-summon").addEventListener("click", toggleAuto);
 get("again").addEventListener("click", () => restart());
-get("show-outcome").addEventListener("click", openOutcome);
 get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });
 get("show-battle-guide").addEventListener("click", () => {
@@ -1341,6 +1353,27 @@ if (stage) {
   const position = get("guide-position");
   position.value = session.state.guidePosition;
   document.body.classList.toggle("field-prompt", position.value === "field");
+  const wordPanel = document.querySelector(".input-module");
+  const cornerLayout = new ResizeObserver(() => {
+    if (!document.body.classList.contains("field-prompt")) return;
+    const canvas = field.getBoundingClientRect();
+    const panel = wordPanel.getBoundingClientRect();
+    const scale = Math.min(canvas.width / scene.width, canvas.height / scene.height);
+    if (!scale || !panel.width) return;
+    // カード上端から8px上の高さで、戦場の手前の縁に届く位置を求める。
+    const imageTop = canvas.top + (canvas.height - scene.height * scale) / 2;
+    const y = (panel.top - 8 - imageTop) / scale;
+    const [x1, y1] = project(...nearEdge[0], -groundDepth);
+    const [x2, y2] = project(...nearEdge[1], -groundDepth);
+    const leftTip = Math.min(...groundRim.map(([u, v]) => project(u, v)[0]));
+    const edgeX = Math.max(leftTip - 8 / scale, x1 + (y - y1) * (x2 - x1) / (y2 - y1));
+    const alignX = parseFloat(getComputedStyle(field).objectPosition) / 100;
+    const rightLimit = (canvas.width - scene.width * scale) * alignX + edgeX * scale;
+    const desiredLeft = canvas.width * .4 - panel.width / 2;
+    wordPanel.style.setProperty("--prompt-inset", Math.floor(Math.max(8, Math.min(desiredLeft, rightLimit - panel.width))) + "px");
+  });
+  cornerLayout.observe(field);
+  cornerLayout.observe(wordPanel);
   get("guide-position-label").hidden = false;
   position.addEventListener("change", () => {
     session.sync();

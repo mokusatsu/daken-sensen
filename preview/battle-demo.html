@@ -215,7 +215,7 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=b9155aee">
+<link rel="stylesheet" href="front.css?v=4cba3405">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css">
@@ -238,7 +238,6 @@
       <button class="button" id="reset" type="button" disabled>最初から</button>
       <button class="button" id="show-battle-details" aria-keyshortcuts="S" type="button" aria-haspopup="dialog">戦況・設定</button>
       <button class="button" id="show-battle-guide" aria-keyshortcuts="H" type="button" aria-haspopup="dialog" hidden>操作</button>
-      <button class="button primary" id="show-outcome" aria-keyshortcuts=";" data-key-start type="button" aria-haspopup="dialog" hidden>結果を見る</button>
     </div>
   </header>
   <section class="stage" aria-label="戦場">
@@ -260,16 +259,18 @@
     </figure>
     <div class="caption"><span id="line-caption">会敵すると全レーンの前線が固定</span><span id="army-count">敵 0体 ／ 味方 0体</span></div>
     <section class="type-console" id="type-console" aria-label="タイピングと号令" hidden>
-      <div class="input-module"><div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong><span id="chain">0 連続</span></div>
-      <div class="prompt-block">
-        <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
-        <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
-        <p id="type-feedback"></p>
-      </div></div>
+      <div class="input-module">
+        <div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong></div>
+        <div class="prompt-block">
+          <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
+          <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
+          <div class="typing-status"><p id="type-feedback"></p><span id="chain">0 語連続</span></div>
+        </div>
+      </div>
       <div class="command-block">
         <div class="command-head"><strong>指揮ゲージ</strong><span id="charge-text">0 / 6</span></div>
         <div class="charge-meter" id="charge-meter" role="meter" aria-label="指揮ゲージ" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="order-buttons"><button id="assault" aria-keyshortcuts="1" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">1</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="2" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">2</kbd> 補給</strong><small>HP＋120・コスト＋90</small></button></div>
+        <div class="order-buttons"><button id="assault" aria-keyshortcuts="1" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">1</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="2" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">2</kbd> 補給</strong><small>HP+120 <span>コスト+90</span></small></button></div>
       </div>
     </section>
   </section>
@@ -303,8 +304,8 @@
     </div>
   </div>
 </dialog>
-<dialog class="play-dialog" id="outcome" aria-labelledby="winner">
-  <header class="play-dialog-head"><h2 id="winner">戦闘結果</h2><form method="dialog"><button class="play-button" type="submit">閉じる</button></form></header>
+<dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
+  <header class="play-dialog-head"><h2 id="winner">戦闘結果</h2></header>
   <div class="play-dialog-body">
     <div class="result-summary"><p class="result-stage" id="result-stage"></p><p id="result-kind"></p></div>
     <dl class="result-metrics">
@@ -358,7 +359,7 @@
         <label id="enemy-plan-label">敵の編成<select id="enemy-plan" disabled></select></label>
         <label id="mode-label"><span id="battle-mode-label">味方の出撃</span><select id="deploy-mode" disabled><option value="auto">自動</option><option value="manual">手動</option></select></label>
         <label>効果音 <input id="battle-volume" type="range" min="0" max="100" value="60"></label>
-        <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場下・中央</option><option value="side">右サイドパネル</option></select></label>
+        <label id="guide-position-label" hidden>指令の位置 <select id="guide-position"><option value="field">戦場の左下</option><option value="side">右サイドパネル</option></select></label>
       </div>
       <button class="play-button" type="button" data-player-switch aria-keyshortcuts="G" aria-haspopup="dialog" hidden>ユーザー切替</button>
       <details class="custom" id="sandbox-custom">
@@ -1163,6 +1164,10 @@ const compact = matchMedia("(max-width: 640px)");
 const yaw = art.camera.heading * Math.PI / 180;
 const cameraSin = Math.sin(yaw);
 const cameraCos = Math.cos(yaw);
+const nearEdge = [[58, 204], [953, 204]];
+const groundRim = [[37, -185], [59, -206], [948, -206], [974, -182],
+  [974, 183], nearEdge[1], nearEdge[0], [35, 185]];
+const groundDepth = 31;
 const flags = ["#ffad8b", "#b6b2ff"];
 const impactStyles = {
   .25: {name: "かなりいまひとつ", tone: "#c7b2df", edge: "#795f9a", radius: 9, rank: 1},
@@ -1352,19 +1357,17 @@ function makeBackdrop() {
     for (let x = 8 + (y % 36 ? 9 : 0); x < width; x += 18) ctx.fillRect(x, y, 1.5, 1.5);
   }
 
-  const rim = [[37, -185], [59, -206], [948, -206], [974, -182],
-    [974, 183], [953, 204], [58, 204], [35, 185]];
-  worldShape(ctx, rim, "#181729bb", -31);
-  worldShape(ctx, rim, "#34334a", -25);
-  worldShape(ctx, rim, "#534554", -21);
-  worldShape(ctx, rim, "#74614f", -15);
-  worldShape(ctx, rim, "#826d4d", -10);
-  worldShape(ctx, rim, "#6c7957", -5);
+  worldShape(ctx, groundRim, "#181729bb", -groundDepth);
+  worldShape(ctx, groundRim, "#34334a", -25);
+  worldShape(ctx, groundRim, "#534554", -21);
+  worldShape(ctx, groundRim, "#74614f", -15);
+  worldShape(ctx, groundRim, "#826d4d", -10);
+  worldShape(ctx, groundRim, "#6c7957", -5);
   const grass = ctx.createLinearGradient(...project(26, 0), ...project(970, 0));
   grass.addColorStop(0, colors[3]);
   grass.addColorStop(.50, colors[4]);
   grass.addColorStop(1, colors[5]);
-  worldShape(ctx, rim, grass);
+  worldShape(ctx, groundRim, grass);
   ctx.save();
   ctx.clip();
   strip(ctx, 35, 237, -205, 205, "#f2b8872a");
@@ -1419,7 +1422,7 @@ function makeBackdrop() {
     }
   }
   ctx.restore();
-  polygon(ctx, rim.map(point => project(...point)));
+  polygon(ctx, groundRim.map(point => project(...point)));
   ctx.strokeStyle = "#c8c795ba";
   ctx.lineWidth = 1.7;
   ctx.stroke();
@@ -1906,7 +1909,6 @@ function updateHud() {
     get("field-message").hidden = !messageUntil || battle.time >= messageUntil;
     get("touch-board").classList.toggle("inactive", paused || !canOrder);
   }
-  get("show-outcome").hidden = !finished;
   if (finished && !resultShown) showResult();
 
   if (eventHead !== battle.events[0]) {
@@ -2017,6 +2019,7 @@ function openOutcome() {
   const action = get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
   action.focus();
 }
+outcome.addEventListener("cancel", event => event.preventDefault());
 reveal.addEventListener("close", () => {
   cancelAnimationFrame(joinFrame);
   if (resultShown && !outcome.open) openOutcome();
@@ -2341,10 +2344,12 @@ async function restart(opening = false) {
   const autoDemo = !stage && get("deploy-mode").value === "auto";
   loading = true;
   if (stage) document.body.setAttribute("data-key-typing", "");
+  if (outcome.open) {
+    get("again").disabled = true;
+    get("again").textContent = "出撃準備中…";
+  }
   get("pause").disabled = true;
   showCountdown();
-  if (outcome.open) outcome.close();
-  get("show-outcome").hidden = true;
   get("phase").textContent = "準備中";
   try {
     await Promise.all([...new Set([0, ...ally.ids, ...enemy.ids])].map(loadAtlas));
@@ -2355,6 +2360,10 @@ async function restart(opening = false) {
       get("phase").textContent = "素材の読み込みに失敗";
       get("reset").disabled = false;
       get("reset").hidden = false;
+      if (outcome.open) {
+        get("again").disabled = false;
+        get("again").textContent = "読み込み失敗・再試行";
+      }
     }
     return;
   }
@@ -2401,6 +2410,11 @@ async function restart(opening = false) {
   sample = null;
   accumulator = 0;
   priorTime = 0;
+  if (outcome.open) {
+    outcome.close();
+    get("again").disabled = false;
+    get("again").textContent = "再挑戦";
+  }
   if (opening && stage && !session.state.battleGuide && !guide.open) guide.showModal();
   showCountdown();
   get("reset").disabled = false;
@@ -2418,7 +2432,6 @@ get("pause").addEventListener("click", () => {
 get("reset").addEventListener("click", () => restart());
 get("auto-summon").addEventListener("click", toggleAuto);
 get("again").addEventListener("click", () => restart());
-get("show-outcome").addEventListener("click", openOutcome);
 get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });
 get("show-battle-guide").addEventListener("click", () => {
@@ -2494,6 +2507,27 @@ if (stage) {
   const position = get("guide-position");
   position.value = session.state.guidePosition;
   document.body.classList.toggle("field-prompt", position.value === "field");
+  const wordPanel = document.querySelector(".input-module");
+  const cornerLayout = new ResizeObserver(() => {
+    if (!document.body.classList.contains("field-prompt")) return;
+    const canvas = field.getBoundingClientRect();
+    const panel = wordPanel.getBoundingClientRect();
+    const scale = Math.min(canvas.width / scene.width, canvas.height / scene.height);
+    if (!scale || !panel.width) return;
+    // カード上端から8px上の高さで、戦場の手前の縁に届く位置を求める。
+    const imageTop = canvas.top + (canvas.height - scene.height * scale) / 2;
+    const y = (panel.top - 8 - imageTop) / scale;
+    const [x1, y1] = project(...nearEdge[0], -groundDepth);
+    const [x2, y2] = project(...nearEdge[1], -groundDepth);
+    const leftTip = Math.min(...groundRim.map(([u, v]) => project(u, v)[0]));
+    const edgeX = Math.max(leftTip - 8 / scale, x1 + (y - y1) * (x2 - x1) / (y2 - y1));
+    const alignX = parseFloat(getComputedStyle(field).objectPosition) / 100;
+    const rightLimit = (canvas.width - scene.width * scale) * alignX + edgeX * scale;
+    const desiredLeft = canvas.width * .4 - panel.width / 2;
+    wordPanel.style.setProperty("--prompt-inset", Math.floor(Math.max(8, Math.min(desiredLeft, rightLimit - panel.width))) + "px");
+  });
+  cornerLayout.observe(field);
+  cornerLayout.observe(wordPanel);
   get("guide-position-label").hidden = false;
   position.addEventListener("change", () => {
     session.sync();

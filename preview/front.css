@@ -31,7 +31,8 @@
 .transmit-head, .command-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .transmit-head strong { font-size: 13px; letter-spacing: .09em; }
 .transmit-head i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; background: var(--mint); border-radius: 50%; }
-#chain { color: var(--mint); font: 700 12px var(--mono); }
+.typing-status { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+#chain { color: var(--mint); white-space: nowrap; font: 700 12px var(--mono); }
 .prompt-block { min-width: 0; }
 .input-module { display: grid; gap: clamp(9px,2.2vh,24px); }
 #typing-reading { font-size: clamp(11px,1vw,14px); line-height: 1.25; color: #c3ced0; }
@@ -54,6 +55,7 @@
 .order-buttons button:disabled { background: #28363f; border-color: #43515a; color: #becccd; }
 .order-buttons button.active-order { border-color: #eab37d; color: #ffcb91; }
 .order-buttons small { display: block; font-size: 10px; margin-top: 2px; }
+.order-buttons small span { white-space: nowrap; }
 kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-radius: 3px; padding: 0 3px; }
 .field-message { position: absolute; inset: 8% auto auto 50%; transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; font-size: 13px; border: 1px solid #c6b07b; background: #273034ed; color: #ffe0a5; border-radius: 5px; font-weight: bold; }
 .countdown.is-paused { background: #121c2b8f; } .countdown.is-paused output { font: 800 23px "Yu Gothic UI", sans-serif; }
@@ -94,21 +96,29 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
 .live-front #winner { display: flex; align-items: center; gap: 10px; }
 .live-front #outcome[data-win="true"] #winner::before { content: ""; width: 22px; height: 23px; background: #f1c881; clip-path: polygon(8% 0,100% 4%,82% 27%,98% 48%,22% 43%,22% 100%,8% 100%); }
 @media (min-width: 681px) {
-  .live-front.field-prompt .stage { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto auto; }
-  .live-front.field-prompt .type-console {
-    grid-column: 1; grid-row: 3; display: grid; grid-template-columns: 1fr minmax(0,2fr) 1fr;
-    align-items: center; gap: 12px; padding: 7px 14px; border: 0; border-top: 1px solid var(--rule);
-    background: #22323b;
+  .live-front.field-prompt .stage { grid-template-columns: minmax(0, 1fr); }
+  .field-prompt #field { object-position: 62% center; }
+  .live-front.field-prompt .type-console { display: contents; }
+  .field-prompt .input-module, .field-prompt .command-block {
+    grid-area: 2 / 1; z-index: 1; min-width: 0; border: 1px solid #577077; border-radius: 8px;
+    background: #192b34f5; color: var(--ink);
   }
-  .live-front.field-prompt .caption { grid-row: 4; }
-  .field-prompt .input-module { display: contents; }
-  .field-prompt .transmit-head { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .field-prompt .input-module {
+    align-self: end; justify-self: start; width: min(38%, clamp(280px, 27vw, 364px));
+    margin: 0 0 clamp(7px, 1.2vh, 14px) var(--prompt-inset, 8%);
+    padding: 7px 12px; border-inline-start: 3px solid var(--mint); pointer-events: none;
+  }
+  .field-prompt .command-block {
+    place-self: start end; width: clamp(184px, 20vw, 248px);
+    margin: clamp(8px, 1.6vh, 18px) clamp(12px, 3vw, 46px) 0 0; padding: 7px 10px;
+  }
+  .field-prompt .transmit-head { display: none; }
   .field-prompt .prompt-block { text-align: center; }
-  .field-prompt .prompt-title { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: center; gap: .6em; }
-  .field-prompt #typing-word { margin: 0; font-size: clamp(20px,1.75vw,28px); }
+  .field-prompt .prompt-title { display: flex; flex-flow: row-reverse wrap; align-items: baseline; justify-content: center; gap: 0 .45em; }
+  .field-prompt #typing-word { margin: 0; font-size: clamp(19px, 1.7vw, 25px); }
   .field-prompt #typing-reading:empty { display: none; }
+  .live-front.field-prompt .type-console code { font-size: clamp(22px, 2.05vw, 30px); }
   .field-prompt .type-console #type-feedback { margin: 1px 0 0; }
-  .field-prompt .command-block { justify-self: end; width: min(100%,250px); }
 }
 @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {
   .live-front .arena { overflow: hidden; }
