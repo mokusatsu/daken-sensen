@@ -1,0 +1,50 @@
+{
+  "frameSize": 80,
+  "frameCount": 8,
+  "origin": [
+    57,
+    46
+  ],
+  "direction": "left",
+  "durationMs": 600,
+  "rows": [
+    "N",
+    "G",
+    "F",
+    "W",
+    "E",
+    "B",
+    "V",
+    "R",
+    "P",
+    "D",
+    "I",
+    "K",
+    "S",
+    "H",
+    "L",
+    "A",
+    "M",
+    "Y"
+  ],
+  "sources": {
+    "N": "gpt-image-2.6-flare",
+    "G": "gpt-image-2.6-flare",
+    "F": "gpt-image-2.6-flare",
+    "W": "gpt-image-2.6-flare",
+    "E": "gpt-image-2.6-flare",
+    "B": "gpt-image-2.6-flare",
+    "V": "gpt-image-2.6-flare",
+    "R": "gpt-image-2.6-flare",
+    "P": "gpt-image-2.6-flare",
+    "D": "gpt-image-2.6-flare",
+    "I": "gpt-image-2.6-flare",
+    "K": "gpt-image-2.6-flare",
+    "S": "gpt-image-2.6-flare",
+    "H": "gpt-image-2.6-flare",
+    "L": "gpt-image-2.6-flare",
+    "A": "gpt-image-2.6-flare",
+    "M": "gpt-image-2.6-flare",
+    "Y": "gpt-image-2.6-flare"
+  }
+}

@@ -11,18 +11,19 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const yaw = art.camera.heading * Math.PI / 180;
 const cameraSin = Math.sin(yaw);
 const cameraCos = Math.cos(yaw);
+const laneAngle = Math.atan2(cameraCos * art.camera.pitch, -cameraSin);
 const nearEdge = [[58, 204], [953, 204]];
 const groundRim = [[37, -185], [59, -206], [948, -206], [974, -182],
   [974, 183], nearEdge[1], nearEdge[0], [35, 185]];
 const groundDepth = 31;
 const flags = ["#ffad8b", "#b6b2ff"];
 const impactStyles = {
-  .25: {name: "かなりいまひとつ", tone: "#c7b2df", edge: "#795f9a", radius: 9, rank: 1},
-  .5: {name: "いまひとつ", tone: "#b6e3fa", edge: "#5d8bb2", radius: 14, rank: 2},
-  1: {name: "等倍", tone: "#fff2cb", edge: "#b6844b", radius: 20, rank: 3},
-  2: {name: "ばつぐん", tone: "#ffb576", edge: "#df5354", radius: 30, rank: 4},
-  4: {name: "ちょうばつぐん", tone: "#fff6a8", edge: "#fa658f", radius: 44, rank: 5},
-  0: {name: "無効", tone: "#c6cadf", edge: "#70758d", radius: 14, rank: 0},
+  .25: {name: "かなりいまひとつ", tone: "#c7b2df", radius: 9, rank: 1},
+  .5: {name: "いまひとつ", tone: "#b6e3fa", radius: 14, rank: 2},
+  1: {name: "等倍", tone: "#fff2cb", radius: 20, rank: 3},
+  2: {name: "ばつぐん", tone: "#ffb576", radius: 30, rank: 4},
+  4: {name: "ちょうばつぐん", tone: "#fff6a8", radius: 44, rank: 5},
+  0: {name: "無効", tone: "#c6cadf", radius: 14, rank: 0},
 };
 const step = rules.step;
 const initialSeed = 0x503df971;
@@ -376,16 +377,6 @@ function drawActor(ctx, actor, x, y) {
   }
 }
 
-function star(ctx, x, y, radius, tips, angle) {
-  ctx.beginPath();
-  for (let i = 0; i < tips * 2; i++) {
-    const a = angle + Math.PI * i / tips;
-    const r = radius * (i % 2 ? .34 : 1);
-    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-  }
-  ctx.closePath();
-}
-
 function halo(ctx, x, y, radius, color, width) {
   ctx.beginPath();
   ctx.ellipse(x, y, radius, radius * .63, 0, 0, Math.PI * 2);
@@ -396,48 +387,22 @@ function halo(ctx, x, y, radius, color, width) {
 
 function drawHit(ctx, effect, age, example = false) {
   const style = impactStyles[effect.factor];
-  const t = clamp(age / .60, 0, 1);
-  const sizeScale = (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
+  const t = clamp(age * 1000 / HitSparks.layout.durationMs, 0, 1);
+  const sizeScale = HitSparks.battleScale * (compact.matches ? 1.18 : 1) * (effect.splash ? .6 : 1);
   const size = style.radius * sizeScale;
-  const entry = example ? .18 : 0;
   const [x, y] = project(effect.u, across(effect.lane), example ? 17 : 26);
-  const [sx, sy] = project(effect.fromU, across(effect.fromLane), 25);
+  const angle = laneAngle + (effect.team === 0 ? Math.PI : 0);
+  if (!example && !effect.splash) {
+    const [sx, sy] = project(effect.fromU, across(effect.fromLane), 26);
+    HitSparks.drawTrail(ctx, effect, t, x, y, sx, sy);
+  }
+  HitSparks.draw(ctx, effect, x, y, style.radius, style.rank, t, sizeScale, angle);
+
   ctx.save();
-  if (t < .38 && !example && !effect.splash) {
-    const partial = clamp(t * 7, 0, 1);
-    const shooter = ["l", "h", "c"].includes(effect.role);
-    ctx.globalAlpha = (1 - t / .38) * (shooter ? .9 : .55);
-    const ax = sx + (x - sx) * partial;
-    const ay = sy + (y - sy) * partial;
-    pathLine(ctx, [x, y], [ax, ay], art.names[effect.type][2], shooter ? 3.5 : 2);
-  }
-  ctx.globalAlpha = Math.max(0, 1 - t) ** .9;
-  ctx.fillStyle = style.tone;
-  ctx.strokeStyle = style.edge;
-  if (style.rank === 0) {
-    halo(ctx, x, y, size * (1 + t), style.tone, 2);
-    pathLine(ctx, [x - 6, y + 5], [x + 6, y - 5], style.edge, 2.5);
-  } else if (style.rank === 1) {
-    halo(ctx, x, y, size * (.8 + t), style.tone, 1.5);
-    ctx.fillRect(x - 2, y - 2, 4, 4);
-  } else if (style.rank === 2) {
-    pathLine(ctx, [x - size * .7, y + size * .4], [x + size * .75, y - size * .45], style.edge, 5);
-    pathLine(ctx, [x - size * .7, y + size * .4], [x + size * .75, y - size * .45], style.tone, 2.5);
-  } else {
-    halo(ctx, x, y, size * (.42 + t * 1.04), style.edge, style.rank > 3 ? 4 : 2);
-    if (style.rank >= 4) halo(ctx, x, y, size * (.64 + t * 1.28), style.tone, style.rank === 5 ? 3 : 2);
-    star(ctx, x, y, size * (1 - t * .78), style.rank + 1, effect.seed % 6 + entry);
-    ctx.fillStyle = style.tone;
-    ctx.strokeStyle = style.edge;
-    ctx.lineWidth = style.rank >= 4 ? 3 : 1.7;
-    ctx.stroke();
-    ctx.fill();
-  }
-  HitSparks.draw(ctx, effect, x, y, style.radius, style.rank, t, sizeScale);
-  if (effect.slow && t < .85) halo(ctx, x, y + 10, 11 + 12 * t, "#79f3e5", 2);
   ctx.globalAlpha = clamp((1 - age / .95) * 1.4, 0, 1);
-  const text = example || effect.factor === 0 ? style.name :
-    "−" + effect.damage + (style.rank >= 4 ? "　×" + effect.factor : "");
+  const multiplier = effect.factor !== 1 ? "　×" + effect.factor : "";
+  const slow = effect.slow ? "　減速" : "";
+  const text = example || effect.factor === 0 ? style.name : "−" + effect.damage + multiplier + slow;
   ctx.font = example ? '800 16px "Yu Gothic UI", "Meiryo", sans-serif' : '800 15px "Cascadia Mono", "Meiryo", monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -1382,7 +1347,7 @@ async function restart(opening = false) {
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
   if (stage?.recruit) sheets.add(stage.recruit);
   try {
-    await Promise.all(Array.from(sheets, loadAtlas));
+    await Promise.all([HitSparks.ready, ...Array.from(sheets, loadAtlas)]);
   } catch {
     if (id === restartId) {
       loading = false;

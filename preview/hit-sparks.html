@@ -13,13 +13,15 @@
   h1 { font-size: clamp(1.55rem, 4vw, 2.5rem); line-height: 1.2; }
   .intro p { margin-top: 8px; color: var(--dim); line-height: 1.55; }
   .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; }
-  .direction { display: flex; gap: 8px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
-  .direction legend { margin: 0 0 4px; padding: 0; color: var(--dim); font-size: .82rem; }
-  .direction label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); cursor: pointer; }
-  .direction label:has(:checked) { border-color: var(--mint); }
-  .direction input { margin: 0; accent-color: var(--mint); }
-  #play-all { border: 1px solid #d8b78e; border-radius: 6px; min-height: 44px; padding: 8px 16px; background: #ffd0a0; color: #332319; font-weight: 800; }
+  .direction { display: grid; gap: 4px; color: var(--dim); font-size: .82rem; }
+  .direction select { min-height: 44px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--paper); font: inherit; cursor: pointer; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 14px; }
+  .downloads a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mint); }
+  .downloads a:hover { text-decoration: underline; }
+  #play-all, #first-frame { border: 1px solid #d8b78e; border-radius: 6px; min-height: 44px; padding: 8px 16px; background: #ffd0a0; color: #332319; font-weight: 800; }
   #play-all:hover { background: #ffe1bf; }
+  #first-frame { border-color: var(--line); background: var(--panel); color: var(--paper); }
+  #first-frame:hover { border-color: var(--mint); }
   #samples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
   @media (min-width: 1040px) { #samples { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   @media (max-width: 350px) { #samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -40,44 +42,59 @@
   <header class="intro">
     <div>
       <h1>攻撃タイプ別のヒット火花</h1>
-      <p>18タイプを等倍（×1）で比較。カードを押すと、その火花が弾けます。</p>
+      <p>Flareで制作した18タイプのヒット演出を、等倍（×1）で比較できます。</p>
     </div>
     <div class="controls">
-      <fieldset class="direction" id="direction">
-        <legend>打撃の向き</legend>
-        <label><input type="radio" name="team" value="1" checked> 味方 ←</label>
-        <label><input type="radio" name="team" value="0"> 敵 →</label>
-      </fieldset>
-      <button id="play-all" type="button">すべて再生</button>
+      <label class="direction">打撃の向き
+        <select id="direction">
+          <option value="0">← 左（素材の向き）</option>
+          <option value="45">↖ 左上</option>
+          <option value="90">↑ 上</option>
+          <option value="135">↗ 右上</option>
+          <option value="180">→ 右</option>
+          <option value="225">↘ 右下</option>
+          <option value="270">↓ 下</option>
+          <option value="315">↙ 左下</option>
+        </select>
+      </label>
+      <button id="play-all" type="button" disabled>すべて再生</button>
+      <button id="first-frame" type="button" disabled>着弾直後</button>
     </div>
   </header>
   <div id="samples"></div>
+  <p id="load-error" hidden>火花のスプライトシートを読み込めませんでした。</p>
+  <nav class="downloads" aria-label="火花の素材">
+    <a href="battle-hit-sparks-demo.html">模擬戦で試す</a>
+    <a href="../game/media/hit-sparks.png" download>全18タイプの透過PNG</a>
+    <a href="../game/media/hit-sparks.json" download>フレーム情報（JSON）</a>
+  </nav>
   <p class="sr-only" id="motion-status" role="status"></p>
 </main>
 <script src="../game/character-catalog.js"></script>
-<script src="../game/hit-sparks.js"></script>
+<script src="../game/hit-sparks.js?v=04c498b7a42a"></script>
 <script>
   const gallery = document.getElementById("samples");
   const status = document.getElementById("motion-status");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const samples = new Map();
   const playing = new Map();
-  let team = 1;
+  let angle = 0;
+  let stillTime = .42;
   let frame = 0;
 
   function paint(type, time) {
     const {canvas, ctx} = samples.get(type);
     ctx.clearRect(0, 0, canvas.width / 2, canvas.height / 2);
-    HitSparks.draw(ctx, {type, seed: 73, team}, 96, 70, 20, 3, time, 1.58);
+    HitSparks.draw(ctx, {type}, 96, 65, 20, 3, time, 1.44, angle);
   }
 
   function animate(now) {
     for (const [type, start] of playing) {
-      const time = (now - start) / 600;
+      const time = (now - start) / HitSparks.layout.durationMs;
       if (time >= 1.45 || reducedMotion.matches) {
         playing.delete(type);
         samples.get(type).button.classList.remove("is-playing");
-        paint(type, .42);
+        paint(type, stillTime);
       } else {
         paint(type, Math.max(0, time));
       }
@@ -101,14 +118,15 @@
   }
 
   for (const type of CharacterCatalog.typeCodes) {
-    const [color, , description] = HitSparks.types[type];
+    const [color, description] = HitSparks.types[type];
     const [name] = CharacterCatalog.types[type];
     const button = document.createElement("button");
     button.type = "button";
+    button.disabled = true;
     button.className = "sample";
     button.style.setProperty("--type", color);
     button.setAttribute("aria-label", name + "の火花を再生。" + description);
-    button.innerHTML = '<canvas width="384" height="244" aria-hidden="true"></canvas>' +
+    button.innerHTML = '<canvas width="384" height="260" aria-hidden="true"></canvas>' +
       '<span class="caption"><strong></strong><small></small></span>';
     button.querySelector("strong").textContent = name;
     button.querySelector("small").textContent = description;
@@ -116,17 +134,38 @@
     const ctx = canvas.getContext("2d");
     ctx.scale(2, 2);
     samples.set(type, {button, canvas, ctx});
-    paint(type, .42);
     button.addEventListener("click", () => play([type]));
     gallery.append(button);
   }
   document.getElementById("direction").addEventListener("change", event => {
-    team = Number(event.target.value);
+    angle = Number(event.target.value) * Math.PI / 180;
     for (const type of samples.keys()) {
-      if (!playing.has(type)) paint(type, .42);
+      if (!playing.has(type)) paint(type, stillTime);
     }
   });
-  document.getElementById("play-all").addEventListener("click", () => play(CharacterCatalog.typeCodes));
+  const playAll = document.getElementById("play-all");
+  const firstFrame = document.getElementById("first-frame");
+  playAll.addEventListener("click", () => play(CharacterCatalog.typeCodes));
+  firstFrame.addEventListener("click", () => {
+    playing.clear();
+    stillTime = 0;
+    for (const [type, {button}] of samples) {
+      button.classList.remove("is-playing");
+      paint(type, stillTime);
+    }
+  });
+  HitSparks.ready.then(loaded => {
+    if (!loaded) {
+      document.getElementById("load-error").hidden = false;
+      return;
+    }
+    for (const [type, {button}] of samples) {
+      paint(type, stillTime);
+      button.disabled = false;
+    }
+    playAll.disabled = false;
+    firstFrame.disabled = false;
+  });
 </script>
 </body>
 </html>
