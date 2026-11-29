@@ -131,6 +131,7 @@ const GamePlayers = (() => {
   function buildPicker() {
     const dialog = document.createElement("dialog");
     dialog.id = "player-picker";
+    dialog.dataset.bgm = "player";
     dialog.setAttribute("aria-labelledby", "player-picker-title");
     dialog.innerHTML = `<div class="player-banner">
       <span class="player-wordmark">打鍵戦線</span><h2 id="player-picker-title" tabindex="-1">ユーザー選択</h2>
@@ -250,6 +251,8 @@ const GamePlayers = (() => {
     importSaves();
     const owner = address.searchParams.get("player");
     const data = tab();
+    const music = typeof SceneMusic === "undefined" ? null : SceneMusic;
+    music?.enable(get(data.active)?.progress?.volume ?? .6);
     const nav = performance.getEntriesByType("navigation")[0]?.type;
     const next = data.next;
     delete data.next;
@@ -268,6 +271,7 @@ const GamePlayers = (() => {
       }
       tag(address.searchParams, id, record);
       try { history.replaceState(history.state, "", address); } catch { /* 次の画面へのリンクに選択を含める。 */ }
+      music?.setVolume(record.progress?.volume ?? .6);
       mount();
       for (const button of document.querySelectorAll("[data-player-switch]")) {
         button.hidden = false;

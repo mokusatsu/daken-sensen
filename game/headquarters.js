@@ -102,7 +102,7 @@ function keyReference() {
   }
   return list;
 }
-node("open-help").addEventListener("click", () => openPanel("遊び方",
+node("open-help").addEventListener("click", () => openPanel("briefing", "遊び方",
   keyReference(),
   note("敵拠点を制圧する", "お題をローマ字で打つと出撃コストが増えます。オート召喚で味方が進軍し、敵拠点のHPを0にすると勝利です。"),
   note("号令を選ぶ", "お題を打ち切ると指揮ゲージが1つ、ノーミスなら2つたまります。6つで「総攻撃」か「補給」を発令できます。"),
@@ -115,5 +115,5 @@ node("open-records").addEventListener("click", () => {
     ["勝利時の最高打鍵速度", Math.max(0, ...records.map(r => r.kpm)) + " 打/分"]]) {
     list.append(element("dt", label), element("dd", value));
   }
-  openPanel("戦績", list, note("拠点ごとの勲章", "「制圧」は勝利、「精密」は3語以上を打ち切り正確率95%以上で勝利、「指揮」は号令を使って勝利すると獲得できます。"));
+  openPanel("hq", "戦績", list, note("拠点ごとの勲章", "「制圧」は勝利、「精密」は3語以上を打ち切り正確率95%以上で勝利、「指揮」は号令を使って勝利すると獲得できます。"));
 });

@@ -4,6 +4,8 @@
 
 ## 作戦・準備
 
+本編では下表の採用曲が各画面で流れる。遊び方や育成を閉じると、元の画面の曲が続きから再開する。BGMと効果音の音量は「サウンド設定」でユーザーごとに調整できる。
+
 | シーン | 採用 | パターン A | パターン B | パターン C |
 | --- | --- | --- | --- | --- |
 | ユーザー選択・新規登録 | C | 朝露のチャイム | 窓辺の手紙 | 夜間受付 |
@@ -54,4 +56,10 @@ Python 3.10以降とNumPy、FluidSynth、MP3出力に対応したFFmpegを使い
 
 ~~~text
 python tools/sound/build-bgm.py --soundfont "GeneralUser-GS.sf2"
+~~~
+
+採用曲を変更したときは、次のコマンドで録音済みの曲を `game/media/bgm/` に反映できる。
+
+~~~text
+python tools/sound/build-bgm.py --picks-only
 ~~~

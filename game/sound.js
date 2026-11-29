@@ -193,6 +193,7 @@ function fieldRadio(volume, attacks) {
     },
     setVolume(next) {
       volume = next;
+      if (typeof SceneMusic !== "undefined") SceneMusic.setVolume(next);
       if (master) master.gain.setTargetAtTime(next, context.currentTime, .004);
       if (next) { unlock(); resumeAudio(); }
       else suspendAudio();

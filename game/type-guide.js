@@ -6,6 +6,7 @@ const TypeGuide = (() => {
   function build() {
     dialog = document.createElement("dialog");
     dialog.id = "type-dialog";
+    dialog.dataset.bgm = "briefing";
     dialog.setAttribute("aria-labelledby", "type-guide-title");
     dialog.innerHTML = `<header class="reference-head"><h2 id="type-guide-title">タイプ相性</h2>
       <form method="dialog"><button type="submit" aria-keyshortcuts="F" autofocus>閉じる</button></form></header>

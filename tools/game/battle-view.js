@@ -689,7 +689,22 @@ function clock(time) {
   return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
 }
 
+function countdownPosition() { return 3 - countdownRemaining; }
+
+function updateBattleMusic() {
+  if (!stage || loading || !battle || battle.winner !== null) {
+    SceneMusic.setScene(null);
+    return;
+  }
+  let id = "battle";
+  if (countdownRemaining) id = "countdown";
+  else if (drill) id = "drill";
+  else if (stage.boss) id = bossReserve ? "boss" : "reserve";
+  SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
+}
+
 function updateHud() {
+  updateBattleMusic();
   const alive = [0, 0];
   const contact = [0, 0];
   const returning = [0, 0];
@@ -1206,6 +1221,7 @@ function tick(now) {
       }
       if (bossReserve && battle.winner === null && battle.teams[0].health <= battle.settings.baseHealth / 2) {
         bossReserve = false;
+        updateBattleMusic();
         const enemy = battle.teams[0];
         enemy.cost = Math.min(battle.settings.costLimit, enemy.cost + 140);
         enemy.ready.set(enemy.cards[0].id, battle.time);
@@ -1235,6 +1251,7 @@ function tick(now) {
 async function restart(opening = false) {
   const id = ++restartId;
   radio.stop();
+  SceneMusic.setScene(null);
   const cap = allyLevelCap(session?.state);
   const ally = drill ? plans.get(drill.ally) : stage ? {
     ids: session.state.slots.filter(id => cardsById.has(id)),

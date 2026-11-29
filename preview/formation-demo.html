@@ -64,7 +64,7 @@
       </div>
     </div>
   </section>
-<dialog class="play-dialog sortie-guide" id="sortie-guide" aria-labelledby="sortie-guide-title">
+<dialog class="play-dialog sortie-guide" id="sortie-guide" data-bgm="briefing" aria-labelledby="sortie-guide-title">
   <header class="play-dialog-head"><h2 id="sortie-guide-title">出撃ガイド</h2><form method="dialog"><button class="button" autofocus>閉じる</button></form></header>
   <div class="play-dialog-body">
     <section><h3 id="sortie-enemy-title"></h3><ul id="sortie-enemies"></ul></section>
@@ -73,7 +73,7 @@
     <section><h3>次の出撃候補</h3><p id="sortie-pick"></p></section>
   </div>
 </dialog>
-<dialog class="detail" id="character-detail" aria-labelledby="detail-title character-name">
+<dialog class="detail" id="character-detail" data-bgm="training" aria-labelledby="detail-title character-name">
   <div class="section-head">
     <h2 id="detail-title">情報・育成</h2>
     <span class="dialog-xp" id="training-xp"></span>
@@ -109,7 +109,7 @@
   </div>
 </dialog>
 </main>
-<dialog class="evolution-scene" id="evolution-scene" aria-labelledby="evolution-title" aria-describedby="evolution-caption">
+<dialog class="evolution-scene" id="evolution-scene" data-bgm="evolution" aria-labelledby="evolution-title" aria-describedby="evolution-caption">
   <div class="evolution-stage">
     <div class="evolution-medallion"><span>進化</span><span class="evolution-level"></span></div>
     <div class="evolution-art" aria-hidden="true">
@@ -128,9 +128,10 @@
 <noscript><p class="wrap">部隊編成の操作にはJavaScriptが必要です。</p></noscript>
 <script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
-<script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js"></script><script src="command-shell.js"></script>
+<script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
+<script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script><script src="command-shell.js?v=40f6198f"></script>
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
-<script src="type-guide.js"></script>
+<script src="type-guide.js?v=b80c5792"></script>
 <script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
 <script src="evolution-scene.js"></script>
 <script src="formation-data.js"></script>
@@ -649,6 +650,6 @@ window.addEventListener("storage", event => {
 
 render();
 </script></template>
-<script src="keyboard.js"></script><script src="players.js"></script>
+<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

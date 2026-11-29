@@ -259,7 +259,7 @@
   </div>
   <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>
 </main>
-<dialog id="recruit-reveal" aria-labelledby="join-title join-name" aria-describedby="join-description">
+<dialog id="recruit-reveal" data-bgm="recruit" aria-labelledby="join-title join-name" aria-describedby="join-description">
   <div class="join-room">
     <div class="join-rays" aria-hidden="true"></div>
     <div class="join-frame">
@@ -326,7 +326,7 @@
   </div>
   <form class="play-dialog-actions" method="dialog"><button class="play-button primary" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button></form>
 </dialog>
-<dialog class="play-dialog" id="battle-guide" aria-labelledby="battle-guide-title">
+<dialog class="play-dialog" id="battle-guide" data-bgm="briefing" aria-labelledby="battle-guide-title">
   <header class="play-dialog-head"><h2 id="battle-guide-title">拠点攻略の指令</h2></header>
   <div class="play-dialog-body">
     <ol class="guide-notes">
@@ -340,7 +340,7 @@
     <button class="play-button primary" id="guide-type" aria-keyshortcuts="S" type="button" autofocus>タイピングで始める</button>
   </footer>
 </dialog>
-<dialog class="play-dialog" id="battle-details" aria-labelledby="battle-details-title">
+<dialog class="play-dialog" id="battle-details" data-bgm="pause" aria-labelledby="battle-details-title">
   <header class="play-dialog-head"><h2 id="battle-details-title">戦況・設定</h2><form method="dialog"><button class="play-button" type="submit" autofocus>閉じる</button></form></header>
   <div class="play-dialog-body">
     <div class="detail-tabs" role="group" aria-label="表示する項目">
@@ -388,10 +388,10 @@
 </dialog>
 <script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
-<script src="bgm-plan.js"></script><script src="result-music.js"></script>
-<script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js"></script>
+<script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script><script src="result-music.js"></script>
+<script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script>
 <script src="media/sfx/attack-bank.js"></script><script src="attack-audio.js"></script>
-<script src="command-shell.js"></script><script src="battle-art.js"></script>
+<script src="command-shell.js?v=40f6198f"></script><script src="battle-art.js"></script>
 <script id="typing-rules" type="application/json">{"schemaVersion":"1.0.0","inputRuleVersion":"romaji-1.0.0","title":"ことば便 ローマ字受理規則","normalization":{"input":"ascii_lowercase","reading":"none"},"tables":{"basic":{"あ":["a"],"い":["i","yi"],"う":["u","wu","whu"],"え":["e"],"お":["o"],"か":["ka","ca"],"き":["ki"],"く":["ku","cu","qu"],"け":["ke"],"こ":["ko","co"],"さ":["sa"],"し":["si","shi","ci"],"す":["su"],"せ":["se","ce"],"そ":["so"],"た":["ta"],"ち":["ti","chi"],"つ":["tu","tsu"],"て":["te"],"と":["to"],"な":["na"],"に":["ni"],"ぬ":["nu"],"ね":["ne"],"の":["no"],"は":["ha"],"ひ":["hi"],"ふ":["hu","fu"],"へ":["he"],"ほ":["ho"],"ま":["ma"],"み":["mi"],"む":["mu"],"め":["me"],"も":["mo"],"や":["ya"],"ゆ":["yu"],"よ":["yo"],"ら":["ra"],"り":["ri"],"る":["ru"],"れ":["re"],"ろ":["ro"],"わ":["wa"],"を":["wo"],"が":["ga"],"ぎ":["gi"],"ぐ":["gu"],"げ":["ge"],"ご":["go"],"ざ":["za"],"じ":["zi","ji"],"ず":["zu"],"ぜ":["ze"],"ぞ":["zo"],"だ":["da"],"ぢ":["di"],"づ":["du"],"で":["de"],"ど":["do"],"ば":["ba"],"び":["bi"],"ぶ":["bu"],"べ":["be"],"ぼ":["bo"],"ぱ":["pa"],"ぴ":["pi"],"ぷ":["pu"],"ぺ":["pe"],"ぽ":["po"],"ゔ":["vu"],"ー":["-"],"ぁ":["xa","la"],"ぃ":["xi","li"],"ぅ":["xu","lu"],"ぇ":["xe","le"],"ぉ":["xo","lo"],"ゃ":["xya","lya"],"ゅ":["xyu","lyu"],"ょ":["xyo","lyo"],"っ":["xtu","ltu","xtsu","ltsu"]},"yoon":{"きゃ":["kya"],"きゅ":["kyu"],"きょ":["kyo"],"ぎゃ":["gya"],"ぎゅ":["gyu"],"ぎょ":["gyo"],"にゃ":["nya"],"にゅ":["nyu"],"にょ":["nyo"],"ひゃ":["hya"],"ひゅ":["hyu"],"ひょ":["hyo"],"びゃ":["bya"],"びゅ":["byu"],"びょ":["byo"],"ぴゃ":["pya"],"ぴゅ":["pyu"],"ぴょ":["pyo"],"みゃ":["mya"],"みゅ":["myu"],"みょ":["myo"],"りゃ":["rya"],"りゅ":["ryu"],"りょ":["ryo"],"しゃ":["sya","sha"],"しゅ":["syu","shu"],"しょ":["syo","sho"],"ちゃ":["tya","cya","cha"],"ちゅ":["tyu","cyu","chu"],"ちょ":["tyo","cyo","cho"],"じゃ":["zya","jya","ja"],"じゅ":["zyu","jyu","ju"],"じょ":["zyo","jyo","jo"],"ぢゃ":["dya"],"ぢゅ":["dyu"],"ぢょ":["dyo"]},"foreign":{"いぇ":["ye"],"うぃ":["wi"],"うぇ":["we"],"うぉ":["who"],"しぇ":["sye","she"],"じぇ":["zye","je","jye"],"ちぇ":["tye","che","cye"],"てぃ":["thi"],"てゅ":["thu"],"でぃ":["dhi"],"でゅ":["dhu"],"ふぁ":["fa"],"ふぃ":["fi"],"ふぇ":["fe"],"ふぉ":["fo"],"ふゅ":["fyu"],"ゔぁ":["va"],"ゔぃ":["vi"],"ゔぇ":["ve"],"ゔぉ":["vo"],"ゔゅ":["vyu"]}},"nasal":{"kana":"ん","always":["nn","n'","xn"],"contextPrefix":"n","blockedNextInitials":["a","i","u","e","o","y"]},"sokuon":{"kana":"っ","blockedNextInitials":["a","i","u","e","o","n"],"tPrefixBefore":["chi","cha","chu","cho","che"],"tPrefix":"t"},"composition":{"allowSeparateKanaInput":true,"preSplitByLongestMatch":false,"contextRuleAppliesToFollowingEdge":true},"contentRestrictions":{"forbiddenReadingChars":["ゐ","ゑ","ゎ","ヵ","ヶ","ゝ","ゞ","々"],"forbidConsecutiveSokuon":true,"forbidTerminalSokuon":true,"relaxedForbiddenChars":["ん","っ","ぁ","ぃ","ぅ","ぇ","ぉ","ゃ","ゅ","ょ","ー"]},"tagOrder":["n","sokuon","yoon","long_mark","foreign"],"tagDescriptions":{"n":"読み内の「ん」の出現","sokuon":"読み内の「っ」の出現","yoon":"tables.yoonにある基本拗音ペアの出現","long_mark":"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。","foreign":"tables.foreignにある外来音ペアの出現"},"canonicalLengthDefinition":"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。","guideDefinition":"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。"}</script>
 <script id="typing-engine">
 "use strict";
@@ -2073,7 +2073,22 @@ function clock(time) {
   return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
 }
 
+function countdownPosition() { return 3 - countdownRemaining; }
+
+function updateBattleMusic() {
+  if (!stage || loading || !battle || battle.winner !== null) {
+    SceneMusic.setScene(null);
+    return;
+  }
+  let id = "battle";
+  if (countdownRemaining) id = "countdown";
+  else if (drill) id = "drill";
+  else if (stage.boss) id = bossReserve ? "boss" : "reserve";
+  SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
+}
+
 function updateHud() {
+  updateBattleMusic();
   const alive = [0, 0];
   const contact = [0, 0];
   const returning = [0, 0];
@@ -2590,6 +2605,7 @@ function tick(now) {
       }
       if (bossReserve && battle.winner === null && battle.teams[0].health <= battle.settings.baseHealth / 2) {
         bossReserve = false;
+        updateBattleMusic();
         const enemy = battle.teams[0];
         enemy.cost = Math.min(battle.settings.costLimit, enemy.cost + 140);
         enemy.ready.set(enemy.cards[0].id, battle.time);
@@ -2619,6 +2635,7 @@ function tick(now) {
 async function restart(opening = false) {
   const id = ++restartId;
   radio.stop();
+  SceneMusic.setScene(null);
   const cap = allyLevelCap(session?.state);
   const ally = drill ? plans.get(drill.ally) : stage ? {
     ids: session.state.slots.filter(id => cardsById.has(id)),
@@ -2874,6 +2891,6 @@ restart(true).then(() => {
   for (const button of get("impact-buttons").children) button.disabled = !battle;
 });
 </script></template>
-<script src="keyboard.js"></script><script src="players.js"></script>
+<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

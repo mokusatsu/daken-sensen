@@ -77,7 +77,7 @@
   </div>
   <noscript><p>地図とステージの表示にはJavaScriptが必要です。</p></noscript>
 </main>
-<dialog class="play-dialog" id="map-guide" aria-labelledby="guide-title">
+<dialog class="play-dialog" id="map-guide" data-bgm="briefing" aria-labelledby="guide-title">
   <header class="play-dialog-head"><h2 id="guide-title">初回ガイド</h2><form method="dialog"><button class="play-button" type="submit">閉じる</button></form></header>
   <div class="play-dialog-body">
     <section id="guide-starters" aria-label="初期の手持ち"><p>この5体から攻略を始めます。</p><ul id="starter-list" class="starter-list"></ul></section>
@@ -95,10 +95,11 @@
 </dialog>
 <script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
-<script src="character-catalog.js"></script><script src="type-guide.js"></script>
+<script src="character-catalog.js"></script><script src="type-guide.js?v=b80c5792"></script>
 <script src="character-evolution.js"></script>
-<script src="media/sfx/bank.js"></script><script src="sound.js"></script>
-<script src="command-shell.js?v=e0c0737d"></script>
+<script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
+<script src="media/sfx/bank.js"></script><script src="sound.js?v=639a82a6"></script>
+<script src="command-shell.js?v=40f6198f"></script>
 <script id="map-assets" type="application/json">%%MAP_ASSETS%%</script>
 <template id="campaign-screen" data-players="map"><script>
 "use strict";
@@ -997,6 +998,6 @@ if (autoSortie) {
   } else document.documentElement.classList.remove("sortie-map");
 }
 </script></template>
-<script src="keyboard.js"></script><script src="players.js?v=8b536a67"></script>
+<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

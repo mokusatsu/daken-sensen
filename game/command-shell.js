@@ -82,8 +82,9 @@ const CommandShell = (() => {
       }
     }
   }
-  function openPanel(title, ...contents) {
+  function openPanel(music, title, ...contents) {
     radio.play("deploy");
+    get("hq-dialog").dataset.bgm = music;
     get("dialog-title").textContent = title;
     get("dialog-body").replaceChildren(...contents);
     get("hq-dialog").showModal();
@@ -93,6 +94,10 @@ const CommandShell = (() => {
     settings = options;
     country = options.country ?? campaign?.country ?? "japan";
     radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
+    if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
+      const scenes = {home: "hq", map: country === "usa" ? "america" : "japan", formation: "formation", guide: "guidebook"};
+      SceneMusic.setScene(scenes[page]);
+    }
     refresh(options.stageId ?? campaign?.stageId ?? 0);
     return openPanel;
   }
@@ -122,7 +127,7 @@ const CommandShell = (() => {
       settings.onSettingsChange?.();
       radio.play("word");
     });
-    openPanel("サウンド設定", row);
+    openPanel(page === "battle" ? "pause" : "hq", "サウンド設定", row);
   });
   return {bind, refresh};
 })();

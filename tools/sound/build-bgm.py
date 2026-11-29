@@ -6,6 +6,7 @@ import json
 import math
 import random
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -344,25 +345,59 @@ def render_song(scene, song, suffix, work, args):
                 voices=[VOICES[name][1] for name in song.voices.split()], file=filename, wave=envelope.tolist())
 
 
+def publish_picks(entries):
+    assert set(PICKS) == set(entries) == {scene.slug for scene in SCENES}
+    (ROOT / "game/bgm-plan.js").write_text("const bgmPlan = " + json.dumps(PICKS, indent=2) + ";\n", encoding="utf-8")
+    destination = ROOT / "game/media/bgm"
+    destination.mkdir(parents=True, exist_ok=True)
+    results = {"victory", "defeat", "drill-score", "unlock", "finale"}
+    for key, pick in PICKS.items():
+        entry = entries[key]
+        if key in results:
+            # 結果曲はSEと同じWeb Audioの時計で鳴らす。file:// でも読める形式にする。
+            for letter, track in zip("ABC", entry["tracks"]):
+                if letter != pick and key not in ("victory", "defeat"):
+                    continue
+                folder = destination if letter == pick else OUTPUT / "alternates"
+                folder.mkdir(parents=True, exist_ok=True)
+                name = Path(track["file"]).stem
+                data = base64.b64encode((OUTPUT / track["file"]).read_bytes()).decode("ascii")
+                (folder / (name + ".js")).write_text(f'ResultMusic.register("{name}","{data}");\n', encoding="ascii")
+        else:
+            for country, letter in (pick.items() if isinstance(pick, dict) else [("japan", pick)]):
+                edition = entry.get(country, entry)
+                track = edition["tracks"]["ABC".index(letter)]
+                name = key + ("-usa" if country == "usa" else "") + ".mp3"
+                shutil.copyfile(OUTPUT / track["file"], destination / name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--soundfont", required=True, type=Path, help="GeneralUser-GS.sf2")
+    parser.add_argument("--soundfont", type=Path, help="GeneralUser-GS.sf2")
     parser.add_argument("--fluidsynth", default="fluidsynth")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     scores = [*SCENES, *US_SCORES.values()]
-    parser.add_argument("--scene", nargs="+", choices=[s.slug for s in scores], help="録音を更新するシーン")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--scene", nargs="+", choices=[s.slug for s in scores], help="録音を更新するシーン")
+    mode.add_argument("--picks-only", action="store_true", help="録音済みの採用曲を本編へ反映する")
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    scratch = ROOT / ".codex-temp"
-    scratch.mkdir(exist_ok=True)
     catalog_file = OUTPUT / "catalog.js"
     previous = {}
-    if args.scene:
-        for item in json.loads(catalog_file.read_text(encoding="utf-8").removeprefix("const bgmCatalog = ").strip().removesuffix(";")):
+    if args.scene or args.picks_only:
+        catalog = json.loads(catalog_file.read_text(encoding="utf-8").removeprefix("const bgmCatalog = ").strip().removesuffix(";"))
+        if args.picks_only:
+            publish_picks({item["id"]: item for item in catalog})
+            return
+        for item in catalog:
             previous[item["id"]] = item["tracks"]
             if item.get("usa"):
                 previous[item["id"] + "-usa"] = item["usa"]["tracks"]
     entries = {}
+    if not args.soundfont:
+        parser.error("録音には --soundfont が必要です")
+    scratch = ROOT / ".codex-temp"
+    scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=scratch, prefix="bgm-render-") as tmp:
         for scene in scores:
             assert len(scene.songs) == 3 and (ROOT / "game/media" / scene.cover).is_file(), scene.slug
@@ -374,24 +409,12 @@ def main():
                 assert [t["title"] for t in tracks] == [s.title for s in scene.songs], scene.slug
             entries[scene.slug] = dict(id=scene.slug, name=scene.name, group=scene.group, setting=scene.setting,
                                        cover=scene.cover, loop=scene.loop, tracks=tracks)
-    assert set(PICKS) == {s.slug for s in SCENES}
     for key, score in US_SCORES.items():
         entries[key]["usa"] = entries.pop(score.slug)
     catalog = list(entries.values())
     encoded = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
     catalog_file.write_text("const bgmCatalog = " + encoded + ";\n", encoding="utf-8")
-    (ROOT / "game/bgm-plan.js").write_text("const bgmPlan = " + json.dumps(PICKS, indent=2) + ";\n", encoding="utf-8")
-    # ローカルHTMLでもWeb Audioに正確なタイミングで渡せるよう、結果曲のMP3をスクリプトに格納する。
-    for key in ("victory", "defeat", "drill-score", "unlock", "finale"):
-        for letter, track in zip("ABC", entries[key]["tracks"]):
-            chosen = letter == PICKS[key]
-            if not chosen and key not in ("victory", "defeat"):
-                continue
-            folder = ROOT / "game/media/bgm" if chosen else OUTPUT / "alternates"
-            folder.mkdir(parents=True, exist_ok=True)
-            name = Path(track["file"]).stem
-            data = base64.b64encode((OUTPUT / track["file"]).read_bytes()).decode("ascii")
-            (folder / (name + ".js")).write_text(f'ResultMusic.register("{name}","{data}");\n', encoding="ascii")
+    publish_picks(entries)
 
 
 if __name__ == "__main__":

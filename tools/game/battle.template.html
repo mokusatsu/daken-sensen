@@ -259,7 +259,7 @@
   </div>
   <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>
 </main>
-<dialog id="recruit-reveal" aria-labelledby="join-title join-name" aria-describedby="join-description">
+<dialog id="recruit-reveal" data-bgm="recruit" aria-labelledby="join-title join-name" aria-describedby="join-description">
   <div class="join-room">
     <div class="join-rays" aria-hidden="true"></div>
     <div class="join-frame">
@@ -326,7 +326,7 @@
   </div>
   <form class="play-dialog-actions" method="dialog"><button class="play-button primary" aria-keyshortcuts="F" autofocus>戦闘結果に戻る</button></form>
 </dialog>
-<dialog class="play-dialog" id="battle-guide" aria-labelledby="battle-guide-title">
+<dialog class="play-dialog" id="battle-guide" data-bgm="briefing" aria-labelledby="battle-guide-title">
   <header class="play-dialog-head"><h2 id="battle-guide-title">拠点攻略の指令</h2></header>
   <div class="play-dialog-body">
     <ol class="guide-notes">
@@ -340,7 +340,7 @@
     <button class="play-button primary" id="guide-type" aria-keyshortcuts="S" type="button" autofocus>タイピングで始める</button>
   </footer>
 </dialog>
-<dialog class="play-dialog" id="battle-details" aria-labelledby="battle-details-title">
+<dialog class="play-dialog" id="battle-details" data-bgm="pause" aria-labelledby="battle-details-title">
   <header class="play-dialog-head"><h2 id="battle-details-title">戦況・設定</h2><form method="dialog"><button class="play-button" type="submit" autofocus>閉じる</button></form></header>
   <div class="play-dialog-body">
     <div class="detail-tabs" role="group" aria-label="表示する項目">
@@ -388,10 +388,10 @@
 </dialog>
 <script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
-<script src="bgm-plan.js"></script><script src="result-music.js"></script>
-<script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js"></script>
+<script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script><script src="result-music.js"></script>
+<script src="orders.js"></script><script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script>
 <script src="media/sfx/attack-bank.js"></script><script src="attack-audio.js"></script>
-<script src="command-shell.js"></script><script src="battle-art.js"></script>
+<script src="command-shell.js?v=40f6198f"></script><script src="battle-art.js"></script>
 <script id="typing-rules" type="application/json">%%TYPING_RULES%%</script>
 <script id="typing-engine">
 %%TYPING_ENGINE%%
@@ -403,6 +403,6 @@
 %%BATTLE_REVIEW%%
 %%VIEW%%
 </script></template>
-<script src="keyboard.js"></script><script src="players.js"></script>
+<script src="keyboard.js"></script><script src="players.js?v=bcf16e2a"></script>
 </body>
 </html>

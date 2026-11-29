@@ -28,7 +28,7 @@
 
 ## ゲームデータの更新
 
-- [BGMシミュレーター](preview/bgm-simulator.html)・[シーン別の曲目と採用曲](docs/scene-bgm.md)　21シーン・全69曲。日米の戦線別に試聴でき、勝利・敗北では結果SEからBGMにつながる。
+- 本編ではユーザー選択から全戦線制圧まで、21シーンの採用曲が流れる。日本とアメリカでは出撃カウント・通常戦・ボス戦・増援の曲が変わる。全69曲は試聴室で聴き比べられる。 [BGMシミュレーター](preview/bgm-simulator.html)・[シーン別の曲目と採用曲](docs/scene-bgm.md)
 - 開発用の試遊・資料は `preview/` に収録している。 [デモ一覧](preview/index.html)・[キャラクター設計](preview/character-roster.html)・[進化図鑑](preview/character-roster-evolution.html)・[編成の試用](preview/formation-demo.html)・[模擬戦](preview/battle-demo.html)
 - [サウンドシミュレーターの攻撃音](preview/sound-demo.html#attacks)・[量産の18タイプ](preview/media/sfx/attack-demo-types.mp3)・[ほのおとでんき](preview/media/sfx/attack-demo-fire-electric.mp3)・[岩とはがね](preview/media/sfx/attack-demo-stone-steel.mp3)
 - 10役割の聴き比べ　[でんき](preview/media/sfx/attack-demo-electric.mp3)・[じめん](preview/media/sfx/attack-demo-ground.mp3)・[むし](preview/media/sfx/attack-demo-insects.mp3)・[ひこう](preview/media/sfx/attack-demo-birds.mp3)・[ほのお](preview/media/sfx/attack-demo-roles.mp3)
