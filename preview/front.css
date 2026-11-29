@@ -110,7 +110,7 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   }
   .field-prompt .command-block {
     place-self: start end; width: clamp(184px, 20vw, 248px);
-    margin: clamp(8px, 1.6vh, 18px) clamp(12px, 3vw, 46px) 0 0; padding: 7px 10px;
+    margin: clamp(6px, 1vh, 12px) clamp(8px, 1vw, 16px) 0 0; padding: 7px 10px;
   }
   .field-prompt .transmit-head { display: none; }
   .field-prompt .prompt-block { text-align: center; }
@@ -142,7 +142,7 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   .live-front.with-keyboard .order-buttons button { min-height: 33px; }
   .live-front.with-keyboard .charge-meter { margin: 3px 0; }
   .live-front.with-keyboard #typing-word { font-size: 20px; margin-block: 0; }
-  .live-front.with-keyboard .type-console code { font-size: 24px; }
+  .live-front.with-keyboard .type-console code { font-size: clamp(22px, 2.05vw, 24px); }
   .live-front.with-keyboard #touch-board button { height: 28px; }
   .live-front.with-keyboard #type-feedback { margin: 2px 0 0; }
 }
