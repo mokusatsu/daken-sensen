@@ -1,29 +1,48 @@
 "use strict";
 
-const japanStageCount = 47;
 const campaignLevels = {
-  japan: {firstEnemy: 1, lastEnemy: 20, allyCap: 30},
-  usa: {firstEnemy: 21, lastEnemy: 40, allyCap: 50},
+  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20, allyCap: 30},
+  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
+  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
+  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
 };
+const campaignCountries = Object.keys(campaignLevels);
+const maxCampaignExperience = 1e9;
+function savedFront(progress, country) {
+  return country === "japan" ? progress : progress?.[country];
+}
+function clearedFront(progress, country) {
+  const cleared = new Set(savedFront(progress, country)?.cleared);
+  if (cleared.size !== campaignLevels[country].count) return false;
+  // US stages use the 50 state FIPS codes, with gaps for non-state entries.
+  const limit = country === "usa" ? 56 : campaignLevels[country].count;
+  for (const id of cleared) {
+    if (!Number.isInteger(id) || id < 1 || id > limit) return false;
+    if (country === "usa" && [3, 7, 11, 14, 43, 52].includes(id)) return false;
+  }
+  return true;
+}
+function activeCountry(progress) {
+  return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
+}
+function frontUnlocked(progress, country) {
+  return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
+}
 
-// 都道府県・州のIDを各戦線の攻略順に並べる。
+// 地方ボスの拠点IDに増援回数を割り当てる。
 const bossWavesByArea = {
   japan: {40: 1, 34: 1, 36: 2, 24: 2, 22: 3, 9: 3, 2: 2, 1: 4},
   usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
+  eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
+  asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
 };
 
 function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
-function usaUnlocked(progress) {
-  const cleared = new Set(progress?.cleared);
-  for (let id = 1; id <= japanStageCount; id++) if (!cleared.has(id)) return false;
-  return true;
-}
-
 function allyLevelCap(progress) {
-  return campaignLevels[usaUnlocked(progress) ? "usa" : "japan"].allyCap;
+  return campaignLevels[activeCountry(progress)].allyCap;
 }
 
 function allyLevel(trainedLevel, cap) {
@@ -36,13 +55,13 @@ function enemyLevelLabel(average) {
 
 function campaignCountry() {
   const selected = document.body.dataset.country ?? new URLSearchParams(location.search).get("country");
-  return selected === "usa" ? "usa" : "japan";
+  return campaignCountries.includes(selected) ? selected : "japan";
 }
 
 function campaignFront(progress) {
-  const country = usaUnlocked(progress) ? "usa" : "japan";
+  const country = activeCountry(progress);
   const stages = commandData.stages.filter(stage => stage.country === country);
-  const saved = country === "usa" ? progress?.usa : progress;
+  const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
   return {country, stages, nextBase};
@@ -56,9 +75,9 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
   })));
   const {firstEnemy, lastEnemy} = campaignLevels[country];
   return stages.map((stage, index) => {
-    const number = index + 1 + (country === "usa" ? japanStageCount : 0);
+    const number = index + 1 + campaignLevels[country].offset;
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
-    const ids = country === "usa" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
     const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
@@ -96,8 +115,11 @@ function openCampaign(starters = []) {
     }
     return {cleared, records};
   }
-  const frontIds = {japan: new Set(), usa: new Set()};
+  const frontIds = Object.fromEntries(campaignCountries.map(key => [key, new Set()]));
   for (const stage of commandData.stages) frontIds[stage.country].add(stage.id);
+  function otherFronts(saved) {
+    return Object.fromEntries(campaignCountries.slice(1).map(key => [key, readFront(saved?.[key], frontIds[key])]));
+  }
   function parse(saved) {
     try {
       if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
@@ -112,11 +134,11 @@ function openCampaign(starters = []) {
       const exercise = saved.exercise;
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), usa: readFront(saved.usa, frontIds.usa),
+        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
-        seen: list(saved.seen, 200), experience: positive(saved.experience, 1e9) ? saved.experience : 0,
+        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
         levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
           .map(id => [id, saved.levels[id]])),
         mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
@@ -139,7 +161,7 @@ function openCampaign(starters = []) {
   const stored = readStored();
   const state = stored ?? {
     revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
-    levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, usa: {cleared: [], records: {}},
+    levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", exercise: null,
   };
 
@@ -154,6 +176,7 @@ function openCampaign(starters = []) {
     return true;
   }
   function save() {
+    state.experience = Math.min(state.experience, maxCampaignExperience);
     state.revision++;
     persist();
     GamePlayers.tag(url.searchParams, player, {name, progress: state});
@@ -163,13 +186,20 @@ function openCampaign(starters = []) {
   function href(target, id = stageId, extra = {}, hash = "") {
     const {country: destination = country, ...options} = extra;
     const params = new URLSearchParams({stage: id, ...options});
-    if (destination === "usa") params.set("country", "usa");
+    if (destination !== "japan") params.set("country", destination);
     GamePlayers.tag(params, player, {name, progress: state});
     if (destination === country && !params.has("view") && id === stageId && url.searchParams.has("view")) params.set("view", url.searchParams.get("view"));
     return target + "?" + params + hash;
   }
 
-  return {stageId, country, mapFile: country + "-stage-map.html", get front() { return country === "usa" ? state.usa : state; }, state, save, sync, href};
+  return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+
+function screenListen(target, event, callback, options) {
+  if (typeof screenLife !== "undefined") {
+    options = {...(typeof options === "boolean" ? {capture: options} : options), signal: screenLife.signal};
+  }
+  target.addEventListener(event, callback, options);
+}

@@ -587,7 +587,7 @@ training.addEventListener("close", () => {
   syncSpin();
   if (document.activeElement === document.body) get("open-training").focus({preventScroll: true});
 });
-document.addEventListener("visibilitychange", syncSpin);
+screenListen(document, "visibilitychange", syncSpin);
 get("nav-team").addEventListener("click", () => { if (training.open) training.close(); });
 evolutionScene.addEventListener("close", () => {
   if (training.open && !evolutionScene.open) {
@@ -645,7 +645,7 @@ get("upgrade").addEventListener("click", () => {
   } else radio.present("level");
 });
 
-window.addEventListener("storage", event => {
+screenListen(window, "storage", event => {
   if (session) syncFormation();
   else if (event.key === storageKey) {
     state = restore();

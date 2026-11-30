@@ -30,8 +30,7 @@ const CommandShell = (() => {
     mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
   }
   if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
-    <a id="front-japan" data-map-country="japan" href="${base}japan-stage-map.html"><b>日本戦線</b><small id="japan-progress">0 / 47</small></a>
-    <a id="front-usa" data-map-country="usa" aria-disabled="true"><b>アメリカ戦線</b><small id="usa-progress">日本47拠点の制圧で解放</small></a>
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}"><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
   </nav></div>`);
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
@@ -65,9 +64,10 @@ const CommandShell = (() => {
       const dest = link.dataset.mapCountry;
       if (dest === country) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
-      const locked = dest === "usa" && !usaUnlocked(profile);
-      get(dest + "-progress").textContent = locked ? "日本47拠点の制圧で解放"
-        : dest === "japan" ? profile.cleared.length + " / 47" : profile.usa.cleared.length + " / 50";
+      const locked = !frontUnlocked(profile, dest);
+      const previous = campaignCountries[campaignCountries.indexOf(dest) - 1];
+      get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
+        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
       if (locked) {
         link.removeAttribute("href");
         link.setAttribute("aria-disabled", "true");
@@ -90,7 +90,7 @@ const CommandShell = (() => {
     country = options.country ?? campaign?.country ?? "japan";
     radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
     if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
-      const scenes = {home: "hq", map: country === "usa" ? "america" : "japan", formation: "formation", guide: "guidebook"};
+      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
       SceneMusic.setScene(scenes[page]);
     }
     refresh(options.stageId ?? campaign?.stageId ?? 0);

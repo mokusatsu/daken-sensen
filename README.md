@@ -2,7 +2,7 @@
 
 **[作戦本部からゲームを始める](https://mokusatsu.github.io/daken-sensen/)**
 
-ローマ字で指令を打ち、部隊を送り出す拠点攻略ゲーム。沖縄から日本の全47拠点を制圧すると、アメリカ戦線が解放される。育てた部隊でメイン州からハワイ州まで全50州に挑める。敵拠点のHPを0にすると勝利し、各拠点の初回制圧で門番が仲間になる。作戦本部には、次に攻略する拠点の風景と名所名が表示される。
+ローマ字で指令を打ち、部隊を送り出す拠点攻略ゲーム。沖縄から日本の全47拠点を制圧すると、アメリカ戦線が解放される。アメリカ全50州を制圧するとヨーロッパ45か国、続いてアジア46か国へ進める。全4戦区・188拠点で育てた部隊を引き継ぐ。敵拠点のHPを0にすると勝利し、各拠点の初回制圧で門番が仲間になる。作戦本部には、次に攻略する拠点の風景と名所名が表示される。
 
 公開版はブラウザーでそのまま遊べる。ダウンロードして遊ぶ場合は、フォルダー構成を保ったまま `index.html` を開けばオフラインでも遊べる。起動時と再読み込み時にユーザー名を選ぶか、新しいユーザーを作成する。攻略状況、部隊、勲章、演習記録、音量はこのブラウザーにユーザー別で保存される。各画面の「ユーザー切替」から交代できる。以前のセーブは「これまでの記録」から再開できる。
 
@@ -28,11 +28,20 @@
 
 「編成・育成」で仲間が進化レベルに達すると、新しい姿に変わる。仲間図鑑は200系統・全600冊。加入時に第1形態の巻が入り、進化するたびに次の番号の巻が埋まる。各巻でその姿の説明を読み、自動回転、静止・歩き・攻撃の動きを確認できる。 [仲間図鑑](game/field-guide.html)
 
-本編はルートの作戦本部と `game/` に収録している。編成・戦区マップ・図鑑では「タイプ相性」を開くと、その場で相性表と役割を調べられる。 [作戦本部](index.html)・[部隊編成](game/formation.html)・[日本戦区](game/japan-stage-map.html)・[アメリカ戦区](game/usa-stage-map.html)
+本編はルートの作戦本部と `game/` に収録している。編成・戦区マップ・図鑑では「タイプ相性」を開くと、その場で相性表と役割を調べられる。 [作戦本部](index.html)・[部隊編成](game/formation.html)・[日本戦区](game/japan-stage-map.html)・[アメリカ戦区](game/usa-stage-map.html)・[ヨーロッパ戦区](game/eu-stage-map.html)・[アジア戦区](game/asia-stage-map.html)
+
+## 本編のビルド
+
+Node.js 22.12以降で `npm ci`、`npm run build` を順に実行する。作戦本部、日米の戦区マップ、編成、図鑑、戦闘の各画面を生成する。入口は `index.html`。ブラウザーの戻る・進むや各画面への直接リンクが使え、ゲーム内の移動中は同じ音楽プレーヤーと効果音の再生環境を使い続ける。
+
+本部と図鑑の編集元は `tools/game/screens/`、戦闘と編成は `tools/game/*.template.html`、地図は `tools/stage-map/map.template.html`。各画面が参照するロジックやスタイルを編集した後もビルドする。公開用のHTML、`game/app-manifest.js`、`game/views/` は生成物として同梱する。
+
+画面を旧版と比較するには、PlaywrightとChromiumが使える環境で `node tools/compare-screens.cjs <旧版のフォルダー>` を実行する。表示文言と配置を照合し、比較画像を `.codex-temp/spa-compare/` に保存する。画面遷移と音声は `node tools/test-spa.cjs <起動URL>` で検証できる。既存環境を指定する場合は `PLAYWRIGHT_PATH` と `CHROMIUM_PATH` を使う。
+
 
 ## ゲームデータの更新
 
-- 本編ではユーザー選択から全戦線制圧まで、21シーンの採用曲が流れる。日本とアメリカでは出撃カウント・通常戦・ボス戦・増援の曲が変わる。全69曲は試聴室で聴き比べられる。 [BGMシミュレーター](preview/bgm-simulator.html)・[シーン別の曲目と採用曲](docs/scene-bgm.md)
+- 本編ではユーザー選択から全戦線制圧まで、23シーンの採用曲が流れる。4つの戦区で、戦区マップ・出撃カウント・通常戦・地方ボス戦・増援の曲が切り替わる。試聴室では全99曲を聴き比べられる。 [BGMシミュレーター](preview/bgm-simulator.html)・[シーン別の曲目と採用曲](docs/scene-bgm.md)
 - 開発用の試遊・資料は `preview/` に収録している。 [デモ一覧](preview/index.html)・[キャラクター設計](preview/character-roster.html)・[進化図鑑](preview/character-roster-evolution.html)・[編成の試用](preview/formation-demo.html)・[模擬戦](preview/battle-demo.html)
 - [サウンドシミュレーターの攻撃音](preview/sound-demo.html#attacks)・[量産の18タイプ](preview/media/sfx/attack-demo-types.mp3)・[ほのおとでんき](preview/media/sfx/attack-demo-fire-electric.mp3)・[岩とはがね](preview/media/sfx/attack-demo-stone-steel.mp3)
 - 10役割の聴き比べ　[でんき](preview/media/sfx/attack-demo-electric.mp3)・[じめん](preview/media/sfx/attack-demo-ground.mp3)・[むし](preview/media/sfx/attack-demo-insects.mp3)・[ひこう](preview/media/sfx/attack-demo-birds.mp3)・[ほのお](preview/media/sfx/attack-demo-roles.mp3)
@@ -48,6 +57,7 @@ node tools/game/build-evolution.cjs
 node tools/game/build-formation.cjs
 node tools/game/build-battle.cjs
 node tools/game/build-command.cjs
+npm run build
 ~~~
 
 本編と試聴室は同じ攻撃音を使う。技が当たると、使用した技タイプ、攻め方、相性に応じて音が変わる。演出音は作戦本部・戦場の効果音設定で調節できる。音源とMP3の再生成には Lumina SFX、Node.js 22.12以降、FFmpegを使う。[戦闘音の設計](docs/battle-sound.md) · [攻撃音のクレジット](game/media/sfx/attack-credits.json) · [演出音のクレジット](game/media/sfx/credits.json)

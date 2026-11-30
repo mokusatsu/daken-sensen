@@ -95,7 +95,7 @@ const TypeGuide = (() => {
     choose(showRoles);
     if (!dialog.open) dialog.showModal();
   }
-  document.addEventListener("click", event => {
+  screenListen(document, "click", event => {
     const button = event.target.closest("[data-type-guide]");
     if (button) {
       button.focus({preventScroll: true});

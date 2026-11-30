@@ -4,8 +4,7 @@ const hq = openCampaign(commandData.starters);
 const profile = hq.state;
 const node = id => document.getElementById(id);
 const {country, stages, nextBase} = campaignFront(profile);
-const americaOpen = country === "usa";
-const front = americaOpen ? profile.usa : profile;
+const front = savedFront(profile, country);
 const lastStage = commandData.stages.find(stage => stage.country === hq.country && stage.id === hq.stageId);
 const openPanel = CommandShell.bind(hq, {country: lastStage?.country ?? country, stageId: lastStage?.id ?? nextBase.id, onSettingsChange: syncLinks});
 const squadCards = Array.from({length: 5}, (_, i) => commandData.roster.find(card => card.id === profile.slots[i]));
@@ -40,16 +39,16 @@ function paintSquad() {
   }));
 }
 paintSquad();
-const records = [...Object.values(profile.records), ...Object.values(profile.usa.records)];
-const medals = profile.cleared.length + profile.usa.cleared.length + records.filter(r => r.precision).length + records.filter(r => r.command).length;
-const conquered = americaOpen && front.cleared.length === stages.length;
-if (americaOpen) {
+const fronts = campaignCountries.map(key => savedFront(profile, key));
+const records = fronts.flatMap(front => Object.values(front.records));
+const medals = fronts.reduce((sum, front) => sum + front.cleared.length, 0) + records.filter(r => r.precision).length + records.filter(r => r.command).length;
+const conquered = country === campaignCountries.at(-1) && front.cleared.length === stages.length;
+if (country !== "japan") {
   document.body.classList.add("usa-front");
   node("front-name").textContent = nextBase.region;
-  node("title").textContent = "アメリカ戦線";
-  document.querySelector(".objective").textContent = front.cleared.length
-    ? "各州の守備隊を突破し、アメリカ全50州を制圧せよ。" : "日本全47拠点を制圧。育てた部隊でメイン州に出撃せよ。";
-  node("clear-label").textContent = "制圧した州";
+  node("title").textContent = campaignLevels[country].name + "戦線";
+  document.querySelector(".objective").textContent = "育てた部隊で" + nextBase.name + "の守備隊に挑め。";
+  node("clear-label").textContent = "制圧した拠点";
 }
 node("target-index").textContent = (conquered ? "最終拠点" : "攻略目標") + "　" + String(nextBase.frontNumber).padStart(2, "0") + " / " + stages.length;
 node("target-place").textContent = nextBase.name;
@@ -59,7 +58,7 @@ node("target-landmark").textContent = nextBase.landmark;
 node("target-scenery").src = "game/media/" + nextBase.image;
 if (conquered) {
   node("title").textContent = "全戦線制圧";
-  document.querySelector(".objective").textContent = "日米全97拠点を制圧。両戦線に再出撃して、残る勲章を獲得できます。";
+  document.querySelector(".objective").textContent = "全188拠点を制圧。各戦線に再出撃して、残る勲章を獲得できます。";
   node("launch").firstChild.data = "最終拠点に再戦 ";
 }
 if (!profile.slots.some(Boolean)) node("launch").firstChild.data = "出撃部隊を編成 ";
@@ -83,7 +82,7 @@ function showDaily() {
 }
 syncLinks();
 showDaily();
-window.addEventListener("focus", () => {
+screenListen(window, "focus", () => {
   if (hq.sync()) GamePlayers.refresh();
   else showDaily();
 });
@@ -117,7 +116,7 @@ node("open-help").addEventListener("click", () => openPanel("briefing", "遊び�
 node("open-records").addEventListener("click", () => {
   const list = element("dl");
   list.className = "records";
-  for (const [label, value] of [["日本の制圧拠点", profile.cleared.length + " / 47"], ["アメリカの制圧拠点", americaOpen ? front.cleared.length + " / 50" : "日本制圧で解放"],
+  for (const [label, value] of [...campaignCountries.map(key => [campaignLevels[key].name + "の制圧拠点", savedFront(profile, key).cleared.length + " / " + campaignLevels[key].count]),
     ["獲得勲章", medals + " / " + commandData.stages.length * 3], ["加入した仲間", profile.members.length + " / " + commandData.roster.length],
     ["勝利時の最高打鍵速度", Math.max(0, ...records.map(r => r.kpm)) + " 打/分"]]) {
     list.append(element("dt", label), element("dd", value));

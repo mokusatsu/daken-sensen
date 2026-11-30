@@ -115,13 +115,20 @@ function areaGeometry(shape, grid, yaw) {
   const {id, name, geometry} = shape;
   const [west, south, east, north] = grid.extent;
   const multi = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-  const polygons = multi.map(polygon => polygon.map(ring =>
+  const visible = multi.map(polygon => polygon.map(ring =>
     ring.map(([lon, lat]) => [longitudeFrom(lon, grid.centre[0]), lat]))).filter(([ring]) => {
     const [minX, minY, maxX, maxY] = boundsFor(ring);
     return minX >= west && minY >= south && maxX <= east && maxY <= north;
-  }).map(polygon => polygon.map(ring => simplify(ring.map(point => project(point, grid, yaw)), .32)))
+  }).map(polygon => polygon.map(ring => ring.map(point => project(point, grid, yaw))));
+  const polygons = visible.map(polygon => polygon.map(ring => simplify(ring, .32)))
     .filter(([outer]) => outer.length >= 3 && area(outer) >= .44)
     .map(([outer, ...holes]) => [outer, ...holes.filter(hole => hole.length >= 3 && area(hole) >= .5)]);
+  // Preserve a selectable land cell when even the largest island or enclave is subpixel.
+  if (!polygons.length && visible.length) {
+    const largest = visible.reduce((a, b) => area(a[0]) >= area(b[0]) ? a : b);
+    const [x, y] = gatePosition(largest, name).map(Math.floor);
+    polygons.push([[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]]);
+  }
   assert(polygons.length, name + " の陸地が表示範囲にありません");
   polygons.sort((a, b) => area(b[0]) - area(a[0]));
   const outline = polygons.flat();
@@ -152,7 +159,7 @@ function prepareGeometry(config, shapes) {
     return {
       ...region, grid, origin: [left, top], bounds,
       size: [Math.ceil(bounds[2]) - left + 4, Math.ceil(bounds[3]) - top + 4],
-      focus: region.inset ? bounds : unionBounds(group, "focus"),
+      focus: region.inset || config.countries ? bounds : unionBounds(group, "focus"),
     };
   });
   assert.equal(new Set(areas.map(area => area.id)).size, shapes.length);

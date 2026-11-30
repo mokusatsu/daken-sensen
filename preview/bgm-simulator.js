@@ -9,8 +9,11 @@ const wave = byId("wave");
 const letters = ["A", "B", "C"];
 const groups = [...new Set(bgmCatalog.map(entry => entry.group))];
 const initial = new URLSearchParams(location.search);
-let front = initial.get("front") === "usa" ? "usa" : "japan";
+const frontNames = {japan: "日本", usa: "アメリカ", eu: "ヨーロッパ", asia: "アジア"};
+let front = Object.hasOwn(frontNames, initial.get("front")) ? initial.get("front") : "japan";
 let scene = bgmCatalog.find(entry => entry.id === initial.get("scene")) || bgmCatalog.find(entry => entry.id === "hq");
+const mapFronts = {japan: "japan", america: "usa", eu: "eu", asia: "asia"};
+front = mapFronts[scene.id] ?? front;
 let pattern = defaultPattern();
 let wantsPlay = false;
 let request = 0;
@@ -23,7 +26,7 @@ function regional(entry) {
   return bgmPlan[entry.id] != null && typeof bgmPlan[entry.id] === "object";
 }
 function picked(entry = scene) { return regional(entry) ? bgmPlan[entry.id][front] : bgmPlan[entry.id]; }
-function edition(entry = scene) { return front === "usa" && entry.usa ? entry.usa : entry; }
+function edition(entry = scene) { return entry[front] ?? entry; }
 function cover(entry) {
   if (front === "usa" && entry.id === "countdown") return "maine-coast.webp";
   if (front === "usa" && entry.id === "battle") return "scenery/usa/48.webp";
@@ -189,7 +192,7 @@ function loadTrack(start) {
   else audio.src = url;
   audio.loop = loop.checked;
   byId("cover").src = "../game/media/" + cover(scene);
-  byId("scene-name").textContent = (regional(scene) ? (front === "usa" ? "アメリカ戦線" : "日本戦線") + " ／ " : "") + scene.name;
+  byId("scene-name").textContent = (regional(scene) ? (frontNames[front] + "戦線") + " ／ " : "") + scene.name;
   byId("pattern-name").textContent = "パターン " + letters[pattern] + (isResult() ? "　SE → BGM" : "");
   byId("track-title").textContent = song.title;
   byId("setting").textContent = active.setting;
@@ -251,6 +254,7 @@ function showGroup(group) {
       if (scene === entry && letters[pattern] === picked()) return;
       const resume = wantsPlay;
       scene = entry;
+      front = mapFronts[scene.id] ?? front;
       pattern = defaultPattern();
       loop.checked = scene.loop;
       markScenes();
@@ -280,7 +284,7 @@ for (const button of byId("fronts").children) button.addEventListener("click", (
   }
 });
 byId("catalog-size").textContent = bgmCatalog.length + " シーン　/　" +
-  bgmCatalog.reduce((total, entry) => total + entry.tracks.length + (entry.usa?.tracks.length || 0), 0) + " 曲";
+  bgmCatalog.reduce((total, entry) => total + entry.tracks.length + Object.keys(frontNames).reduce((n, key) => n + (entry[key]?.tracks.length ?? 0), 0), 0) + " 曲";
 byId("play").addEventListener("click", () => wantsPlay ? pause() : play());
 byId("stop").addEventListener("click", () => pause(true));
 byId("audio-file").addEventListener("click", () => pause());

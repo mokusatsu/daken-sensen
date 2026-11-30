@@ -1,5 +1,5 @@
 function bake(page, input) {
-  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations}) => {
+  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations, preserveAnchors}) => {
     const {units, roles, types} = CharacterCatalog;
     const {spriteFor, drawStack} = createCharacterSprites();
     let seed = seedNumber;
@@ -81,6 +81,13 @@ function bake(page, input) {
             owner[i] = id;
             coverage[i] = strength;
           }
+        }
+      }
+      // Enclaves can share a raster cell with the surrounding country's border.
+      if (preserveAnchors) {
+        for (const stage of areas.filter(stage => region.ids.includes(stage.id))) {
+          const [x, y] = stage.anchor.map(Math.floor);
+          owner[(y - top) * width + x - left] = stage.id;
         }
       }
       const sheet = document.createElement("canvas");

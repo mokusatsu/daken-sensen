@@ -224,12 +224,104 @@ US_SCORES = {
     )),
 }
 
+
+MAP_DEMOS = [
+    Scene("eu", "ヨーロッパ戦区マップ", PREP, "次の国と進路を選ぶ。", "scenery/eu/1.webp", True, (
+        Song("石橋の舟歌", 94, "D4", "dorian", "6/8", "folk", "accordion guitar flute",
+             "1 4 7 1 6 4 2 5", "1-325-|4-61'64|7-542-|3---21|6-1'2'1'6|4-246-|2-4364|5--2-."),
+        Song("峠の郵便馬車", 118, "G4", "major", "3/4", "waltz", "clarinet pizz horn",
+             "1 5 6 3 4 1 2 5", "3.5312|5--72-|6.1'765|3--532|4.641'6|3-51'--|246-42|5---.2"),
+        Song("硝子屋根の駅", 82, "Bb3", "lydian", "4/4", "chamber", "vibes harp oboe",
+             "1 2 3 1 4 2 5 1", "1--3.45-|2---654-|3--572'7-|1'---5-3-|4-6-1'754|2--46-2-|5-72'--75|3---2-1-"),
+    )),
+    Scene("asia", "アジア戦区マップ", PREP, "次の国と進路を選ぶ。", "scenery/asia/1.webp", True, (
+        Song("隊商の星図", 90, "A3", "minor", "4/4", "folk", "sitar harp flute",
+             "1 4 6 5 1 7 4 5", "1---35-6|4-61'--64|6---31-3|5--2.35-|1'--653-1|7,-247---|4--6.1'64|5----.32"),
+        Song("南の水上市場", 110, "F4", "major", "6/8", "pocket", "marimba dulcimer clarinet",
+             "1 6 2 5 3 4 2 5", "3.5325|61'6-53|2-4642|5.257-|351'753|46.1'64|24-642|5--.23"),
+        Song("草原に浮かぶ月", 76, "D4", "dorian", "3/4", "haze", "flute strings koto",
+             "1 7 4 1 6 3 4 1", "1---25|7,--24-|4-6-5-|3---.1|6--1'65|3--532|4-621-|1----."),
+    )),
+]
+
+REGIONAL_SCORES = {
+    "usa": US_SCORES,
+    "eu": {
+        "countdown": Scene("countdown-eu", "出撃カウント", BATTLE, "三拍の合図で出撃する。", "scenery/eu/9.webp", False, (
+            Song("塔から三度", 60, "D4", "dorian", "3/4", "call", "horn pizz trumpet",
+                 "1", "1.4.65"),
+            Song("時計台の点呼", 60, "G4", "major", "3/4", "call", "celesta harp clarinet",
+                 "1", "35.71'-"),
+            Song("跳ね橋を上げて", 60, "Bb3", "minor", "3/4", "call", "trombone strings horn",
+                 "1", "15,2.55"),
+        )),
+        "battle": Scene("battle-eu", "通常戦", BATTLE, "打鍵に合わせて部隊が進軍する。", "scenery/eu/19.webp", True, (
+            Song("石畳の伝令", 148, "D4", "dorian", "6/8", "gallop", "fiddle guitar oboe",
+                 "1 4 7 5 6 4 1 5", "1325-3|461'642|724752|5-25.2|61'63'2'1'|4641'64|351'531|25-275"),
+            Song("跳ねる連隊", 132, "G3", "mixolydian", "4/4", "parade", "clarinet brass trumpet",
+                 "1 7 4 5 1 6 2 5", "35.31-53|7,24-72-4|61'6-4.24|525-72.5|1'73'1'5351|6-361'6.3|24-6.421|52.7525-"),
+            Song("回廊の追走曲", 152, "A3", "minor", "4/4", "ostinato", "piano strings flute",
+                 "1 3 4 5! 6 7 4 5!", "13.51531|35723573|461'6416-|5#72'52'#725|61'3'1'6.31|7242724-|41'641'642|5.#72'5-2-"),
+        )),
+        "boss": Scene("boss-eu", "地方ボス戦", BATTLE, "地方の最後に待つ門番へ挑む。", "scenery/eu/45.webp", True, (
+            Song("城門の低い鐘", 112, "C4", "minor", "3/4", "anthem", "horn organ trombone",
+                 "1 6 4 5! 1 3 6 5!", "1-15,3-|6---31|4-1'64-|5-#72'--|1'-3'1'75|3--573|6-431-|5--#7,2-"),
+            Song("仮面の円舞", 134, "E4", "minor", "6/8", "waltz", "fiddle pizz clarinet",
+                 "1 3 7 5! 4 6 2 5!", "31.531|5-732-|742-47|5--#72'5|641'64-|6-31'63|24642-|5.#752-"),
+            Song("七つの鉄扉", 138, "D3", "phrygian", "7/8", "ostinato", "trombone clav strings",
+                 "1 2 1 7 4 2 6 5", "12.151-|2-462-4|1.31531|7,-2742-|4-1'6414|242-624|63-61'64|5.2515-"),
+        )),
+        "reserve": Scene("reserve-eu", "ボスの増援", BATTLE, "同じ案のボス曲の動機を速め、増援を迎える。", "scenery/eu/28.webp", True, (
+            Song("鐘楼の一斉打ち", 156, "C4", "minor", "3/4", "march", "brass strings horn",
+                 "1 6 4 5! 1 3 4 5!", "1115,35|631'636|41'6461'|5#72'5#72'|1'3'1'751'|357537|461'642|5#72'5-2"),
+            Song("仮面が駆け出す", 164, "E4", "minor", "6/8", "gallop", "fiddle steel clarinet",
+                 "1 3 7 5! 4 6 2 5!", "313531|573257|742747|55#72'5#7|641'641'|631'636|246426|5#752'55"),
+            Song("七扉の連鎖", 162, "D3", "phrygian", "7/8", "ostinato", "synthbrass overdrive strings",
+                 "1 2 7 1 4 2 6 5", "1211513|2462424|7274272|1315315|41'641'64|2426246|6361'643|5251525"),
+        )),
+    },
+    "asia": {
+        "countdown": Scene("countdown-asia", "出撃カウント", BATTLE, "三拍の合図で出撃する。", "scenery/asia/22.webp", False, (
+            Song("関所の三打", 60, "A3", "minor", "3/4", "call", "sitar marimba horn",
+                 "1", "1.5.31'"),
+            Song("渡し舟の合図", 60, "F4", "major", "3/4", "call", "dulcimer pizz flute",
+                 "1", "31.565"),
+            Song("草原の呼び笛", 60, "D4", "dorian", "3/4", "call", "flute strings oboe",
+                 "1", "5,124.1'"),
+        )),
+        "battle": Scene("battle-asia", "通常戦", BATTLE, "打鍵に合わせて部隊が進軍する。", "scenery/asia/31.webp", True, (
+            Song("砂の稜線を走れ", 146, "A3", "dorian", "4/4", "drive", "sitar overdrive flute",
+                 "1 4 7 5 6 4 1 5", "15.31565|41'646-42|724.7572|525-2352|61'6.3561'|41'642461|1'65315.3|5.252-5-"),
+            Song("河岸の早駆け", 150, "F4", "major", "6/8", "gallop", "dulcimer marimba oboe",
+                 "1 2 4 5 6 4 2 5", "356.53|246242|461'6-4|52.752|61'6536|41'6461'|24-642|5.275-"),
+            Song("高原の狼煙", 130, "D4", "mixolydian", "4/4", "march", "horn pizz flute",
+                 "1 7 4 1 6 4 2 5", "1-251.35|7,2427-24|4-641'6.4|1'--55321|61'653-13|4.2461'64|2-464.21|525-2-5-"),
+        )),
+        "boss": Scene("boss-asia", "地方ボス戦", BATTLE, "地方の最後に待つ門番へ挑む。", "scenery/asia/46.webp", True, (
+            Song("砂岩の大門", 116, "A3", "phrygian", "4/4", "anthem", "sitar strings trombone",
+                 "1 2 1 7 4 2 6 5", "1-2-5,1--|2---4642|1-31.5-1|7,--42-7,-|4-61'641-|2--6242-|6--3161'6|5---2-1-"),
+            Song("銅鑼の向こう", 124, "C4", "minor", "6/8", "matsuri", "dulcimer pizz horn",
+                 "1 6 4 5! 1 7 4 5!", "5,135-3|6-31'--|41'6.41|5-#72'5-|1'7535-|742-47|461'641|5--#7,25"),
+            Song("尾根を守る鷹", 132, "D4", "dorian", "7/8", "ostinato", "shaku strings horn",
+                 "1 4 7 1 6 3 4 5", "51-251-|4-61'642|7,-24742|1'-531-3|6-3561'6|3-573-2|41'64246|5--252-"),
+        )),
+        "reserve": Scene("reserve-asia", "ボスの増援", BATTLE, "同じ案のボス曲の動機を速め、増援を迎える。", "scenery/asia/42.webp", True, (
+            Song("砂煙の第二陣", 152, "A3", "phrygian", "4/4", "drive", "sitar synthbrass strings",
+                 "1 2 7 1 4 2 6 5", "12125,151|24624262|72427247|13151531|461'641'64|24624246|6361'6361|5251525-"),
+            Song("銅鑼の返し打ち", 166, "C4", "minor", "6/8", "matsuri", "dulcimer marimba brass",
+                 "1 6 4 5! 1 7 4 5!", "5,13535|631'636|41'6416|5#72'5#72'|1'75351|742472|461'646|5#72525"),
+            Song("旋回する鷹", 160, "D4", "dorian", "7/8", "ostinato", "shaku clav strings",
+                 "1 4 7 1 6 3 4 5", "5152515|461'6464|7247247|1'531531|63561'63|3573572|41'64246|5252525"),
+        )),
+    },
+}
+
 # 文字は試聴室のパターン。未選定は None。
 PICKS = {
-    "player": "C", "hq": "C", "japan": "A", "america": "B", "formation": "B",
+    "player": "C", "hq": "C", "japan": "A", "america": "B", "eu": "C", "asia": "A", "formation": "B",
     "training": "C", "guidebook": "B", "briefing": "B",
-    "countdown": {"japan": "C", "usa": "A"}, "battle": {"japan": "A", "usa": "C"},
-    "boss": {"japan": "B", "usa": "C"}, "reserve": {"japan": "A", "usa": "C"},
+    "countdown": {"japan": "C", "usa": "A", "eu": "C", "asia": "A"}, "battle": {"japan": "A", "usa": "C", "eu": "C", "asia": "B"},
+    "boss": {"japan": "B", "usa": "C", "eu": "A", "asia": "A"}, "reserve": {"japan": "A", "usa": "C", "eu": "A", "asia": "A"},
     "drill": "B", "pause": "A", "victory": "A", "defeat": "A", "drill-score": "C",
     "recruit": "A", "evolution": "A", "unlock": "A", "finale": "B",
 }

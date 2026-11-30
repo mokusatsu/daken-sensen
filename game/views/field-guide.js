@@ -1,0 +1,1617 @@
+GameApp.register("game/field-guide.html", {"title":"仲間図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=d203efdf79b5"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=a9375a6dba89"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span>/ 600 冊</span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2>地区目録</h2>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"登録した巻の索引\">\n      <form id=\"index-filters\"><label>キーワード<input type=\"search\" id=\"volume-search\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label></form>\n      <p id=\"volume-found\" role=\"status\"></p><ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-label=\"キャラクターモデル\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n      </section>\n    </article>\n  </dialog>\n  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
+"use strict";
+const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
+"use strict";
+
+const campaignLevels = {
+  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20, allyCap: 30},
+  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
+  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
+  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
+};
+const campaignCountries = Object.keys(campaignLevels);
+const maxCampaignExperience = 1e9;
+function savedFront(progress, country) {
+  return country === "japan" ? progress : progress?.[country];
+}
+function clearedFront(progress, country) {
+  const cleared = new Set(savedFront(progress, country)?.cleared);
+  if (cleared.size !== campaignLevels[country].count) return false;
+  // US stages use the 50 state FIPS codes, with gaps for non-state entries.
+  const limit = country === "usa" ? 56 : campaignLevels[country].count;
+  for (const id of cleared) {
+    if (!Number.isInteger(id) || id < 1 || id > limit) return false;
+    if (country === "usa" && [3, 7, 11, 14, 43, 52].includes(id)) return false;
+  }
+  return true;
+}
+function activeCountry(progress) {
+  return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
+}
+function frontUnlocked(progress, country) {
+  return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
+}
+
+// 地方ボスの拠点IDに増援回数を割り当てる。
+const bossWavesByArea = {
+  japan: {40: 1, 34: 1, 36: 2, 24: 2, 22: 3, 9: 3, 2: 2, 1: 4},
+  usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
+  eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
+  asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
+};
+
+function bossWaveCount(stage) {
+  return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
+}
+
+function allyLevelCap(progress) {
+  return campaignLevels[activeCountry(progress)].allyCap;
+}
+
+function allyLevel(trainedLevel, cap) {
+  return Number.isSafeInteger(trainedLevel) && trainedLevel > 0 ? Math.min(trainedLevel, cap) : 1;
+}
+
+function enemyLevelLabel(average) {
+  return "敵平均 Lv." + average.toLocaleString("ja-JP", {maximumFractionDigits: 1});
+}
+
+function campaignCountry() {
+  const selected = document.body.dataset.country ?? new URLSearchParams(location.search).get("country");
+  return campaignCountries.includes(selected) ? selected : "japan";
+}
+
+function campaignFront(progress) {
+  const country = activeCountry(progress);
+  const stages = commandData.stages.filter(stage => stage.country === country);
+  const saved = savedFront(progress, country);
+  const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
+  const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
+  return {country, stages, nextBase};
+}
+
+function campaignStages({prefectures, areas = prefectures, regions, gates, starters}, country = "japan") {
+  const names = new Map(areas.map(({id, name}) => [id, name]));
+  const recruits = new Map(gates.map(({id, guard}) => [id, guard.id]));
+  const stages = regions.flatMap(({name: region, ids}) => ids.map((id, index) => ({
+    id, name: names.get(id), region, boss: index === ids.length - 1, recruit: recruits.get(id),
+  })));
+  const {firstEnemy, lastEnemy} = campaignLevels[country];
+  return stages.map((stage, index) => {
+    const number = index + 1 + campaignLevels[country].offset;
+    const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
+    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
+    const total = Math.round(target * ids.length);
+    const base = Math.floor(total / ids.length);
+    const extra = total % ids.length;
+    return {
+      ...stage, country, number, frontNumber: index + 1, averageEnemyLevel: total / ids.length,
+      xp: 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
+      enemies: ids.map((id, slot) => ({id, level: base + (slot < extra ? 1 : 0)})),
+    };
+  });
+}
+
+function stageAvailable(stages, id, cleared) {
+  const index = stages.findIndex(stage => stage.id === id);
+  return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+function openCampaign(starters = []) {
+  const player = GamePlayers.active;
+  if (!player) return null;
+  const url = new URL(location.href);
+  const country = campaignCountry();
+  const stageId = Number(url.searchParams.get("stage"));
+  const positive = (value, max) => Number.isSafeInteger(value) && value > 0 && value <= max;
+  const list = (value, max) => Array.isArray(value) ? [...new Set(value.filter(id => positive(id, max)))] : [];
+  const integer = (value, max) => positive(value, max) ? value : 0;
+
+  function readFront(saved, ids) {
+    const cleared = Array.isArray(saved?.cleared) ? [...new Set(saved.cleared.filter(id => ids.has(id)))] : [];
+    const records = {};
+    for (const id of cleared) {
+      const record = saved.records?.[id];
+      if (record) records[id] = {precision: record.precision === true, command: record.command === true,
+        kpm: integer(record.kpm, 99999), accuracy: integer(record.accuracy, 100)};
+    }
+    return {cleared, records};
+  }
+  const frontIds = Object.fromEntries(campaignCountries.map(key => [key, new Set()]));
+  for (const stage of commandData.stages) frontIds[stage.country].add(stage.id);
+  function otherFronts(saved) {
+    return Object.fromEntries(campaignCountries.slice(1).map(key => [key, readFront(saved?.[key], frontIds[key])]));
+  }
+  function parse(saved) {
+    try {
+      if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
+      const members = [...new Set([...starters, ...list(saved.members, 200)])];
+      const assigned = new Set();
+      const slots = Array.from({length: 5}, (_, index) => {
+        const id = saved.slots?.[index];
+        if (!members.includes(id) || assigned.has(id)) return null;
+        assigned.add(id);
+        return id;
+      });
+      const exercise = saved.exercise;
+      const guide = saved.sortieGuide;
+      return {
+        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
+          Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
+          ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
+        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
+        levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
+          .map(id => [id, saved.levels[id]])),
+        mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
+        volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
+        touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
+        guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
+          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+        } : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  const name = GamePlayers.get(player).name;
+  function readStored() {
+    return parse(GamePlayers.get(player)?.progress);
+  }
+  const stored = readStored();
+  const state = stored ?? {
+    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
+    levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
+    volume: .6, touchKeys: null, guidePosition: "field", exercise: null,
+  };
+
+  function persist() {
+    GamePlayers.put(player, {name, progress: state});
+  }
+  if (!stored && state.members.length) persist();
+  function sync() {
+    const newest = readStored();
+    if (!newest || newest.revision <= state.revision) return false;
+    Object.assign(state, newest);
+    return true;
+  }
+  function save() {
+    state.experience = Math.min(state.experience, maxCampaignExperience);
+    state.revision++;
+    persist();
+    GamePlayers.tag(url.searchParams, player, {name, progress: state});
+    try { history.replaceState(history.state, "", url); } catch { /* Links carry the new state. */ }
+  }
+
+  function href(target, id = stageId, extra = {}, hash = "") {
+    const {country: destination = country, ...options} = extra;
+    const params = new URLSearchParams({stage: id, ...options});
+    if (destination !== "japan") params.set("country", destination);
+    GamePlayers.tag(params, player, {name, progress: state});
+    if (destination === country && !params.has("view") && id === stageId && url.searchParams.has("view")) params.set("view", url.searchParams.get("view"));
+    return target + "?" + params + hash;
+  }
+
+  return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
+}
+
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+
+function screenListen(target, event, callback, options) {
+  if (typeof screenLife !== "undefined") {
+    options = {...(typeof options === "boolean" ? {capture: options} : options), signal: screenLife.signal};
+  }
+  target.addEventListener(event, callback, options);
+}
+
+;
+const fieldScenes = {
+  "bookOpen": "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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+3LEbQPAAAGkAAAAIAAANIAAAASqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg==",
+  "bookClose": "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qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxG2DwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpMQU1FMy4xMDCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/7csRtA8AAAaQAAAAgAAA0gAAABKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqTEFNRTMuMTAwqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//twxG2DwAABpAAAACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqg=="
+};
+
+;
+"use strict";
+
+// 地図の引きは遠ざかる風、寄りは近づく風。単独出撃には低い発進音を重ねる。
+function sortieSweep(context, motion, duration) {
+  const rate = 24000;
+  const buffer = context.createBuffer(1, Math.ceil(rate * duration), rate);
+  const samples = buffer.getChannelData(0);
+  const outward = motion === "out";
+  let air = 0, rumble = 0, phase = 0, seed = 71;
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / (samples.length - 1);
+    const near = outward ? 1 - t : t;
+    const speed = near ** 1.55;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    air += (.05 + .31 * speed) * (seed / 2147483648 - 1 - air);
+    rumble += .03 * (air - rumble);
+    phase += 2 * Math.PI * (80 + 135 * speed) / rate;
+    const launch = motion === "solo" ? .18 * Math.sin(phase) * (1 - t) ** 3 : 0;
+    const edge = Math.min(1, t / .06, (1 - t) / .12);
+    samples[i] = edge * ((air - rumble) * (.28 + .72 * near) + launch);
+  }
+  return buffer;
+}
+
+function fieldRadio(volume, attacks) {
+  let context, master, battlefield, hitLevel, resume;
+  let generation = 0, sceneNumber = 0, warming = false;
+  const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
+  const voices = new Set(), hitBuffers = new Map(), lastHit = new Map();
+  const library = typeof fieldScenes === "undefined" ? fieldSounds : {...fieldSounds,...fieldScenes};
+  const levels = {key:.38, word:.63, miss:.55, ready:.85, start:.8, deploy:.48, breach:.36, assault:.86, supply:.83,
+    reinforce:.76, level:.65, victory:.86, defeat:.82, recruit:.88, joinMark:.64, evolve:.62, evolved:.78};
+  const hitKey = hit => [hit.type,hit.role,hit.factor,hit.strikeIndex].join("/");
+  let warmList = [];
+  let resultScores = [], resultPlayback, currentResult, suspendedResult;
+
+  function warmScores() {
+    if (context && volume) for (const key of resultScores) ResultMusic.score(context, key).catch(() => {});
+  }
+
+  function soundBuffer(name) {
+    const recording = library[name];
+    if (!recording) return;
+    if (!buffers.has(recording)) {
+      const bytes = Uint8Array.from(atob(recording), ch => ch.charCodeAt(0));
+      buffers.set(recording, context.decodeAudioData(bytes.buffer).catch(() => { buffers.delete(recording); return null; }));
+    }
+    return buffers.get(recording);
+  }
+  function hitBuffer(hit) {
+    const key = hitKey(hit);
+    let buffer = hitBuffers.get(key);
+    if (!buffer) {
+      const clip = attacks.compose(hit);
+      buffer = context.createBuffer(2, clip.left.length, clip.rate);
+      buffer.copyToChannel(clip.left, 0);
+      buffer.copyToChannel(clip.right, 1);
+      if (hitBuffers.size >= 72) hitBuffers.delete(hitBuffers.keys().next().value);
+      hitBuffers.set(key, buffer);
+    }
+    return buffer;
+  }
+  function warm() {
+    if (warming || !volume || !warmList.length || context?.state !== "running" || document.hidden) return;
+    warming = true;
+    const next = () => {
+      warming = false;
+      if (!volume || document.hidden || context?.state !== "running") return;
+      const hit = warmList.shift();
+      if (hit) hitBuffer(hit);
+      warm();
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(next, {timeout:180});
+    else setTimeout(next, 20);
+  }
+  function unlock(event) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !volume || document.hidden || (typeof screenLife !== "undefined" && screenLife.signal.aborted)) return;
+    try {
+      if (!context) {
+        context = typeof screenLife === "undefined" ? new Audio({latencyHint:"interactive"}) : screenLife.audioContext();
+        master = context.createGain();
+        master.gain.value = volume;
+        master.connect(context.destination);
+        if (attacks) {
+          battlefield = context.createDynamicsCompressor();
+          battlefield.threshold.value = -13;
+          battlefield.knee.value = 8;
+          battlefield.ratio.value = 4;
+          hitLevel = context.createGain();
+          battlefield.connect(hitLevel).connect(master);
+        }
+        for (const name of Object.keys(library)) soundBuffer(name);
+        warmScores();
+      }
+      if (context.state === "running") { warm(); return; }
+      if (!resume || event?.isTrusted) resume = context.resume().then(warm).catch(() => {}).finally(() => { resume = null; });
+      return resume;
+    } catch { /* The game also runs when the browser has no audio output. */ }
+  }
+  function release(voice, fade = .018) {
+    voices.delete(voice);
+    const now = context.currentTime;
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setTargetAtTime(0, now, fade / 4);
+    voice.source.stop(now + fade);
+  }
+  function stop(group, fade) {
+    if (!group) generation++;
+    if (!group || group === "scene") {
+      sceneNumber++;
+      resultPlayback?.stop(fade);
+      resultPlayback = null;
+      currentResult = suspendedResult = null;
+    }
+    for (const voice of voices) if (!group || voice.group === group) release(voice, fade);
+    if (!group || group === "hit") lastHit.clear();
+  }
+  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0} = {}) {
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    source.connect(gain);
+    const position = pan && context.createStereoPanner ? context.createStereoPanner() : null;
+    if (position) { position.pan.value = pan; gain.connect(position); }
+    (position || gain).connect(group === "hit" ? battlefield : master);
+    const voice = {source, gain, group, priority, when};
+    voices.add(voice);
+    source.onended = () => {
+      voices.delete(voice);
+      source.disconnect(); gain.disconnect(); position?.disconnect();
+    };
+    source.start(when, Math.min(offset, buffer.duration));
+  }
+  async function play(name) {
+    if (!volume || document.hidden) return;
+    const id = generation, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const buffer = await soundBuffer(name);
+    if (!buffer || id !== generation || !volume || document.hidden || performance.now() - requested > 200) return;
+    const when = context.currentTime;
+    if (hitLevel && (name === "assault" || name === "supply")) {
+      hitLevel.gain.cancelScheduledValues(when);
+      hitLevel.gain.setTargetAtTime(.50, when, .012);
+      hitLevel.gain.setTargetAtTime(1, when + .48, .075);
+    }
+    start(buffer, "cue", levels[name] ?? .85, when, {rate:name === "key" ? .95 + Math.random() * .1 : 1});
+  }
+  async function present(name, {follow, offset = 0, score, loop = true, musicOnly = false} = {}) {
+    stop("scene");
+    stop("hit", .09);
+    stop("cue", .035);
+    generation++;
+    if (score) currentResult = {name, score, loop, offset};
+    if (!volume || document.hidden) {
+      suspendedResult = currentResult;
+      return;
+    }
+    const id = sceneNumber, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const [buffer, tag, music] = await Promise.all([
+      soundBuffer(name), follow && soundBuffer(follow), score && ResultMusic.score(context, score).catch(() => null),
+    ]);
+    if (!buffer || id !== sceneNumber || !volume || document.hidden || (!score && performance.now() - requested > 500)) return;
+    const when = context.currentTime;
+    if (music) {
+      resultPlayback = ResultMusic.start(context, master, name, buffer, music,
+        {loop, offset: musicOnly ? Math.max(buffer.duration, offset) : offset,
+          ended() { resultPlayback = currentResult = null; }});
+    } else if (!musicOnly) start(buffer, "scene", levels[name], when, {offset});
+    if (tag && !musicOnly) start(tag, "scene", levels[follow], when + buffer.duration - offset + .04);
+  }
+  function suspendAudio() {
+    const saved = currentResult || suspendedResult;
+    if (saved && resultPlayback) saved.offset = resultPlayback.position();
+    stop();
+    suspendedResult = saved;
+  }
+  function resumeAudio() {
+    if (suspendedResult && volume && !document.hidden) {
+      const saved = suspendedResult;
+      present(saved.name, {...saved, musicOnly: true});
+    }
+  }
+  function playHits(hits) {
+    if (!battlefield || !volume || document.hidden || context.state !== "running") return;
+    const priority = h => (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
+    hits.sort((a,b) => priority(b) - priority(a));
+    const now = context.currentTime;
+    let started = 0;
+    for (const hit of hits) {
+      const key = hit.team + "/" + hitKey(hit);
+      if (now - (lastHit.get(key) ?? -Infinity) < .085) continue;
+      const sounding = [...voices].filter(v => v.group === "hit");
+      if (sounding.length >= 5) {
+        const oldest = sounding.reduce((a,b) => a.priority < b.priority || (a.priority === b.priority && a.when <= b.when) ? a : b);
+        if (now - oldest.when < .12 && oldest.priority >= priority(hit)) continue;
+        release(oldest);
+      }
+      lastHit.set(key, now);
+      start(hitBuffer(hit), "hit", hit.team === 1 ? .46 : .32, context.currentTime, {pan:hit.pan, priority:priority(hit)});
+      if (++started === 3) break;
+    }
+  }
+  for (const event of ["pointerdown","keydown","click"]) screenListen(document, event, unlock, {capture:true,passive:true});
+  screenListen(document, "visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
+  screenListen(window, "pagehide", () => stop());
+  if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", () => {
+    stop();
+    master?.disconnect();
+    warmList = [];
+  }, {once: true});
+  return {
+    play, present, playHits, stop, unlock,
+    mapSweep(motion, duration, elapsed) {
+      if (!volume || document.hidden || context?.state !== "running") return false;
+      const buffer = sortieSweep(context, motion, duration / 1000);
+      start(buffer, "cue", .68, context.currentTime, {offset: elapsed / 1000});
+      return true;
+    },
+    prepare(hits, scores = []) {
+      resultScores = scores;
+      warmScores();
+      warmList = [...new Map(hits.map(hit => [hitKey(hit), hit])).values()].filter(hit => !hitBuffers.has(hitKey(hit)));
+      if (context || navigator.userActivation?.hasBeenActive) unlock();
+    },
+    setVolume(next) {
+      volume = next;
+      if (typeof SceneMusic !== "undefined") SceneMusic.setVolume(next);
+      if (master) master.gain.setTargetAtTime(next, context.currentTime, .004);
+      if (next) { unlock(); resumeAudio(); }
+      else suspendAudio();
+    },
+  };
+}
+
+;
+"use strict";
+
+const CommandShell = (() => {
+  const mast = document.querySelector(".mast");
+  const demoMenu = document.getElementById("demo-navigation");
+  const page = mast.dataset.screen;
+  const home = page === "home";
+  const base = home ? "game/" : "";
+  const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
+  const get = id => document.getElementById(id);
+  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "仲間図鑑", battle: "拠点戦"};
+  const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
+  mast.innerHTML = `<div class="shell mast-inner">
+    <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
+      <i class="mast-divider" aria-hidden="true">/</i><${heading} id="screen-label">${demoMenu?.dataset.title ?? titles[page]}</${heading}></div>
+    <nav aria-label="メインメニュー">
+      <a id="nav-home" href="${homePath}">作戦本部</a>
+      <a id="nav-map" href="${base}japan-stage-map.html">戦区マップ</a>
+      <a id="nav-team" href="${base}formation.html">編成・育成</a>
+      <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
+    </nav>
+    <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
+      <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
+      <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    </div></div>`;
+  if (demoMenu) {
+    const nav = mast.querySelector("nav");
+    nav.replaceChildren(demoMenu.content.cloneNode(true));
+    nav.setAttribute("aria-label", "開発用デモ");
+    mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
+  }
+  if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}"><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+  </nav></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
+    <div class="dialog-body" id="dialog-body"></div></dialog>`);
+  const section = {home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
+  if (section) {
+    get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
+    if (demoMenu) get(section).href = new URL("#main", location.href).href;
+  }
+  for (const [index, link] of mast.querySelectorAll("nav a").entries()) {
+    link.setAttribute("aria-keyshortcuts", String(index + 1));
+  }
+  if (page === "map") get("nav-home").setAttribute("data-key-back", "");
+  if (page === "formation" || page === "guide") get("nav-map").setAttribute("data-key-back", "");
+  let session, country = "japan", stageId = 0, settings = {}, radio, guestVolume = .6;
+  function refresh(id = stageId) {
+    stageId = id;
+    const profile = session?.state;
+    const xp = profile?.experience ?? settings.experience?.();
+    get("hq-xp").textContent = xp == null ? "—" : xp.toLocaleString("ja-JP");
+    get("sound-settings").dataset.muted = String(!(profile?.volume ?? guestVolume));
+    if (!session) return;
+    const view = settings.mapView?.();
+    const options = view ? {country, view} : {country};
+    const mapHref = session.href(base + country + "-stage-map.html", id, options);
+    get("nav-home").href = mast.querySelector(".wordmark").href = home ? "#main" : session.href(homePath, id, options);
+    get("nav-map").href = page === "map" ? "#main" : mapHref;
+    get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
+    get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
+    for (const link of document.querySelectorAll(".fronts a")) {
+      const dest = link.dataset.mapCountry;
+      if (dest === country) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      const locked = !frontUnlocked(profile, dest);
+      const previous = campaignCountries[campaignCountries.indexOf(dest) - 1];
+      get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
+        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
+      if (locked) {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.removeAttribute("aria-disabled");
+        link.href = dest === country ? get("nav-map").href : session.href(base + dest + "-stage-map.html", 0, {country: dest});
+      }
+    }
+  }
+  function openPanel(music, title, ...contents) {
+    radio.play("deploy");
+    get("hq-dialog").dataset.bgm = music;
+    get("dialog-title").textContent = title;
+    get("dialog-body").replaceChildren(...contents);
+    get("hq-dialog").showModal();
+  }
+  function bind(campaign, options = {}) {
+    session = campaign;
+    settings = options;
+    country = options.country ?? campaign?.country ?? "japan";
+    radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
+    if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
+      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
+      SceneMusic.setScene(scenes[page]);
+    }
+    refresh(options.stageId ?? campaign?.stageId ?? 0);
+    return openPanel;
+  }
+  for (const bar of document.querySelectorAll(".mast, .command-fronts")) {
+    bar.addEventListener("click", event => { if (session && event.target.closest("a[href]")) refresh(); }, true);
+  }
+  get("sound-settings").addEventListener("click", () => {
+    if (!radio) return;
+    const row = document.createElement("label"), slider = document.createElement("input"), caption = document.createElement("span");
+    slider.type = "range"; slider.min = "0"; slider.max = "100";
+    slider.value = Math.round((session?.state.volume ?? guestVolume) * 100);
+    const updateCaption = () => { caption.textContent = "ゲーム音量　" + slider.value + "%"; };
+    updateCaption();
+    row.append(caption, slider);
+    slider.addEventListener("input", () => {
+      updateCaption();
+      radio.setVolume(Number(slider.value) / 100);
+    });
+    slider.addEventListener("change", () => {
+      guestVolume = Number(slider.value) / 100;
+      if (session) {
+        session.sync();
+        session.state.volume = guestVolume;
+        session.save();
+      }
+      refresh();
+      settings.onSettingsChange?.();
+      radio.play("word");
+    });
+    openPanel(page === "battle" ? "pause" : "hq", "サウンド設定", row);
+  });
+  return {bind, refresh};
+})();
+
+;
+"use strict";
+
+const TypeGuide = (() => {
+  const {types, typeCodes, roles, metrics, ratingLimits, multiplier} = CharacterCatalog;
+  let dialog;
+
+  function abilityMeter(index, rating) {
+    const meter = document.createElement("span");
+    const value = rating / ratingLimits[index] * 5;
+    meter.className = "ability-meter";
+    meter.setAttribute("role", "meter");
+    meter.setAttribute("aria-label", metrics[index]);
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "5");
+    meter.setAttribute("aria-valuenow", value);
+    for (let i = 0; i < 5; i++) {
+      const segment = document.createElement("span");
+      const fill = Math.max(0, Math.min(1, value - i)) * 100;
+      segment.style.setProperty("--ability-fill", fill + "%");
+      meter.append(segment);
+    }
+    return meter;
+  }
+
+  function build() {
+    dialog = document.createElement("dialog");
+    dialog.id = "type-dialog";
+    dialog.dataset.bgm = "briefing";
+    dialog.setAttribute("aria-labelledby", "type-guide-title");
+    dialog.innerHTML = `<header class="reference-head"><h2 id="type-guide-title">タイプ相性</h2>
+      <form method="dialog"><button type="submit" aria-keyshortcuts="F" autofocus>閉じる</button></form></header>
+      <div class="reference-tabs" role="group" aria-label="表示する資料">
+        <button id="tab-types" type="button" aria-controls="type-chart">タイプ相性</button>
+        <button id="tab-roles" type="button" aria-controls="role-chart">役割ガイド</button></div>
+      <section id="type-chart"><div class="match-form" id="match-form">
+        <label>攻撃タイプ<select id="attack-type"></select></label>
+        <label>防御タイプ1<select id="defense-type"></select></label>
+        <label>防御タイプ2<select id="defense-second"><option value="">なし</option></select></label>
+        <output id="match-result" aria-live="polite" aria-label="ダメージ倍率"></output></div>
+        <div class="reference-scroll" tabindex="0" role="region" aria-label="タイプ相性表">
+          <table id="matrix" aria-label="タイプ相性表。行は攻撃側、列は防御側"></table></div></section>
+      <section id="role-chart" hidden><p>出撃費のバーが長いほど高く、再出撃のバーが長いほど早い。</p>
+        <div class="reference-scroll" tabindex="0" role="region" aria-label="役割と能力">
+          <table id="role-ratings" aria-label="10役割の能力と攻撃範囲"></table></div></section>`;
+    document.body.append(dialog);
+    const get = id => dialog.querySelector("#" + id);
+    const attack = get("attack-type"), first = get("defense-type"), second = get("defense-second");
+    for (const select of [attack, first, second]) {
+      for (const code of typeCodes) select.add(new Option(types[code][0], code));
+    }
+    attack.value = "F"; first.value = "G"; second.value = "M";
+    function calculate() {
+      if (first.value === second.value) second.value = "";
+      for (const option of second.options) option.disabled = first.value === option.value;
+      get("match-result").textContent = "×" + multiplier(attack.value, [first.value, second.value].filter(Boolean));
+    }
+    get("match-form").addEventListener("change", calculate);
+    calculate();
+    function label(row, value, scope) {
+      const th = document.createElement("th");
+      th.scope = scope; th.textContent = value; row.append(th);
+    }
+    const matrix = get("matrix"), heading = matrix.createTHead().insertRow(), body = matrix.createTBody();
+    label(heading, "攻撃＼防御", "col");
+    for (const code of typeCodes) label(heading, types[code][0], "col");
+    for (const code of typeCodes) {
+      const row = body.insertRow();
+      label(row, types[code][0], "row");
+      for (const defense of typeCodes) {
+        const cell = row.insertCell(), value = multiplier(code, [defense]);
+        cell.textContent = "×" + value; cell.dataset.effect = value;
+      }
+    }
+    const table = get("role-ratings"), columns = table.createTHead().insertRow(), rows = table.createTBody();
+    for (const name of ["役割", ...metrics, "対象", "特徴"]) label(columns, name, "col");
+    for (const [name, ratings, target, summary] of Object.values(roles)) {
+      const row = rows.insertRow();
+      label(row, name, "row");
+      ratings.forEach((rating, index) => row.insertCell().append(abilityMeter(index, rating)));
+      row.insertCell().textContent = target;
+      row.insertCell().textContent = summary;
+    }
+    get("tab-types").addEventListener("click", () => choose(false));
+    get("tab-roles").addEventListener("click", () => choose(true));
+  }
+  function choose(showRoles) {
+    dialog.querySelector("#type-chart").hidden = showRoles;
+    dialog.querySelector("#role-chart").hidden = !showRoles;
+    dialog.querySelector("#tab-types").setAttribute("aria-pressed", String(!showRoles));
+    dialog.querySelector("#tab-roles").setAttribute("aria-pressed", String(showRoles));
+    dialog.querySelector("#type-guide-title").textContent = showRoles ? "役割ガイド" : "タイプ相性";
+  }
+  function open(showRoles = false) {
+    if (!dialog) build();
+    choose(showRoles);
+    if (!dialog.open) dialog.showModal();
+  }
+  screenListen(document, "click", event => {
+    const button = event.target.closest("[data-type-guide]");
+    if (button) {
+      button.focus({preventScroll: true});
+      open();
+    }
+  });
+  return {open, abilityMeter};
+})();
+
+;
+"use strict";
+
+const FilterPicker = (() => {
+  let dialog;
+
+  function bind(button, label, entries, onSelect) {
+    function setValue(value, name) {
+      button.value = value;
+      button.textContent = label + "　" + name;
+    }
+    button.form?.addEventListener("reset", () => setValue("", "すべて"));
+    button.addEventListener("click", () => {
+      if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.className = "filter-picker";
+        dialog.setAttribute("aria-labelledby", "filter-picker-title");
+        dialog.innerHTML = `<header><h2 id="filter-picker-title"></h2>
+          <form method="dialog"><button type="submit" aria-keyshortcuts="F">閉じる</button></form></header>
+          <div class="filter-options"></div>`;
+        document.body.append(dialog);
+      }
+      dialog.querySelector("h2").textContent = label;
+      const options = [["", "すべて"], ...entries].map(([value, name]) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.textContent = name;
+        option.setAttribute("aria-pressed", String(button.value === value));
+        option.addEventListener("click", () => {
+          dialog.close();
+          if (button.value === value) return;
+          setValue(value, name);
+          onSelect();
+        });
+        return option;
+      });
+      dialog.querySelector(".filter-options").replaceChildren(...options);
+      button.focus({preventScroll: true});
+      dialog.showModal();
+      dialog.querySelector('[aria-pressed="true"]').focus();
+    });
+  }
+
+  return {bind};
+})();
+
+;
+"use strict";
+
+const GameKeys = (() => {
+  const controls = 'a[href], a[aria-keyshortcuts], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]';
+  const textField = 'input:not([type]), input[type="text"], input[type="search"], textarea, [contenteditable="true"]';
+  const directions = new Map([["j", 1], ["k", -1], ["a", -1], ["d", 1], ["h", -1], ["l", 1]]);
+  let pendingField;
+
+  function markClose(dialog) {
+    const close = dialog.querySelector('.player-close, form[method="dialog"] button');
+    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", "F");
+  }
+
+  function visible(el) {
+    return el && !el.closest("[hidden], [inert]") &&
+      (el.matches("summary") || !el.closest("details:not([open])")) &&
+      el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  }
+
+  function enabled(el) {
+    return !el.matches(':disabled, a:not([href])') && !el.closest('[aria-disabled="true"]');
+  }
+
+  function clearField() {
+    pendingField?.removeAttribute("data-key-field");
+    pendingField = null;
+  }
+
+  function select(el) {
+    if (!el) return;
+    el.focus();
+    if (el.matches(textField)) {
+      pendingField = el;
+      el.setAttribute("data-key-field", "");
+    }
+  }
+
+  function adjust(el, step) {
+    const old = el.value;
+    if (el.matches("select")) {
+      const options = Array.from(el.options);
+      let index = el.selectedIndex + step;
+      while (options[index]?.matches(":disabled")) index += step;
+      if (options[index]) el.selectedIndex = index;
+    } else if (el.matches('input[type="range"]')) {
+      if (step > 0) el.stepUp(); else el.stepDown();
+    } else if (el.hasAttribute("data-key-arrows")) {
+      el.dispatchEvent(new KeyboardEvent("keydown", {key: step > 0 ? "ArrowRight" : "ArrowLeft", bubbles: true, cancelable: true}));
+      return true;
+    } else return false;
+    if (el.value !== old) {
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+      el.dispatchEvent(new Event("change", {bubbles: true}));
+    }
+    return true;
+  }
+
+  screenListen(document, "focusin", clearField);
+  screenListen(document, "compositionstart", clearField);
+  screenListen(document, "pointerdown", () => {
+    clearField();
+    document.documentElement.classList.remove("home-keys");
+  }, true);
+
+  screenListen(document, "keydown", event => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+        event.isComposing || event.keyCode === 229) return;
+    const key = event.key.toLowerCase();
+    const step = directions.get(key);
+    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    const active = document.activeElement;
+    if (key === "escape" && !document.querySelector("dialog:modal")) {
+      const pageDialog = document.querySelector("main dialog[open]");
+      if (pageDialog) { event.preventDefault(); pageDialog.close(); }
+      return;
+    }
+    if (active?.matches(textField) && (active !== pendingField || directOnly)) {
+      if (directOnly && (key.length === 1 || key === "backspace" || key === "delete")) clearField();
+      if (key !== "enter" || active.matches("textarea, [contenteditable]")) return;
+      event.preventDefault();
+      if (!event.repeat) {
+        document.documentElement.classList.add("home-keys");
+        if (active.form?.matches(".player-form") && !active.hasAttribute("aria-invalid")) active.form.requestSubmit();
+        else select(active);
+      }
+      return;
+    }
+    if (directOnly && key.length !== 1) return;
+    const dialog = active?.closest("dialog[open]") ?? document.querySelector("dialog:modal");
+    const pause = document.getElementById("pause");
+    if (!dialog && document.body.hasAttribute("data-key-typing")) {
+      if (key === " ") {
+        event.preventDefault();
+        if (!event.repeat && visible(pause) && enabled(pause)) {
+          document.documentElement.classList.add("home-keys");
+          pause.click();
+          select(pause);
+        }
+      }
+      return;
+    }
+    const scope = dialog ?? document;
+    const shown = Array.from(scope.querySelectorAll(controls)).filter(el => !el.hasAttribute("data-letter") && visible(el));
+    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
+    if (directOnly && !shortcut) return;
+    const items = shown.filter(enabled);
+    if (!items.length) return;
+    const first = items.find(el => el.closest("[data-key-start]")) ?? items[0];
+    const index = items.indexOf(active);
+    const target = index < 0 ? first : active;
+    document.documentElement.classList.add("home-keys");
+    event.preventDefault();
+    if (step && key !== "j" && key !== "k" && adjust(target, step)) {
+      if (index < 0) select(target);
+      return;
+    }
+    if (shortcut) {
+      if (enabled(shortcut) && (!event.repeat || shortcut.hasAttribute("data-stage-step"))) {
+        shortcut.focus({preventScroll: true});
+        shortcut.click();
+      }
+      return;
+    }
+    if (step) {
+      select(index < 0 ? first : items[(index + step + items.length) % items.length]);
+      return;
+    }
+    if (event.repeat) return;
+    if (key === "f") {
+      if (dialog) {
+        if (dialog.dispatchEvent(new Event("cancel", {cancelable: true}))) dialog.close();
+      } else if (pause?.getAttribute("aria-pressed") === "true" && visible(pause) && enabled(pause)) {
+        pause.click();
+      } else {
+        const back = items.find(el => el.hasAttribute("data-key-back"));
+        back?.click();
+      }
+    } else if (key !== " " && key !== "enter") {
+      return;
+    } else if (target.matches(textField)) {
+      target.focus();
+      clearField();
+    } else if (target.hasAttribute("data-key-submit")) {
+      const action = document.getElementById(target.dataset.keySubmit);
+      if (visible(action) && enabled(action)) action.click();
+    } else if (target.matches("select, input[type=range]") || target.hasAttribute("data-key-arrows")) {
+      select(items[(items.indexOf(target) + 1) % items.length]);
+    } else {
+      target.click();
+    }
+  }, true);
+
+  for (const dialog of document.querySelectorAll("dialog")) markClose(dialog);
+  return {addGuide: markClose};
+})();
+
+;
+"use strict";
+
+const GamePlayers = (() => {
+  const prefix = "typing-war.player.v1.";
+  const tabKey = "typing-war.tab.v1";
+  const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
+  const address = new URL(location.href);
+  const isFile = address.protocol === "file:";
+  let active = null;
+  let picker;
+  let finishPick;
+
+  function decode(raw) {
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+  function tab() {
+    // ファイルごとに保存領域が異なるブラウザーでも、同じタブなら画面間で引き継げる。
+    if (window.name.startsWith(tabKey + ":")) return decode(window.name.slice(tabKey.length + 1)) || {};
+    try { return decode(sessionStorage.getItem(tabKey)) || {}; } catch { return {}; }
+  }
+  function keepTab(data) {
+    const raw = JSON.stringify(data);
+    try {
+      sessionStorage.setItem(tabKey, raw);
+      if (!isFile && !window.name.startsWith(tabKey + ":")) return;
+    } catch { /* タブ名で選択を引き継ぐ。 */ }
+    window.name = tabKey + ":" + raw;
+  }
+  function validId(id) {
+    return typeof id === "string" && /^(?:legacy|[0-9a-f]{32})$/.test(id);
+  }
+  function validProgress(value) {
+    return value && Number.isSafeInteger(value.revision) && value.revision >= 0 &&
+      Array.isArray(value.members) && Array.isArray(value.cleared);
+  }
+  function validRecord(value) {
+    return value && typeof value.name === "string" && value.name.trim() &&
+      (value.progress == null || validProgress(value.progress));
+  }
+  function newer(first, second) {
+    if (!validRecord(first)) return validRecord(second) ? second : null;
+    if (!validRecord(second)) return first;
+    return (second.progress?.revision ?? -1) > (first.progress?.revision ?? -1) ? second : first;
+  }
+  function get(id) {
+    if (!validId(id)) return null;
+    let stored;
+    try { stored = decode(localStorage.getItem(prefix + id)); } catch { /* タブ内の記録を使う。 */ }
+    return newer(stored, tab().copies?.[id]);
+  }
+  function put(id, record) {
+    let durable = false;
+    try { localStorage.setItem(prefix + id, JSON.stringify(record)); durable = true; } catch { /* タブ内に保存する。 */ }
+    const data = tab();
+    if (isFile || !durable || data.copies?.[id]) {
+      data.copies = {...data.copies, [id]: record};
+      keepTab(data);
+    }
+  }
+  function entries() {
+    const ids = new Set(Object.keys(tab().copies || {}));
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(prefix)) ids.add(key.slice(prefix.length));
+      }
+    } catch { /* タブが保持するユーザーを一覧にする。 */ }
+    return [...ids].map(id => ({id, record: get(id)})).filter(entry => entry.record)
+      .sort((a, b) => a.record.name.localeCompare(b.record.name, "ja"));
+  }
+  function importProgress(id, name, progress) {
+    if (!validId(id) || !validProgress(progress)) return;
+    const old = get(id);
+    if (!old || (old.progress?.revision ?? -1) < progress.revision) {
+      put(id, {name: old?.name || name.slice(0, 48), progress});
+    }
+  }
+  function importSaves() {
+    let legacy;
+    try { legacy = decode(localStorage.getItem("typing-war.japan-preview.v1")); } catch { /* リンク内の記録も確認する。 */ }
+    importProgress("legacy", "これまでの記録", legacy);
+    const owner = address.searchParams.get("player");
+    const carried = decode(address.searchParams.get("play"));
+    if (owner === null) importProgress("legacy", "これまでの記録", carried);
+    else importProgress(owner, address.searchParams.get("playerName") || "プレイヤー", carried);
+  }
+  function tag(params, id, record) {
+    params.set("player", id);
+    if ((isFile || tab().copies?.[id]) && record.progress) {
+      params.set("playerName", record.name);
+      params.set("play", JSON.stringify(record.progress));
+    } else {
+      params.delete("playerName");
+      params.delete("play");
+    }
+  }
+  function mark(target, refresh = false) {
+    const data = tab();
+    data.next = {path: target.pathname, id: target.searchParams.get("player"), refresh};
+    keepTab(data);
+  }
+  function go(href, {replace = true} = {}) {
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+    const target = new URL(href, location.href);
+    mark(target);
+    if (typeof screenLife !== "undefined") return screenLife.go(target, replace);
+    if (replace) location.replace(target.href);
+    else location.assign(target.href);
+  }
+  function refresh() {
+    if (active && tab().active === active) mark(new URL(location.href), true);
+    if (typeof screenLife !== "undefined") return screenLife.go(new URL(location.href), true);
+    location.reload();
+  }
+  function toHome(id, record) {
+    const target = new URL(home);
+    tag(target.searchParams, id, record);
+    go(target);
+  }
+  function select(id) {
+    const record = get(id);
+    if (!record) return;
+    const data = tab();
+    data.active = id;
+    delete data.next;
+    keepTab(data);
+    finishPick(id, record);
+  }
+  function previewFront(progress) {
+    const scene = campaignFront(progress).nextBase;
+    const image = new URL("game/media/" + scene.image, home);
+    picker.style.setProperty("--player-scenery", 'url("' + image.href + '")');
+  }
+  function buildPicker() {
+    const dialog = document.createElement("dialog");
+    dialog.id = "player-picker";
+    dialog.dataset.bgm = "player";
+    dialog.setAttribute("aria-labelledby", "player-picker-title");
+    dialog.innerHTML = `<div class="player-banner">
+      <span class="player-wordmark">打鍵戦線</span><h2 id="player-picker-title" tabindex="-1">ユーザー選択</h2>
+      <button type="button" class="player-close" aria-label="閉じる" hidden>×</button></div>
+      <div class="player-body"><p class="player-warning" hidden>別のユーザーを選ぶと、この戦闘を終了して作戦本部に戻ります。</p>
+      <section class="player-roster" aria-label="登録済みのユーザー"><div class="player-list"></div></section>
+      <form class="player-form" novalidate><h3>新しいユーザー</h3>
+      <label for="player-name">ユーザー名</label><div class="player-fields"><input id="player-name" type="text" maxlength="24" autocomplete="off" required aria-describedby="player-feedback">
+      <button type="submit" aria-keyshortcuts="G">作成して始める</button></div>
+      <p id="player-feedback" role="status"></p></form></div>`;
+    if (typeof GameKeys !== "undefined") GameKeys.addGuide(dialog);
+    document.body.append(dialog);
+    const input = dialog.querySelector("input");
+    const feedback = dialog.querySelector("#player-feedback");
+    dialog.querySelector(".player-close").onclick = () => dialog.close();
+    dialog.addEventListener("cancel", event => { if (!active) event.preventDefault(); });
+    const submit = dialog.querySelector('button[type="submit"]');
+    input.addEventListener("focus", () => {
+      previewFront(null);
+      submit.setAttribute("aria-keyshortcuts", "Enter");
+    });
+    input.addEventListener("blur", () => submit.setAttribute("aria-keyshortcuts", "G"));
+    input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); feedback.textContent = ""; });
+    dialog.querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = input.value.trim();
+      if (!name && document.activeElement !== input) {
+        input.focus();
+        return;
+      }
+      const fold = value => value.normalize("NFKC").toLocaleLowerCase("ja");
+      let error = "";
+      if (!name) error = "ユーザー名を入力してください。";
+      else if (entries().some(({record}) => fold(record.name) === fold(name))) error = "この名前は登録済みです。一覧から選ぶか、別の名前を入力してください。";
+      if (error) {
+        input.setAttribute("aria-invalid", "true");
+        feedback.textContent = error;
+        input.focus();
+        return;
+      }
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+      put(id, {name, progress: null});
+      select(id);
+    });
+    return dialog;
+  }
+  function listPlayers() {
+    const roster = picker.querySelector(".player-roster");
+    const list = picker.querySelector(".player-list");
+    const previous = active || tab().active;
+    const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
+    roster.hidden = !rows.length;
+    const focused = document.activeElement?.dataset.player;
+    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    list.replaceChildren(...rows.map(({id, record}, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.player = id;
+      if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
+      const title = document.createElement("strong");
+      title.textContent = record.name;
+      const detail = document.createElement("small");
+      const country = activeCountry(record.progress);
+      const bases = campaignLevels[country].name + " " + (savedFront(record.progress, country)?.cleared?.length ?? 0) + "/" + campaignLevels[country].count;
+      detail.textContent = bases + "　" + (record.progress?.experience ?? 0).toLocaleString("ja-JP") + " XP";
+      if (id === active) detail.textContent += "　選択中";
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      button.append(title, detail, arrow);
+      button.addEventListener("focus", () => previewFront(record.progress));
+      button.onclick = () => select(id);
+      return button;
+    }));
+    if (validId(focused)) list.querySelector('[data-player="' + focused + '"]')?.focus();
+  }
+  function showPicker(done) {
+    if (!picker) picker = buildPicker();
+    finishPick = done;
+    picker.querySelector(".player-close").hidden = !active;
+    picker.querySelector(".player-warning").hidden = !document.querySelector('body.live-front');
+    picker.querySelector("form").reset();
+    picker.querySelector("input").removeAttribute("aria-invalid");
+    picker.querySelector("#player-feedback").textContent = "";
+    listPlayers();
+    if (!picker.querySelector("[data-player]")) previewFront(null);
+    picker.showModal();
+    const first = picker.querySelector("[data-player]");
+    (first || (matchMedia("(pointer: coarse)").matches ? picker.querySelector("h2") : picker.querySelector("input"))).focus();
+  }
+  function switchPlayer() {
+    showPicker((id, record) => {
+      picker.close();
+      if (id !== active) toHome(id, record);
+    });
+  }
+  function boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
+    const mode = screen.dataset.players;
+    const former = screen.dataset.formerGame;
+    if (former && (mode === "redirect" || ["stage","player","play","country"].some(key => address.searchParams.has(key)))) {
+      importSaves();
+      if (isFile) for (const {id, record} of entries()) put(id, record);
+      const target = new URL(former, address);
+      target.search = address.search;
+      target.hash = address.hash;
+      const owner = address.searchParams.get("player");
+      const record = get(owner);
+      if (record) tag(target.searchParams, owner, record);
+      go(target.href);
+      return;
+    }
+    if (mode === "demo") {
+      mount();
+      return;
+    }
+    importSaves();
+    const owner = address.searchParams.get("player");
+    const data = tab();
+    const music = typeof SceneMusic === "undefined" ? null : SceneMusic;
+    music?.enable(get(data.active)?.progress?.volume ?? .6);
+    const nav = typeof screenLife !== "undefined" && screenLife.navigation || performance.getEntriesByType("navigation")[0]?.type;
+    const next = data.next;
+    delete data.next;
+    keepTab(data);
+    const handoff = next?.id === owner && next.path === address.pathname && (nav !== "reload" || next.refresh);
+    function play(id, record) {
+      active = id;
+      if (mode !== "home" && !frontUnlocked(record.progress, campaignCountry())) {
+        toHome(id, record);
+        return;
+      }
+      if (mode === "battle" && !Number(address.searchParams.get("stage"))) {
+        const front = campaignFront(record.progress);
+        address.searchParams.set("stage", front.nextBase.id);
+        address.searchParams.set("country", front.country);
+      }
+      tag(address.searchParams, id, record);
+      try { history.replaceState(history.state, "", address); } catch { /* 次の画面へのリンクに選択を含める。 */ }
+      music?.setVolume(record.progress?.volume ?? .6);
+      mount();
+      for (const button of document.querySelectorAll("[data-player-switch]")) {
+        button.hidden = false;
+        const name = button.querySelector("[data-player-name]");
+        if (name) name.textContent = record.name;
+        button.setAttribute("aria-label", "ユーザー切替　" + record.name);
+        button.onclick = switchPlayer;
+      }
+    }
+    const known = get(owner);
+    if (known && data.active === owner && (handoff || nav === "back_forward")) play(owner, known);
+    else showPicker((id, record) => {
+      picker.close();
+      if (owner && owner !== id && mode !== "home") toHome(id, record);
+      else play(id, record);
+    });
+  }
+  // 勝利演出から開いた模擬戦の記録はリンク内だけで引き継ぐ。
+  if (address.searchParams.get("player") === "victory-demo") {
+    let record = {name: "模擬戦", progress: decode(address.searchParams.get("play"))};
+    if (validProgress(record.progress)) return {
+      active: "victory-demo",
+      get: () => record,
+      put: (_, next) => { record = next; },
+      tag(params, id, next) {
+        params.set("player", id);
+        params.set("play", JSON.stringify(next.progress));
+      },
+      go, refresh,
+      boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
+        if (typeof SceneMusic !== "undefined") SceneMusic.enable(record.progress.volume ?? .6);
+        mount();
+      },
+    };
+  }
+  screenListen(document, "click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (!active || !link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        link.target && link.target !== "_self") return;
+    const target = new URL(link.href);
+    if (target.searchParams.get("player") === active &&
+        (target.pathname !== location.pathname || target.search !== location.search)) mark(target);
+  });
+  screenListen(window, "pageshow", event => {
+    if (event.persisted) refresh();
+  });
+  screenListen(window, "storage", event => {
+    if (picker?.open && (!event.key || event.key.startsWith(prefix))) listPlayers();
+  });
+  return {boot, go, refresh, get, put, tag, get active() { return active; }};
+})();
+
+if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById("campaign-screen"));
+
+yield GamePlayers;
+"use strict";
+
+(() => {
+  const get = id => document.getElementById(id);
+  const {units, districts, entryNumber, numberOf, types, roles, typeCodes, multiplier, metrics} = CharacterCatalog;
+  const session = openCampaign(commandData.starters);
+  const radio = fieldRadio(session.state.volume ?? .6);
+  let bookSoundTimer;
+  const params = new URLSearchParams(location.search);
+  const requestedId = Number(params.get("unit"));
+  const formNames = ["第1形態", "第2形態", "第3形態"];
+  const shelves = districts.map(([district]) => units.filter(unit => unit.district === district)
+    .flatMap(unit => formNames.map((_, stage) => ({unit, stage}))));
+  const perShelf = 12;
+  const renderer = createCharacterSprites();
+  const book = get("guide-book");
+  const spread = book.querySelector(".spread");
+  const canvas = get("book-model");
+  const rotateButton = get("book-rotate");
+  const motionButtons = [...book.querySelectorAll("[data-motion]")];
+  let district = 0, shelfPage = 0, ownedForms = new Map();
+  let selected = null, form = -1, clips = null;
+  let opener = null, returning = null;
+  let motion = "idle", rotating = true, angle = 334, elapsed = 0;
+  let tick = 0, lastTime = 0, drawnFrame = null, drawnAngle = -1;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function levelOf(unit) {
+    return allyLevel(session.state.levels[unit.id], allyLevelCap(session.state));
+  }
+  function stageOf(unit) {
+    return CharacterEvolution.stageAt(unit.id, levelOf(unit));
+  }
+  function isRegistered({unit, stage}) { return (ownedForms.get(unit.id) ?? -1) >= stage; }
+  function paintBookPortrait(canvas, id, stage) {
+    CharacterEvolution.paintPortrait(canvas, id, stage, evolutionPortraitBounds[id - 1][stage]);
+  }
+  function bookSlot({unit, stage}) {
+    const slot = element("li", "shelf-slot");
+    const number = numberOf(unit, stage);
+    if (isRegistered({unit, stage})) {
+      const name = CharacterEvolution.nameAt(unit, stage);
+      const volume = element("button", "volume");
+      volume.type = "button";
+      volume.dataset.unit = unit.id;
+      volume.dataset.stage = stage;
+      volume.setAttribute("aria-label", number + " " + name + "の巻を開く");
+      volume.setAttribute("aria-haspopup", "dialog");
+      volume.style.setProperty("--cover", types[unit.type[0]][1]);
+      const plate = element("span", "cover-art");
+      const art = element("canvas");
+      art.setAttribute("aria-hidden", "true");
+      paintBookPortrait(art, unit.id, stage);
+      plate.append(art);
+      volume.append(plate, element("span", "cover-title", name));
+      volume.addEventListener("click", () => openBook(unit, stage));
+      slot.append(volume);
+    } else {
+      slot.classList.add("empty");
+      slot.setAttribute("aria-label", number + " 未入手");
+    }
+    slot.append(element("span", "slot-number", number.slice(1)));
+    return slot;
+  }
+
+  const indexButtons = districts.map(([name], index) => {
+    const item = element("li");
+    const button = element("button");
+    button.type = "button";
+    button.append(element("span", null, name), element("small"));
+    button.addEventListener("click", () => {
+      district = index;
+      shelfPage = 0;
+      renderShelf();
+    });
+    item.append(button);
+    get("guide-districts").append(item);
+    return button;
+  });
+
+  function renderShelf() {
+    ownedForms = new Map(session.state.members.map(id => [id, stageOf(units[id - 1])]));
+    const group = shelves[district];
+    const counts = shelves.map(entries => entries.filter(isRegistered).length);
+    get("guide-count").textContent = counts.reduce((sum, count) => sum + count, 0);
+    indexButtons.forEach((button, i) => {
+      if (i === district) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+      button.lastElementChild.textContent = counts[i] + "/" + shelves[i].length;
+    });
+    const visible = group.slice(shelfPage * perShelf, (shelfPage + 1) * perShelf);
+    const numberLabel = entry => numberOf(entry.unit, entry.stage);
+    get("district-range").textContent = numberLabel(visible[0]) + "–" + numberLabel(visible.at(-1));
+    get("district-name").textContent = districts[district][0];
+    get("district-owned").textContent = counts[district] + " / " + group.length + " 冊";
+    const rows = [];
+    const pages = Math.ceil(group.length / perShelf);
+    get("shelf-page").textContent = (shelfPage + 1) + " / " + pages;
+    get("shelf-prev").disabled = shelfPage === 0;
+    get("shelf-next").disabled = shelfPage + 1 === pages;
+    for (let start = 0; start < visible.length; start += 6) {
+      const entries = visible.slice(start, start + 6);
+      const row = element("ol", "shelf");
+      row.start = entryNumber(entries[0].unit, entries[0].stage);
+      row.setAttribute("aria-label", numberLabel(entries[0]) + " から " + numberLabel(entries.at(-1)));
+      row.append(...entries.map(bookSlot));
+      rows.push(row);
+    }
+    get("shelves").replaceChildren(...rows);
+  }
+  for (const [id, step] of [["shelf-prev", -1], ["shelf-next", 1]]) get(id).addEventListener("click", () => {
+    shelfPage += step;
+    renderShelf();
+  });
+  function normalize(text) {
+    return text.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+  }
+  for (const [id, label, options] of [["volume-type", "タイプ", types], ["volume-role", "役割", roles]]) {
+    FilterPicker.bind(get(id), label, Object.entries(options).map(([key, [name]]) => [key, name]), renderIndex);
+  }
+  for (const [name] of districts) get("volume-district").add(new Option(name, name));
+  function renderIndex() {
+    const terms = normalize(get("volume-search").value).trim().split(/\s+/).filter(Boolean);
+    const type = get("volume-type").value, role = get("volume-role").value, area = get("volume-district").value;
+    const rows = [];
+    for (const {unit, stage} of shelves.flat()) {
+      if (!isRegistered({unit, stage}) || type && !unit.type.includes(type) || role && unit.role !== role || area && unit.district !== area) continue;
+      const name = CharacterEvolution.nameAt(unit, stage), number = numberOf(unit, stage);
+      const text = normalize([number, name, unit.district, roles[unit.role][0], ...unit.type.map(code => types[code][0]),
+        stage === 0 ? unit.look : CharacterEvolution.lines[unit.id - 1].looks[stage - 1], CharacterEvolution.flavorAt(unit, stage)].join(" "));
+      if (!terms.every(term => text.includes(term))) continue;
+      const item = element("li"), button = element("button"), thumb = element("canvas");
+      thumb.setAttribute("aria-hidden", "true");
+      paintBookPortrait(thumb, unit.id, stage);
+      button.type = "button"; button.dataset.unit = unit.id; button.dataset.stage = stage;
+      button.setAttribute("aria-haspopup", "dialog");
+      button.append(thumb, element("small", null, number), element("strong", null, name), element("span", null, formNames[stage]));
+      button.addEventListener("click", () => openBook(unit, stage));
+      item.append(button); rows.push(item);
+    }
+    get("index-volumes").replaceChildren(...rows);
+    get("volume-found").textContent = rows.length ? rows.length + " 冊" : "条件に合う巻はありません。";
+  }
+  function route() {
+    const index = location.hash === "#roster";
+    get("volume-index").hidden = !index;
+    get("library").hidden = index;
+    for (const [id, current] of [["guide-index", index], ["guide-shelf", !index]]) {
+      if (current) get(id).setAttribute("aria-current", "page");
+      else get(id).removeAttribute("aria-current");
+    }
+    if (index) renderIndex();
+    if (["#matchups", "#design"].includes(location.hash)) {
+      const rolesOpen = location.hash === "#design";
+      history.replaceState(history.state, "", location.href.split("#")[0] + "#shelf");
+      get("guide-matchups").focus({preventScroll: true});
+      TypeGuide.open(rolesOpen);
+    }
+  }
+  get("index-filters").addEventListener("input", renderIndex);
+  get("index-filters").addEventListener("submit", event => event.preventDefault());
+  screenListen(window, "hashchange", async () => {
+    if (book.open) await returnBook();
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+    route();
+  });
+
+  function drawModel() {
+    const frames = clips[motion];
+    const frame = frames[Math.floor(elapsed * renderer.motionFps / 1000) % frames.length];
+    const degree = Math.round(angle) % 360;
+    if (frame !== drawnFrame || degree !== drawnAngle) {
+      renderer.drawStack(canvas, frame, degree);
+      drawnFrame = frame;
+      drawnAngle = degree;
+    }
+  }
+  function animate(now) {
+    const delta = lastTime ? now - lastTime : 0;
+    lastTime = now;
+    elapsed += delta;
+    if (rotating) angle = (angle + Math.min(delta, 100) * .034) % 360;
+    drawModel();
+    tick = requestAnimationFrame(animate);
+  }
+  function syncAnimation() {
+    if (book.open && clips && !document.hidden && (rotating || motion !== "idle")) {
+      if (!tick) {
+        lastTime = 0;
+        tick = requestAnimationFrame(animate);
+      }
+    } else {
+      cancelAnimationFrame(tick);
+      tick = 0;
+    }
+  }
+
+  const formButtons = formNames.map((label, index) => {
+    const button = element("button");
+    button.type = "button";
+    button.append(element("span", null, label), element("small"));
+    button.addEventListener("click", () => showForm(index));
+    get("book-forms").append(button);
+    return button;
+  });
+
+  function showForm(index) {
+    const reached = stageOf(selected);
+    if (index > reached) return;
+    const line = CharacterEvolution.lines[selected.id - 1];
+    const name = CharacterEvolution.nameAt(selected, index);
+    get("book-stage").textContent = formNames[index] + "　／　育成 Lv." + levelOf(selected);
+    get("book-name").textContent = name;
+    get("plate-number").textContent = numberOf(selected, index);
+    get("book-flavor").textContent = CharacterEvolution.flavorAt(selected, index);
+    canvas.setAttribute("aria-label", name + "の立体モデル");
+    formButtons.forEach((button, i) => {
+      button.disabled = i > reached;
+      button.setAttribute("aria-pressed", String(i === index));
+      button.lastElementChild.textContent = numberOf(selected, i) + " · Lv." + (i ? line.levels[i - 1] : 1);
+    });
+    if (form !== index) {
+      form = index;
+      clips = renderer.bakeClips(evolvedModel(selected, index, renderer.spriteFor(selected)));
+      drawnFrame = null;
+      elapsed = 0;
+      drawModel();
+    }
+    syncAnimation();
+  }
+
+  function volumeButton(id, stage) {
+    const list = get("library").hidden ? get("index-volumes") : get("shelves");
+    return list.querySelector(`button[data-unit="${id}"][data-stage="${stage}"]`);
+  }
+  function alignWithShelf() {
+    if (opener && !opener.isConnected) opener = volumeButton(opener.dataset.unit, opener.dataset.stage);
+    opener?.classList.add("in-hand");
+    const anchor = opener?.matches(".volume") ? opener : opener?.querySelector("canvas");
+    const source = anchor?.getBoundingClientRect();
+    if (!source?.width || !source.height || source.bottom <= 0 || source.top >= innerHeight) {
+      book.style.removeProperty("--book-origin");
+      return;
+    }
+    const target = book.getBoundingClientRect();
+    // 閉じた表紙は見開きの右半分を占める。その中心を、棚で選んだ巻の中心に合わせる。
+    const dx = source.left + source.width / 2 - (target.left + target.width * .75);
+    const dy = source.top + source.height / 2 - (target.top + target.height / 2);
+    const scaleX = source.width / (target.width / 2), scaleY = source.height / target.height;
+    book.style.setProperty("--book-origin", `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`);
+  }
+  function revealBook(unit, stage) {
+    opener?.classList.remove("in-hand");
+    opener = volumeButton(unit.id, stage);
+    returning = null;
+    spread.inert = false;
+    get("close-book").textContent = get("library").hidden ? "索引に戻る" : "本棚に戻る";
+    get("cover-title").textContent = CharacterEvolution.nameAt(unit, stage);
+    paintBookPortrait(get("cover-portrait"), unit.id, stage);
+    book.style.setProperty("--cover", types[unit.type[0]][1]);
+    book.showModal();
+    alignWithShelf();
+    const cover = book.querySelector(".book-leaf").getAnimations().find(a => a.animationName === "open-cover");
+    const swingStart = cover ? cover.effect.getTiming().duration * .206 : 0;
+    clearTimeout(bookSoundTimer);
+    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), swingStart);
+  }
+  function returnBook(event) {
+    event?.preventDefault();
+    if (!book.open || returning) return returning;
+    alignWithShelf();
+    const animations = book.getAnimations({subtree: true}).filter(a =>
+      ["lift-book", "open-cover", "dim-bookshelf"].includes(a.animationName));
+    clearTimeout(bookSoundTimer);
+    radio.stop("cue");
+    const cover = animations.find(a => a.animationName === "open-cover");
+    // 表紙が閉じ切る瞬間に録音の打音を合わせる。
+    const untilContact = cover ? cover.currentTime - cover.effect.getTiming().duration * .206 : 0;
+    bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
+    if (!animations.some(a => a.currentTime > 0)) {
+      book.close();
+      return;
+    }
+    spread.inert = true;
+    for (const animation of animations) animation.reverse();
+    const finished = Promise.allSettled(animations.map(a => a.finished)).then(() => {
+      if (returning === finished) book.close();
+    });
+    returning = finished;
+    return finished;
+  }
+  function openBook(unit, stage) {
+    if (document.querySelector("dialog:modal") || !isRegistered({unit, stage})) return;
+    selected = unit;
+    form = -1;
+    motion = "idle";
+    rotating = true;
+    angle = 334;
+    for (const button of motionButtons) button.setAttribute("aria-pressed", String(button.dataset.motion === motion));
+    rotateButton.setAttribute("aria-pressed", "true");
+    get("plate-district").textContent = unit.district;
+    get("book-role").textContent = roles[unit.role][0];
+    book.querySelector(".book-abilities").open = false;
+    const ratings = roles[unit.role][1];
+    get("book-attributes").replaceChildren(...metrics.map((label, index) => {
+      const row = element("div");
+      const value = element("dd");
+      value.append(TypeGuide.abilityMeter(index, ratings[index]));
+      row.append(element("dt", null, label), value);
+      return row;
+    }));
+    const effects = typeCodes.map(code => [types[code][0], multiplier(code, unit.type)])
+      .filter(([, value]) => value !== 1).sort((a, b) => b[1] - a[1]);
+    get("book-defense").textContent = "受けるダメージ　" + effects.map(([label, value]) => label + " ×" + value).join("、");
+    get("book-types").replaceChildren(...unit.type.map(code => {
+      const [label, ink, tint] = types[code];
+      const type = element("span", null, label);
+      type.style.color = ink;
+      type.style.background = tint;
+      return type;
+    }));
+    showForm(stage);
+    revealBook(unit, stage);
+    syncAnimation();
+  }
+  for (const button of motionButtons) button.addEventListener("click", () => {
+    motion = button.dataset.motion;
+    elapsed = 0;
+    lastTime = 0;
+    for (const item of motionButtons) item.setAttribute("aria-pressed", String(item === button));
+    drawModel();
+    syncAnimation();
+  });
+  rotateButton.addEventListener("click", () => {
+    rotating = !rotating;
+    rotateButton.setAttribute("aria-pressed", String(rotating));
+    syncAnimation();
+  });
+  get("close-book").form.addEventListener("submit", returnBook);
+  book.addEventListener("cancel", returnBook);
+  book.addEventListener("close", () => {
+    if (book.open || !selected) return;
+    opener?.classList.remove("in-hand");
+    const returnTo = opener && volumeButton(opener.dataset.unit, opener.dataset.stage);
+    (returnTo ?? get(get("library").hidden ? "guide-index" : "guide-shelf")).focus({preventScroll: true});
+    opener = null;
+    returning = null;
+    spread.inert = false;
+    clips = drawnFrame = selected = null;
+    syncAnimation();
+  });
+  screenListen(document, "visibilitychange", syncAnimation);
+
+  function refreshProgress() {
+    renderShelf();
+    route();
+    if (book.open && selected) {
+      if (session.state.members.includes(selected.id)) {
+        showForm(Math.min(form, stageOf(selected)));
+        alignWithShelf();
+      } else returnBook();
+    }
+    CommandShell.refresh();
+  }
+  function syncProgress() {
+    if (session.sync()) refreshProgress();
+  }
+  screenListen(window, "focus", syncProgress);
+  screenListen(window, "storage", syncProgress);
+  const requested = session.state.members.includes(requestedId) ? units[requestedId - 1] : null;
+  const requestedForm = requested ? (params.has("form") ? Number(params.get("form")) : stageOf(requested)) : 0;
+  if (requested) {
+    district = districts.findIndex(([name]) => name === requested.district);
+    const index = shelves[district].findIndex(entry => entry.unit === requested && entry.stage === requestedForm);
+    if (index >= 0) shelfPage = Math.floor(index / perShelf);
+  }
+  CommandShell.bind(session, {radio, onSettingsChange: refreshProgress});
+  renderShelf();
+  route();
+  if (requested && Number.isInteger(requestedForm) && requestedForm >= 0 && requestedForm <= 2) openBook(requested, requestedForm);
+})();
+
+});

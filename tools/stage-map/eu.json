@@ -1,0 +1,126 @@
+{
+  "title": "ヨーロッパ戦区",
+  "areaName": "国",
+  "initialStage": 1,
+  "seed": 20261130,
+  "starterIds": [1, 3, 23, 54, 70],
+  "projection": {
+    "yawDegrees": 0,
+    "pitch": 0.85,
+    "spacing": 2.3,
+    "layers": 20,
+    "baseLand": 4,
+    "elevationStepMetres": 300
+  },
+  "defaultGrid": {
+    "centre": [17, 53],
+    "pixelsPerDegree": 13,
+    "offset": [0, 0],
+    "extent": [-26, 34, 55, 72]
+  },
+  "boundary": {
+    "format": "natural-earth",
+    "file": "countries.geojson",
+    "download": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+    "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+    "name": "Natural Earth 1:50m Admin 0 Countries v5.1.2",
+    "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/",
+    "license": "Public domain"
+  },
+  "elevation": {
+    "format": "terrarium",
+    "name": "Mapzen Terrain Tiles",
+    "url": "https://registry.opendata.aws/terrain-tiles/",
+    "tiles": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/5/{x}/{y}.png",
+    "zoom": 5
+  },
+  "countries": {
+    "IRL": [1, "アイルランド"],
+    "GBR": [2, "イギリス"],
+    "PRT": [3, "ポルトガル"],
+    "ESP": [4, "スペイン"],
+    "FRA": [5, "フランス"],
+    "BEL": [6, "ベルギー"],
+    "NLD": [7, "オランダ"],
+    "LUX": [8, "ルクセンブルク"],
+    "DEU": [9, "ドイツ"],
+    "DNK": [10, "デンマーク"],
+    "SWE": [11, "スウェーデン"],
+    "FIN": [12, "フィンランド"],
+    "EST": [13, "エストニア"],
+    "LVA": [14, "ラトビア"],
+    "LTU": [15, "リトアニア"],
+    "POL": [16, "ポーランド"],
+    "CZE": [17, "チェコ"],
+    "SVK": [18, "スロバキア"],
+    "AUT": [19, "オーストリア"],
+    "HUN": [20, "ハンガリー"],
+    "SVN": [21, "スロベニア"],
+    "HRV": [22, "クロアチア"],
+    "ITA": [23, "イタリア"],
+    "MLT": [24, "マルタ"],
+    "ROU": [25, "ルーマニア"],
+    "BGR": [26, "ブルガリア"],
+    "GRC": [27, "ギリシャ"],
+    "CYP": [28, "キプロス"],
+    "ISL": [29, "アイスランド"],
+    "NOR": [30, "ノルウェー"],
+    "CHE": [31, "スイス"],
+    "LIE": [32, "リヒテンシュタイン"],
+    "MCO": [33, "モナコ"],
+    "AND": [34, "アンドラ"],
+    "SMR": [35, "サンマリノ"],
+    "VAT": [36, "バチカン"],
+    "BIH": [37, "ボスニア・ヘルツェゴビナ"],
+    "SRB": [38, "セルビア"],
+    "MNE": [39, "モンテネグロ"],
+    "ALB": [40, "アルバニア"],
+    "MKD": [41, "北マケドニア"],
+    "BLR": [42, "ベラルーシ"],
+    "UKR": [43, "ウクライナ"],
+    "MDA": [44, "モルドバ"],
+    "RUS": [45, "ロシア"]
+  },
+  "regions": [
+    {
+      "id": "atlantic",
+      "name": "大西洋沿岸",
+      "ids": [1, 2, 29, 3, 4, 34, 5]
+    },
+    {
+      "id": "western",
+      "name": "西ヨーロッパ",
+      "ids": [6, 7, 8, 33, 9]
+    },
+    {
+      "id": "northern",
+      "name": "北欧・バルト",
+      "ids": [10, 30, 11, 12, 13, 14, 15]
+    },
+    {
+      "id": "central",
+      "name": "中央ヨーロッパ",
+      "ids": [16, 17, 18, 19, 31, 32, 20]
+    },
+    {
+      "id": "adriatic",
+      "name": "イタリア・アドリア海",
+      "ids": [21, 22, 35, 36, 23, 24]
+    },
+    {
+      "id": "southeastern",
+      "name": "南東ヨーロッパ",
+      "ids": [25, 26, 37, 38, 39, 40, 41, 27, 28]
+    },
+    {
+      "id": "eastern",
+      "name": "東ヨーロッパ",
+      "ids": [44, 43, 42, 45]
+    }
+  ],
+  "regionOrder": ["atlantic", "western", "northern", "central", "adriatic", "southeastern", "eastern"],
+  "clipCountries": {
+    "RUS": [-26, 34, 55, 72]
+  },
+  "note": "ロシアは東経55度までを表示します。小さな国も門番から選べます。"
+}

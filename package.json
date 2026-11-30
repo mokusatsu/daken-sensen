@@ -1,0 +1,10 @@
+{
+  "name": "daken-sensen",
+  "private": true,
+  "scripts": {
+    "build": "node tools/game/build-app.mjs"
+  },
+  "devDependencies": {
+    "parse5": "^8.1.1"
+  }
+}

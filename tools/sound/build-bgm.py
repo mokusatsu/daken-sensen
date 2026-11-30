@@ -18,7 +18,7 @@ from zlib import crc32
 import numpy as np
 
 sys.dont_write_bytecode = True
-from bgm_scores import PICKS, SCENES, US_SCORES
+from bgm_scores import PICKS, SCENES, MAP_DEMOS, REGIONAL_SCORES
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "preview/media/bgm"
@@ -27,6 +27,7 @@ PPQ = 480
 
 # General MIDI のプログラム番号（0始まり）
 VOICES = {
+    "sitar": (104, "シタール"), "dulcimer": (15, "ダルシマー"),
     "piano": (0, "ピアノ"), "rhodes": (4, "エレピ"), "clav": (7, "クラビネット"),
     "celesta": (8, "チェレスタ"), "vibes": (11, "ビブラフォン"), "marimba": (12, "マリンバ"),
     "organ": (19, "パイプオルガン"), "accordion": (21, "アコーディオン"),
@@ -319,7 +320,7 @@ def render_song(scene, song, suffix, work, args):
         tail = source[frames:frames + min(frames, RATE * 3)]
         clip[:len(tail)] += tail * np.linspace(1, 0, len(tail))[:, None] ** .5
     else:
-        release = {"countdown": 0, "evolution": .6}.get(scene.slug, 1.4)
+        release = {"countdown": 0, "evolution": .6}.get(scene.slug.split("-")[0], 1.4)
         clip = source[:frames + round(release * RATE)].copy()
         fade = min(round(RATE * .35), max(round(RATE * .06), round(release * RATE)))
         clip[-fade:] *= np.linspace(1, 0, fade)[:, None] ** 2
@@ -346,7 +347,7 @@ def render_song(scene, song, suffix, work, args):
 
 
 def publish_picks(entries):
-    assert set(PICKS) == set(entries) == {scene.slug for scene in SCENES}
+    assert set(PICKS) == {scene.slug for scene in [*SCENES, *MAP_DEMOS]} == set(entries)
     (ROOT / "game/bgm-plan.js").write_text("const bgmPlan = " + json.dumps(PICKS, indent=2) + ";\n", encoding="utf-8")
     destination = ROOT / "game/media/bgm"
     destination.mkdir(parents=True, exist_ok=True)
@@ -367,7 +368,7 @@ def publish_picks(entries):
             for country, letter in (pick.items() if isinstance(pick, dict) else [("japan", pick)]):
                 edition = entry.get(country, entry)
                 track = edition["tracks"]["ABC".index(letter)]
-                name = key + ("-usa" if country == "usa" else "") + ".mp3"
+                name = key + ("-" + country if country != "japan" else "") + ".mp3"
                 shutil.copyfile(OUTPUT / track["file"], destination / name)
 
 
@@ -376,7 +377,8 @@ def main():
     parser.add_argument("--soundfont", type=Path, help="GeneralUser-GS.sf2")
     parser.add_argument("--fluidsynth", default="fluidsynth")
     parser.add_argument("--ffmpeg", default="ffmpeg")
-    scores = [*SCENES, *US_SCORES.values()]
+    scores = [*SCENES, *MAP_DEMOS, *(s for region in REGIONAL_SCORES.values() for s in region.values())]
+    parser.add_argument("--demo-only", action="store_true", help="試聴室の録音と曲目を更新する")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--scene", nargs="+", choices=[s.slug for s in scores], help="録音を更新するシーン")
     mode.add_argument("--picks-only", action="store_true", help="録音済みの採用曲を本編へ反映する")
@@ -391,8 +393,9 @@ def main():
             return
         for item in catalog:
             previous[item["id"]] = item["tracks"]
-            if item.get("usa"):
-                previous[item["id"] + "-usa"] = item["usa"]["tracks"]
+            for country in REGIONAL_SCORES:
+                if country in item:
+                    previous[item[country]["id"]] = item[country]["tracks"]
     entries = {}
     if not args.soundfont:
         parser.error("録音には --soundfont が必要です")
@@ -409,12 +412,18 @@ def main():
                 assert [t["title"] for t in tracks] == [s.title for s in scene.songs], scene.slug
             entries[scene.slug] = dict(id=scene.slug, name=scene.name, group=scene.group, setting=scene.setting,
                                        cover=scene.cover, loop=scene.loop, tracks=tracks)
-    for key, score in US_SCORES.items():
-        entries[key]["usa"] = entries.pop(score.slug)
-    catalog = list(entries.values())
+    for country, region in REGIONAL_SCORES.items():
+        for key, score in region.items():
+            entries[key][country] = entries.pop(score.slug)
+    catalog = []
+    for scene in SCENES:
+        catalog.append(entries[scene.slug])
+        if scene.slug == "america":
+            catalog.extend(entries[demo.slug] for demo in MAP_DEMOS)
     encoded = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
     catalog_file.write_text("const bgmCatalog = " + encoded + ";\n", encoding="utf-8")
-    publish_picks(entries)
+    if not args.demo_only:
+        publish_picks(entries)
 
 
 if __name__ == "__main__":

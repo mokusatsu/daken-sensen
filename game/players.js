@@ -3,7 +3,7 @@
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
-  const home = new URL("../index.html", document.currentScript.src);
+  const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
   let active = null;
@@ -100,13 +100,16 @@ const GamePlayers = (() => {
     keepTab(data);
   }
   function go(href, {replace = true} = {}) {
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     const target = new URL(href, location.href);
     mark(target);
+    if (typeof screenLife !== "undefined") return screenLife.go(target, replace);
     if (replace) location.replace(target.href);
     else location.assign(target.href);
   }
   function refresh() {
     if (active && tab().active === active) mark(new URL(location.href), true);
+    if (typeof screenLife !== "undefined") return screenLife.go(new URL(location.href), true);
     location.reload();
   }
   function toHome(id, record) {
@@ -194,8 +197,8 @@ const GamePlayers = (() => {
       const title = document.createElement("strong");
       title.textContent = record.name;
       const detail = document.createElement("small");
-      const bases = usaUnlocked(record.progress) ? "日本 47/47　アメリカ " + (record.progress.usa?.cleared?.length ?? 0) + "/50"
-        : "制圧 " + (record.progress?.cleared.length ?? 0) + " / 47";
+      const country = activeCountry(record.progress);
+      const bases = campaignLevels[country].name + " " + (savedFront(record.progress, country)?.cleared?.length ?? 0) + "/" + campaignLevels[country].count;
       detail.textContent = bases + "　" + (record.progress?.experience ?? 0).toLocaleString("ja-JP") + " XP";
       if (id === active) detail.textContent += "　選択中";
       const arrow = document.createElement("span");
@@ -228,8 +231,7 @@ const GamePlayers = (() => {
       if (id !== active) toHome(id, record);
     });
   }
-  function boot(screen) {
-    const mount = () => screen.replaceWith(document.importNode(screen.content, true));
+  function boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
     const mode = screen.dataset.players;
     const former = screen.dataset.formerGame;
     if (former && (mode === "redirect" || ["stage","player","play","country"].some(key => address.searchParams.has(key)))) {
@@ -253,21 +255,21 @@ const GamePlayers = (() => {
     const data = tab();
     const music = typeof SceneMusic === "undefined" ? null : SceneMusic;
     music?.enable(get(data.active)?.progress?.volume ?? .6);
-    const nav = performance.getEntriesByType("navigation")[0]?.type;
+    const nav = typeof screenLife !== "undefined" && screenLife.navigation || performance.getEntriesByType("navigation")[0]?.type;
     const next = data.next;
     delete data.next;
     keepTab(data);
     const handoff = next?.id === owner && next.path === address.pathname && (nav !== "reload" || next.refresh);
     function play(id, record) {
       active = id;
-      if (mode !== "home" && campaignCountry() === "usa" && !usaUnlocked(record.progress)) {
+      if (mode !== "home" && !frontUnlocked(record.progress, campaignCountry())) {
         toHome(id, record);
         return;
       }
       if (mode === "battle" && !Number(address.searchParams.get("stage"))) {
         const front = campaignFront(record.progress);
         address.searchParams.set("stage", front.nextBase.id);
-        if (front.country === "usa") address.searchParams.set("country", "usa");
+        address.searchParams.set("country", front.country);
       }
       tag(address.searchParams, id, record);
       try { history.replaceState(history.state, "", address); } catch { /* 次の画面へのリンクに選択を含める。 */ }
@@ -300,15 +302,14 @@ const GamePlayers = (() => {
         params.set("player", id);
         params.set("play", JSON.stringify(next.progress));
       },
-      go(href, {replace = true} = {}) { if (replace) location.replace(href); else location.assign(href); },
-      refresh() { location.reload(); },
-      boot(screen) {
+      go, refresh,
+      boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
         if (typeof SceneMusic !== "undefined") SceneMusic.enable(record.progress.volume ?? .6);
-        screen.replaceWith(document.importNode(screen.content, true));
+        mount();
       },
     };
   }
-  document.addEventListener("click", event => {
+  screenListen(document, "click", event => {
     const link = event.target.closest?.("a[href]");
     if (!active || !link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
         link.target && link.target !== "_self") return;
@@ -316,13 +317,13 @@ const GamePlayers = (() => {
     if (target.searchParams.get("player") === active &&
         (target.pathname !== location.pathname || target.search !== location.search)) mark(target);
   });
-  window.addEventListener("pageshow", event => {
+  screenListen(window, "pageshow", event => {
     if (event.persisted) refresh();
   });
-  window.addEventListener("storage", event => {
+  screenListen(window, "storage", event => {
     if (picker?.open && (!event.key || event.key.startsWith(prefix))) listPlayers();
   });
   return {boot, go, refresh, get, put, tag, get active() { return active; }};
 })();
 
-GamePlayers.boot(document.getElementById("campaign-screen"));
+if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById("campaign-screen"));

@@ -20,6 +20,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CONFIG = json.loads((HERE / "maps.json").read_bytes())
+for key in ("eu", "asia"):
+    CONFIG[key] = json.loads((HERE / f"{key}.json").read_bytes())
 TILE_SIZE = 256
 
 
@@ -59,6 +61,18 @@ def parse_boundaries(work, config):
              "geometry": feature["geometry"]}
             for feature in features
         ]
+    elif boundary["format"] == "natural-earth":
+        shapes = []
+        for feature in json.loads(data)["features"]:
+            code = feature["properties"]["ADM0_A3"]
+            country = config["countries"].get(code)
+            if country:
+                geometry = feature["geometry"]
+                clip = config.get("clipCountries", {}).get(code)
+                if clip:
+                    from shapely.geometry import box, mapping, shape
+                    geometry = mapping(shape(geometry).intersection(box(*clip)))
+                shapes.append({"id": country[0], "name": country[1], "geometry": geometry})
     elif boundary["format"] == "census-kml":
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             kml, = [entry for entry in archive.namelist() if entry.lower().endswith(".kml")]
@@ -97,7 +111,7 @@ def mercator(lon, lat, world):
     return x, y
 
 
-def gsi_tiles(shapes, config):
+def terrain_tiles(shapes, config):
     tiles = set()
     extent = config["defaultGrid"]["extent"]
     world = TILE_SIZE * (2 ** config["elevation"]["zoom"])
@@ -120,8 +134,8 @@ def gsi_tiles(shapes, config):
     return sorted(tiles)
 
 
-def fetch_gsi(work, config, shapes):
-    cache = work / "gsi"
+def fetch_terrain_tiles(work, config, shapes):
+    cache = work / config["elevation"]["format"]
     cache.mkdir(exist_ok=True)
     template = config["elevation"]["tiles"]
 
@@ -135,10 +149,10 @@ def fetch_gsi(work, config, shapes):
                 return False
             raise
 
-    tiles = gsi_tiles(shapes, config)
+    tiles = terrain_tiles(shapes, config)
     with ThreadPoolExecutor(max_workers=6) as executor:
         present = list(executor.map(fetch, tiles))
-    print(f"地理院タイル {sum(present)} / {len(tiles)} 枚")
+    print(f"標高タイル {sum(present)} / {len(tiles)} 枚")
 
 
 def fetch_usgs(work, elevation):
@@ -165,8 +179,8 @@ def download(work, config):
     source = parse_boundaries(work, config)
     print(f"境界データ {len(source['shapes'])} 件 SHA-256 {source['sha256']}")
     elevation = config["elevation"]
-    if elevation["format"] == "gsi":
-        fetch_gsi(work, config, source["shapes"])
+    if elevation["format"] in ("gsi", "terrarium"):
+        fetch_terrain_tiles(work, config, source["shapes"])
     elif elevation["format"] == "usgs":
         fetch_usgs(work, elevation)
     else:
@@ -190,8 +204,8 @@ def bilinear(grid, x, y):
     return np.divide(total, weights, out=np.full_like(total, np.nan), where=weights > 0)
 
 
-def gsi_sampler(work, config, shapes):
-    tiles = gsi_tiles(shapes, config)
+def tile_sampler(work, config, shapes):
+    tiles = terrain_tiles(shapes, config)
     min_x = min(x for x, _ in tiles)
     min_y = min(y for _, y in tiles)
     max_x = max(x for x, _ in tiles)
@@ -199,15 +213,18 @@ def gsi_sampler(work, config, shapes):
     grid = np.full(((max_y - min_y + 1) * TILE_SIZE, (max_x - min_x + 1) * TILE_SIZE), np.nan, dtype=np.float32)
     files = []
     for x, y in tiles:
-        path = work / "gsi" / f"{x}-{y}.png"
+        path = work / config["elevation"]["format"] / f"{x}-{y}.png"
         if not path.is_file():
             continue
         files.append(path)
         with Image.open(path) as image:
             red, green, blue = np.asarray(image.convert("RGB"), dtype=np.int32).transpose(2, 0, 1)
-        packed = (red << 16) | (green << 8) | blue
-        signed = np.where(packed > 0x800000, packed - 0x1000000, packed)
-        terrain = np.where(packed == 0x800000, np.nan, signed * .01)
+        if config["elevation"]["format"] == "terrarium":
+            terrain = red * 256 + green + blue / 256 - 32768
+        else:
+            packed = (red << 16) | (green << 8) | blue
+            signed = np.where(packed > 0x800000, packed - 0x1000000, packed)
+            terrain = np.where(packed == 0x800000, np.nan, signed * .01)
         left, top = (x - min_x) * TILE_SIZE, (y - min_y) * TILE_SIZE
         grid[top:top + TILE_SIZE, left:left + TILE_SIZE] = terrain
     world = TILE_SIZE * (2 ** config["elevation"]["zoom"])
@@ -280,9 +297,9 @@ def terrain_image(region, projection, sample):
 
 def prepare_elevation(work, config):
     geometry = json.loads((work / "geometry.json").read_bytes())
-    if config["elevation"]["format"] == "gsi":
+    if config["elevation"]["format"] in ("gsi", "terrarium"):
         borders = json.loads((work / "boundaries.json").read_bytes())
-        sample, files = gsi_sampler(work, config, borders["shapes"])
+        sample, files = tile_sampler(work, config, borders["shapes"])
     else:
         sample, files = usgs_sampler(work, config)
     if not files:

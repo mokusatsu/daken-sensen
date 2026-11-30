@@ -2,18 +2,15 @@ const assert = require("node:assert/strict");
 const {mkdir, readFile, writeFile} = require("node:fs/promises");
 const {resolve} = require("node:path");
 const {parseArgs} = require("node:util");
-const {campaignStages} = require("../../game/campaign.js");
+const {campaignStages, campaignCountries} = require("../../game/campaign.js");
 
 const root = resolve(__dirname, "../..");
 const game = resolve(root, "game");
 const preview = resolve(root, "preview");
 
 async function readCampaignMaps() {
-  return Promise.all(["japan", "usa"].map(async country => {
-    const html = await readFile(resolve(game, country + "-stage-map.html"), "utf8");
-    const embedded = html.match(/<script id="map-assets" type="application\/json">([\s\S]*?)<\/script>/);
-    assert(embedded, country + " の編成データが見つかりません");
-    const assets = JSON.parse(embedded[1]);
+  return Promise.all(campaignCountries.map(async country => {
+    const assets = JSON.parse(await readFile(resolve(root, "tools/stage-map", country + "-assets.json"), "utf8"));
     return {country, assets, stages: campaignStages(assets, country)};
   }));
 }
@@ -61,14 +58,10 @@ async function writeScreen(name, template, fields = {}) {
     <a id="nav-home" href="../preview/index.html">デモ一覧</a><a id="nav-map" href="../preview/battle-demo.html">模擬戦</a>
     <a id="nav-team" href="../preview/formation-demo.html">編成の試用</a><a id="nav-roster" href="../preview/character-roster-evolution.html">進化図鑑</a>
   </template>`;
-  await Promise.all([
-    writeFile(resolve(game, name + ".html"), renderTemplate(template, {...fields, ENTRY_BASE: "",
-      ENTRY_MODE: 'data-players="' + name + '"', DEMO_LINKS: "", DEMO_ACTION: "", DEMO_MENU: ""})),
-    writeFile(resolve(preview, name + "-demo.html"), renderTemplate(template, {...fields, ENTRY_BASE: '<base href="../game/">',
+  await writeFile(resolve(preview, name + "-demo.html"), renderTemplate(template, {...fields, ENTRY_BASE: '<base href="../game/">',
       ENTRY_MODE: 'data-players="demo" data-former-game="../game/' + name + '.html"',
       DEMO_ACTION: '<a id="try-battle" aria-keyshortcuts=";">この編成で試す</a>',
       DEMO_MENU: demoMenu,
-      DEMO_LINKS: 'data-demo-battle="../preview/battle-demo.html" data-demo-guide="../preview/character-roster-evolution.html"'})),
-  ]);
+      DEMO_LINKS: 'data-demo-battle="../preview/battle-demo.html" data-demo-guide="../preview/character-roster-evolution.html"'}));
 }
 module.exports = {root, game, readCampaignMaps, readCampaignRoster, withPreviewPage, renderTemplate, writeScreen, inlineJson};

@@ -887,8 +887,8 @@ function guardResultKeys(event) {
     event.stopImmediatePropagation();
   }
 }
-window.addEventListener("keydown", guardResultKeys, true);
-window.addEventListener("keyup", guardResultKeys, true);
+screenListen(window, "keydown", guardResultKeys, true);
+screenListen(window, "keyup", guardResultKeys, true);
 get("result-join").addEventListener("click", () => showRecruit(cardsById.get(stage.recruit)));
 get("join-again").addEventListener("click", retryBattle);
 reveal.addEventListener("cancel", event => {
@@ -934,14 +934,15 @@ function recordCampaignBattle(won, stats) {
   get("result-next").hidden = false;
   if (front.cleared.length === frontStages.length && (first || !next)) {
     outcome.classList.add("final-clear");
-    if (session.country === "japan") {
-      get("result-kind").textContent = "日本戦線・全拠点制圧";
-      get("result-advice").textContent = first ? "アメリカ戦線を解放。味方のレベル上限がLv." + allyLevelCap(progress) + "に上がりました。"
-        : "日本の全47拠点を制圧しました。アメリカマップで次の攻略先を選べます。";
-      next = campaignFront(progress).nextBase;
+    const following = campaignCountries[campaignCountries.indexOf(session.country) + 1];
+    if (following) {
+      get("result-kind").textContent = campaignLevels[session.country].name + "戦線・全拠点制圧";
+      get("result-advice").textContent = campaignLevels[following].name + "戦線へ進めます。味方のレベル上限はLv." + allyLevelCap(progress) + "です。";
+      const destinations = art.stages.filter(entry => entry.country === following);
+      next = destinations.find(entry => !savedFront(progress, following).cleared.includes(entry.id)) ?? destinations.at(-1);
     } else {
-      get("result-kind").textContent = "日米全97拠点制圧";
-      get("result-advice").textContent = "アメリカ全50州を制圧しました。両戦線に再出撃して、残る勲章を獲得できます。";
+      get("result-kind").textContent = "全188拠点制圧";
+      get("result-advice").textContent = "全4戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
   return next;
@@ -951,7 +952,7 @@ function resultScoreKey(id) { return id + "-" + bgmPlan[id].toLowerCase(); }
 function playResultMusic(musicOnly = false) {
   const name = battle.winner === 1 ? "victory" : "defeat";
   const frontClear = outcome.classList.contains("final-clear");
-  const id = drill ? "drill-score" : frontClear ? (session.country === "japan" ? "unlock" : "finale") : name;
+  const id = drill ? "drill-score" : frontClear ? (session.country === "asia" ? "finale" : "unlock") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, musicOnly,
     follow: get("result-destinations").hidden ? "joinMark" : null});
 }
@@ -1006,9 +1007,9 @@ function showResult() {
     if (!advance.hidden) {
       advance.setAttribute("aria-keyshortcuts", next ? "S" : "1");
       if (next && next.country !== session.country) {
-        advance.textContent = "アメリカマップへ";
-        advance.href = session.href("usa-stage-map.html", next.id, {country: next.country});
-        get("result-map").textContent = "日本マップへ";
+        advance.textContent = campaignLevels[next.country].name + "マップへ";
+        advance.href = session.href(next.country + "-stage-map.html", next.id, {country: next.country});
+        get("result-map").textContent = campaignLevels[session.country].name + "マップへ";
       } else {
         advance.textContent = next ? next.name + "へ" : "作戦本部へ";
         advance.href = next ? session.href(session.mapFile, next.id, {sortie: 1, fromStage: stage.id}) : session.href("../index.html");
@@ -1201,7 +1202,7 @@ if (stage) {
   get("toggle-keys").addEventListener("click", () => setTouchKeys(!touchVisible));
 }
 
-document.addEventListener("keydown", event => {
+screenListen(document, "keydown", event => {
   if (!battle || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat ||
       document.querySelector("dialog[open]") || event.target.matches?.("select, input, textarea")) return;
   if (event.key === "Escape" && !get("pause").disabled) {
@@ -1303,6 +1304,11 @@ function tick(now) {
   else priorTime = 0;
 }
 
+function campaignEnemyIncome(stage) {
+  if (stage.country === "usa") return 14 + 0.5 * (stage.frontNumber - 1);
+  return Math.min(14, 9 + stage.number);
+}
+
 async function restart(opening = false) {
   const id = ++restartId;
   radio.stop();
@@ -1329,7 +1335,7 @@ async function restart(opening = false) {
   const prepared = createBattle(art, seed, {
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
-    settings: typing ? {teamIncome: [drill ? 14 : Math.min(14, 9 + stage.number), 0]} : undefined,
+    settings: typing ? {teamIncome: [drill ? 14 : campaignEnemyIncome(stage), 0]} : undefined,
   });
   const sounds = [];
   for (const [side, army] of prepared.teams.entries()) {
@@ -1342,13 +1348,14 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && stage.frontNumber === frontStages.length) scores.push(session.country === "japan" ? "unlock" : "finale");
+  if (campaignStage && !drill && stage.frontNumber === frontStages.length) scores.push(session.country === "asia" ? "finale" : "unlock");
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
   if (stage?.recruit) sheets.add(stage.recruit);
   try {
     await Promise.all([HitSparks.ready, ...Array.from(sheets, loadAtlas)]);
   } catch {
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     if (id === restartId) {
       loading = false;
       document.body.removeAttribute("data-key-typing");
@@ -1362,6 +1369,7 @@ async function restart(opening = false) {
     }
     return;
   }
+  if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   if (id !== restartId) return;
   for (const key of atlases.keys()) if (!sheets.has(key)) atlases.delete(key);
   loading = false;
@@ -1432,7 +1440,7 @@ get("auto-summon").addEventListener("click", toggleAuto);
 get("again").addEventListener("click", retryBattle);
 get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });
-document.addEventListener("close", event => {
+screenListen(document, "close", event => {
   if (event.target.id === "hq-dialog" || event.target.id === "player-picker") {
     priorTime = 0;
     showCountdown();
@@ -1471,7 +1479,7 @@ volume.addEventListener("change", () => {
   }
   radio.play("word");
 });
-document.addEventListener("visibilitychange", () => {
+screenListen(document, "visibilitychange", () => {
   if (document.hidden && stage && battle && battle.winner === null && !loading && !battleMenuOpen()) {
     paused = true;
     priorTime = 0;
@@ -1485,7 +1493,7 @@ for (const tab of detailTabs) tab.addEventListener("click", () => {
     get(button.getAttribute("aria-controls")).hidden = button !== tab;
   }
 });
-compact.addEventListener("change", () => {
+screenListen(compact, "change", () => {
   makeBackdrop();
   if (battle) queueFrame();
 });
@@ -1550,7 +1558,7 @@ if (stage) {
   if (drill) get("screen-label").textContent = "日替わり演習";
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
-    : (session.country === "usa" ? "アメリカ " : "") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
+    : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
   if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
   showTouchKeys();
@@ -1565,5 +1573,6 @@ fillPlans();
 fillRoles();
 get("enemy-bar").max = get("ally-bar").max = rules.baseHealth;
 restart(true).then(() => {
+  if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   for (const button of get("impact-buttons").children) button.disabled = !battle;
 });

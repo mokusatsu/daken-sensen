@@ -3,7 +3,7 @@ const {execFileSync} = require("node:child_process");
 const {mkdir, readFile, writeFile} = require("node:fs/promises");
 const {resolve} = require("node:path");
 const {parseArgs} = require("node:util");
-const configs = require("./maps.json");
+const configs = {...require("./maps.json"), eu: require("./eu.json"), asia: require("./asia.json")};
 const {prepareGeometry} = require("./geometry.cjs");
 const {bake} = require("./bake.cjs");
 
@@ -27,7 +27,8 @@ function markup(country, config, template, assets) {
     COUNTRY: country,
     TITLE: escapeHtml(config.title),
     AREA: escapeHtml(config.areaName),
-    MAP_DESCRIPTION: escapeHtml(description),
+    COUNT: assets.areas.length,
+    MAP_DESCRIPTION: escapeHtml([description, config.note].filter(Boolean).join(" ")),
     CREDITS: credits,
     MAP_ASSETS: JSON.stringify(assets).replace(/</g, "\\u003c"),
   };
@@ -39,23 +40,23 @@ function markup(country, config, template, assets) {
 
 async function reservedGuards(config) {
   if (!config.excludeAtlas) return [];
-  const reference = await readFile(resolve(game, config.excludeAtlas), "utf8");
-  const embedded = reference.match(/<script id="map-assets" type="application\/json">([\s\S]*?)<\/script>/);
-  assert(embedded, "門番の参照データを読み込めません " + config.excludeAtlas);
-  return JSON.parse(embedded[1]).gates.map(({guard}) => guard.id);
+  const country = config.excludeAtlas.split("-")[0];
+  const data = await loadJson(resolve(__dirname, country + "-assets.json"));
+  return data.gates.map(({guard}) => guard.id);
 }
 
 async function main() {
   const {positionals, values} = parseArgs({
     allowPositionals: true,
-    options: {"out-dir": {type: "string"}, python: {type: "string"}, playwright: {type: "string"}, browser: {type: "string"}},
+    options: {campaign: {type: "boolean"}, "out-dir": {type: "string"}, python: {type: "string"}, playwright: {type: "string"}, browser: {type: "string"}},
   });
   const [country] = positionals;
   if (positionals.length !== 1 || !Object.hasOwn(configs, country)) {
-    throw new Error("使い方: node tools/stage-map/build.cjs japan|usa");
+    throw new Error("使い方: node tools/stage-map/build.cjs japan|usa|eu|asia");
   }
   const config = configs[country];
-  const output = resolve(values["out-dir"] ?? game);
+  const preview = Boolean(config.countries) && !values.campaign;
+  const output = resolve(values["out-dir"] ?? (preview ? resolve(root, "preview") : game));
   const work = resolve(root, ".codex-temp/stage-maps", country);
   const playwright = values.playwright ? resolve(values.playwright) : require.resolve("playwright", {
     paths: [resolve(root, ".codex-temp/stage-map-runtime"), __dirname],
@@ -74,7 +75,14 @@ async function main() {
   runSources("elevation");
   const dem = await loadJson(resolve(work, "elevations.json"));
   const excludedIds = await reservedGuards(config);
-  const template = await readFile(resolve(__dirname, "map.template.html"), "utf8");
+  if (values.campaign && config.countries) {
+    const previous = country === "eu" ? ["japan", "usa"] : ["japan", "usa", "eu"];
+    for (const key of previous) {
+      const assets = await loadJson(resolve(__dirname, key + "-assets.json"));
+      excludedIds.push(...assets.gates.map(({guard}) => guard.id));
+    }
+  }
+  const template = await readFile(resolve(__dirname, preview ? "preview-map.template.html" : "map.template.html"), "utf8");
 
   process.chdir(work);
   const context = await chromium.launchPersistentContext(resolve(work, "chromium-profile"), {
@@ -87,7 +95,7 @@ async function main() {
     await page.addScriptTag({path: resolve(game, "character-catalog.js")});
     await page.addScriptTag({path: resolve(game, "character-sprites.js")});
     result = await bake(page, {
-      ...geometry, seedNumber: config.seed, starterIds: config.starterIds, excludedIds, elevations: dem.images,
+      ...geometry, preserveAnchors: Boolean(config.countries), seedNumber: config.seed, starterIds: config.starterIds, excludedIds, elevations: dem.images,
     });
   } finally {
     await context.close();
@@ -129,8 +137,10 @@ async function main() {
   await Promise.all(regions.map(({id}, i) =>
     writeFile(resolve(folder, id + ".png"), Buffer.from(result.sheets[i].sheet.split(",")[1], "base64"))));
   await writeFile(resolve(folder, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
-  await writeFile(resolve(output, mapFile(country)), markup(country, config, template, assets));
-  console.log(config.title, areas.length + "面", regions.length + "組の積層PNG", resolve(output, mapFile(country)));
+  const emitHtml = preview || values["out-dir"];
+  const target = emitHtml ? resolve(output, mapFile(country)) : resolve(__dirname, country + "-assets.json");
+  await writeFile(target, emitHtml ? markup(country, config, template, assets) : JSON.stringify(assets) + "\n");
+  console.log(config.title, areas.length + "面", regions.length + "組の積層PNG", target);
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

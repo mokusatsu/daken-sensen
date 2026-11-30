@@ -1,6 +1,6 @@
 # 打鍵戦線の地形マップ生成
 
-行政境界と公開標高データを同じピクセル格子に載せ、土地があるセルだけを標高に応じた高さまで積む。地方は別々にPNGへ書き出し、地図全体では共通の座標で重ねる。HTMLには素材を埋め込むので、ブラウザーで開いたあとの地図操作はオフラインで行える。 [日本戦区](../game/japan-stage-map.html)・[アメリカ戦区](../game/usa-stage-map.html)
+行政境界と公開標高データを同じピクセル格子に載せ、土地があるセルだけを標高に応じた高さまで積む。地方は別々にPNGへ書き出し、地図全体では共通の座標で重ねる。各戦区の画面データには素材を埋め込むので、ブラウザーで開いたあとの地図操作はオフラインで行える。 [日本戦区](../game/japan-stage-map.html)・[アメリカ戦区](../game/usa-stage-map.html)
 
 ## 再生成する
 
@@ -33,11 +33,12 @@ npm.cmd install --prefix .codex-temp/stage-map-runtime playwright@1.65.1
 
 node tools/stage-map/build.cjs japan --python $stageMapPython
 node tools/stage-map/build.cjs usa --python $stageMapPython
+npm run build
 ```
 
 取得した境界と標高は `.codex-temp/stage-maps/japan` と `.codex-temp/stage-maps/usa` に保存される。入力が揃っていれば、`build.cjs` はネット接続なしで実行できる。出力先を試作用のフォルダーに変えるときは `--out-dir .codex-temp/map-reproduction` を指定する。既存のPlaywrightとChromiumを使う場合は `--playwright` にパッケージの場所、`--browser` にChromiumの実行ファイルを渡す。
 
-`game/` に `*-stage-map.html` と `*-map-sprites/` を出力する。後者の `manifest.json` に原典、入力のSHA-256、断面寸法、組み立て座標が入る。標高の配信元が更新されたあとも同じ地形を再現するには、元の標高ファイルと境界ファイルを保管する。同じ門番を再現するには、キャラクター図鑑のIDと抽選のシードも揃える。
+地図生成は `tools/stage-map/*-assets.json` と `game/*-map-sprites/` を更新する。`npm run build` で地図データを各戦区の画面に組み込む。`*-map-sprites/` 内の `manifest.json` に原典、入力のSHA-256、断面寸法、組み立て座標が入る。標高の配信元が更新されたあとも同じ地形を再現するには、元の標高ファイルと境界ファイルを保管する。同じ門番を再現するには、キャラクター図鑑のIDと抽選のシードも揃える。
 
 ## 入力と投影
 
@@ -87,3 +88,31 @@ node tools/stage-map/build.cjs usa --python $stageMapPython
 4. 全区域に陸地があり、門番の足元がその区域に入っているか確かめる。ブラウザーでは拡大・移動、地方表示、区域選択、解放色、選択の縁取りを試す。既存地図の再生成ではPNGの寸法とSHA-256、門番のIDと座標を比較する。
 
 日本の既存素材をこの手順で再生成し、8枚すべての積層PNGのSHA-256、47体の門番と配置、門番アトラスが一致することを確認した。
+
+## ヨーロッパ・アジア戦区のプレビュー
+
+[ヨーロッパ戦区](../preview/eu-stage-map.html) は45か国、[アジア戦区](../preview/asia-stage-map.html) は46か国。各戦区は7地方に分かれ、1か国を1ステージとして選択できる。キプロスとロシアはヨーロッパ、トルコはアジアに含め、日本は独立した日本戦区で扱う。
+
+境界はNatural Earth 1:50m。ロシアはShapelyで東経55度までに切り出す。格子より小さな国にも陸地を最低1セル割り当てる。標高はMapzen Terrain TilesのTerrarium形式で、ヨーロッパはズーム5の入力を300 m刻み、アジアはズーム4を450 m刻みの断面にする。収録国と地方分けは [eu.json](../tools/stage-map/eu.json) と [asia.json](../tools/stage-map/asia.json) に記録している。
+
+日本・米国と同じ生成環境で以下を実行すると、各戦区のHTMLと地方別の積層PNGが `preview/` に生成される。
+
+```powershell
+& $stageMapPython -m pip install shapely==2.2.0
+foreach ($map in 'eu', 'asia') {
+    & $stageMapPython -B tools/stage-map/sources.py $map download
+    node tools/stage-map/build.cjs $map --python $stageMapPython
+}
+```
+
+本編用の門番は日本・アメリカ・ヨーロッパ・アジアを通して重複しない。ヨーロッパを先に生成し、その門番を除いてアジアを生成する。本部と戦区マップの拠点画像には、各国の名所を描いた1440×480のWebPを使う。名所名は [scenery.json](../tools/game/scenery.json)、画像は `game/media/scenery/{戦区}/{拠点ID}.webp` に置く。地図の取得後、本編の再生成は次の順で行う。
+
+```powershell
+foreach ($map in 'eu', 'asia') {
+    node tools/stage-map/build.cjs $map --campaign --python $stageMapPython
+}
+node tools/game/build-command.cjs
+node tools/game/build-formation.cjs
+node tools/game/build-battle.cjs --pages-only
+npm run build
+```

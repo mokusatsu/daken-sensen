@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141c24">
+  <title>仲間図鑑 | 打鍵戦線</title>
+  <link rel="stylesheet" href="command-shell.css?v=c9b2e362"><link rel="stylesheet" href="players.css">
+  <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
+  <link rel="stylesheet" href="filter-picker.css?v=76255bdd">
+  <link rel="stylesheet" href="field-guide.css?v=a9375a6d">
+  <link rel="stylesheet" href="type-guide.css?v=fbdc3b01">
+</head>
+<body>
+  <header class="mast" data-screen="guide"></header>
+  <main id="main" class="shell archive" aria-labelledby="screen-label">
+    <header class="guide-toolbar">
+      <nav class="section-links guide-links" aria-label="図鑑のメニュー">
+        <a id="guide-shelf" href="#shelf" aria-keyshortcuts="B">本棚</a><a id="guide-index" href="#roster" aria-keyshortcuts="I">索引</a>
+        <button id="guide-matchups" type="button" data-type-guide aria-haspopup="dialog">タイプ相性</button>
+      </nav>
+      <div class="collection-total"><span>登録数</span><strong id="guide-count">0</strong><span>/ 600 冊</span></div>
+    </header>
+    <div class="library" id="library">
+      <nav class="district-index" aria-label="地区別の本棚">
+        <h2>地区目録</h2>
+        <ol id="guide-districts"></ol>
+      </nav>
+      <section class="cabinet" aria-labelledby="district-name">
+        <header class="cabinet-heading">
+          <div><span id="district-range"></span><h2 id="district-name"></h2></div>
+          <p id="district-owned"></p>
+        </header>
+        <div class="shelves" id="shelves"></div>
+        <footer class="cabinet-foot"><span class="cabinet-key">空きは未入手の巻</span>
+          <div class="shelf-pages"><button type="button" id="shelf-prev" aria-label="前の棚" aria-keyshortcuts="A">前へ</button>
+            <output id="shelf-page" aria-label="棚番号"></output><button type="button" id="shelf-next" aria-label="次の棚" aria-keyshortcuts="D">次へ</button></div>
+        </footer>
+      </section>
+    </div>
+    <section id="volume-index" hidden aria-label="登録した巻の索引">
+      <form id="index-filters"><label>キーワード<input type="search" id="volume-search" placeholder="図鑑番号・名前・説明"></label>
+        <button id="volume-type" class="filter-trigger" type="button" value="" aria-haspopup="dialog" aria-keyshortcuts="T">タイプ　すべて</button>
+        <button id="volume-role" class="filter-trigger" type="button" value="" aria-haspopup="dialog" aria-keyshortcuts="R">役割　すべて</button>
+        <label>地区<select id="volume-district"><option value="">すべて</option></select></label></form>
+      <p id="volume-found" role="status"></p><ul id="index-volumes"></ul>
+    </section>
+  </main>
+  <dialog id="guide-book" class="open-book" aria-labelledby="book-name">
+    <article class="spread">
+      <div class="book-leaf">
+        <div class="opening-cover" aria-hidden="true">
+          <span class="cover-art"><canvas id="cover-portrait"></canvas></span>
+          <span class="cover-title" id="cover-title"></span>
+        </div>
+        <section class="specimen" aria-label="キャラクターモデル">
+          <header class="plate-heading"><span id="plate-district"></span><b id="plate-number"></b></header>
+          <div class="plate-art"><canvas id="book-model" width="1" height="1" role="img"></canvas></div>
+          <div class="model-tools">
+            <div class="motion-switch" role="group" aria-label="モーション">
+              <button type="button" data-motion="idle" aria-pressed="true">静止</button>
+              <button type="button" data-motion="walk" aria-pressed="false">歩き</button>
+              <button type="button" data-motion="attack" aria-pressed="false">攻撃</button>
+            </div>
+            <button id="book-rotate" type="button" aria-pressed="true" aria-keyshortcuts="G">自動回転</button>
+          </div>
+        </section>
+      </div>
+      <section class="record">
+        <form method="dialog"><button type="submit" id="close-book" autofocus>本棚に戻る</button></form>
+        <div class="entry-title"><p id="book-stage"></p><h2 id="book-name"></h2></div>
+        <div class="entry-facts"><span id="book-types"></span><span id="book-role"></span></div>
+        <p id="book-flavor"></p>
+        <details class="book-abilities"><summary>能力と防御相性</summary><dl id="book-attributes"></dl><p id="book-defense"></p></details>
+        <div class="forms"><h3>同じ系統の巻</h3><div id="book-forms" role="group" aria-label="見る巻"></div></div>
+      </section>
+    </article>
+  </dialog>
+  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>
+  <script src="campaign.js?v=be798091"></script><script src="command-data.js?v=dcd591ac"></script>
+  <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
+  <script src="media/sfx/bank.js"></script><script src="media/sfx/books.js"></script><script src="sound.js?v=639a82a6"></script><script src="command-shell.js?v=b8ee1c6a"></script>
+  <script src="character-catalog.js"></script><script src="type-guide.js?v=e96432bf"></script><script src="character-sprites.js"></script>
+  <script src="character-evolution.js?v=56d4b638"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
+  <script src="media/evolution/portrait-bounds.js?v=7de68eb8"></script>
+  <template id="campaign-screen" data-players="collection"><script src="field-guide.js?v=3fc4208c"></script></template>
+  <script src="filter-picker.js?v=abc7b3f6"></script><script src="keyboard.js?v=71d42c89"></script><script src="players.js?v=bcf16e2a"></script>
+</body>
+</html>

@@ -1,0 +1,1797 @@
+GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=d203efdf79b5"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=bd5aa718c08b"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
+"use strict";
+const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
+"use strict";
+
+const campaignLevels = {
+  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20, allyCap: 30},
+  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
+  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
+  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
+};
+const campaignCountries = Object.keys(campaignLevels);
+const maxCampaignExperience = 1e9;
+function savedFront(progress, country) {
+  return country === "japan" ? progress : progress?.[country];
+}
+function clearedFront(progress, country) {
+  const cleared = new Set(savedFront(progress, country)?.cleared);
+  if (cleared.size !== campaignLevels[country].count) return false;
+  // US stages use the 50 state FIPS codes, with gaps for non-state entries.
+  const limit = country === "usa" ? 56 : campaignLevels[country].count;
+  for (const id of cleared) {
+    if (!Number.isInteger(id) || id < 1 || id > limit) return false;
+    if (country === "usa" && [3, 7, 11, 14, 43, 52].includes(id)) return false;
+  }
+  return true;
+}
+function activeCountry(progress) {
+  return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
+}
+function frontUnlocked(progress, country) {
+  return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
+}
+
+// 地方ボスの拠点IDに増援回数を割り当てる。
+const bossWavesByArea = {
+  japan: {40: 1, 34: 1, 36: 2, 24: 2, 22: 3, 9: 3, 2: 2, 1: 4},
+  usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
+  eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
+  asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
+};
+
+function bossWaveCount(stage) {
+  return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
+}
+
+function allyLevelCap(progress) {
+  return campaignLevels[activeCountry(progress)].allyCap;
+}
+
+function allyLevel(trainedLevel, cap) {
+  return Number.isSafeInteger(trainedLevel) && trainedLevel > 0 ? Math.min(trainedLevel, cap) : 1;
+}
+
+function enemyLevelLabel(average) {
+  return "敵平均 Lv." + average.toLocaleString("ja-JP", {maximumFractionDigits: 1});
+}
+
+function campaignCountry() {
+  const selected = document.body.dataset.country ?? new URLSearchParams(location.search).get("country");
+  return campaignCountries.includes(selected) ? selected : "japan";
+}
+
+function campaignFront(progress) {
+  const country = activeCountry(progress);
+  const stages = commandData.stages.filter(stage => stage.country === country);
+  const saved = savedFront(progress, country);
+  const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
+  const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
+  return {country, stages, nextBase};
+}
+
+function campaignStages({prefectures, areas = prefectures, regions, gates, starters}, country = "japan") {
+  const names = new Map(areas.map(({id, name}) => [id, name]));
+  const recruits = new Map(gates.map(({id, guard}) => [id, guard.id]));
+  const stages = regions.flatMap(({name: region, ids}) => ids.map((id, index) => ({
+    id, name: names.get(id), region, boss: index === ids.length - 1, recruit: recruits.get(id),
+  })));
+  const {firstEnemy, lastEnemy} = campaignLevels[country];
+  return stages.map((stage, index) => {
+    const number = index + 1 + campaignLevels[country].offset;
+    const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
+    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
+    const total = Math.round(target * ids.length);
+    const base = Math.floor(total / ids.length);
+    const extra = total % ids.length;
+    return {
+      ...stage, country, number, frontNumber: index + 1, averageEnemyLevel: total / ids.length,
+      xp: 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
+      enemies: ids.map((id, slot) => ({id, level: base + (slot < extra ? 1 : 0)})),
+    };
+  });
+}
+
+function stageAvailable(stages, id, cleared) {
+  const index = stages.findIndex(stage => stage.id === id);
+  return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+function openCampaign(starters = []) {
+  const player = GamePlayers.active;
+  if (!player) return null;
+  const url = new URL(location.href);
+  const country = campaignCountry();
+  const stageId = Number(url.searchParams.get("stage"));
+  const positive = (value, max) => Number.isSafeInteger(value) && value > 0 && value <= max;
+  const list = (value, max) => Array.isArray(value) ? [...new Set(value.filter(id => positive(id, max)))] : [];
+  const integer = (value, max) => positive(value, max) ? value : 0;
+
+  function readFront(saved, ids) {
+    const cleared = Array.isArray(saved?.cleared) ? [...new Set(saved.cleared.filter(id => ids.has(id)))] : [];
+    const records = {};
+    for (const id of cleared) {
+      const record = saved.records?.[id];
+      if (record) records[id] = {precision: record.precision === true, command: record.command === true,
+        kpm: integer(record.kpm, 99999), accuracy: integer(record.accuracy, 100)};
+    }
+    return {cleared, records};
+  }
+  const frontIds = Object.fromEntries(campaignCountries.map(key => [key, new Set()]));
+  for (const stage of commandData.stages) frontIds[stage.country].add(stage.id);
+  function otherFronts(saved) {
+    return Object.fromEntries(campaignCountries.slice(1).map(key => [key, readFront(saved?.[key], frontIds[key])]));
+  }
+  function parse(saved) {
+    try {
+      if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
+      const members = [...new Set([...starters, ...list(saved.members, 200)])];
+      const assigned = new Set();
+      const slots = Array.from({length: 5}, (_, index) => {
+        const id = saved.slots?.[index];
+        if (!members.includes(id) || assigned.has(id)) return null;
+        assigned.add(id);
+        return id;
+      });
+      const exercise = saved.exercise;
+      const guide = saved.sortieGuide;
+      return {
+        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
+          Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
+          ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
+        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
+        levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
+          .map(id => [id, saved.levels[id]])),
+        mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
+        volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
+        touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
+        guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
+          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+        } : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  const name = GamePlayers.get(player).name;
+  function readStored() {
+    return parse(GamePlayers.get(player)?.progress);
+  }
+  const stored = readStored();
+  const state = stored ?? {
+    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
+    levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
+    volume: .6, touchKeys: null, guidePosition: "field", exercise: null,
+  };
+
+  function persist() {
+    GamePlayers.put(player, {name, progress: state});
+  }
+  if (!stored && state.members.length) persist();
+  function sync() {
+    const newest = readStored();
+    if (!newest || newest.revision <= state.revision) return false;
+    Object.assign(state, newest);
+    return true;
+  }
+  function save() {
+    state.experience = Math.min(state.experience, maxCampaignExperience);
+    state.revision++;
+    persist();
+    GamePlayers.tag(url.searchParams, player, {name, progress: state});
+    try { history.replaceState(history.state, "", url); } catch { /* Links carry the new state. */ }
+  }
+
+  function href(target, id = stageId, extra = {}, hash = "") {
+    const {country: destination = country, ...options} = extra;
+    const params = new URLSearchParams({stage: id, ...options});
+    if (destination !== "japan") params.set("country", destination);
+    GamePlayers.tag(params, player, {name, progress: state});
+    if (destination === country && !params.has("view") && id === stageId && url.searchParams.has("view")) params.set("view", url.searchParams.get("view"));
+    return target + "?" + params + hash;
+  }
+
+  return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
+}
+
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+
+function screenListen(target, event, callback, options) {
+  if (typeof screenLife !== "undefined") {
+    options = {...(typeof options === "boolean" ? {capture: options} : options), signal: screenLife.signal};
+  }
+  target.addEventListener(event, callback, options);
+}
+
+;
+"use strict";
+
+// 地図の引きは遠ざかる風、寄りは近づく風。単独出撃には低い発進音を重ねる。
+function sortieSweep(context, motion, duration) {
+  const rate = 24000;
+  const buffer = context.createBuffer(1, Math.ceil(rate * duration), rate);
+  const samples = buffer.getChannelData(0);
+  const outward = motion === "out";
+  let air = 0, rumble = 0, phase = 0, seed = 71;
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / (samples.length - 1);
+    const near = outward ? 1 - t : t;
+    const speed = near ** 1.55;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    air += (.05 + .31 * speed) * (seed / 2147483648 - 1 - air);
+    rumble += .03 * (air - rumble);
+    phase += 2 * Math.PI * (80 + 135 * speed) / rate;
+    const launch = motion === "solo" ? .18 * Math.sin(phase) * (1 - t) ** 3 : 0;
+    const edge = Math.min(1, t / .06, (1 - t) / .12);
+    samples[i] = edge * ((air - rumble) * (.28 + .72 * near) + launch);
+  }
+  return buffer;
+}
+
+function fieldRadio(volume, attacks) {
+  let context, master, battlefield, hitLevel, resume;
+  let generation = 0, sceneNumber = 0, warming = false;
+  const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
+  const voices = new Set(), hitBuffers = new Map(), lastHit = new Map();
+  const library = typeof fieldScenes === "undefined" ? fieldSounds : {...fieldSounds,...fieldScenes};
+  const levels = {key:.38, word:.63, miss:.55, ready:.85, start:.8, deploy:.48, breach:.36, assault:.86, supply:.83,
+    reinforce:.76, level:.65, victory:.86, defeat:.82, recruit:.88, joinMark:.64, evolve:.62, evolved:.78};
+  const hitKey = hit => [hit.type,hit.role,hit.factor,hit.strikeIndex].join("/");
+  let warmList = [];
+  let resultScores = [], resultPlayback, currentResult, suspendedResult;
+
+  function warmScores() {
+    if (context && volume) for (const key of resultScores) ResultMusic.score(context, key).catch(() => {});
+  }
+
+  function soundBuffer(name) {
+    const recording = library[name];
+    if (!recording) return;
+    if (!buffers.has(recording)) {
+      const bytes = Uint8Array.from(atob(recording), ch => ch.charCodeAt(0));
+      buffers.set(recording, context.decodeAudioData(bytes.buffer).catch(() => { buffers.delete(recording); return null; }));
+    }
+    return buffers.get(recording);
+  }
+  function hitBuffer(hit) {
+    const key = hitKey(hit);
+    let buffer = hitBuffers.get(key);
+    if (!buffer) {
+      const clip = attacks.compose(hit);
+      buffer = context.createBuffer(2, clip.left.length, clip.rate);
+      buffer.copyToChannel(clip.left, 0);
+      buffer.copyToChannel(clip.right, 1);
+      if (hitBuffers.size >= 72) hitBuffers.delete(hitBuffers.keys().next().value);
+      hitBuffers.set(key, buffer);
+    }
+    return buffer;
+  }
+  function warm() {
+    if (warming || !volume || !warmList.length || context?.state !== "running" || document.hidden) return;
+    warming = true;
+    const next = () => {
+      warming = false;
+      if (!volume || document.hidden || context?.state !== "running") return;
+      const hit = warmList.shift();
+      if (hit) hitBuffer(hit);
+      warm();
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(next, {timeout:180});
+    else setTimeout(next, 20);
+  }
+  function unlock(event) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !volume || document.hidden || (typeof screenLife !== "undefined" && screenLife.signal.aborted)) return;
+    try {
+      if (!context) {
+        context = typeof screenLife === "undefined" ? new Audio({latencyHint:"interactive"}) : screenLife.audioContext();
+        master = context.createGain();
+        master.gain.value = volume;
+        master.connect(context.destination);
+        if (attacks) {
+          battlefield = context.createDynamicsCompressor();
+          battlefield.threshold.value = -13;
+          battlefield.knee.value = 8;
+          battlefield.ratio.value = 4;
+          hitLevel = context.createGain();
+          battlefield.connect(hitLevel).connect(master);
+        }
+        for (const name of Object.keys(library)) soundBuffer(name);
+        warmScores();
+      }
+      if (context.state === "running") { warm(); return; }
+      if (!resume || event?.isTrusted) resume = context.resume().then(warm).catch(() => {}).finally(() => { resume = null; });
+      return resume;
+    } catch { /* The game also runs when the browser has no audio output. */ }
+  }
+  function release(voice, fade = .018) {
+    voices.delete(voice);
+    const now = context.currentTime;
+    voice.gain.gain.cancelScheduledValues(now);
+    voice.gain.gain.setTargetAtTime(0, now, fade / 4);
+    voice.source.stop(now + fade);
+  }
+  function stop(group, fade) {
+    if (!group) generation++;
+    if (!group || group === "scene") {
+      sceneNumber++;
+      resultPlayback?.stop(fade);
+      resultPlayback = null;
+      currentResult = suspendedResult = null;
+    }
+    for (const voice of voices) if (!group || voice.group === group) release(voice, fade);
+    if (!group || group === "hit") lastHit.clear();
+  }
+  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0} = {}) {
+    const source = context.createBufferSource(), gain = context.createGain();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
+    source.connect(gain);
+    const position = pan && context.createStereoPanner ? context.createStereoPanner() : null;
+    if (position) { position.pan.value = pan; gain.connect(position); }
+    (position || gain).connect(group === "hit" ? battlefield : master);
+    const voice = {source, gain, group, priority, when};
+    voices.add(voice);
+    source.onended = () => {
+      voices.delete(voice);
+      source.disconnect(); gain.disconnect(); position?.disconnect();
+    };
+    source.start(when, Math.min(offset, buffer.duration));
+  }
+  async function play(name) {
+    if (!volume || document.hidden) return;
+    const id = generation, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const buffer = await soundBuffer(name);
+    if (!buffer || id !== generation || !volume || document.hidden || performance.now() - requested > 200) return;
+    const when = context.currentTime;
+    if (hitLevel && (name === "assault" || name === "supply")) {
+      hitLevel.gain.cancelScheduledValues(when);
+      hitLevel.gain.setTargetAtTime(.50, when, .012);
+      hitLevel.gain.setTargetAtTime(1, when + .48, .075);
+    }
+    start(buffer, "cue", levels[name] ?? .85, when, {rate:name === "key" ? .95 + Math.random() * .1 : 1});
+  }
+  async function present(name, {follow, offset = 0, score, loop = true, musicOnly = false} = {}) {
+    stop("scene");
+    stop("hit", .09);
+    stop("cue", .035);
+    generation++;
+    if (score) currentResult = {name, score, loop, offset};
+    if (!volume || document.hidden) {
+      suspendedResult = currentResult;
+      return;
+    }
+    const id = sceneNumber, requested = performance.now();
+    await unlock();
+    if (context?.state !== "running") return;
+    const [buffer, tag, music] = await Promise.all([
+      soundBuffer(name), follow && soundBuffer(follow), score && ResultMusic.score(context, score).catch(() => null),
+    ]);
+    if (!buffer || id !== sceneNumber || !volume || document.hidden || (!score && performance.now() - requested > 500)) return;
+    const when = context.currentTime;
+    if (music) {
+      resultPlayback = ResultMusic.start(context, master, name, buffer, music,
+        {loop, offset: musicOnly ? Math.max(buffer.duration, offset) : offset,
+          ended() { resultPlayback = currentResult = null; }});
+    } else if (!musicOnly) start(buffer, "scene", levels[name], when, {offset});
+    if (tag && !musicOnly) start(tag, "scene", levels[follow], when + buffer.duration - offset + .04);
+  }
+  function suspendAudio() {
+    const saved = currentResult || suspendedResult;
+    if (saved && resultPlayback) saved.offset = resultPlayback.position();
+    stop();
+    suspendedResult = saved;
+  }
+  function resumeAudio() {
+    if (suspendedResult && volume && !document.hidden) {
+      const saved = suspendedResult;
+      present(saved.name, {...saved, musicOnly: true});
+    }
+  }
+  function playHits(hits) {
+    if (!battlefield || !volume || document.hidden || context.state !== "running") return;
+    const priority = h => (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
+    hits.sort((a,b) => priority(b) - priority(a));
+    const now = context.currentTime;
+    let started = 0;
+    for (const hit of hits) {
+      const key = hit.team + "/" + hitKey(hit);
+      if (now - (lastHit.get(key) ?? -Infinity) < .085) continue;
+      const sounding = [...voices].filter(v => v.group === "hit");
+      if (sounding.length >= 5) {
+        const oldest = sounding.reduce((a,b) => a.priority < b.priority || (a.priority === b.priority && a.when <= b.when) ? a : b);
+        if (now - oldest.when < .12 && oldest.priority >= priority(hit)) continue;
+        release(oldest);
+      }
+      lastHit.set(key, now);
+      start(hitBuffer(hit), "hit", hit.team === 1 ? .46 : .32, context.currentTime, {pan:hit.pan, priority:priority(hit)});
+      if (++started === 3) break;
+    }
+  }
+  for (const event of ["pointerdown","keydown","click"]) screenListen(document, event, unlock, {capture:true,passive:true});
+  screenListen(document, "visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
+  screenListen(window, "pagehide", () => stop());
+  if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", () => {
+    stop();
+    master?.disconnect();
+    warmList = [];
+  }, {once: true});
+  return {
+    play, present, playHits, stop, unlock,
+    mapSweep(motion, duration, elapsed) {
+      if (!volume || document.hidden || context?.state !== "running") return false;
+      const buffer = sortieSweep(context, motion, duration / 1000);
+      start(buffer, "cue", .68, context.currentTime, {offset: elapsed / 1000});
+      return true;
+    },
+    prepare(hits, scores = []) {
+      resultScores = scores;
+      warmScores();
+      warmList = [...new Map(hits.map(hit => [hitKey(hit), hit])).values()].filter(hit => !hitBuffers.has(hitKey(hit)));
+      if (context || navigator.userActivation?.hasBeenActive) unlock();
+    },
+    setVolume(next) {
+      volume = next;
+      if (typeof SceneMusic !== "undefined") SceneMusic.setVolume(next);
+      if (master) master.gain.setTargetAtTime(next, context.currentTime, .004);
+      if (next) { unlock(); resumeAudio(); }
+      else suspendAudio();
+    },
+  };
+}
+
+;
+"use strict";
+
+const CommandShell = (() => {
+  const mast = document.querySelector(".mast");
+  const demoMenu = document.getElementById("demo-navigation");
+  const page = mast.dataset.screen;
+  const home = page === "home";
+  const base = home ? "game/" : "";
+  const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
+  const get = id => document.getElementById(id);
+  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "仲間図鑑", battle: "拠点戦"};
+  const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
+  mast.innerHTML = `<div class="shell mast-inner">
+    <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
+      <i class="mast-divider" aria-hidden="true">/</i><${heading} id="screen-label">${demoMenu?.dataset.title ?? titles[page]}</${heading}></div>
+    <nav aria-label="メインメニュー">
+      <a id="nav-home" href="${homePath}">作戦本部</a>
+      <a id="nav-map" href="${base}japan-stage-map.html">戦区マップ</a>
+      <a id="nav-team" href="${base}formation.html">編成・育成</a>
+      <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
+    </nav>
+    <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
+      <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
+      <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    </div></div>`;
+  if (demoMenu) {
+    const nav = mast.querySelector("nav");
+    nav.replaceChildren(demoMenu.content.cloneNode(true));
+    nav.setAttribute("aria-label", "開発用デモ");
+    mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
+  }
+  if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}"><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+  </nav></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
+    <div class="dialog-body" id="dialog-body"></div></dialog>`);
+  const section = {home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
+  if (section) {
+    get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
+    if (demoMenu) get(section).href = new URL("#main", location.href).href;
+  }
+  for (const [index, link] of mast.querySelectorAll("nav a").entries()) {
+    link.setAttribute("aria-keyshortcuts", String(index + 1));
+  }
+  if (page === "map") get("nav-home").setAttribute("data-key-back", "");
+  if (page === "formation" || page === "guide") get("nav-map").setAttribute("data-key-back", "");
+  let session, country = "japan", stageId = 0, settings = {}, radio, guestVolume = .6;
+  function refresh(id = stageId) {
+    stageId = id;
+    const profile = session?.state;
+    const xp = profile?.experience ?? settings.experience?.();
+    get("hq-xp").textContent = xp == null ? "—" : xp.toLocaleString("ja-JP");
+    get("sound-settings").dataset.muted = String(!(profile?.volume ?? guestVolume));
+    if (!session) return;
+    const view = settings.mapView?.();
+    const options = view ? {country, view} : {country};
+    const mapHref = session.href(base + country + "-stage-map.html", id, options);
+    get("nav-home").href = mast.querySelector(".wordmark").href = home ? "#main" : session.href(homePath, id, options);
+    get("nav-map").href = page === "map" ? "#main" : mapHref;
+    get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
+    get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
+    for (const link of document.querySelectorAll(".fronts a")) {
+      const dest = link.dataset.mapCountry;
+      if (dest === country) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+      const locked = !frontUnlocked(profile, dest);
+      const previous = campaignCountries[campaignCountries.indexOf(dest) - 1];
+      get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
+        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
+      if (locked) {
+        link.removeAttribute("href");
+        link.setAttribute("aria-disabled", "true");
+      } else {
+        link.removeAttribute("aria-disabled");
+        link.href = dest === country ? get("nav-map").href : session.href(base + dest + "-stage-map.html", 0, {country: dest});
+      }
+    }
+  }
+  function openPanel(music, title, ...contents) {
+    radio.play("deploy");
+    get("hq-dialog").dataset.bgm = music;
+    get("dialog-title").textContent = title;
+    get("dialog-body").replaceChildren(...contents);
+    get("hq-dialog").showModal();
+  }
+  function bind(campaign, options = {}) {
+    session = campaign;
+    settings = options;
+    country = options.country ?? campaign?.country ?? "japan";
+    radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
+    if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
+      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
+      SceneMusic.setScene(scenes[page]);
+    }
+    refresh(options.stageId ?? campaign?.stageId ?? 0);
+    return openPanel;
+  }
+  for (const bar of document.querySelectorAll(".mast, .command-fronts")) {
+    bar.addEventListener("click", event => { if (session && event.target.closest("a[href]")) refresh(); }, true);
+  }
+  get("sound-settings").addEventListener("click", () => {
+    if (!radio) return;
+    const row = document.createElement("label"), slider = document.createElement("input"), caption = document.createElement("span");
+    slider.type = "range"; slider.min = "0"; slider.max = "100";
+    slider.value = Math.round((session?.state.volume ?? guestVolume) * 100);
+    const updateCaption = () => { caption.textContent = "ゲーム音量　" + slider.value + "%"; };
+    updateCaption();
+    row.append(caption, slider);
+    slider.addEventListener("input", () => {
+      updateCaption();
+      radio.setVolume(Number(slider.value) / 100);
+    });
+    slider.addEventListener("change", () => {
+      guestVolume = Number(slider.value) / 100;
+      if (session) {
+        session.sync();
+        session.state.volume = guestVolume;
+        session.save();
+      }
+      refresh();
+      settings.onSettingsChange?.();
+      radio.play("word");
+    });
+    openPanel(page === "battle" ? "pause" : "hq", "サウンド設定", row);
+  });
+  return {bind, refresh};
+})();
+
+;
+"use strict";
+
+const FilterPicker = (() => {
+  let dialog;
+
+  function bind(button, label, entries, onSelect) {
+    function setValue(value, name) {
+      button.value = value;
+      button.textContent = label + "　" + name;
+    }
+    button.form?.addEventListener("reset", () => setValue("", "すべて"));
+    button.addEventListener("click", () => {
+      if (!dialog) {
+        dialog = document.createElement("dialog");
+        dialog.className = "filter-picker";
+        dialog.setAttribute("aria-labelledby", "filter-picker-title");
+        dialog.innerHTML = `<header><h2 id="filter-picker-title"></h2>
+          <form method="dialog"><button type="submit" aria-keyshortcuts="F">閉じる</button></form></header>
+          <div class="filter-options"></div>`;
+        document.body.append(dialog);
+      }
+      dialog.querySelector("h2").textContent = label;
+      const options = [["", "すべて"], ...entries].map(([value, name]) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.textContent = name;
+        option.setAttribute("aria-pressed", String(button.value === value));
+        option.addEventListener("click", () => {
+          dialog.close();
+          if (button.value === value) return;
+          setValue(value, name);
+          onSelect();
+        });
+        return option;
+      });
+      dialog.querySelector(".filter-options").replaceChildren(...options);
+      button.focus({preventScroll: true});
+      dialog.showModal();
+      dialog.querySelector('[aria-pressed="true"]').focus();
+    });
+  }
+
+  return {bind};
+})();
+
+;
+"use strict";
+
+const TypeGuide = (() => {
+  const {types, typeCodes, roles, metrics, ratingLimits, multiplier} = CharacterCatalog;
+  let dialog;
+
+  function abilityMeter(index, rating) {
+    const meter = document.createElement("span");
+    const value = rating / ratingLimits[index] * 5;
+    meter.className = "ability-meter";
+    meter.setAttribute("role", "meter");
+    meter.setAttribute("aria-label", metrics[index]);
+    meter.setAttribute("aria-valuemin", "0");
+    meter.setAttribute("aria-valuemax", "5");
+    meter.setAttribute("aria-valuenow", value);
+    for (let i = 0; i < 5; i++) {
+      const segment = document.createElement("span");
+      const fill = Math.max(0, Math.min(1, value - i)) * 100;
+      segment.style.setProperty("--ability-fill", fill + "%");
+      meter.append(segment);
+    }
+    return meter;
+  }
+
+  function build() {
+    dialog = document.createElement("dialog");
+    dialog.id = "type-dialog";
+    dialog.dataset.bgm = "briefing";
+    dialog.setAttribute("aria-labelledby", "type-guide-title");
+    dialog.innerHTML = `<header class="reference-head"><h2 id="type-guide-title">タイプ相性</h2>
+      <form method="dialog"><button type="submit" aria-keyshortcuts="F" autofocus>閉じる</button></form></header>
+      <div class="reference-tabs" role="group" aria-label="表示する資料">
+        <button id="tab-types" type="button" aria-controls="type-chart">タイプ相性</button>
+        <button id="tab-roles" type="button" aria-controls="role-chart">役割ガイド</button></div>
+      <section id="type-chart"><div class="match-form" id="match-form">
+        <label>攻撃タイプ<select id="attack-type"></select></label>
+        <label>防御タイプ1<select id="defense-type"></select></label>
+        <label>防御タイプ2<select id="defense-second"><option value="">なし</option></select></label>
+        <output id="match-result" aria-live="polite" aria-label="ダメージ倍率"></output></div>
+        <div class="reference-scroll" tabindex="0" role="region" aria-label="タイプ相性表">
+          <table id="matrix" aria-label="タイプ相性表。行は攻撃側、列は防御側"></table></div></section>
+      <section id="role-chart" hidden><p>出撃費のバーが長いほど高く、再出撃のバーが長いほど早い。</p>
+        <div class="reference-scroll" tabindex="0" role="region" aria-label="役割と能力">
+          <table id="role-ratings" aria-label="10役割の能力と攻撃範囲"></table></div></section>`;
+    document.body.append(dialog);
+    const get = id => dialog.querySelector("#" + id);
+    const attack = get("attack-type"), first = get("defense-type"), second = get("defense-second");
+    for (const select of [attack, first, second]) {
+      for (const code of typeCodes) select.add(new Option(types[code][0], code));
+    }
+    attack.value = "F"; first.value = "G"; second.value = "M";
+    function calculate() {
+      if (first.value === second.value) second.value = "";
+      for (const option of second.options) option.disabled = first.value === option.value;
+      get("match-result").textContent = "×" + multiplier(attack.value, [first.value, second.value].filter(Boolean));
+    }
+    get("match-form").addEventListener("change", calculate);
+    calculate();
+    function label(row, value, scope) {
+      const th = document.createElement("th");
+      th.scope = scope; th.textContent = value; row.append(th);
+    }
+    const matrix = get("matrix"), heading = matrix.createTHead().insertRow(), body = matrix.createTBody();
+    label(heading, "攻撃＼防御", "col");
+    for (const code of typeCodes) label(heading, types[code][0], "col");
+    for (const code of typeCodes) {
+      const row = body.insertRow();
+      label(row, types[code][0], "row");
+      for (const defense of typeCodes) {
+        const cell = row.insertCell(), value = multiplier(code, [defense]);
+        cell.textContent = "×" + value; cell.dataset.effect = value;
+      }
+    }
+    const table = get("role-ratings"), columns = table.createTHead().insertRow(), rows = table.createTBody();
+    for (const name of ["役割", ...metrics, "対象", "特徴"]) label(columns, name, "col");
+    for (const [name, ratings, target, summary] of Object.values(roles)) {
+      const row = rows.insertRow();
+      label(row, name, "row");
+      ratings.forEach((rating, index) => row.insertCell().append(abilityMeter(index, rating)));
+      row.insertCell().textContent = target;
+      row.insertCell().textContent = summary;
+    }
+    get("tab-types").addEventListener("click", () => choose(false));
+    get("tab-roles").addEventListener("click", () => choose(true));
+  }
+  function choose(showRoles) {
+    dialog.querySelector("#type-chart").hidden = showRoles;
+    dialog.querySelector("#role-chart").hidden = !showRoles;
+    dialog.querySelector("#tab-types").setAttribute("aria-pressed", String(!showRoles));
+    dialog.querySelector("#tab-roles").setAttribute("aria-pressed", String(showRoles));
+    dialog.querySelector("#type-guide-title").textContent = showRoles ? "役割ガイド" : "タイプ相性";
+  }
+  function open(showRoles = false) {
+    if (!dialog) build();
+    choose(showRoles);
+    if (!dialog.open) dialog.showModal();
+  }
+  screenListen(document, "click", event => {
+    const button = event.target.closest("[data-type-guide]");
+    if (button) {
+      button.focus({preventScroll: true});
+      open();
+    }
+  });
+  return {open, abilityMeter};
+})();
+
+;
+"use strict";
+
+function createEvolutionScene(dialog, renderer, radio) {
+  const before = dialog.querySelector(".evolution-before");
+  const after = dialog.querySelector(".evolution-after");
+  const name = dialog.querySelector(".evolution-name");
+  const caption = dialog.querySelector(".evolution-caption");
+  const action = dialog.querySelector("button");
+  let oldName = "", newName = "";
+
+  function reveal() {
+    if (dialog.dataset.phase !== "playing") return;
+    dialog.dataset.phase = "result";
+    name.textContent = newName;
+    caption.textContent = oldName + "が進化した！";
+    action.textContent = "育成に戻る";
+    radio.present("evolved");
+  }
+
+  // 最後の色が戻った時点で結果を確定する。ボタンでも同じ結果まで送れる。
+  after.addEventListener("animationend", event => {
+    if (event.animationName === "evolution-arrive" && dialog.open) reveal();
+  });
+  action.addEventListener("click", () => {
+    if (dialog.dataset.phase === "result") dialog.close();
+    else reveal();
+  });
+  dialog.addEventListener("cancel", event => {
+    if (dialog.dataset.phase !== "result") {
+      event.preventDefault();
+      reveal();
+    }
+  });
+  dialog.addEventListener("close", () => {
+    if (dialog.open) return;
+    delete dialog.dataset.phase;
+    radio.stop("scene");
+  });
+
+  return function play(unit, from, to, level) {
+    const sprites = evolutionSprites(unit, renderer);
+    renderer.drawStack(before, sprites[from], 334);
+    renderer.drawStack(after, sprites[to], 334);
+    oldName = CharacterEvolution.nameAt(unit, from);
+    newName = CharacterEvolution.nameAt(unit, to);
+    dialog.querySelector(".evolution-level").textContent = "Lv." + level;
+    name.textContent = oldName;
+    caption.textContent = "体が光りはじめた…";
+    action.textContent = "演出をスキップ";
+    dialog.dataset.phase = "playing";
+    dialog.showModal();
+    radio.present("evolve");
+  };
+}
+
+;
+"use strict";
+
+const GameKeys = (() => {
+  const controls = 'a[href], a[aria-keyshortcuts], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]';
+  const textField = 'input:not([type]), input[type="text"], input[type="search"], textarea, [contenteditable="true"]';
+  const directions = new Map([["j", 1], ["k", -1], ["a", -1], ["d", 1], ["h", -1], ["l", 1]]);
+  let pendingField;
+
+  function markClose(dialog) {
+    const close = dialog.querySelector('.player-close, form[method="dialog"] button');
+    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", "F");
+  }
+
+  function visible(el) {
+    return el && !el.closest("[hidden], [inert]") &&
+      (el.matches("summary") || !el.closest("details:not([open])")) &&
+      el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  }
+
+  function enabled(el) {
+    return !el.matches(':disabled, a:not([href])') && !el.closest('[aria-disabled="true"]');
+  }
+
+  function clearField() {
+    pendingField?.removeAttribute("data-key-field");
+    pendingField = null;
+  }
+
+  function select(el) {
+    if (!el) return;
+    el.focus();
+    if (el.matches(textField)) {
+      pendingField = el;
+      el.setAttribute("data-key-field", "");
+    }
+  }
+
+  function adjust(el, step) {
+    const old = el.value;
+    if (el.matches("select")) {
+      const options = Array.from(el.options);
+      let index = el.selectedIndex + step;
+      while (options[index]?.matches(":disabled")) index += step;
+      if (options[index]) el.selectedIndex = index;
+    } else if (el.matches('input[type="range"]')) {
+      if (step > 0) el.stepUp(); else el.stepDown();
+    } else if (el.hasAttribute("data-key-arrows")) {
+      el.dispatchEvent(new KeyboardEvent("keydown", {key: step > 0 ? "ArrowRight" : "ArrowLeft", bubbles: true, cancelable: true}));
+      return true;
+    } else return false;
+    if (el.value !== old) {
+      el.dispatchEvent(new Event("input", {bubbles: true}));
+      el.dispatchEvent(new Event("change", {bubbles: true}));
+    }
+    return true;
+  }
+
+  screenListen(document, "focusin", clearField);
+  screenListen(document, "compositionstart", clearField);
+  screenListen(document, "pointerdown", () => {
+    clearField();
+    document.documentElement.classList.remove("home-keys");
+  }, true);
+
+  screenListen(document, "keydown", event => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+        event.isComposing || event.keyCode === 229) return;
+    const key = event.key.toLowerCase();
+    const step = directions.get(key);
+    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    const active = document.activeElement;
+    if (key === "escape" && !document.querySelector("dialog:modal")) {
+      const pageDialog = document.querySelector("main dialog[open]");
+      if (pageDialog) { event.preventDefault(); pageDialog.close(); }
+      return;
+    }
+    if (active?.matches(textField) && (active !== pendingField || directOnly)) {
+      if (directOnly && (key.length === 1 || key === "backspace" || key === "delete")) clearField();
+      if (key !== "enter" || active.matches("textarea, [contenteditable]")) return;
+      event.preventDefault();
+      if (!event.repeat) {
+        document.documentElement.classList.add("home-keys");
+        if (active.form?.matches(".player-form") && !active.hasAttribute("aria-invalid")) active.form.requestSubmit();
+        else select(active);
+      }
+      return;
+    }
+    if (directOnly && key.length !== 1) return;
+    const dialog = active?.closest("dialog[open]") ?? document.querySelector("dialog:modal");
+    const pause = document.getElementById("pause");
+    if (!dialog && document.body.hasAttribute("data-key-typing")) {
+      if (key === " ") {
+        event.preventDefault();
+        if (!event.repeat && visible(pause) && enabled(pause)) {
+          document.documentElement.classList.add("home-keys");
+          pause.click();
+          select(pause);
+        }
+      }
+      return;
+    }
+    const scope = dialog ?? document;
+    const shown = Array.from(scope.querySelectorAll(controls)).filter(el => !el.hasAttribute("data-letter") && visible(el));
+    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
+    if (directOnly && !shortcut) return;
+    const items = shown.filter(enabled);
+    if (!items.length) return;
+    const first = items.find(el => el.closest("[data-key-start]")) ?? items[0];
+    const index = items.indexOf(active);
+    const target = index < 0 ? first : active;
+    document.documentElement.classList.add("home-keys");
+    event.preventDefault();
+    if (step && key !== "j" && key !== "k" && adjust(target, step)) {
+      if (index < 0) select(target);
+      return;
+    }
+    if (shortcut) {
+      if (enabled(shortcut) && (!event.repeat || shortcut.hasAttribute("data-stage-step"))) {
+        shortcut.focus({preventScroll: true});
+        shortcut.click();
+      }
+      return;
+    }
+    if (step) {
+      select(index < 0 ? first : items[(index + step + items.length) % items.length]);
+      return;
+    }
+    if (event.repeat) return;
+    if (key === "f") {
+      if (dialog) {
+        if (dialog.dispatchEvent(new Event("cancel", {cancelable: true}))) dialog.close();
+      } else if (pause?.getAttribute("aria-pressed") === "true" && visible(pause) && enabled(pause)) {
+        pause.click();
+      } else {
+        const back = items.find(el => el.hasAttribute("data-key-back"));
+        back?.click();
+      }
+    } else if (key !== " " && key !== "enter") {
+      return;
+    } else if (target.matches(textField)) {
+      target.focus();
+      clearField();
+    } else if (target.hasAttribute("data-key-submit")) {
+      const action = document.getElementById(target.dataset.keySubmit);
+      if (visible(action) && enabled(action)) action.click();
+    } else if (target.matches("select, input[type=range]") || target.hasAttribute("data-key-arrows")) {
+      select(items[(items.indexOf(target) + 1) % items.length]);
+    } else {
+      target.click();
+    }
+  }, true);
+
+  for (const dialog of document.querySelectorAll("dialog")) markClose(dialog);
+  return {addGuide: markClose};
+})();
+
+;
+"use strict";
+
+const GamePlayers = (() => {
+  const prefix = "typing-war.player.v1.";
+  const tabKey = "typing-war.tab.v1";
+  const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
+  const address = new URL(location.href);
+  const isFile = address.protocol === "file:";
+  let active = null;
+  let picker;
+  let finishPick;
+
+  function decode(raw) {
+    try { return JSON.parse(raw); } catch { return null; }
+  }
+  function tab() {
+    // ファイルごとに保存領域が異なるブラウザーでも、同じタブなら画面間で引き継げる。
+    if (window.name.startsWith(tabKey + ":")) return decode(window.name.slice(tabKey.length + 1)) || {};
+    try { return decode(sessionStorage.getItem(tabKey)) || {}; } catch { return {}; }
+  }
+  function keepTab(data) {
+    const raw = JSON.stringify(data);
+    try {
+      sessionStorage.setItem(tabKey, raw);
+      if (!isFile && !window.name.startsWith(tabKey + ":")) return;
+    } catch { /* タブ名で選択を引き継ぐ。 */ }
+    window.name = tabKey + ":" + raw;
+  }
+  function validId(id) {
+    return typeof id === "string" && /^(?:legacy|[0-9a-f]{32})$/.test(id);
+  }
+  function validProgress(value) {
+    return value && Number.isSafeInteger(value.revision) && value.revision >= 0 &&
+      Array.isArray(value.members) && Array.isArray(value.cleared);
+  }
+  function validRecord(value) {
+    return value && typeof value.name === "string" && value.name.trim() &&
+      (value.progress == null || validProgress(value.progress));
+  }
+  function newer(first, second) {
+    if (!validRecord(first)) return validRecord(second) ? second : null;
+    if (!validRecord(second)) return first;
+    return (second.progress?.revision ?? -1) > (first.progress?.revision ?? -1) ? second : first;
+  }
+  function get(id) {
+    if (!validId(id)) return null;
+    let stored;
+    try { stored = decode(localStorage.getItem(prefix + id)); } catch { /* タブ内の記録を使う。 */ }
+    return newer(stored, tab().copies?.[id]);
+  }
+  function put(id, record) {
+    let durable = false;
+    try { localStorage.setItem(prefix + id, JSON.stringify(record)); durable = true; } catch { /* タブ内に保存する。 */ }
+    const data = tab();
+    if (isFile || !durable || data.copies?.[id]) {
+      data.copies = {...data.copies, [id]: record};
+      keepTab(data);
+    }
+  }
+  function entries() {
+    const ids = new Set(Object.keys(tab().copies || {}));
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(prefix)) ids.add(key.slice(prefix.length));
+      }
+    } catch { /* タブが保持するユーザーを一覧にする。 */ }
+    return [...ids].map(id => ({id, record: get(id)})).filter(entry => entry.record)
+      .sort((a, b) => a.record.name.localeCompare(b.record.name, "ja"));
+  }
+  function importProgress(id, name, progress) {
+    if (!validId(id) || !validProgress(progress)) return;
+    const old = get(id);
+    if (!old || (old.progress?.revision ?? -1) < progress.revision) {
+      put(id, {name: old?.name || name.slice(0, 48), progress});
+    }
+  }
+  function importSaves() {
+    let legacy;
+    try { legacy = decode(localStorage.getItem("typing-war.japan-preview.v1")); } catch { /* リンク内の記録も確認する。 */ }
+    importProgress("legacy", "これまでの記録", legacy);
+    const owner = address.searchParams.get("player");
+    const carried = decode(address.searchParams.get("play"));
+    if (owner === null) importProgress("legacy", "これまでの記録", carried);
+    else importProgress(owner, address.searchParams.get("playerName") || "プレイヤー", carried);
+  }
+  function tag(params, id, record) {
+    params.set("player", id);
+    if ((isFile || tab().copies?.[id]) && record.progress) {
+      params.set("playerName", record.name);
+      params.set("play", JSON.stringify(record.progress));
+    } else {
+      params.delete("playerName");
+      params.delete("play");
+    }
+  }
+  function mark(target, refresh = false) {
+    const data = tab();
+    data.next = {path: target.pathname, id: target.searchParams.get("player"), refresh};
+    keepTab(data);
+  }
+  function go(href, {replace = true} = {}) {
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+    const target = new URL(href, location.href);
+    mark(target);
+    if (typeof screenLife !== "undefined") return screenLife.go(target, replace);
+    if (replace) location.replace(target.href);
+    else location.assign(target.href);
+  }
+  function refresh() {
+    if (active && tab().active === active) mark(new URL(location.href), true);
+    if (typeof screenLife !== "undefined") return screenLife.go(new URL(location.href), true);
+    location.reload();
+  }
+  function toHome(id, record) {
+    const target = new URL(home);
+    tag(target.searchParams, id, record);
+    go(target);
+  }
+  function select(id) {
+    const record = get(id);
+    if (!record) return;
+    const data = tab();
+    data.active = id;
+    delete data.next;
+    keepTab(data);
+    finishPick(id, record);
+  }
+  function previewFront(progress) {
+    const scene = campaignFront(progress).nextBase;
+    const image = new URL("game/media/" + scene.image, home);
+    picker.style.setProperty("--player-scenery", 'url("' + image.href + '")');
+  }
+  function buildPicker() {
+    const dialog = document.createElement("dialog");
+    dialog.id = "player-picker";
+    dialog.dataset.bgm = "player";
+    dialog.setAttribute("aria-labelledby", "player-picker-title");
+    dialog.innerHTML = `<div class="player-banner">
+      <span class="player-wordmark">打鍵戦線</span><h2 id="player-picker-title" tabindex="-1">ユーザー選択</h2>
+      <button type="button" class="player-close" aria-label="閉じる" hidden>×</button></div>
+      <div class="player-body"><p class="player-warning" hidden>別のユーザーを選ぶと、この戦闘を終了して作戦本部に戻ります。</p>
+      <section class="player-roster" aria-label="登録済みのユーザー"><div class="player-list"></div></section>
+      <form class="player-form" novalidate><h3>新しいユーザー</h3>
+      <label for="player-name">ユーザー名</label><div class="player-fields"><input id="player-name" type="text" maxlength="24" autocomplete="off" required aria-describedby="player-feedback">
+      <button type="submit" aria-keyshortcuts="G">作成して始める</button></div>
+      <p id="player-feedback" role="status"></p></form></div>`;
+    if (typeof GameKeys !== "undefined") GameKeys.addGuide(dialog);
+    document.body.append(dialog);
+    const input = dialog.querySelector("input");
+    const feedback = dialog.querySelector("#player-feedback");
+    dialog.querySelector(".player-close").onclick = () => dialog.close();
+    dialog.addEventListener("cancel", event => { if (!active) event.preventDefault(); });
+    const submit = dialog.querySelector('button[type="submit"]');
+    input.addEventListener("focus", () => {
+      previewFront(null);
+      submit.setAttribute("aria-keyshortcuts", "Enter");
+    });
+    input.addEventListener("blur", () => submit.setAttribute("aria-keyshortcuts", "G"));
+    input.addEventListener("input", () => { input.removeAttribute("aria-invalid"); feedback.textContent = ""; });
+    dialog.querySelector("form").addEventListener("submit", event => {
+      event.preventDefault();
+      const name = input.value.trim();
+      if (!name && document.activeElement !== input) {
+        input.focus();
+        return;
+      }
+      const fold = value => value.normalize("NFKC").toLocaleLowerCase("ja");
+      let error = "";
+      if (!name) error = "ユーザー名を入力してください。";
+      else if (entries().some(({record}) => fold(record.name) === fold(name))) error = "この名前は登録済みです。一覧から選ぶか、別の名前を入力してください。";
+      if (error) {
+        input.setAttribute("aria-invalid", "true");
+        feedback.textContent = error;
+        input.focus();
+        return;
+      }
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+      put(id, {name, progress: null});
+      select(id);
+    });
+    return dialog;
+  }
+  function listPlayers() {
+    const roster = picker.querySelector(".player-roster");
+    const list = picker.querySelector(".player-list");
+    const previous = active || tab().active;
+    const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
+    roster.hidden = !rows.length;
+    const focused = document.activeElement?.dataset.player;
+    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    list.replaceChildren(...rows.map(({id, record}, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.player = id;
+      if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
+      const title = document.createElement("strong");
+      title.textContent = record.name;
+      const detail = document.createElement("small");
+      const country = activeCountry(record.progress);
+      const bases = campaignLevels[country].name + " " + (savedFront(record.progress, country)?.cleared?.length ?? 0) + "/" + campaignLevels[country].count;
+      detail.textContent = bases + "　" + (record.progress?.experience ?? 0).toLocaleString("ja-JP") + " XP";
+      if (id === active) detail.textContent += "　選択中";
+      const arrow = document.createElement("span");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+      button.append(title, detail, arrow);
+      button.addEventListener("focus", () => previewFront(record.progress));
+      button.onclick = () => select(id);
+      return button;
+    }));
+    if (validId(focused)) list.querySelector('[data-player="' + focused + '"]')?.focus();
+  }
+  function showPicker(done) {
+    if (!picker) picker = buildPicker();
+    finishPick = done;
+    picker.querySelector(".player-close").hidden = !active;
+    picker.querySelector(".player-warning").hidden = !document.querySelector('body.live-front');
+    picker.querySelector("form").reset();
+    picker.querySelector("input").removeAttribute("aria-invalid");
+    picker.querySelector("#player-feedback").textContent = "";
+    listPlayers();
+    if (!picker.querySelector("[data-player]")) previewFront(null);
+    picker.showModal();
+    const first = picker.querySelector("[data-player]");
+    (first || (matchMedia("(pointer: coarse)").matches ? picker.querySelector("h2") : picker.querySelector("input"))).focus();
+  }
+  function switchPlayer() {
+    showPicker((id, record) => {
+      picker.close();
+      if (id !== active) toHome(id, record);
+    });
+  }
+  function boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
+    const mode = screen.dataset.players;
+    const former = screen.dataset.formerGame;
+    if (former && (mode === "redirect" || ["stage","player","play","country"].some(key => address.searchParams.has(key)))) {
+      importSaves();
+      if (isFile) for (const {id, record} of entries()) put(id, record);
+      const target = new URL(former, address);
+      target.search = address.search;
+      target.hash = address.hash;
+      const owner = address.searchParams.get("player");
+      const record = get(owner);
+      if (record) tag(target.searchParams, owner, record);
+      go(target.href);
+      return;
+    }
+    if (mode === "demo") {
+      mount();
+      return;
+    }
+    importSaves();
+    const owner = address.searchParams.get("player");
+    const data = tab();
+    const music = typeof SceneMusic === "undefined" ? null : SceneMusic;
+    music?.enable(get(data.active)?.progress?.volume ?? .6);
+    const nav = typeof screenLife !== "undefined" && screenLife.navigation || performance.getEntriesByType("navigation")[0]?.type;
+    const next = data.next;
+    delete data.next;
+    keepTab(data);
+    const handoff = next?.id === owner && next.path === address.pathname && (nav !== "reload" || next.refresh);
+    function play(id, record) {
+      active = id;
+      if (mode !== "home" && !frontUnlocked(record.progress, campaignCountry())) {
+        toHome(id, record);
+        return;
+      }
+      if (mode === "battle" && !Number(address.searchParams.get("stage"))) {
+        const front = campaignFront(record.progress);
+        address.searchParams.set("stage", front.nextBase.id);
+        address.searchParams.set("country", front.country);
+      }
+      tag(address.searchParams, id, record);
+      try { history.replaceState(history.state, "", address); } catch { /* 次の画面へのリンクに選択を含める。 */ }
+      music?.setVolume(record.progress?.volume ?? .6);
+      mount();
+      for (const button of document.querySelectorAll("[data-player-switch]")) {
+        button.hidden = false;
+        const name = button.querySelector("[data-player-name]");
+        if (name) name.textContent = record.name;
+        button.setAttribute("aria-label", "ユーザー切替　" + record.name);
+        button.onclick = switchPlayer;
+      }
+    }
+    const known = get(owner);
+    if (known && data.active === owner && (handoff || nav === "back_forward")) play(owner, known);
+    else showPicker((id, record) => {
+      picker.close();
+      if (owner && owner !== id && mode !== "home") toHome(id, record);
+      else play(id, record);
+    });
+  }
+  // 勝利演出から開いた模擬戦の記録はリンク内だけで引き継ぐ。
+  if (address.searchParams.get("player") === "victory-demo") {
+    let record = {name: "模擬戦", progress: decode(address.searchParams.get("play"))};
+    if (validProgress(record.progress)) return {
+      active: "victory-demo",
+      get: () => record,
+      put: (_, next) => { record = next; },
+      tag(params, id, next) {
+        params.set("player", id);
+        params.set("play", JSON.stringify(next.progress));
+      },
+      go, refresh,
+      boot(screen, mount = () => screen.replaceWith(document.importNode(screen.content, true))) {
+        if (typeof SceneMusic !== "undefined") SceneMusic.enable(record.progress.volume ?? .6);
+        mount();
+      },
+    };
+  }
+  screenListen(document, "click", event => {
+    const link = event.target.closest?.("a[href]");
+    if (!active || !link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        link.target && link.target !== "_self") return;
+    const target = new URL(link.href);
+    if (target.searchParams.get("player") === active &&
+        (target.pathname !== location.pathname || target.search !== location.search)) mark(target);
+  });
+  screenListen(window, "pageshow", event => {
+    if (event.persisted) refresh();
+  });
+  screenListen(window, "storage", event => {
+    if (picker?.open && (!event.key || event.key.startsWith(prefix))) listPlayers();
+  });
+  return {boot, go, refresh, get, put, tag, get active() { return active; }};
+})();
+
+if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById("campaign-screen"));
+
+yield GamePlayers;
+
+"use strict";
+
+const get = id => document.getElementById(id);
+const data = formationData;
+const renderer = createCharacterSprites();
+
+const session = openCampaign(data.starters);
+const availableCards = session ? data.cards.filter(card => session.state.members.includes(card.id)) : data.cards.slice(0, 9);
+const owned = new Map(availableCards.map(card => [card.id, card]));
+const storageKey = "typing-war.formation-demo.v1";
+const number = new Intl.NumberFormat("ja-JP");
+const training = get("character-detail");
+const evolutionScene = get("evolution-scene");
+const radio = fieldRadio(session?.state.volume ?? .6);
+const playEvolution = createEvolutionScene(evolutionScene, renderer, radio);
+const turntable = get("portrait");
+const detailCanvas = get("detail-canvas");
+const spinButton = get("auto-rotate");
+let autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let trainingCard = null;
+let trainingSprite = null;
+let trainingStage = -1;
+let heading = 334;
+let paintedHeading = -1;
+let animation = 0;
+let lastTick = 0;
+let resumeAt = 0;
+let drag = null;
+
+function levelUpCost(level) {
+  return 120 + (level - 1) * 60;
+}
+
+function statAtLevel(base, level) {
+  return Math.round(base * (level + 9) / 10);
+}
+
+function restore() {
+  const initial = {
+    slots: [...data.starters],
+    levels: Object.fromEntries(availableCards.map(card => [card.id, 1])),
+    experience: data.experience,
+  };
+  try {
+    const saved = session?.state ?? JSON.parse(localStorage.getItem(storageKey));
+    if (!saved) return initial;
+    if (Number.isSafeInteger(saved.experience) && saved.experience >= 0) initial.experience = saved.experience;
+    if (Array.isArray(saved.slots)) {
+      const used = new Set();
+      initial.slots = initial.slots.map((_, index) => {
+        const id = saved.slots[index];
+        if (!owned.has(id) || used.has(id)) return null;
+        used.add(id);
+        return id;
+      });
+    }
+    for (const id of owned.keys()) {
+      const level = saved.levels?.[id];
+      if (Number.isSafeInteger(level) && level >= 1) initial.levels[id] = level;
+    }
+  } catch {
+    // 保存領域を使用できない場合も初期編成で開く。
+  }
+  return initial;
+}
+
+function rosterColumns() {
+  return getComputedStyle(get("cards")).gridTemplateColumns.split(" ").length;
+}
+
+let state = restore();
+CommandShell.bind(session, {radio, experience: () => state.experience, onSettingsChange: () => { state = restore(); render(); }});
+const formationParams = new URLSearchParams(location.search);
+const requestedId = Number(formationParams.get("unit"));
+const requestedSlot = Number(formationParams.get("slot")) - 1;
+let activeSlot = session && owned.has(requestedId) && Number.isInteger(requestedSlot) &&
+  requestedSlot >= 0 && requestedSlot < state.slots.length ? requestedSlot : 0;
+const initialId = session && owned.has(requestedId) ? requestedId : state.slots[0] ?? data.starters[0];
+let candidate = owned.get(initialId);
+let inspectSource = "roster";
+let pageSize = rosterColumns();
+let rosterPage = Math.floor(availableCards.indexOf(candidate) / pageSize);
+
+function inspectedCard() {
+  return inspectSource === "slot" ? owned.get(state.slots[activeSlot]) : candidate;
+}
+
+function currentStage(card) {
+  return CharacterEvolution.stageAt(card.id, allyLevel(state.levels[card.id], allyLevelCap(session?.state)));
+}
+
+function currentName(card) {
+  return CharacterEvolution.nameAt(card, currentStage(card));
+}
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+
+function typePills(card) {
+  return card.types.map(([label, ink, paper]) => {
+    const pill = element("span", "type", label);
+    pill.style.setProperty("--type-ink", ink);
+    pill.style.setProperty("--type-paper", paper);
+    return pill;
+  });
+}
+
+function characterLabel(card, level) {
+  const types = card.types.map(([label]) => label).join("・");
+  return `${currentName(card)} ${level}、タイプ ${types}、役割 ${card.role}`;
+}
+
+function artBox(className) {
+  const box = element("span", "art " + className);
+  const image = element("canvas");
+  image.setAttribute("aria-hidden", "true");
+  box.append(image, element("span", "art-tags"));
+  return box;
+}
+
+function showPortrait(box, card) {
+  const stage = card ? currentStage(card) : 0;
+  const id = card ? card.id + "-" + stage : "";
+  if (box.dataset.portraitId === id) return;
+  box.dataset.portraitId = id;
+  const image = box.firstElementChild;
+  const tags = box.querySelector(".art-tags");
+  image.hidden = !card;
+  if (card) {
+    CharacterEvolution.paintPortrait(image, card.id, stage);
+    box.style.setProperty("--tint", card.types[0][2]);
+    tags.replaceChildren(...typePills(card), element("span", "role-tag", card.role));
+  } else {
+    tags.replaceChildren();
+  }
+}
+
+function drawHeading(value) {
+  heading = (value % 360 + 360) % 360;
+  const degree = Math.round(heading) % 360;
+  if (trainingSprite && paintedHeading !== degree) {
+    renderer.drawStack(detailCanvas, trainingSprite, degree);
+    paintedHeading = degree;
+  }
+}
+
+function spinFrame(now) {
+  if (lastTick && now >= resumeAt) drawHeading(heading + Math.min(now - lastTick, 50) * .028);
+  lastTick = now;
+  animation = requestAnimationFrame(spinFrame);
+}
+
+function syncSpin() {
+  if (training.open && !evolutionScene.open && autoRotate && !drag && !document.hidden) {
+    if (!animation) {
+      lastTick = 0;
+      animation = requestAnimationFrame(spinFrame);
+    }
+  } else if (animation) {
+    cancelAnimationFrame(animation);
+    animation = 0;
+  }
+}
+
+const slotNodes = state.slots.map((_, index) => {
+  const item = element("li");
+  const button = element("button", "slot");
+  const art = artBox("slot-art");
+  const watermark = element("span", "slot-number", index + 1);
+  watermark.setAttribute("aria-hidden", "true");
+  const plus = element("span", "plus", "+");
+  const text = element("span", "slot-text");
+  const name = element("span", "slot-name");
+  const level = element("span", "slot-lv");
+  button.type = "button";
+  button.dataset.slot = String(index + 1);
+  plus.setAttribute("aria-hidden", "true");
+  art.append(watermark, plus);
+  text.append(name, level);
+  button.append(art, text);
+  item.append(button);
+  get("slots").append(item);
+  button.addEventListener("click", () => {
+    activeSlot = index;
+    inspectSource = "slot";
+    render();
+  });
+  return {button, art, plus, name, level};
+});
+
+const cardNodes = availableCards.map(card => {
+  const item = element("li");
+  const button = element("button", "card");
+  const art = artBox("card-art");
+  const meta = element("span", "card-meta");
+  const level = element("span", "card-lv");
+  const status = element("span", "occupied");
+  button.type = "button";
+  button.dataset.character = String(card.id);
+  const name = element("span", "card-name");
+  meta.append(status, name, level);
+  button.append(art, meta);
+  item.append(button);
+  get("cards").append(item);
+  button.addEventListener("click", () => {
+    candidate = card;
+    inspectSource = "roster";
+    render();
+  });
+  return {item, card, button, art, name, level, status};
+});
+
+let matchingCards = availableCards;
+const typeFilter = get("filter-type"), roleFilter = get("filter-role");
+const filterTypes = new Set(availableCards.flatMap(card => card.types.map(([name]) => name)));
+const filterRoles = new Set(availableCards.map(card => card.role));
+FilterPicker.bind(typeFilter, "タイプ", Array.from(filterTypes, name => [name, name]), filterRoster);
+FilterPicker.bind(roleFilter, "役割", Array.from(filterRoles, name => [name, name]), filterRoster);
+function filterRoster() {
+  matchingCards = availableCards.filter(card => (!typeFilter.value || card.types.some(([name]) => name === typeFilter.value))
+    && (!roleFilter.value || card.role === roleFilter.value));
+  rosterPage = 0;
+  if (!matchingCards.slice(0, pageSize).includes(candidate)) candidate = matchingCards[0];
+  render();
+}
+
+function render() {
+  const guide = session?.state.sortieGuide;
+  const targetBase = guide && campaignFront(session.state).nextBase;
+  const unlocked = guide && guide.country === targetBase.country && guide.id === targetBase.id;
+  const guideButton = get("sortie-guide-open");
+  guideButton.hidden = !session;
+  guideButton.disabled = !unlocked;
+  guideButton.title = unlocked ? "" : "次の攻略拠点で一度敗北すると開けます";
+  if (unlocked) {
+    get("sortie-enemy-title").textContent = targetBase.name + "の守備隊";
+    get("sortie-enemies").replaceChildren(...guide.enemies.map(text => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      return item;
+    }));
+    for (const key of ["types", "roles", "pick"]) setStrategyText(get("sortie-" + key), guide[key]);
+  } else if (get("sortie-guide").open) get("sortie-guide").close();
+  const cap = allyLevelCap(session?.state);
+  const occupant = state.slots[activeSlot];
+  const pageCount = Math.ceil(matchingCards.length / pageSize);
+  const first = rosterPage * pageSize;
+  const visible = new Set(matchingCards.slice(first, first + pageSize));
+
+  CommandShell.refresh();
+  const ids = state.slots.filter(id => id !== null);
+  get("team-count").value = ids.length + " / " + slotNodes.length;
+  const tryBattle = get("try-battle");
+  if (tryBattle) {
+    if (ids.length) {
+      const levels = Object.fromEntries(ids.map(id => [id, allyLevel(state.levels[id], cap)]));
+      const params = new URLSearchParams({formation: JSON.stringify({ids, levels})});
+      tryBattle.href = document.body.dataset.demoBattle + "#" + params;
+      tryBattle.removeAttribute("aria-disabled");
+    } else {
+      tryBattle.removeAttribute("href");
+      tryBattle.setAttribute("aria-disabled", "true");
+    }
+  }
+  get("roster-count").textContent = matchingCards.length + "体";
+  get("roster-empty").hidden = matchingCards.length > 0;
+  get("roster-page").value = (pageCount ? rosterPage + 1 : 0) + " / " + pageCount;
+  get("previous-page").disabled = rosterPage === 0;
+  get("next-page").disabled = rosterPage + 1 >= pageCount;
+  for (const [index, slot] of slotNodes.entries()) {
+    const card = owned.get(state.slots[index]);
+    const name = card ? currentName(card) : "空き枠";
+    slot.button.setAttribute("aria-pressed", String(index === activeSlot));
+    slot.button.classList.toggle("empty", !card);
+    slot.plus.hidden = !!card;
+    slot.name.textContent = name;
+    slot.level.textContent = card ? "Lv." + allyLevel(state.levels[card.id], cap) : "";
+    showPortrait(slot.art, card);
+    const description = card ? characterLabel(card, slot.level.textContent) : name;
+    slot.button.setAttribute("aria-label", `枠 ${index + 1} ${description}`);
+  }
+  for (const entry of cardNodes) {
+    const index = state.slots.indexOf(entry.card.id);
+    entry.item.hidden = !visible.has(entry.card);
+    if (entry.item.hidden) continue;
+    entry.name.textContent = currentName(entry.card);
+    showPortrait(entry.art, entry.card);
+    entry.button.setAttribute("aria-pressed", String(entry.card === candidate));
+    entry.level.textContent = "Lv." + allyLevel(state.levels[entry.card.id], cap);
+    entry.status.textContent = index >= 0 ? "編成 " + (index + 1) : "";
+    const label = characterLabel(entry.card, entry.level.textContent);
+    entry.button.setAttribute("aria-label", index >= 0 ? label + "、" + entry.status.textContent : label);
+  }
+
+  const target = inspectedCard();
+  const slotLabel = "出撃枠" + (activeSlot + 1);
+  get("inspect-source").textContent = inspectSource === "slot" ? slotLabel : "手持ちキャラ";
+  get("inspect-character").textContent = target ? currentName(target) + "　Lv." + allyLevel(state.levels[target.id], cap) : inspectSource === "slot" ? "空き枠" : "未選択";
+  get("open-training").disabled = !target;
+  get("selected-character").textContent = candidate ? currentName(candidate) + " → " + slotLabel : "未選択";
+  get("status").textContent = occupant === null ? "空き枠" : "編成中　" + currentName(owned.get(occupant));
+  get("assign").textContent = occupant === candidate?.id ? "編成済み" : occupant ? "入れ替える" : "編成する";
+  get("assign").disabled = !candidate || occupant === candidate.id;
+  get("unassign").disabled = occupant === null;
+  if (trainingCard) renderTraining(trainingCard);
+}
+
+function renderTraining(card) {
+  const cap = allyLevelCap(session?.state);
+  const level = allyLevel(state.levels[card.id], cap);
+  const atLimit = level === cap;
+  const price = levelUpCost(level);
+  const remaining = price - state.experience;
+  get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
+  turntable.style.setProperty("--tint", card.types[0][2]);
+  const stage = currentStage(card);
+  const line = CharacterEvolution.lines[card.id - 1];
+  get("character-name").textContent = CharacterEvolution.nameAt(card, stage);
+  get("character-role").textContent = card.role + (card.source ? " ／ " + card.source + "で加入" : data.starters.includes(card.id) ? " ／ 初期メンバー" : "");
+  get("training-evolution").href = session ? session.href("field-guide.html", session.stageId, {unit: card.id})
+    : document.body.dataset.demoGuide + "?unit=" + card.id;
+  get("training-evolution").textContent = (stage === 2 ? "最終形態" : "次の進化 Lv." + line.levels[stage]) + " ／ 図鑑";
+  if (trainingStage !== stage) {
+    const base = CharacterCatalog.units[card.id - 1];
+    trainingSprite = renderer.spriteFor(evolvedModel(base, stage, renderer.spriteFor(base)));
+    trainingStage = stage;
+    paintedHeading = -1;
+    drawHeading(heading);
+  }
+  get("character-types").replaceChildren(...typePills(card));
+  get("flavor").textContent = CharacterEvolution.flavorAt(card, stage);
+  for (const key of ["hp", "power"]) {
+    get(key).textContent = number.format(statAtLevel(card[key], level));
+    get("next-" + key).textContent = atLimit ? "" : "→ " + number.format(statAtLevel(card[key], level + 1));
+  }
+  get("deploy-cost").textContent = number.format(card.cost);
+  get("level-path").textContent = atLimit ? "Lv." + level : "Lv." + level + " → Lv." + (level + 1);
+  get("level-cap").textContent = "上限 Lv." + cap;
+  get("cost-note").textContent = atLimit ? "最大レベル" : remaining > 0 ? "あと " + number.format(remaining) + " XP 必要" : "必要経験値 " + number.format(price) + " XP";
+  get("cost-note").classList.toggle("short", !atLimit && remaining > 0);
+  get("upgrade").disabled = atLimit || remaining > 0;
+}
+
+function commit(message, statusId = "status") {
+  if (session) {
+    Object.assign(session.state, state);
+    session.save();
+  } else {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    } catch {
+      message += " このブラウザーに保存できませんでした。";
+    }
+  }
+  render();
+  get(statusId).textContent = message;
+}
+
+get("sortie-guide-open").addEventListener("click", () => {
+  if (syncFormation() && !get("sortie-guide-open").disabled) get("sortie-guide").showModal();
+});
+get("previous-page").addEventListener("click", () => {
+  rosterPage--;
+  render();
+});
+
+get("next-page").addEventListener("click", () => {
+  rosterPage++;
+  render();
+});
+
+new ResizeObserver(() => {
+  const columns = rosterColumns();
+  if (columns === pageSize) return;
+  rosterPage = Math.floor(rosterPage * pageSize / columns);
+  pageSize = columns;
+  render();
+}).observe(get("cards"));
+
+get("open-training").addEventListener("click", () => {
+  const card = inspectedCard();
+  if (!card || training.open || !syncFormation()) return;
+  trainingCard = card;
+  renderTraining(card);
+  get("training-status").textContent = "";
+  resumeAt = 0;
+  training.show();
+  training.querySelector('form[method="dialog"] button').focus({preventScroll: true});
+  drawHeading(334);
+  syncSpin();
+});
+
+spinButton.setAttribute("aria-pressed", String(autoRotate));
+spinButton.addEventListener("click", () => {
+  autoRotate = !autoRotate;
+  spinButton.setAttribute("aria-pressed", String(autoRotate));
+  resumeAt = 0;
+  syncSpin();
+});
+
+turntable.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  drag = {pointer: event.pointerId, x: event.clientX, heading};
+  turntable.setPointerCapture(event.pointerId);
+  turntable.classList.add("dragging");
+  syncSpin();
+});
+
+turntable.addEventListener("pointermove", event => {
+  if (drag?.pointer === event.pointerId) drawHeading(drag.heading + (event.clientX - drag.x) * 1.05);
+});
+
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  turntable.addEventListener(type, event => {
+    if (drag?.pointer !== event.pointerId) return;
+    drag = null;
+    turntable.classList.remove("dragging");
+    resumeAt = performance.now() + 1200;
+    syncSpin();
+  });
+}
+
+function turnBy(degrees) {
+  resumeAt = performance.now() + 1200;
+  drawHeading(heading + degrees);
+}
+get("rotate-left").addEventListener("click", () => turnBy(-15));
+get("rotate-right").addEventListener("click", () => turnBy(15));
+turntable.addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  turnBy(event.key === "ArrowLeft" ? -15 : 15);
+});
+
+training.addEventListener("close", () => {
+  if (training.open) return;
+  radio.stop("scene");
+  drag = null;
+  trainingCard = null;
+  trainingStage = -1;
+  trainingSprite = null;
+  turntable.classList.remove("dragging");
+  syncSpin();
+  if (document.activeElement === document.body) get("open-training").focus({preventScroll: true});
+});
+screenListen(document, "visibilitychange", syncSpin);
+get("nav-team").addEventListener("click", () => { if (training.open) training.close(); });
+evolutionScene.addEventListener("close", () => {
+  if (training.open && !evolutionScene.open) {
+    const button = get("upgrade");
+    (button.disabled ? training.querySelector('form[method="dialog"] button') : button).focus();
+  }
+  syncSpin();
+});
+
+function syncFormation() {
+  if (session?.sync()) {
+    if (session.state.members.some(id => !owned.has(id))) {
+      GamePlayers.refresh();
+      return false;
+    }
+    state = restore();
+    render();
+  }
+  return true;
+}
+get("assign").addEventListener("click", () => {
+  if (!candidate || !syncFormation()) return;
+  if (state.slots[activeSlot] === candidate.id) return;
+  const previous = state.slots.indexOf(candidate.id);
+  if (previous !== -1) state.slots[previous] = state.slots[activeSlot];
+  state.slots[activeSlot] = candidate.id;
+  commit(currentName(candidate) + "を枠 " + (activeSlot + 1) + " に編成しました。");
+});
+
+get("unassign").addEventListener("click", () => {
+  if (!syncFormation()) return;
+  const id = state.slots[activeSlot];
+  if (id === null) return;
+  state.slots[activeSlot] = null;
+  commit(currentName(owned.get(id)) + "を枠 " + (activeSlot + 1) + " から外しました。");
+});
+
+get("upgrade").addEventListener("click", () => {
+  if (!training.open || evolutionScene.open || !trainingCard || !syncFormation()) return;
+  const {id} = trainingCard;
+  const before = currentStage(trainingCard);
+  const level = state.levels[id];
+  const cost = levelUpCost(level);
+  if (level >= allyLevelCap(session?.state) || state.experience < cost) return;
+  state.experience -= cost;
+  state.levels[id]++;
+  const after = currentStage(trainingCard);
+  const name = currentName(trainingCard);
+  const message = before === after ? name + "が Lv." + state.levels[id] + " になりました。"
+    : CharacterEvolution.nameAt(trainingCard, before) + "が Lv." + state.levels[id] + " で「" + name + "」に進化しました！";
+  commit(message, "training-status");
+  if (after > before) {
+    playEvolution(CharacterCatalog.units[id - 1], before, after, state.levels[id]);
+    syncSpin();
+  } else radio.present("level");
+});
+
+screenListen(window, "storage", event => {
+  if (session) syncFormation();
+  else if (event.key === storageKey) {
+    state = restore();
+    render();
+  }
+});
+
+render();
+
+});

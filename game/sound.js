@@ -25,7 +25,8 @@ function sortieSweep(context, motion, duration) {
 function fieldRadio(volume, attacks) {
   let context, master, battlefield, hitLevel, resume;
   let generation = 0, sceneNumber = 0, warming = false;
-  const voices = new Set(), buffers = new Map(), hitBuffers = new Map(), lastHit = new Map();
+  const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
+  const voices = new Set(), hitBuffers = new Map(), lastHit = new Map();
   const library = typeof fieldScenes === "undefined" ? fieldSounds : {...fieldSounds,...fieldScenes};
   const levels = {key:.38, word:.63, miss:.55, ready:.85, start:.8, deploy:.48, breach:.36, assault:.86, supply:.83,
     reinforce:.76, level:.65, victory:.86, defeat:.82, recruit:.88, joinMark:.64, evolve:.62, evolved:.78};
@@ -38,11 +39,13 @@ function fieldRadio(volume, attacks) {
   }
 
   function soundBuffer(name) {
-    if (!buffers.has(name) && Object.hasOwn(library,name)) {
-      const bytes = Uint8Array.from(atob(library[name]), ch => ch.charCodeAt(0));
-      buffers.set(name, context.decodeAudioData(bytes.buffer).catch(() => null));
+    const recording = library[name];
+    if (!recording) return;
+    if (!buffers.has(recording)) {
+      const bytes = Uint8Array.from(atob(recording), ch => ch.charCodeAt(0));
+      buffers.set(recording, context.decodeAudioData(bytes.buffer).catch(() => { buffers.delete(recording); return null; }));
     }
-    return buffers.get(name);
+    return buffers.get(recording);
   }
   function hitBuffer(hit) {
     const key = hitKey(hit);
@@ -72,10 +75,10 @@ function fieldRadio(volume, attacks) {
   }
   function unlock(event) {
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (!Audio || !volume || document.hidden) return;
+    if (!Audio || !volume || document.hidden || (typeof screenLife !== "undefined" && screenLife.signal.aborted)) return;
     try {
       if (!context) {
-        context = new Audio({latencyHint:"interactive"});
+        context = typeof screenLife === "undefined" ? new Audio({latencyHint:"interactive"}) : screenLife.audioContext();
         master = context.createGain();
         master.gain.value = volume;
         master.connect(context.destination);
@@ -202,9 +205,14 @@ function fieldRadio(volume, attacks) {
       if (++started === 3) break;
     }
   }
-  for (const event of ["pointerdown","keydown","click"]) document.addEventListener(event, unlock, {capture:true,passive:true});
-  document.addEventListener("visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
-  window.addEventListener("pagehide", () => stop());
+  for (const event of ["pointerdown","keydown","click"]) screenListen(document, event, unlock, {capture:true,passive:true});
+  screenListen(document, "visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
+  screenListen(window, "pagehide", () => stop());
+  if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", () => {
+    stop();
+    master?.disconnect();
+    warmList = [];
+  }, {once: true});
   return {
     play, present, playHits, stop, unlock,
     mapSweep(motion, duration, elapsed) {

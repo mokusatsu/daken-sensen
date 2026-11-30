@@ -55,14 +55,14 @@ const GameKeys = (() => {
     return true;
   }
 
-  document.addEventListener("focusin", clearField);
-  document.addEventListener("compositionstart", clearField);
-  document.addEventListener("pointerdown", () => {
+  screenListen(document, "focusin", clearField);
+  screenListen(document, "compositionstart", clearField);
+  screenListen(document, "pointerdown", () => {
     clearField();
     document.documentElement.classList.remove("home-keys");
   }, true);
 
-  document.addEventListener("keydown", event => {
+  screenListen(document, "keydown", event => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();

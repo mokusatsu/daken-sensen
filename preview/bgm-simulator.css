@@ -13,7 +13,7 @@
 .groups button { flex: 1; min-height: 38px; padding: 3px; background: transparent; border: 0; border-radius: 3px; color: var(--dim); font: 700 13px var(--ui-font); }
 .groups button[aria-pressed="true"] { background: #354551; color: var(--paper); }
 .groups button:hover { color: white; }
-.front-choice { display: flex; gap: 5px; padding: 0 12px 8px; }
+.front-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 0 12px 8px; }
 .front-choice button { flex: 1; min-height: 40px; border: 1px solid var(--edge); border-radius: 4px; color: var(--dim); background: transparent; font-weight: 700; }
 .front-choice button[aria-pressed="true"] { color: var(--mint); border-color: var(--mint); background: #243b3d; }
 #decision, .pick-tag { color: var(--mint); font: 700 12px var(--ui-font); }

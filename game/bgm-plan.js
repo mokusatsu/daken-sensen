@@ -3,25 +3,35 @@ const bgmPlan = {
   "hq": "C",
   "japan": "A",
   "america": "B",
+  "eu": "C",
+  "asia": "A",
   "formation": "B",
   "training": "C",
   "guidebook": "B",
   "briefing": "B",
   "countdown": {
     "japan": "C",
-    "usa": "A"
+    "usa": "A",
+    "eu": "C",
+    "asia": "A"
   },
   "battle": {
     "japan": "A",
-    "usa": "C"
+    "usa": "C",
+    "eu": "C",
+    "asia": "B"
   },
   "boss": {
     "japan": "B",
-    "usa": "C"
+    "usa": "C",
+    "eu": "A",
+    "asia": "A"
   },
   "reserve": {
     "japan": "A",
-    "usa": "C"
+    "usa": "C",
+    "eu": "A",
+    "asia": "A"
   },
   "drill": "B",
   "pause": "A",

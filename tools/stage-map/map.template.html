@@ -753,10 +753,10 @@ selector.addEventListener("change", () => {
   }
 });
 const guide = get("map-guide");
-if (session.country === "usa") {
+if (session.country !== "japan") {
   get("guide-starters").hidden = true;
-  get("guide-title").textContent = "アメリカ戦線の攻略";
-  get("guide-front-intro").textContent = "メイン州から全50州を攻略します。日本で育てた部隊で出撃でき、各州の初回制圧で門番が仲間になります。";
+  get("guide-title").textContent = campaignLevels[session.country].name + "戦線の攻略";
+  get("guide-front-intro").textContent = journey[0].name + "から全" + journey.length + "拠点を攻略します。育てた部隊で出撃し、各拠点の初回制圧で門番が仲間になります。";
 }
 get("open-guide").addEventListener("click", () => guide.showModal());
 get("guide-first-stage").addEventListener("click", () => {
@@ -872,7 +872,7 @@ for (const [link, path] of dispatchLinks) link.addEventListener("click", event =
     launchBattle(link.href);
   }
 });
-window.addEventListener("focus", () => { if (session.sync()) GamePlayers.refresh(); });
+screenListen(window, "focus", () => { if (session.sync()) GamePlayers.refresh(); });
 
 const center = () => [previewWidth / 2, previewHeight / 2];
 get("zoom-in").addEventListener("click", () => zoomAt(1.3, center()));
@@ -974,6 +974,7 @@ const observer = new ResizeObserver(resize);
 observer.observe(water);
 const terrainReady = Promise.all([imageFor(assets.guardAtlas), ...regions.map(region => Promise.all([imageFor(region.sheet), imageFor(region.index)]))])
   .then(([atlas, ...tiles]) => {
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     gateAtlas = atlas;
     for (const [index, region] of regions.entries()) {
       region.image = tiles[index][0];

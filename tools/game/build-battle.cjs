@@ -125,8 +125,9 @@ async function main() {
         data.atlases[key] = file;
       }
     }
-    await writeFile(resolve(game, "battle-art.js"), "const battleArt = " + inlineJson(data) + ";\nif (typeof module !== 'undefined') module.exports = battleArt;\n");
   }
+  data.stages = stages;
+  await writeFile(resolve(game, "battle-art.js"), "const battleArt = " + inlineJson(data) + ";\nif (typeof module !== 'undefined') module.exports = battleArt;\n");
   await writeScreen("battle", template, {
     SIMULATION: engine.trimEnd(), BATTLE_REVIEW: review.trimEnd(), VIEW: view.trimEnd(),
     TYPING_ENGINE: typingEngine.trimEnd(), TYPING_RULES: inlineJson(JSON.parse(typingRules)),

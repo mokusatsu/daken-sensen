@@ -1,6 +1,6 @@
 # 打鍵戦線のシーン別BGM
 
-21シーン・全69曲。シーンを開くと採用曲が選ばれる。「戦闘」では日本戦線とアメリカ戦線を切り替えられる。曲名または A・B・C キーで3パターンを聴き比べ、波形で再生位置を選べる。 [BGMシミュレーター](../preview/bgm-simulator.html)
+23シーン・全99曲。「作戦・準備」には4戦区のマップ曲があり、「戦闘」では日本・アメリカ・ヨーロッパ・アジアを切り替えられる。採用済みの場面は採用曲、選定中の場面はA案から再生する。曲名または A・B・C キーで3パターンを聴き比べ、波形で再生位置を選べる。 [BGMシミュレーター](../preview/bgm-simulator.html)
 
 ## 作戦・準備
 
@@ -16,6 +16,21 @@
 | 仲間の情報・育成 | C | 小さな稽古場 | ひと目盛りの成長 | 木陰の先生 |
 | 仲間図鑑・索引・見開き | B | 紙魚のワルツ | 栞のむこう | 標本棚の足音 |
 | 初回ガイド・遊び方・タイプ相性 | B | 余白に鉛筆 | ヒントのしずく | 教官のティータイム |
+
+## ヨーロッパ・アジアの採用曲
+
+| 戦区 | 場面 | 採用 | A案 | B案 | C案 |
+| --- | --- | --- | --- | --- | --- |
+| ヨーロッパ | 戦区マップ | C | 石橋の舟歌 | 峠の郵便馬車 | 硝子屋根の駅 |
+| ヨーロッパ | 出撃カウント | C | 塔から三度 | 時計台の点呼 | 跳ね橋を上げて |
+| ヨーロッパ | 通常戦 | C | 石畳の伝令 | 跳ねる連隊 | 回廊の追走曲 |
+| ヨーロッパ | 地方ボス戦 | A | 城門の低い鐘 | 仮面の円舞 | 七つの鉄扉 |
+| ヨーロッパ | ボスの増援 | A | 鐘楼の一斉打ち | 仮面が駆け出す | 七扉の連鎖 |
+| アジア | 戦区マップ | A | 隊商の星図 | 南の水上市場 | 草原に浮かぶ月 |
+| アジア | 出撃カウント | A | 関所の三打 | 渡し舟の合図 | 草原の呼び笛 |
+| アジア | 通常戦 | B | 砂の稜線を走れ | 河岸の早駆け | 高原の狼煙 |
+| アジア | 地方ボス戦 | A | 砂岩の大門 | 銅鑼の向こう | 尾根を守る鷹 |
+| アジア | ボスの増援 | A | 砂煙の第二陣 | 銅鑼の返し打ち | 旋回する鷹 |
 
 ## 戦闘
 
@@ -52,7 +67,7 @@
 
 旋律、和音、テンポ、拍子、楽器は数字譜に収録している。録音には S. Christian Collins の GeneralUser GS 2.0.3 を使用。 [曲集の楽譜](../tools/sound/bgm_scores.py)・[GeneralUser GS](https://www.schristiancollins.com/generaluser.php)・[音源の利用条件](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt)
 
-Python 3.10以降とNumPy、FluidSynth、MP3出力に対応したFFmpegを使い、プロジェクトのルートで実行する。実行ファイルの場所は `--fluidsynth` と `--ffmpeg` で指定できる。MP3と波形付きの曲目は `preview/media/bgm/` に出力される。録音し直す曲集は `--scene hq formation boss-usa reserve-usa` のように指定できる。
+Python 3.10以降とNumPy、FluidSynth、MP3出力に対応したFFmpegを使い、プロジェクトのルートで実行する。実行ファイルの場所は `--fluidsynth` と `--ffmpeg` で指定できる。MP3と波形付きの曲目は `preview/media/bgm/` に出力される。試聴室だけを更新する場合は `--demo-only` を指定する。録音し直す曲集は `--scene hq formation boss-usa reserve-usa` のように指定できる。
 
 ~~~text
 python tools/sound/build-bgm.py --soundfont "GeneralUser-GS.sf2"

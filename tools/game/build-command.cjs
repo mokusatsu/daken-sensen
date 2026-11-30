@@ -8,7 +8,7 @@ const scenery = require("./scenery.json");
 async function build() {
   const maps = await readCampaignMaps();
   const stages = maps.flatMap(map => map.stages.map(({id, name, number, region, boss, country, frontNumber, averageEnemyLevel}) => {
-    const location = scenery[country][id];
+    const location = scenery[country]?.[id];
     if (!location) throw new Error(name + "の背景が登録されていません");
     const [landmark, image = "scenery/" + country + "/" + id + ".webp"] = location;
     return {id, name, number, region, boss, country, frontNumber, averageEnemyLevel, landmark, image};
@@ -22,7 +22,7 @@ async function build() {
   const data = {stages, roster, starters: maps[0].assets.starters.map(({id}) => id)};
   await mkdir(join(game, "media"), {recursive: true});
   for (const {country, assets} of maps) {
-    const file = country === "japan" ? "units.png" : "units-usa.png";
+    const file = country === "japan" ? "units.png" : "units-" + country + ".png";
     await writeFile(join(game, "media", file), Buffer.from(assets.guardAtlas.split(",")[1], "base64"));
   }
   await writeFile(join(game, "command-data.js"), "const commandData = " + JSON.stringify(data) + ";\n");

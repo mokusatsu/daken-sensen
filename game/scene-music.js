@@ -11,8 +11,8 @@ const SceneMusic = (() => {
   function track(id, country = "japan", clock = null) {
     const pick = bgmPlan[id];
     const regional = typeof pick === "object";
-    const name = id + (regional && country === "usa" ? "-usa" : "");
-    const letter = regional ? pick[country] : pick;
+    const name = id + (regional && country !== "japan" && pick[country] ? "-" + country : "");
+    const letter = regional ? (pick[country] ?? pick.japan) : pick;
     return {id, country, url: new URL(name + ".mp3?v=" + letter, folder).href,
       loop: !once.has(id), position: 0, ended: false, clock};
   }
@@ -98,5 +98,11 @@ const SceneMusic = (() => {
     pause = paused && id ? (pause ?? track("pause")) : null;
     sync();
   }
-  return {enable(value) { enabled = true; setVolume(value); }, setVolume, setScene};
+  function leaveScreen() {
+    observer.takeRecords();
+    dialogs.length = 0;
+    background = pause = null;
+    sync();
+  }
+  return {leaveScreen, enable(value) { enabled = true; setVolume(value); }, setVolume, setScene};
 })();

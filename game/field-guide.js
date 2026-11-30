@@ -165,8 +165,9 @@
   }
   get("index-filters").addEventListener("input", renderIndex);
   get("index-filters").addEventListener("submit", event => event.preventDefault());
-  window.addEventListener("hashchange", async () => {
+  screenListen(window, "hashchange", async () => {
     if (book.open) await returnBook();
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     route();
   });
 
@@ -354,7 +355,7 @@
     clips = drawnFrame = selected = null;
     syncAnimation();
   });
-  document.addEventListener("visibilitychange", syncAnimation);
+  screenListen(document, "visibilitychange", syncAnimation);
 
   function refreshProgress() {
     renderShelf();
@@ -370,8 +371,8 @@
   function syncProgress() {
     if (session.sync()) refreshProgress();
   }
-  window.addEventListener("focus", syncProgress);
-  window.addEventListener("storage", syncProgress);
+  screenListen(window, "focus", syncProgress);
+  screenListen(window, "storage", syncProgress);
   const requested = session.state.members.includes(requestedId) ? units[requestedId - 1] : null;
   const requestedForm = requested ? (params.has("form") ? Number(params.get("form")) : stageOf(requested)) : 0;
   if (requested) {
