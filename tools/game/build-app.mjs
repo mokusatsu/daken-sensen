@@ -18,6 +18,7 @@ const version = file => file + "?v=" + digest(read(file));
 const pages = {
   "index.html": read("tools/game/screens/home.html"),
   "game/field-guide.html": read("tools/game/screens/field-guide.html"),
+  "debug/index.html": read("tools/game/screens/debug.html"),
 };
 for (const name of ["battle", "formation"]) {
   const fields = {ENTRY_BASE: "", ENTRY_MODE: 'data-players="' + name + '"', DEMO_MENU: "", DEMO_ACTION: "", DEMO_LINKS: ""};
@@ -34,7 +35,7 @@ for (const country of Object.keys(configs)) {
 }
 
 const local = new Set(["orders.js", "campaign.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
-  "type-guide.js", "filter-picker.js", "result-pages.js", "evolution-scene.js", "books.js"]);
+  "type-guide.js", "filter-picker.js", "result-pages.js", "evolution-scene.js", "hometown-evolution.js", "books.js"]);
 const attr = (node, key) => node.attrs.find(entry => entry.name === key)?.value;
 const manifest = {}, titles = {};
 mkdirSync(resolve(root, "game/views"), {recursive: true});

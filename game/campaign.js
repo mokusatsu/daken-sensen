@@ -49,6 +49,24 @@ function allyLevel(trainedLevel, cap) {
   return Number.isSafeInteger(trainedLevel) && trainedLevel > 0 ? Math.min(trainedLevel, cap) : 1;
 }
 
+function hometownMission(progress, unit) {
+  if (!progress?.members.includes(unit)) return null;
+  const origin = commandData.stages.find(stage => stage.recruit === unit);
+  const nextLevel = CharacterEvolution.lines[unit - 1]?.levels[1];
+  if (!origin || !nextLevel || !frontUnlocked(progress, origin.country) ||
+      !savedFront(progress, origin.country)?.cleared.includes(origin.id) ||
+      nextLevel > allyLevelCap(progress) || progress.levels[unit] >= nextLevel) return null;
+  return {unit, origin, level: nextLevel - 1, nextLevel};
+}
+
+function claimHometownVictory(progress, unit) {
+  const mission = hometownMission(progress, unit);
+  if (!mission || progress.levels[unit] !== mission.level) return false;
+  progress.levels[unit] = mission.nextLevel;
+  progress.experience += mission.origin.xp;
+  return true;
+}
+
 function enemyLevelLabel(average) {
   return "敵平均 Lv." + average.toLocaleString("ja-JP", {maximumFractionDigits: 1});
 }

@@ -200,6 +200,7 @@
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="battle-result.css">
+<link rel="stylesheet" href="hometown-mission.css">
 </head>
 <body class="play-page">
 <header class="mast" data-screen="battle"></header>
@@ -287,6 +288,15 @@
 </dialog>
 <dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
   <div class="result-intro" id="result-intro" tabindex="-1" hidden></div>
+  <section class="mission-result" id="mission-result" hidden aria-labelledby="mission-result-title">
+    <div>
+      <p id="mission-result-place"></p>
+      <h2 id="mission-result-title">レベル上限解放</h2>
+      <p id="mission-result-name"></p>
+      <p id="mission-result-level"></p>
+    </div>
+    <canvas id="mission-result-actor" aria-hidden="true"></canvas>
+  </section>
   <header class="result-hero">
     <div class="result-sky" aria-hidden="true"><i class="result-wave"></i></div>
     <div class="result-heading">
@@ -296,7 +306,7 @@
     </div>
     <ul id="result-squad" aria-label="編成した味方キャラ"></ul>
   </header>
-  <div class="play-dialog-body" role="region" aria-label="今回の戦績">
+  <div class="play-dialog-body" id="result-report" role="region" aria-label="今回の戦績">
     <div class="battle-summary">
       <dl class="result-metrics battle-metrics">
         <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
@@ -333,10 +343,22 @@
       <a class="play-button" id="result-map" aria-keyshortcuts="2" href="japan-stage-map.html">地図へ</a>
       <a class="play-button" id="result-team" aria-keyshortcuts="3" href="formation.html">編成を見直す</a>
       <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
+      <button class="play-button" id="mission-stats" aria-expanded="false" aria-controls="result-report" type="button" hidden>戦績を見る</button>
       <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
       <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
     </div>
   </footer>
+</dialog>
+<dialog id="mission-evolution" class="mission-evolution" data-bgm="evolution" aria-labelledby="mission-evolution-name">
+  <div class="mission-evolution-stage">
+    <canvas width="960" height="540" aria-hidden="true"></canvas>
+    <header><p id="mission-evolution-place"></p><p>故郷の特別ミッション</p></header>
+    <div class="mission-evolution-caption" aria-live="polite" aria-atomic="true">
+      <h2 id="mission-evolution-name"></h2><p id="mission-evolution-level"></p>
+    </div>
+  </div>
+  <div class="mission-whiteout" aria-hidden="true"></div>
+  <button class="play-button" type="button" autofocus>演出をスキップ</button>
 </dialog>
 <dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
   <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
@@ -420,6 +442,9 @@
 <script src="command-shell.js?v=b8ee1c6a"></script><script src="battle-art.js"></script>
 <script src="hit-sparks.js?v=04c498b7a42a"></script>
 <script src="strategy-text.js"></script><script src="result-pages.js"></script>
+<script src="character-catalog.js"></script><script src="character-sprites.js"></script>
+<script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
+<script src="hometown-evolution.js"></script>
 <script id="typing-rules" type="application/json">%%TYPING_RULES%%</script>
 <script id="typing-engine">
 %%TYPING_ENGINE%%

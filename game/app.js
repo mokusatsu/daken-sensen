@@ -22,7 +22,8 @@ const GameApp = (() => {
 
   function route(url) {
     if (url.protocol !== root.protocol || url.host !== root.host || !url.pathname.startsWith(root.pathname)) return;
-    const key = url.pathname.slice(root.pathname.length) || "index.html";
+    const path = url.pathname.slice(root.pathname.length) || "index.html";
+    const key = path === "debug" || path === "debug/" ? "debug/index.html" : path;
     return Object.hasOwn(gameRoutes, key) ? key : undefined;
   }
   function address() {

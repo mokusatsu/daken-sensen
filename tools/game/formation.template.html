@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="evolution-scene.css">
 <link rel="stylesheet" href="formation.css">
+<link rel="stylesheet" href="hometown-mission.css">
 <link rel="stylesheet" href="filter-picker.css?v=76255bdd">
 <link rel="stylesheet" href="type-guide.css?v=fbdc3b01">
 <link rel="stylesheet" href="players.css">
@@ -101,12 +102,29 @@
       <div class="upgrade">
         <div><p class="level-path"><span id="level-path"></span><small id="level-cap"></small></p><p class="cost-note" id="cost-note"></p></div>
         <button class="button primary" id="upgrade" aria-keyshortcuts="S" type="button" aria-describedby="cost-note">レベルアップ</button>
+        <button class="button primary" id="open-mission" aria-keyshortcuts="S" type="button" aria-haspopup="dialog" aria-controls="mission-confirm" aria-describedby="cost-note" hidden>特別ミッションへ出撃</button>
       </div>
       <p class="status" id="training-status" role="status"></p>
     </div>
   </div>
 </dialog>
 </main>
+<dialog class="play-dialog mission-confirm" id="mission-confirm" data-bgm="briefing" aria-labelledby="mission-confirm-title">
+  <div class="mission-briefing">
+    <header><p id="mission-origin"></p><h2 id="mission-confirm-title">故郷の特別ミッション</h2></header>
+    <canvas id="mission-actor" aria-hidden="true"></canvas>
+  </div>
+  <div class="play-dialog-body">
+    <p id="mission-instruction"></p>
+    <p id="mission-reward"></p>
+    <p id="mission-party-note" role="status" hidden>出撃するには本人を編成してください。</p>
+  </div>
+  <footer class="play-dialog-actions">
+    <form method="dialog"><button class="button" autofocus>やめる</button></form>
+    <button class="button" id="mission-assign" type="button" aria-keyshortcuts="G" hidden>編成する</button>
+    <button class="button primary" id="mission-sortie" type="button" aria-keyshortcuts="S">出撃する</button>
+  </footer>
+</dialog>
 <dialog class="evolution-scene" id="evolution-scene" data-bgm="evolution" aria-labelledby="evolution-title" aria-describedby="evolution-caption">
   <div class="evolution-stage">
     <div class="evolution-medallion"><span>進化</span><span class="evolution-level"></span></div>
@@ -147,6 +165,7 @@ const owned = new Map(availableCards.map(card => [card.id, card]));
 const storageKey = "typing-war.formation-demo.v1";
 const number = new Intl.NumberFormat("ja-JP");
 const training = get("character-detail");
+const missionConfirm = get("mission-confirm");
 const evolutionScene = get("evolution-scene");
 const radio = fieldRadio(session?.state.volume ?? .6);
 const playEvolution = createEvolutionScene(evolutionScene, renderer, radio);
@@ -292,7 +311,7 @@ function spinFrame(now) {
 }
 
 function syncSpin() {
-  if (training.open && !evolutionScene.open && autoRotate && !drag && !document.hidden) {
+  if (training.open && !evolutionScene.open && !missionConfirm.open && autoRotate && !drag && !document.hidden) {
     if (!animation) {
       lastTick = 0;
       animation = requestAnimationFrame(spinFrame);
@@ -447,9 +466,11 @@ function render() {
 }
 
 function renderTraining(card) {
-  const cap = allyLevelCap(session?.state);
+  const mission = hometownMission(session?.state, card.id);
+  const cap = mission?.level ?? allyLevelCap(session?.state);
   const level = allyLevel(state.levels[card.id], cap);
   const atLimit = level === cap;
+  const atMission = Boolean(mission && atLimit);
   const price = levelUpCost(level);
   const remaining = price - state.experience;
   get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
@@ -477,9 +498,16 @@ function renderTraining(card) {
   get("deploy-cost").textContent = number.format(card.cost);
   get("level-path").textContent = atLimit ? "Lv." + level : "Lv." + level + " → Lv." + (level + 1);
   get("level-cap").textContent = "上限 Lv." + cap;
-  get("cost-note").textContent = atLimit ? "最大レベル" : remaining > 0 ? "あと " + number.format(remaining) + " XP 必要" : "必要経験値 " + number.format(price) + " XP";
+  get("cost-note").textContent = atMission ? "特別ミッションに勝利すると Lv." + mission.nextLevel + " に進化します。"
+    : atLimit ? "最大レベル" : remaining > 0 ? "あと " + number.format(remaining) + " XP 必要" : "必要経験値 " + number.format(price) + " XP";
   get("cost-note").classList.toggle("short", !atLimit && remaining > 0);
   get("upgrade").disabled = atLimit || remaining > 0;
+  get("upgrade").hidden = atMission;
+  get("open-mission").hidden = !atMission;
+  if (missionConfirm.open) {
+    if (atMission) updateMissionParty(card.id);
+    else missionConfirm.close();
+  }
 }
 
 function commit(message, statusId = "status") {
@@ -510,7 +538,9 @@ get("next-page").addEventListener("click", () => {
   render();
 });
 
-new ResizeObserver(() => {
+new ResizeObserver(([entry]) => {
+  // 育成中は一覧が非表示になるため、列数の更新は表示時だけ行う。
+  if (!entry.contentRect.width) return;
   const columns = rosterColumns();
   if (columns === pageSize) return;
   rosterPage = Math.floor(rosterPage * pageSize / columns);
@@ -532,6 +562,58 @@ get("open-training").addEventListener("click", () => {
 });
 
 spinButton.setAttribute("aria-pressed", String(autoRotate));
+
+function updateMissionParty(id) {
+  const assigned = state.slots.includes(id);
+  get("mission-sortie").disabled = !assigned;
+  get("mission-assign").hidden = assigned;
+  get("mission-party-note").hidden = assigned;
+}
+
+get("open-mission").addEventListener("click", () => {
+  if (!training.open || !trainingCard || !syncFormation()) return;
+  const card = trainingCard;
+  const mission = hometownMission(session.state, card.id);
+  if (!mission || state.levels[card.id] !== mission.level) return;
+  const {origin, nextLevel} = mission;
+  get("mission-origin").textContent = origin.name + "　／　" + origin.landmark;
+  get("mission-instruction").textContent = currentName(card) + "がさらにレベルアップするには、故郷・" + origin.name + "の特別ミッションに勝利する必要があります。";
+  get("mission-reward").textContent = "敵全員 Lv." + mission.level + "　／　勝利で Lv." + nextLevel + " に進化・＋" + number.format(origin.xp) + " XP";
+  missionConfirm.style.setProperty("--mission-scenery", 'url("media/' + origin.image + '")');
+  renderer.drawStack(get("mission-actor"), trainingSprite, 0);
+  updateMissionParty(card.id);
+  missionConfirm.showModal();
+  syncSpin();
+});
+
+missionConfirm.addEventListener("close", () => {
+  if (!training.open) return;
+  syncSpin();
+  (get("open-mission").hidden ? training.querySelector('form[method="dialog"] button') : get("open-mission")).focus();
+});
+
+get("mission-assign").addEventListener("click", () => {
+  if (!trainingCard || !syncFormation()) return;
+  candidate = trainingCard;
+  inspectSource = "roster";
+  const empty = state.slots.indexOf(null);
+  if (empty >= 0) activeSlot = empty;
+  missionConfirm.close();
+  training.close();
+  render();
+  get("status").textContent = currentName(candidate) + "を入れる出撃枠を選んでください。";
+  get("slots").querySelector("[aria-pressed='true']")?.focus();
+});
+
+get("mission-sortie").addEventListener("click", () => {
+  if (!trainingCard || !syncFormation()) return;
+  const {id} = trainingCard;
+  const mission = hometownMission(session.state, id);
+  if (!mission || state.levels[id] !== mission.level || !state.slots.includes(id)) return;
+  const {origin} = mission;
+  get("mission-sortie").disabled = true;
+  GamePlayers.go(session.href("battle.html", origin.id, {country: origin.country, mission: id}), {replace: false});
+});
 spinButton.addEventListener("click", () => {
   autoRotate = !autoRotate;
   spinButton.setAttribute("aria-pressed", String(autoRotate));
@@ -588,7 +670,7 @@ screenListen(document, "visibilitychange", syncSpin);
 get("nav-team").addEventListener("click", () => { if (training.open) training.close(); });
 evolutionScene.addEventListener("close", () => {
   if (training.open && !evolutionScene.open) {
-    const button = get("upgrade");
+    const button = get("open-mission").hidden ? get("upgrade") : get("open-mission");
     (button.disabled ? training.querySelector('form[method="dialog"] button') : button).focus();
   }
   syncSpin();
@@ -623,12 +705,13 @@ get("unassign").addEventListener("click", () => {
 });
 
 get("upgrade").addEventListener("click", () => {
-  if (!training.open || evolutionScene.open || !trainingCard || !syncFormation()) return;
+  if (!training.open || evolutionScene.open || missionConfirm.open || !trainingCard || !syncFormation()) return;
   const {id} = trainingCard;
   const before = currentStage(trainingCard);
   const level = state.levels[id];
   const cost = levelUpCost(level);
-  if (level >= allyLevelCap(session?.state) || state.experience < cost) return;
+  const cap = hometownMission(session?.state, id)?.level ?? allyLevelCap(session?.state);
+  if (level >= cap || state.experience < cost) return;
   state.experience -= cost;
   state.levels[id]++;
   const after = currentStage(trainingCard);
@@ -651,6 +734,7 @@ screenListen(window, "storage", event => {
 });
 
 render();
+if (session && owned.has(requestedId) && formationParams.get("training") === "1") get("open-training").click();
 </script></template>
 <script src="keyboard.js?v=71d42c89"></script><script src="players.js?v=bcf16e2a"></script>
 </body>

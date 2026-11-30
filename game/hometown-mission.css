@@ -1,0 +1,71 @@
+.mission-confirm .play-dialog-body { gap: 8px; }
+.mission-confirm .play-dialog-actions button { min-height: 44px; }
+.mission-briefing {
+  position: relative; isolation: isolate; display: grid; gap: 4px; justify-items: center;
+  overflow: hidden; padding: 14px 18px 8px; color: #fff6dd; text-align: center;
+  background: linear-gradient(0deg, #111e28ce, #17212b5e 62%, #151f29d9), var(--mission-scenery) center / cover;
+}
+.mission-briefing header { text-shadow: 0 2px 5px #111b20; }
+.mission-briefing header p { color: #f2d690; font-size: 14px; }
+.mission-briefing h2 { font-size: clamp(20px, 3vw, 30px); }
+.mission-briefing canvas {
+  display: block; width: min(210px, 55vw); height: min(170px, 30dvh); object-fit: contain;
+  image-rendering: pixelated; transform-origin: center 80%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mission-confirm[open] canvas { animation: mission-brace .94s ease-out both; }
+}
+@keyframes mission-brace {
+  0% { transform: translate(-12px, 0) rotate(-5deg); }
+  31% { transform: translate(-9px, 7px) rotate(-7deg) scale(.99, .94); }
+  64% { transform: translate(3px, -9px) rotate(4deg) scale(1.05); }
+  84% { transform: translate(0, 2px) rotate(-1deg); }
+  100% { transform: none; }
+}
+
+.mission-result {
+  flex: 1 1 0; min-height: 0; display: grid; align-items: center; justify-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px;
+  padding: 14px clamp(16px, 4vw, 48px); color: #fff6df; text-align: center;
+  border-bottom: 4px solid var(--metal); overflow: hidden;
+  background: radial-gradient(ellipse at 68% 67%, #b99b4745, transparent 50%),
+    linear-gradient(90deg, #132622e8, #162c27af 62%, #10242878), var(--report-scenery, url("media/fortress.webp")) center / cover;
+}
+.mission-result.with-report { flex: 0 0 min(36%, 210px); }
+.mission-result p { margin: 0; }
+#mission-result-place { color: #f8d899; font-size: clamp(12px, 1.5vw, 17px); }
+#mission-result-title { margin: .16em 0; font-size: clamp(25px, 4.4vw, 62px); line-height: 1.08; }
+#mission-result-name { font-size: clamp(19px, 2.9vw, 36px); font-weight: 800; }
+#mission-result-level { color: #f7df9e; font: 700 clamp(14px, 1.8vw, 22px)/1.5 var(--mono, monospace); }
+.mission-result canvas { width: 100%; height: 100%; max-height: 390px; min-height: 0; object-fit: contain; image-rendering: pixelated; }
+
+dialog.mission-evolution {
+  box-sizing: border-box; inset: 0; margin: auto; padding: 0; border: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  overflow: hidden; color: #fff6dd; background: #111b22;
+}
+.mission-evolution[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; }
+.mission-evolution::backdrop { background: #111b22; }
+.mission-evolution-stage {
+  position: relative; isolation: isolate; width: min(100%, calc((100dvh - 70px) * 16 / 9));
+  aspect-ratio: 16 / 9; overflow: hidden; text-align: center;
+}
+.mission-evolution-stage canvas { display: block; width: 100%; height: 100%; }
+.mission-evolution-stage header, .mission-evolution-caption {
+  position: absolute; inset-inline: 12px; text-shadow: 0 2px 4px #101a18, 0 0 13px #101a18;
+}
+.mission-evolution-stage header { top: 5.5%; }
+.mission-evolution-stage header p { margin: 0; font-size: clamp(12px, 2.2vmin, 19px); }
+#mission-evolution-place { color: #ecd28b; font-weight: 800; letter-spacing: .12em; }
+.mission-evolution-caption { bottom: 4%; }
+.mission-evolution-caption h2 {
+  margin: 0; font: 800 clamp(24px, 5.5vmin, 46px)/1.2 "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+.mission-evolution-caption p { margin: 5px 0 0; font: 700 clamp(13px, 2.1vmin, 18px)/1.25 var(--mono, monospace); }
+.mission-whiteout { position: absolute; inset: 0; background: white; opacity: 0; pointer-events: none; }
+.mission-evolution > button { z-index: 1; margin: 0 0 max(10px, env(safe-area-inset-bottom)); }
+@media (max-width: 620px) {
+  .mission-evolution-stage header p + p { display: none; }
+  .mission-evolution-caption h2 { font-size: clamp(15px, 4vw, 24px); }
+  .mission-evolution-caption p { font-size: 12px; }
+}

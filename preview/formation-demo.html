@@ -513,7 +513,9 @@ get("next-page").addEventListener("click", () => {
   render();
 });
 
-new ResizeObserver(() => {
+new ResizeObserver(([entry]) => {
+  // 育成中は一覧が非表示になるため、列数の更新は表示時だけ行う。
+  if (!entry.contentRect.width) return;
   const columns = rosterColumns();
   if (columns === pageSize) return;
   rosterPage = Math.floor(rosterPage * pageSize / columns);
