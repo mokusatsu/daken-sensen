@@ -1,26 +1,34 @@
 "use strict";
 
 const CharacterCatalog = (() => {
+  function typeTagColors(theme) {
+    const channels = theme.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16));
+    const mix = (weight, neutral) => "#" + channels.map(channel =>
+      Math.round(channel * weight + neutral * (1 - weight)).toString(16).padStart(2, "0")
+    ).join("");
+    return [mix(.45, 0), mix(.30, 255)];
+  }
+
   // タイプは表示順に並べ、攻撃側から見た ×2、×0.5、×0 の相手を指定する。
   const types = {
-    N: ["ノーマル", "#64526c", "#ece3ed", "", "RM", "H"],
-    G: ["くさ", "#3d6240", "#e3eed8", "WRD", "GFBVPLM", ""],
-    F: ["ほのお", "#933f30", "#fbe4d5", "GBIM", "WRFL", ""],
-    W: ["みず", "#245b80", "#deeff8", "FDR", "GWL", ""],
-    E: ["でんき", "#745419", "#f9edc9", "WV", "GEL", "D"],
-    B: ["むし", "#566619", "#ebefcf", "GSA", "FVPKHMY", ""],
-    V: ["ひこう", "#514989", "#ebe6ff", "GBK", "ERM", ""],
-    R: ["いわ", "#6d5039", "#ede6d5", "FVBI", "DKM", ""],
-    P: ["どく", "#783a79", "#f3e0f3", "GY", "PRDH", "M"],
-    D: ["じめん", "#754920", "#f4e7d1", "FEMPR", "GB", "V"],
-    I: ["こおり", "#2b6172", "#e0f5f5", "GVDL", "FWIM", ""],
-    K: ["かくとう", "#8b3e33", "#f7e1dc", "NIRAM", "VBPSY", "H"],
-    S: ["エスパー", "#8a3d61", "#f9e1ed", "PK", "SM", "A"],
-    H: ["ゴースト", "#624082", "#ebe0f6", "SH", "A", "N"],
-    L: ["ドラゴン", "#4b3a92", "#e6e1f9", "L", "M", "Y"],
-    A: ["あく", "#574454", "#ebe3e8", "SH", "KAY", ""],
-    M: ["はがね", "#44576a", "#e5ecf1", "RIY", "FWEM", ""],
-    Y: ["フェアリー", "#87466b", "#f7e3ef", "KLA", "FPM", ""],
+    N: ["ノーマル", ...typeTagColors("#a4acaf"), "", "RM", "H"],
+    G: ["くさ", ...typeTagColors("#9bcc50"), "WRD", "GFBVPLM", ""],
+    F: ["ほのお", ...typeTagColors("#fd7d24"), "GBIM", "WRFL", ""],
+    W: ["みず", ...typeTagColors("#4592c4"), "FDR", "GWL", ""],
+    E: ["でんき", ...typeTagColors("#eed535"), "WV", "GEL", "D"],
+    B: ["むし", ...typeTagColors("#729f3f"), "GSA", "FVPKHMY", ""],
+    V: ["ひこう", ...typeTagColors("#3dc7ef"), "GBK", "ERM", ""],
+    R: ["いわ", ...typeTagColors("#a38c21"), "FVBI", "DKM", ""],
+    P: ["どく", ...typeTagColors("#b97fc9"), "GY", "PRDH", "M"],
+    D: ["じめん", ...typeTagColors("#ab9842"), "FEMPR", "GB", "V"],
+    I: ["こおり", ...typeTagColors("#51c4e7"), "GVDL", "FWIM", ""],
+    K: ["かくとう", ...typeTagColors("#d56723"), "NIRAM", "VBPSY", "H"],
+    S: ["エスパー", ...typeTagColors("#f366b9"), "PK", "SM", "A"],
+    H: ["ゴースト", ...typeTagColors("#7b62a3"), "SH", "A", "N"],
+    L: ["ドラゴン", ...typeTagColors("#53a4cf"), "L", "M", "Y"],
+    A: ["あく", ...typeTagColors("#707070"), "SH", "KAY", ""],
+    M: ["はがね", ...typeTagColors("#9eb7b8"), "RIY", "FWEM", ""],
+    Y: ["フェアリー", ...typeTagColors("#fdb9e9"), "KLA", "FPM", ""],
   };
 
   const metrics = ["体力", "基礎威力", "射程", "移動速度", "攻撃頻度", "出撃費", "再出撃"];
