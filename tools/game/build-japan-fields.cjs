@@ -6,7 +6,7 @@ const {runInNewContext} = require("node:vm");
 const map = require("../stage-map/japan-assets.json");
 const dir = join(__dirname,"../../game/regional-fields");
 
-function buildJapanFieldIndex() {
+function buildJapanFieldIndex(write = writeFileSync) {
   const read = name => readFileSync(join(dir,name+".js"),"utf8").replaceAll("\r\n","\n");
   const entries=[], keys=new Set();
   for (const region of map.regions) for (const id of region.ids) {
@@ -54,7 +54,7 @@ function buildJapanFieldIndex() {
     entries.push({id,key:field.key,prefecture:field.prefecture,name:field.name,region:region.name,version});
   }
   assert.equal(entries.length,47);
-  writeFileSync(join(dir,"index.js"),"const japanFieldIndex = "+JSON.stringify(entries,null,2)+";\n");
+  write(join(dir,"index.js"),"const japanFieldIndex = "+JSON.stringify(entries,null,2)+";\n");
 }
 if(require.main===module) buildJapanFieldIndex();
 module.exports={buildJapanFieldIndex};

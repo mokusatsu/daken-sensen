@@ -11,10 +11,14 @@ import asia from "../stage-map/asia.json" with {type: "json"};
 import originalMaps from "../stage-map/maps.json" with {type: "json"};
 
 const configs = {...originalMaps, eu, asia};
-buildJapanFieldIndex();
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
-const write = (file, text) => writeFileSync(resolve(root, file), text);
+const check = process.argv.includes("--check");
+function write(file, text) {
+  if (!check) return writeFileSync(resolve(root, file), text);
+  if (read(file) !== text) throw new Error(file + " を npm run build で更新してください");
+}
+buildJapanFieldIndex(write);
 const digest = text => createHash("sha256").update(text).digest("hex").slice(0, 12);
 const version = file => file + "?v=" + digest(read(file));
 const pages = {
@@ -97,4 +101,4 @@ for (const [page, title] of Object.entries(titles)) {
 <script src="${script("app-manifest.js")}"></script><script src="${script("app.js")}"></script></body></html>
 `);
 }
-console.log(Object.keys(pages).length + " 画面をビルドしました");
+console.log(Object.keys(pages).length + (check ? " 画面の生成物を確認しました" : " 画面をビルドしました"));

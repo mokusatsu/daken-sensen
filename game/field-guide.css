@@ -28,7 +28,7 @@
 #district-owned { margin: 0; color: var(--dim); font-size: .83rem; }
 .shelves { border: 1px solid #332a23; border-bottom: none; }
 .shelf {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); margin: 0; list-style: none;
   padding: 0 clamp(3px, .55vw, 10px); border-bottom: clamp(9px, 1.4vh, 16px) solid #8b694a;
   background: linear-gradient(#201d19ae, transparent 30%, transparent 91%, #20191266),
     repeating-linear-gradient(92deg, #614a3994 0, #5744367a 2px, transparent 4px 37px),
@@ -37,7 +37,7 @@
 }
 .shelf-slot {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  position: relative; height: clamp(105px, 24vh, 265px); min-width: 0;
+  position: relative; height: clamp(132px, 20vh, 172px); min-width: 0;
   padding: 6px 2px 0;
 }
 .shelf-slot::after {
@@ -46,17 +46,41 @@
 }
 .slot-number { display: block; z-index: 1; width: 100%; padding: 2px 0 1px; color: #debf94; font: .7rem/1.2 var(--mono); text-align: center; }
 .shelf-slot.empty::before { content: ""; width: 50%; border-bottom: 1px dashed #cba68067; }
-.volume, .opening-cover {
+:is(.volume, .jacket-spine-face) {
+  display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 11px 4px;
+  border: 1px solid #261d16; border-radius: 4px 4px 2px 2px; color: #fff1d8;
+  background:
+    linear-gradient(90deg, #0007, #fff2 14%, transparent 28%, #0001 72%, #0007),
+    repeating-linear-gradient(174deg, #0001 0 1px, transparent 1px 3px), var(--cover);
+  box-shadow: inset 0 2px #fff6, inset 0 -2px #0004, 2px 2px 2px #201810b0;
+}
+.volume { position: relative; width: min(100%, 52px); height: calc(100% - 16px); margin-bottom: 2px; }
+:is(.volume, .jacket-spine-face)::before, :is(.volume, .jacket-spine-face)::after {
+  content: ""; position: absolute; inset: 6px 5px auto; border-top: 3px double #eed49c98; pointer-events: none;
+}
+:is(.volume, .jacket-spine-face)::after { inset: auto 5px 5px; }
+.volume:hover, .volume:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.volume:active { box-shadow: inset 0 0 0 2px #f6dfad; }
+body:has(.open-book[open]) .volume.in-hand { opacity: 0; }
+.spine-art { position: absolute; inset: 11px 1px; overflow: hidden; pointer-events: none; }
+.spine-art canvas {
+  position: absolute; top: 60%; left: 50%; width: 175%; height: auto;
+  image-rendering: pixelated; opacity: .44; transform: translate(-50%, -50%) rotate(30deg);
+}
+.spine-title {
+  position: relative; max-inline-size: 100%; writing-mode: vertical-rl; overflow-wrap: anywhere;
+  text-wrap: balance; text-align: center; font: 700 .825rem/1.15 var(--serif);
+  letter-spacing: .025em; text-shadow: 0 1px 2px #241a12, 0 0 4px #241a12;
+}
+.spine-title:has(wbr) { word-break: keep-all; }
+.opening-cover {
   display: grid; grid-template-rows: minmax(0, 1fr) auto;
   border: 1px solid #28261f; border-radius: 2px 4px 3px 2px; text-align: center; color: #ffefd3;
   background: linear-gradient(90deg, #0007 1%, #fff2 6%, transparent 9% 92%, #0003 99%), var(--cover, #3e5751);
   box-shadow: 3px 3px 0 #32271d, inset 0 2px #f0dfb4, inset 0 4px #a59472, 1px 5px 5px #251e1980;
 }
-.volume { position: relative; width: 77%; max-width: 148px; height: clamp(84px, 19vh, 210px); margin-bottom: 2px; padding: 4% 4% 5% 8%; }
-:is(.volume,.opening-cover)::before { content: ""; position: absolute; top: 5px; bottom: 1px; left: 8%; border-left: 1px solid #e6c0788c; }
-:is(.volume,.opening-cover)::after { content: ""; position: absolute; left: 11%; right: 5%; bottom: 4%; border-bottom: 2px double #e7c88c; }
-.volume:hover, .volume:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-body:has(.open-book[open]) .volume.in-hand { opacity: 0; }
+.opening-cover::before { content: ""; position: absolute; top: 5px; bottom: 1px; left: 8%; border-left: 1px solid #e6c0788c; }
+.opening-cover::after { content: ""; position: absolute; left: 11%; right: 5%; bottom: 4%; border-bottom: 2px double #e7c88c; }
 .cover-art {
   position: relative; align-self: stretch; min-width: 0; min-height: 0; overflow: hidden;
   border: 2px double #d0b885; border-radius: 50% 50% 4px 4px;
@@ -89,6 +113,15 @@ html:has(.open-book:modal) { overflow: hidden; }
 #index-volumes canvas { grid-area: 1/1/4; width: 50px; height: 54px; object-fit: contain; image-rendering: pixelated; }
 #index-volumes small, #index-volumes span { color: var(--mint); font-size: 11px; }
 @media (max-height: 700px) { .district-index button { min-height: 29px; } .cabinet-heading { padding-block: 5px; } }
+@media (max-width: 1100px) {
+  .library { grid-template-columns: minmax(148px, 15vw) minmax(0, 1fr); }
+  .shelves { overflow-x: auto; }
+  .shelf { min-width: 734px; }
+}
+@media (max-width: 690px) {
+  .library { grid-template-columns: minmax(0, 1fr); }
+  .district-index ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+}
 .spread {
   position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
   min-height: min(64vh, 520px); max-height: var(--book-height); perspective: 1600px; transform-origin: 75% 50%;
@@ -99,6 +132,7 @@ html:has(.open-book:modal) { overflow: hidden; }
   transform: rotateY(180deg); backface-visibility: hidden; pointer-events: none;
 }
 .opening-cover .cover-title { font-size: clamp(19px,3.5vmin,34px); }
+.jacket-stage { display: none; }
 .specimen, .record {
   position: relative; min-width: 0; min-height: 0; max-height: var(--book-height); overflow: auto; overscroll-behavior: contain;
   padding: clamp(15px, 3vmin, 36px); border-block: 5px solid #42555c;
@@ -114,12 +148,58 @@ html:has(.open-book:modal) { overflow: hidden; }
   .open-book[open]::backdrop { animation-name: dim-bookshelf; animation-timing-function: ease-out; }
   .open-book[open] .spread { animation-name: lift-book; animation-timing-function: cubic-bezier(.19,.72,.24,1); }
   .open-book[open] .book-leaf { animation-name: open-cover; animation-timing-function: cubic-bezier(.42,0,.22,1); }
-  .open-book[open]::backdrop, .open-book[open] :is(.spread,.book-leaf) { animation-duration: .63s; animation-fill-mode: both; }
+  .open-book[open] .specimen { animation-name: reveal-book-inside; animation-timing-function: step-end; }
+  .open-book[open]::backdrop, .open-book[open] :is(.spread,.book-leaf,.specimen) { animation-duration: .63s; animation-fill-mode: both; }
   .open-book[open] .opening-cover { display: grid; }
+
+  .open-book.from-spine { --pickup-duration: .96s; }
+  .open-book.from-spine[open]::backdrop { animation: dim-shelf var(--pickup-duration) ease-out both; }
+  .open-book.from-spine[open] .spread { animation: lift-shelf-book var(--pickup-duration) ease-in-out both; }
+  .open-book.from-spine[open] .book-leaf {
+    animation: unfold-shelf-book var(--pickup-duration) cubic-bezier(.42, 0, .22, 1) both,
+      reveal-shelf-leaf var(--pickup-duration) step-end both;
+  }
+  .open-book.from-spine[open] .specimen { animation: reveal-shelf-inside var(--pickup-duration) step-end both; }
+  .open-book.from-spine[open] .record { animation: show-shelf-pages var(--pickup-duration) step-end both; }
+  .open-book.from-spine[open] .jacket-stage {
+    display: block; position: absolute; z-index: 2; inset: 0 0 0 50%; pointer-events: none;
+    animation: hide-jacket var(--pickup-duration) step-end both;
+  }
+  .jacket {
+    position: absolute; inset: 0; transform-style: preserve-3d;
+    animation: turn-jacket var(--pickup-duration) ease-in-out both;
+  }
+  .jacket-front { transform: none; }
+  .jacket-spine {
+    position: absolute; inset: 0 auto 0 0; width: var(--jacket-thickness); backface-visibility: hidden;
+    transform: translateX(-50%) translateZ(calc(var(--jacket-thickness) / -2)) rotateY(-90deg);
+  }
+  .jacket-spine-face {
+    position: absolute; top: 50%; left: 50%; width: var(--spine-width); height: var(--spine-height);
+    transform: translate(-50%, -50%) var(--spine-face-scale);
+  }
 }
 @keyframes lift-book { from { transform: var(--book-origin, translateY(8px) scale(.9)); } 63.5%, to { transform: none; } }
 @keyframes open-cover { from, 20.6% { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
 @keyframes dim-bookshelf { from { background-color: transparent; } 44.4%, to { background-color: #07121bc9; } }
+@keyframes lift-shelf-book {
+  from { transform: var(--book-origin, scale(.85)); }
+  23% { transform: var(--spine-lift, scale(.85)); }
+  52%, 57% { transform: scale(.94); }
+  84%, to { transform: none; }
+}
+@keyframes turn-jacket {
+  from, 23% { transform: translateX(calc(var(--jacket-thickness) / 2)) rotateY(90deg); }
+  52%, to { transform: translateX(0) rotateY(0deg); }
+}
+@keyframes hide-jacket { from { opacity: 1; } 57%, to { opacity: 0; } }
+@keyframes show-shelf-pages { from { opacity: 0; } 57%, to { opacity: 1; } }
+@keyframes reveal-shelf-leaf { from { visibility: hidden; } 57%, to { visibility: visible; } }
+@keyframes unfold-shelf-book { from, 57% { transform: rotateY(180deg); } to { transform: rotateY(0deg); } }
+/* 開き始めから .365 の位置で回転が 90 度に達する。そこまで内側を隠す。 */
+@keyframes reveal-book-inside { from { visibility: hidden; } 49.581%, to { visibility: visible; } }
+@keyframes reveal-shelf-inside { from { visibility: hidden; } 72.695%, to { visibility: visible; } }
+@keyframes dim-shelf { from { background-color: transparent; } 55%, to { background-color: #07121bc9; } }
 .plate-heading { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: .55em; border-bottom: 1px solid #c3b78a70; font: 700 1rem var(--serif); }
 .plate-heading b { color: var(--mint); font: 650 1rem var(--mono); }
 .plate-art { position: relative; display: grid; place-items: center; isolation: isolate; }

@@ -69,13 +69,18 @@ const EvolutionBodies = (() => {
   function fittedCore(unit, base, pedestal, expression) {
     const [cx, cy, cz, width, height] = pedestal;
     const scale = Math.min(width / (base.halfWidth * 2 + 1), height / base.count, 1.22);
+    return placeRecipe(unit.recipe, cx, cy, cz, scale, expression);
+  }
+
+  function placeRecipe(recipe, cx, cy, cz, scale = 1, expression) {
     const parts = [];
-    for (const command of unit.recipe.split(";")) {
+    for (const command of recipe.split(";")) {
       const [kind, ...tokens] = command.trim().split(/\s+/);
       const color = tokens.pop();
       if (kind === "f") {
         const [x, z, gap] = tokens.map(Number);
-        parts.push(["f", cx+x*scale, cz+z*scale, Math.max(2,gap*scale), expression].join(" "));
+        const spacing = scale === 1 && expression === undefined ? gap : Math.max(2,gap*scale);
+        parts.push(["f", cx+x*scale, cz+z*scale, spacing, expression ?? color].join(" "));
         continue;
       }
       const op = kind === "a" ? "l" : kind === "k" ? "e" : kind;
@@ -94,7 +99,7 @@ const EvolutionBodies = (() => {
     return parts;
   }
 
-  function build(unit, line, stage, base) {
+  function build(unit, line, stage, base, retainBody = false) {
     const family = familyById.get(unit.id);
     if (!family) return;
     const final = stage === 2;
@@ -108,6 +113,7 @@ const EvolutionBodies = (() => {
     const beam = (x1,y1,z1,x2,y2,z2,r,material) => add(["l",x1,y1,z1,x2,y2,z2,r,material].join(" "));
     const feet = () => add("k 14 1 4 7 9 4 deep", "a 10 -1 18 14 0 6 5 main");
     const faceDetails = [];
+    let inheritedTools;
     const lamp = (x,y,z,r) => add(`t ${x} ${y} ${z} ${r*1.6} ${r*.82} ${r} .85 trim`,
       `t ${x} ${y} ${z+r*1.6} 4 ${r+3} 3 .85 main`,`r ${x} ${y} ${z+1} ${r*.82} 1.5 z main`);
     switch (family) {
@@ -137,8 +143,10 @@ const EvolutionBodies = (() => {
             "l -15 4 17 -6 7 14 3.2 red","b -25 -1 40 7 3 6 2 sea","b -25 2 42 4 1 1 0 iv");
         } else {
           feet();
-          add("a 23 0 7 23 0 44 5.5 main","b 0 0 44 30 8 5 2 main","b 0 1 50 25 6 2 1 trim",
+          const crossbeam="b 0 0 44 30 8 5 2 main";
+          add("a 23 0 7 23 0 44 5.5 main",crossbeam,"b 0 1 50 25 6 2 1 trim",
             "k 23 6 24 5 3 11 trim","b 0 -4 8 24 6 4 2 main","k 23 0 7 9 10 6 deep","k 23 2 50 5 5 4 main");
+          if (retainBody && unit.id===3) inheritedTools={stripe:{recipe:crossbeam.replace("main",line.main),origin:[0,0,44]}};
         }
         break;
       case "post":
@@ -552,8 +560,14 @@ const EvolutionBodies = (() => {
     const expression = line.path === "stout" ? (final ? "fierce" : "stern") : (final ? "grin" : "wink");
     const pedestal = final ? mature : mid;
     const core = pedestal ? fittedCore(unit, base, pedestal, expression) : [];
-    return {...unit, name: line.names[stage-1], recipe: [...structure,...core,...faceDetails].join(";"), travel};
+    let inheritedBody;
+    if (retainBody) {
+      inheritedBody={recipe:core.join(";"), origin:pedestal.slice(0,3)};
+      // 耳はウサギの体に残る。紙鳥の翼や竜の角のように転用する部位は別に組む。
+      if (family==="snowhare") inheritedBody={recipe:[...structure,...core].join(";"), origin:[0,0,0]};
+    }
+    return {...unit, name: line.names[stage-1], recipe: [...structure,...core,...faceDetails].join(";"), travel, inheritedBody, inheritedTools};
   }
 
-  return {build, looks: id => individualLooks[id] ?? descriptions[familyById.get(id)]};
+  return {build, fittedCore, placeRecipe, looks: id => individualLooks[id] ?? descriptions[familyById.get(id)]};
 })();

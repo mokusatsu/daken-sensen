@@ -11,10 +11,16 @@
   const formNames = ["第1形態", "第2形態", "第3形態"];
   const shelves = districts.map(([district]) => units.filter(unit => unit.district === district)
     .flatMap(unit => formNames.map((_, stage) => ({unit, stage}))));
-  const perShelf = 12;
+  const perRow = 15;
+  const perShelf = perRow * 2;
   const renderer = createCharacterSprites();
   const book = get("guide-book");
   const spread = book.querySelector(".spread");
+  const leaf = book.querySelector(".book-leaf");
+  const jacketSpine = book.querySelector(".jacket-spine-face");
+  const coverAnimations = ["open-cover", "unfold-shelf-book"];
+  const bookAnimations = new Set([...coverAnimations, "lift-book", "dim-bookshelf", "lift-shelf-book", "dim-shelf",
+    "turn-jacket", "hide-jacket", "reveal-shelf-leaf", "show-shelf-pages", "reveal-book-inside", "reveal-shelf-inside"]);
   const canvas = get("book-model");
   const rotateButton = get("book-rotate");
   const motionButtons = [...book.querySelectorAll("[data-motion]")];
@@ -53,12 +59,16 @@
       volume.setAttribute("aria-label", number + " " + name + "の巻を開く");
       volume.setAttribute("aria-haspopup", "dialog");
       volume.style.setProperty("--cover", types[unit.type[0]][1]);
-      const plate = element("span", "cover-art");
+      const plate = element("span", "spine-art");
+      plate.setAttribute("aria-hidden", "true");
       const art = element("canvas");
-      art.setAttribute("aria-hidden", "true");
-      paintBookPortrait(art, unit.id, stage);
+      const model = evolvedModel(unit, stage, renderer.spriteFor(unit));
+      renderer.drawStack(art, renderer.spriteFor(model), 0);
       plate.append(art);
-      volume.append(plate, element("span", "cover-title", name));
+      const title = element("span", "spine-title", name);
+      const nameBreakAt = CharacterEvolution.nameBreakAt(unit, stage);
+      if (nameBreakAt) title.replaceChildren(name.slice(0, nameBreakAt), element("wbr"), name.slice(nameBreakAt));
+      volume.append(plate, title);
       volume.addEventListener("click", () => openBook(unit, stage));
       slot.append(volume);
     } else {
@@ -104,8 +114,8 @@
     get("shelf-page").textContent = (shelfPage + 1) + " / " + pages;
     get("shelf-prev").disabled = shelfPage === 0;
     get("shelf-next").disabled = shelfPage + 1 === pages;
-    for (let start = 0; start < visible.length; start += 6) {
-      const entries = visible.slice(start, start + 6);
+    for (let start = 0; start < visible.length; start += perRow) {
+      const entries = visible.slice(start, start + perRow);
       const row = element("ol", "shelf");
       row.start = entryNumber(entries[0].unit, entries[0].stage);
       row.setAttribute("aria-label", numberLabel(entries[0]) + " から " + numberLabel(entries.at(-1)));
@@ -239,21 +249,50 @@
     const list = get("library").hidden ? get("index-volumes") : get("shelves");
     return list.querySelector(`button[data-unit="${id}"][data-stage="${stage}"]`);
   }
+  function visibleRect(node) {
+    const rect = node?.getBoundingClientRect();
+    return rect?.width && rect.height && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight
+      ? rect : null;
+  }
+  function prepareJacket(unit, stage, name) {
+    const fromSpine = opener?.matches(".volume") && visibleRect(opener) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    book.classList.toggle("from-spine", Boolean(fromSpine));
+    if (!fromSpine) return;
+    jacketSpine.replaceChildren(...Array.from(opener.children, child => child.cloneNode(true)));
+    jacketSpine.querySelector("canvas").getContext("2d").drawImage(opener.querySelector("canvas"), 0, 0);
+    get("jacket-title").textContent = name;
+    paintBookPortrait(get("jacket-portrait"), unit.id, stage);
+  }
   function alignWithShelf() {
     if (opener && !opener.isConnected) opener = volumeButton(opener.dataset.unit, opener.dataset.stage);
     opener?.classList.add("in-hand");
     const anchor = opener?.matches(".volume") ? opener : opener?.querySelector("canvas");
-    const source = anchor?.getBoundingClientRect();
-    if (!source?.width || !source.height || source.bottom <= 0 || source.top >= innerHeight) {
+    const source = visibleRect(anchor);
+    if (!source) {
       book.style.removeProperty("--book-origin");
       return;
     }
     const target = book.getBoundingClientRect();
-    // 閉じた表紙は見開きの右半分を占める。その中心を、棚で選んだ巻の中心に合わせる。
+    // 見開きの右半分にある閉じた本を、選んだ背表紙または索引の絵に合わせる。
     const dx = source.left + source.width / 2 - (target.left + target.width * .75);
     const dy = source.top + source.height / 2 - (target.top + target.height / 2);
-    const scaleX = source.width / (target.width / 2), scaleY = source.height / target.height;
+    const fromSpine = book.classList.contains("from-spine");
+    const thickness = Math.max(source.width, target.width * .08);
+    const scaleX = source.width / (fromSpine ? thickness : target.width / 2);
+    const scaleY = source.height / target.height;
+    if (fromSpine) {
+      book.style.setProperty("--jacket-thickness", thickness + "px");
+      book.style.setProperty("--spine-width", source.width + "px");
+      book.style.setProperty("--spine-height", source.height + "px");
+      book.style.setProperty("--spine-face-scale", `scale(${1 / scaleX}, ${1 / scaleY})`);
+      book.style.setProperty("--spine-lift", `translate(${dx * .83}px, ${dy * .88 - 26}px) scale(${scaleX * 1.22}, ${scaleY * 1.22})`);
+    }
     book.style.setProperty("--book-origin", `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`);
+  }
+  function coverSwingTime(animation) {
+    if (!animation) return 0;
+    // 2番目のキーフレームまでは表紙を閉じた角度のまま保つ。
+    return animation.effect.getKeyframes()[1].computedOffset * animation.effect.getTiming().duration;
   }
   function revealBook(unit, stage) {
     opener?.classList.remove("in-hand");
@@ -261,28 +300,28 @@
     returning = null;
     spread.inert = false;
     get("close-book").textContent = get("library").hidden ? "索引に戻る" : "本棚に戻る";
-    get("cover-title").textContent = CharacterEvolution.nameAt(unit, stage);
+    const name = CharacterEvolution.nameAt(unit, stage);
+    get("cover-title").textContent = name;
     paintBookPortrait(get("cover-portrait"), unit.id, stage);
     book.style.setProperty("--cover", types[unit.type[0]][1]);
+    prepareJacket(unit, stage, name);
     book.showModal();
     alignWithShelf();
-    const cover = book.querySelector(".book-leaf").getAnimations().find(a => a.animationName === "open-cover");
-    const swingStart = cover ? cover.effect.getTiming().duration * .206 : 0;
+    const cover = leaf.getAnimations().find(a => coverAnimations.includes(a.animationName));
     clearTimeout(bookSoundTimer);
-    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), swingStart);
+    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), coverSwingTime(cover));
   }
   function returnBook(event) {
     event?.preventDefault();
     if (!book.open || returning) return returning;
     alignWithShelf();
-    const animations = book.getAnimations({subtree: true}).filter(a =>
-      ["lift-book", "open-cover", "dim-bookshelf"].includes(a.animationName));
+    const animations = book.getAnimations({subtree: true}).filter(a => bookAnimations.has(a.animationName));
     clearTimeout(bookSoundTimer);
     radio.stop("cue");
-    const cover = animations.find(a => a.animationName === "open-cover");
+    const cover = animations.find(a => coverAnimations.includes(a.animationName));
     // 表紙が閉じ切る瞬間に録音の打音を合わせる。
-    const untilContact = cover ? cover.currentTime - cover.effect.getTiming().duration * .206 : 0;
-    bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
+    const untilContact = cover ? cover.currentTime - coverSwingTime(cover) : 0;
+    if (!cover || untilContact > 0) bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
     if (!animations.some(a => a.currentTime > 0)) {
       book.close();
       return;

@@ -1317,7 +1317,9 @@ const playEvolution = createEvolutionScene(evolutionScene, renderer, radio);
 const turntable = get("portrait");
 const detailCanvas = get("detail-canvas");
 const spinButton = get("auto-rotate");
-let autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let autoRotate = !reducedMotion.matches;
+let levelUpAnimation = null;
 let trainingCard = null;
 let trainingSprite = null;
 let trainingStage = -1;
@@ -1470,6 +1472,27 @@ function syncSpin() {
     cancelAnimationFrame(animation);
     animation = 0;
   }
+}
+
+function playLevelUp() {
+  const upgrade = get("upgrade");
+  const restoreFocus = document.activeElement === upgrade;
+  const effect = detailCanvas.animate([
+    {transform: "none", filter: "none", easing: "ease-out"},
+    {transform: reducedMotion.matches ? "none" : "translateY(-4%)",
+      filter: "drop-shadow(0 0 8px #ffd28a)", offset: .34, easing: "ease-in"},
+    {transform: "none", filter: "none"},
+  ], 400);
+  levelUpAnimation = effect;
+  effect.onfinish = () => {
+    if (levelUpAnimation !== effect) return;
+    levelUpAnimation = null;
+    if (!training.isConnected || !training.open || !trainingCard) return;
+    renderTraining(trainingCard);
+    if (restoreFocus && !upgrade.disabled && !upgrade.hidden && document.activeElement === document.body) {
+      upgrade.focus({preventScroll: true});
+    }
+  };
 }
 
 const slotNodes = state.slots.map((_, index) => {
@@ -1651,7 +1674,7 @@ function renderTraining(card) {
   get("cost-note").textContent = atMission ? "特別ミッションに勝利すると Lv." + mission.nextLevel + " に進化します。"
     : atLimit ? "最大レベル" : remaining > 0 ? "あと " + number.format(remaining) + " XP 必要" : "必要経験値 " + number.format(price) + " XP";
   get("cost-note").classList.toggle("short", !atLimit && remaining > 0);
-  get("upgrade").disabled = atLimit || remaining > 0;
+  get("upgrade").disabled = atLimit || remaining > 0 || levelUpAnimation !== null;
   get("upgrade").hidden = atMission;
   get("open-mission").hidden = !atMission;
   if (missionConfirm.open) {
@@ -1701,6 +1724,8 @@ new ResizeObserver(([entry]) => {
 get("open-training").addEventListener("click", () => {
   const card = inspectedCard();
   if (!card || training.open || !syncFormation()) return;
+  levelUpAnimation?.cancel();
+  levelUpAnimation = null;
   trainingCard = card;
   renderTraining(card);
   get("training-status").textContent = "";
@@ -1856,7 +1881,7 @@ get("unassign").addEventListener("click", () => {
 });
 
 get("upgrade").addEventListener("click", () => {
-  if (!training.open || evolutionScene.open || missionConfirm.open || !trainingCard || !syncFormation()) return;
+  if (!training.open || evolutionScene.open || missionConfirm.open || levelUpAnimation || !trainingCard || !syncFormation()) return;
   const {id} = trainingCard;
   const before = currentStage(trainingCard);
   const level = state.levels[id];
@@ -1869,6 +1894,7 @@ get("upgrade").addEventListener("click", () => {
   const name = currentName(trainingCard);
   const message = before === after ? name + "が Lv." + state.levels[id] + " になりました。"
     : CharacterEvolution.nameAt(trainingCard, before) + "が Lv." + state.levels[id] + " で「" + name + "」に進化しました！";
+  if (before === after) playLevelUp();
   commit(message, "training-status");
   if (after > before) {
     playEvolution(CharacterCatalog.units[id - 1], before, after, state.levels[id]);

@@ -35,10 +35,14 @@ function evolvedModel(unit, stage, base) {
   if (!stage) return unit;
   const line = CharacterEvolution.lines[unit.id - 1];
   const {motif, path, main, trim} = line;
-  if (motif === "press") return {...unit, name: line.names[stage-1], recipe: newspaperForms[stage-1], travel: "roll"};
-  const body = EvolutionBodies.build(unit, line, stage, base);
-  if (body) return body;
   const final = stage === 2;
+  if (motif === "press") {
+    const recipe = newspaperForms[stage-1];
+    const body = final ? {recipe:recipe.split(";").slice(5,9).join(";"), origin:[0,0,14]} : undefined;
+    return {...unit, name: line.names[stage-1], recipe, travel:"roll", inheritedBody:body};
+  }
+  const body = EvolutionBodies.build(unit, line, stage, base, final);
+  if (body) return body;
   const growth = path === "stout" ? .13 : path === "round" ? .10 : .07;
   const scale = Math.max(1, Math.min(1 + growth * stage, 34 / Math.max(base.halfWidth, base.halfDepth), 58 / (base.count - 1)));
   const shapes = [];
@@ -59,6 +63,7 @@ function evolvedModel(unit, stage, base) {
     if (!feet && op === "k" && Number(args[2]) <= 5 && style !== "void") feet = {x: grown[0], y: grown[1], color: style};
   }
 
+  const inheritedBody = final ? {recipe:[...shapes,...faces].join(";"), origin:[0,0,0]} : undefined;
   // 顔の高さで胴を横切る断面から、飾りが本体につながる位置を求める。
   const layer = Math.min(base.count - 1, Math.max(0, Math.round(faceHeight)));
   let radius = 0;
@@ -79,6 +84,12 @@ function evolvedModel(unit, stage, base) {
   const rim = Math.max(w+2, Math.min(23, Math.round(base.halfWidth * scale)));
   const size = final ? 8 : 5;
   const add = (...tokens) => shapes.push(tokens.join(" "));
+  const inheritedTools=final ? {} : undefined;
+  function retainTool(key,start,origin,radius) {
+    if (final && (!inheritedTools[key] || radius>inheritedTools[key].radius)) {
+      inheritedTools[key]={recipe:shapes.slice(start).join(";"),origin,radius};
+    }
+  }
   const boxPair = (x, y, h, rx, ry, rz, round, color) => {
     for (const sign of [-1, 1]) add("b", sign*x, y, h, rx, ry, rz, round, color);
   };
@@ -86,21 +97,27 @@ function evolvedModel(unit, stage, base) {
     for (const sign of [-1, 1]) add("v", sign*x, y, h, rx, ry, rz, color);
   };
   const flower = (x, y, h, r) => {
+    const start=shapes.length;
     for (let i = 0; i < 5; i++) {
       const angle = i * Math.PI * 2 / 5;
       add("e", x + Math.round(r * Math.sin(angle)), y, h + Math.round(r * Math.cos(angle)), r-1, 2.5, r-1, main);
     }
     add("e", x, y+2, h, r-1, 2, r-1, trim);
+    retainTool("flower",start,[x,y,h],r);
   };
   const star = (x, y, h, r) => {
+    const start=shapes.length;
     add("v", x, y, h, r, 3, r+2, trim);
     add("v", x, y, h, r+2, 2, r-1, trim);
     add("e", x, y+2, h, 2, 1.5, 2, "iv");
+    retainTool("star",start,[x,y,h],r);
   };
   const bell = (x, y, h, r) => {
+    const start=shapes.length;
     add("t", x, y, h, r+3, r, r*.48, .85, main);
     add("r", x, y, h, r, 1.8, "z", trim);
     add("e", x, y, h-2, 2.5, 2.5, 3, trim);
+    retainTool("bell",start,[x,y,h],r);
   };
 
   if (path === "stout") {
@@ -159,12 +176,14 @@ function evolvedModel(unit, stage, base) {
     }
     case "turnip": {
       const baby = (x,h) => {
+        const start=shapes.length;
         add("l",x*.45,0,9,x,2,h,2,"moss");
         add("e",x,3,h,8,7,8,"iv");
         add("v",x,3,h-6,4,4,6,"iv");
         add("l",x,2,h+6,x-4,2,h+13,2,"moss");
         add("e",x-5,2,h+13,5,3,3,"lime");
         add("f",x,h+1,2,"doze");
+        retainTool("root",start,[x,3,h],8);
       };
       baby(-19,11);
       if (final) {
@@ -588,5 +607,7 @@ function evolvedModel(unit, stage, base) {
     default:
       throw new Error("未登録の進化モデル " + motif);
   }
-  return {...unit, name: CharacterEvolution.nameAt(unit, stage), recipe: [...shapes, ...faces].join(";")};
+  const recipe = [...shapes, ...faces].join(";");
+  if (final && motif==="cornet") inheritedBody.recipe=recipe;
+  return {...unit, name: CharacterEvolution.nameAt(unit, stage), recipe, inheritedBody, inheritedTools};
 }

@@ -38,6 +38,8 @@ Node.js 22.12以降で `npm ci`、`npm run build` を順に実行する。作戦
 
 本部と図鑑の編集元は `tools/game/screens/`、戦闘と編成は `tools/game/*.template.html`、地図は `tools/stage-map/map.template.html`。各画面が参照するロジックやスタイルを編集した後もビルドする。公開用のHTML、`game/app-manifest.js`、`game/views/` は生成物として同梱する。
 
+本編の公開はビルド・コミット後に `npm run release` を使う。実装元と公開コミットを照合してから `main` にプッシュする。実装元がメインの作業フォルダーとも公開用の作業フォルダーとも異なる場合は、`GAME_SOURCE_WORKTREE` にそのパスを指定する。
+
 画面を旧版と比較するには、PlaywrightとChromiumが使える環境で `node tools/compare-screens.cjs <旧版のフォルダー>` を実行する。表示文言と配置を照合し、比較画像を `.codex-temp/spa-compare/` に保存する。画面遷移と音声は `node tools/test-spa.cjs <起動URL>` で検証できる。既存環境を指定する場合は `PLAYWRIGHT_PATH` と `CHROMIUM_PATH` を使う。
 
 [デバッグ画面](debug/index.html)（`/debug`）では、選んだプレイヤーのEXPを編集し、任意の地点まで開放できる。指定地点の手前を制圧済みにし、そこで入手する仲間を加える。オフライン版では `index.html#!/debug` で開く。

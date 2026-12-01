@@ -2,7 +2,8 @@
   "name": "daken-sensen",
   "private": true,
   "scripts": {
-    "build": "node tools/game/build-app.mjs"
+    "build": "node tools/game/build-app.mjs",
+    "release": "git -c core.hooksPath=.githooks push origin HEAD:refs/heads/main"
   },
   "devDependencies": {
     "parse5": "^8.1.1"

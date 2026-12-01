@@ -38,16 +38,9 @@ function createCharacterSprites(pitch = .65) {
   const materials = Object.fromEntries(materialNames.map((name, index) => [name, index]));
   const pixelColors = [0, ...Object.values(pigment).flatMap(ramp => ramp.map(color => rgba(color)))];
   const pixelColor = (material, tone) => (material - 1) * 3 + tone + 1;
-  const voxelAxis = 36;
-  const voxelSize = voxelAxis * 2 + 1;
-  const voxelPlane = voxelSize * voxelSize;
-  const voxelLevels = 64;
   const outerInk = rgba("#282137");
   const shadowInk = rgba("#4a3c66", 42);
 
-  function voxelIndex(x, y, z) {
-    return z * voxelPlane + (y + voxelAxis) * voxelSize + x + voxelAxis;
-  }
 
   function projection(radii) {
     let top = Infinity;
@@ -67,11 +60,15 @@ function createCharacterSprites(pitch = .65) {
     };
   }
 
-  function sculpt(recipe, scale = 1, stretchX = 1) {
+  function sculpt(recipe, scale = 1, stretchX = 1, bounds) {
     if (!Number.isFinite(scale) || scale <= 0) throw new RangeError("断面モデルの縮尺が不正です");
     if (!Number.isFinite(stretchX) || stretchX <= 0) throw new RangeError("断面モデルの横方向の倍率が不正です");
     const coarse = scale < 1;
     const faceScaleX = scale * stretchX;
+    const voxelAxis = bounds?.radius ?? 36;
+    const voxelLevels = bounds?.height ?? 64;
+    const voxelSize = voxelAxis*2+1, voxelPlane=voxelSize*voxelSize;
+    const voxelIndex = (x,y,z) => z*voxelPlane+(y+voxelAxis)*voxelSize+x+voxelAxis;
     const volume = new Uint8Array(voxelPlane * voxelLevels);
     let levels = 0;
     let halfWidth = 0;
@@ -289,11 +286,11 @@ function createCharacterSprites(pitch = .65) {
 
   const spriteCache = new Map();
   function spriteFor(unit) {
-    const key = unit.recipe;
+    const key = unit.voxelBounds ? unit.voxelBounds.radius+"/"+unit.voxelBounds.height+"/"+unit.recipe : unit.recipe;
     if (!spriteCache.has(key)) {
       // 一覧で描画済みのスプライトはCanvasに残るので、断面キャッシュは直近の分だけ使う。
       if (spriteCache.size >= 36) spriteCache.delete(spriteCache.keys().next().value);
-      spriteCache.set(key, sculpt(unit.recipe));
+      spriteCache.set(key, sculpt(unit.recipe,1,1,unit.voxelBounds));
     }
     return spriteCache.get(key);
   }

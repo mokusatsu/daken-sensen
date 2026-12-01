@@ -1,4 +1,4 @@
-GameApp.register("game/field-guide.html", {"title":"仲間図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=a9375a6dba89"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span>/ 600 冊</span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2>地区目録</h2>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"登録した巻の索引\">\n      <form id=\"index-filters\"><label>キーワード<input type=\"search\" id=\"volume-search\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label></form>\n      <p id=\"volume-found\" role=\"status\"></p><ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-label=\"キャラクターモデル\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n      </section>\n    </article>\n  </dialog>\n  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("game/field-guide.html", {"title":"仲間図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=787483af132c"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span>/ 600 冊</span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2>地区目録</h2>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"登録した巻の索引\">\n      <form id=\"index-filters\"><label>キーワード<input type=\"search\" id=\"volume-search\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label></form>\n      <p id=\"volume-found\" role=\"status\"></p><ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"jacket-stage\" aria-hidden=\"true\">\n        <div class=\"jacket\">\n          <div class=\"opening-cover jacket-front\">\n            <span class=\"cover-art\"><canvas id=\"jacket-portrait\"></canvas></span>\n            <span class=\"cover-title\" id=\"jacket-title\"></span>\n          </div>\n          <div class=\"jacket-spine\"><div class=\"jacket-spine-face\"></div></div>\n        </div>\n      </div>\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-label=\"キャラクターモデル\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n      </section>\n    </article>\n  </dialog>\n  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -1260,10 +1260,16 @@ yield GamePlayers;
   const formNames = ["第1形態", "第2形態", "第3形態"];
   const shelves = districts.map(([district]) => units.filter(unit => unit.district === district)
     .flatMap(unit => formNames.map((_, stage) => ({unit, stage}))));
-  const perShelf = 12;
+  const perRow = 15;
+  const perShelf = perRow * 2;
   const renderer = createCharacterSprites();
   const book = get("guide-book");
   const spread = book.querySelector(".spread");
+  const leaf = book.querySelector(".book-leaf");
+  const jacketSpine = book.querySelector(".jacket-spine-face");
+  const coverAnimations = ["open-cover", "unfold-shelf-book"];
+  const bookAnimations = new Set([...coverAnimations, "lift-book", "dim-bookshelf", "lift-shelf-book", "dim-shelf",
+    "turn-jacket", "hide-jacket", "reveal-shelf-leaf", "show-shelf-pages", "reveal-book-inside", "reveal-shelf-inside"]);
   const canvas = get("book-model");
   const rotateButton = get("book-rotate");
   const motionButtons = [...book.querySelectorAll("[data-motion]")];
@@ -1302,12 +1308,16 @@ yield GamePlayers;
       volume.setAttribute("aria-label", number + " " + name + "の巻を開く");
       volume.setAttribute("aria-haspopup", "dialog");
       volume.style.setProperty("--cover", types[unit.type[0]][1]);
-      const plate = element("span", "cover-art");
+      const plate = element("span", "spine-art");
+      plate.setAttribute("aria-hidden", "true");
       const art = element("canvas");
-      art.setAttribute("aria-hidden", "true");
-      paintBookPortrait(art, unit.id, stage);
+      const model = evolvedModel(unit, stage, renderer.spriteFor(unit));
+      renderer.drawStack(art, renderer.spriteFor(model), 0);
       plate.append(art);
-      volume.append(plate, element("span", "cover-title", name));
+      const title = element("span", "spine-title", name);
+      const nameBreakAt = CharacterEvolution.nameBreakAt(unit, stage);
+      if (nameBreakAt) title.replaceChildren(name.slice(0, nameBreakAt), element("wbr"), name.slice(nameBreakAt));
+      volume.append(plate, title);
       volume.addEventListener("click", () => openBook(unit, stage));
       slot.append(volume);
     } else {
@@ -1353,8 +1363,8 @@ yield GamePlayers;
     get("shelf-page").textContent = (shelfPage + 1) + " / " + pages;
     get("shelf-prev").disabled = shelfPage === 0;
     get("shelf-next").disabled = shelfPage + 1 === pages;
-    for (let start = 0; start < visible.length; start += 6) {
-      const entries = visible.slice(start, start + 6);
+    for (let start = 0; start < visible.length; start += perRow) {
+      const entries = visible.slice(start, start + perRow);
       const row = element("ol", "shelf");
       row.start = entryNumber(entries[0].unit, entries[0].stage);
       row.setAttribute("aria-label", numberLabel(entries[0]) + " から " + numberLabel(entries.at(-1)));
@@ -1488,21 +1498,50 @@ yield GamePlayers;
     const list = get("library").hidden ? get("index-volumes") : get("shelves");
     return list.querySelector(`button[data-unit="${id}"][data-stage="${stage}"]`);
   }
+  function visibleRect(node) {
+    const rect = node?.getBoundingClientRect();
+    return rect?.width && rect.height && rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight
+      ? rect : null;
+  }
+  function prepareJacket(unit, stage, name) {
+    const fromSpine = opener?.matches(".volume") && visibleRect(opener) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    book.classList.toggle("from-spine", Boolean(fromSpine));
+    if (!fromSpine) return;
+    jacketSpine.replaceChildren(...Array.from(opener.children, child => child.cloneNode(true)));
+    jacketSpine.querySelector("canvas").getContext("2d").drawImage(opener.querySelector("canvas"), 0, 0);
+    get("jacket-title").textContent = name;
+    paintBookPortrait(get("jacket-portrait"), unit.id, stage);
+  }
   function alignWithShelf() {
     if (opener && !opener.isConnected) opener = volumeButton(opener.dataset.unit, opener.dataset.stage);
     opener?.classList.add("in-hand");
     const anchor = opener?.matches(".volume") ? opener : opener?.querySelector("canvas");
-    const source = anchor?.getBoundingClientRect();
-    if (!source?.width || !source.height || source.bottom <= 0 || source.top >= innerHeight) {
+    const source = visibleRect(anchor);
+    if (!source) {
       book.style.removeProperty("--book-origin");
       return;
     }
     const target = book.getBoundingClientRect();
-    // 閉じた表紙は見開きの右半分を占める。その中心を、棚で選んだ巻の中心に合わせる。
+    // 見開きの右半分にある閉じた本を、選んだ背表紙または索引の絵に合わせる。
     const dx = source.left + source.width / 2 - (target.left + target.width * .75);
     const dy = source.top + source.height / 2 - (target.top + target.height / 2);
-    const scaleX = source.width / (target.width / 2), scaleY = source.height / target.height;
+    const fromSpine = book.classList.contains("from-spine");
+    const thickness = Math.max(source.width, target.width * .08);
+    const scaleX = source.width / (fromSpine ? thickness : target.width / 2);
+    const scaleY = source.height / target.height;
+    if (fromSpine) {
+      book.style.setProperty("--jacket-thickness", thickness + "px");
+      book.style.setProperty("--spine-width", source.width + "px");
+      book.style.setProperty("--spine-height", source.height + "px");
+      book.style.setProperty("--spine-face-scale", `scale(${1 / scaleX}, ${1 / scaleY})`);
+      book.style.setProperty("--spine-lift", `translate(${dx * .83}px, ${dy * .88 - 26}px) scale(${scaleX * 1.22}, ${scaleY * 1.22})`);
+    }
     book.style.setProperty("--book-origin", `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`);
+  }
+  function coverSwingTime(animation) {
+    if (!animation) return 0;
+    // 2番目のキーフレームまでは表紙を閉じた角度のまま保つ。
+    return animation.effect.getKeyframes()[1].computedOffset * animation.effect.getTiming().duration;
   }
   function revealBook(unit, stage) {
     opener?.classList.remove("in-hand");
@@ -1510,28 +1549,28 @@ yield GamePlayers;
     returning = null;
     spread.inert = false;
     get("close-book").textContent = get("library").hidden ? "索引に戻る" : "本棚に戻る";
-    get("cover-title").textContent = CharacterEvolution.nameAt(unit, stage);
+    const name = CharacterEvolution.nameAt(unit, stage);
+    get("cover-title").textContent = name;
     paintBookPortrait(get("cover-portrait"), unit.id, stage);
     book.style.setProperty("--cover", types[unit.type[0]][1]);
+    prepareJacket(unit, stage, name);
     book.showModal();
     alignWithShelf();
-    const cover = book.querySelector(".book-leaf").getAnimations().find(a => a.animationName === "open-cover");
-    const swingStart = cover ? cover.effect.getTiming().duration * .206 : 0;
+    const cover = leaf.getAnimations().find(a => coverAnimations.includes(a.animationName));
     clearTimeout(bookSoundTimer);
-    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), swingStart);
+    bookSoundTimer = setTimeout(() => radio.play("bookOpen"), coverSwingTime(cover));
   }
   function returnBook(event) {
     event?.preventDefault();
     if (!book.open || returning) return returning;
     alignWithShelf();
-    const animations = book.getAnimations({subtree: true}).filter(a =>
-      ["lift-book", "open-cover", "dim-bookshelf"].includes(a.animationName));
+    const animations = book.getAnimations({subtree: true}).filter(a => bookAnimations.has(a.animationName));
     clearTimeout(bookSoundTimer);
     radio.stop("cue");
-    const cover = animations.find(a => a.animationName === "open-cover");
+    const cover = animations.find(a => coverAnimations.includes(a.animationName));
     // 表紙が閉じ切る瞬間に録音の打音を合わせる。
-    const untilContact = cover ? cover.currentTime - cover.effect.getTiming().duration * .206 : 0;
-    bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
+    const untilContact = cover ? cover.currentTime - coverSwingTime(cover) : 0;
+    if (!cover || untilContact > 0) bookSoundTimer = setTimeout(() => radio.play("bookClose"), Math.max(0, untilContact - 114));
     if (!animations.some(a => a.currentTime > 0)) {
       book.close();
       return;

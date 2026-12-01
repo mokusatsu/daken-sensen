@@ -3,7 +3,7 @@ const gameRoutes = {
     "assets": [
       "game/command-data.js?v=627695983b3c",
       "game/regional-fields/index.js?v=8fa490734ccc",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/media/evolution/portrait-bounds.js?v=7de68eb8ac87",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
@@ -17,14 +17,14 @@ const gameRoutes = {
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-sprites.js?v=a51aec53e21d",
-      "game/character-evolution.js?v=56d4b638f99b",
-      "game/evolution-bodies.js?v=247248d2759a",
-      "game/evolution-models.js?v=e598ded443f7",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-sprites.js?v=bb68eb88c2d6",
+      "game/character-evolution.js?v=0dd42a673136",
+      "game/evolution-bodies.js?v=34e20ebcb7e6",
+      "game/evolution-models.js?v=98cea4d61b23",
       "game/media/evolution/portrait-bounds.js?v=7de68eb8ac87"
     ],
-    "chunk": "game/views/field-guide.js?v=702c8d366162"
+    "chunk": "game/views/field-guide.js?v=b560a2c91f42"
   },
   "debug/index.html": {
     "assets": [
@@ -47,17 +47,17 @@ const gameRoutes = {
       "game/battle-art.js?v=9d77a0e0e8d6",
       "game/hit-sparks.js?v=04c498b7a42a",
       "game/strategy-text.js?v=13fdaa2e9f04",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-sprites.js?v=a51aec53e21d",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-sprites.js?v=bb68eb88c2d6",
       "game/regional-fields/index.js?v=8fa490734ccc",
       "game/regional-fields/field-terrain.js?v=f6e99be58b93",
       "game/regional-fields/landscape.js?v=731f5ae95e44",
       "game/regional-fields/regional-battlefield.js?v=b2363ebebdec",
-      "game/character-evolution.js?v=56d4b638f99b",
-      "game/evolution-bodies.js?v=247248d2759a",
-      "game/evolution-models.js?v=e598ded443f7"
+      "game/character-evolution.js?v=0dd42a673136",
+      "game/evolution-bodies.js?v=34e20ebcb7e6",
+      "game/evolution-models.js?v=98cea4d61b23"
     ],
-    "chunk": "game/views/battle.js?v=1e62b9fe121c"
+    "chunk": "game/views/battle.js?v=dc77bbc76c63"
   },
   "game/formation.html": {
     "assets": [
@@ -67,23 +67,23 @@ const gameRoutes = {
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/media/sfx/scenes.js?v=0f21d9c8ec85",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-sprites.js?v=a51aec53e21d",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-sprites.js?v=bb68eb88c2d6",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/media/evolution/portrait-bounds.js?v=7de68eb8ac87",
-      "game/evolution-bodies.js?v=247248d2759a",
-      "game/evolution-models.js?v=e598ded443f7",
+      "game/evolution-bodies.js?v=34e20ebcb7e6",
+      "game/evolution-models.js?v=98cea4d61b23",
       "game/formation-data.js?v=5aabb2dde114",
       "game/strategy-text.js?v=13fdaa2e9f04"
     ],
-    "chunk": "game/views/formation.js?v=60b9bab32863"
+    "chunk": "game/views/formation.js?v=6daa8b8089d8"
   },
   "game/japan-stage-map.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
       "game/regional-fields/index.js?v=8fa490734ccc",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee"
@@ -93,8 +93,8 @@ const gameRoutes = {
   "game/usa-stage-map.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee"
@@ -104,8 +104,8 @@ const gameRoutes = {
   "game/eu-stage-map.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee"
@@ -115,8 +115,8 @@ const gameRoutes = {
   "game/asia-stage-map.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/character-catalog.js?v=f69476b2b383",
-      "game/character-evolution.js?v=56d4b638f99b",
+      "game/character-catalog.js?v=eb48cdf740b1",
+      "game/character-evolution.js?v=0dd42a673136",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee"

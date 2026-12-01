@@ -5140,6 +5140,8 @@ function tick(now) {
 
 function campaignEnemyIncome(stage) {
   if (stage.country === "usa") return 14 + 0.5 * (stage.frontNumber - 1);
+  if (stage.country === "eu") return 38.5 + 0.25 * (stage.frontNumber - 1);
+  if (stage.country === "asia") return 49.5 + 0.25 * (stage.frontNumber - 1);
   return Math.min(14, 9 + stage.number);
 }
 
