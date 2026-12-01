@@ -1,4 +1,4 @@
-GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=d203efdf79b5"},{"href":"game/headquarters.css?v=b53cdffa9271"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\"><p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p><h2 id=\"drill-title\"></h2><p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n        <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a></div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/headquarters.css?v=bd7fb40c9ab5"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\"><p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p><h2 id=\"drill-title\"></h2><p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n        <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a></div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -1443,7 +1443,7 @@ const CommandShell = (() => {
     mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
   }
   if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
-    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}"><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
   </nav></div>`);
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
@@ -1473,12 +1473,15 @@ const CommandShell = (() => {
     get("nav-map").href = page === "map" ? "#main" : mapHref;
     get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
     get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
+    const activeFrontIndex = campaignCountries.indexOf(activeCountry(profile));
     for (const link of document.querySelectorAll(".fronts a")) {
       const dest = link.dataset.mapCountry;
+      const destIndex = campaignCountries.indexOf(dest);
       if (dest === country) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
-      const locked = !frontUnlocked(profile, dest);
-      const previous = campaignCountries[campaignCountries.indexOf(dest) - 1];
+      const locked = destIndex > activeFrontIndex;
+      link.hidden = destIndex > activeFrontIndex + 1;
+      const previous = campaignCountries[destIndex - 1];
       get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
         : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
       if (locked) {
@@ -2059,13 +2062,16 @@ function paintSquad() {
   const cap = allyLevelCap(profile);
   node("squad").replaceChildren(...squadCards.map(card => {
     const li = element("li");
+    const portrait = element("div");
+    portrait.className = "squad-portrait";
     const img = element("canvas");
     img.width = 85; img.height = 62;
     img.setAttribute("aria-hidden", "true");
     const level = card ? allyLevel(profile.levels[card.id], cap) : 1;
     const stage = card ? CharacterEvolution.stageAt(card.id, level) : 0;
-    if (card) CharacterEvolution.paintPortrait(img, card.id, stage);
-    li.append(img, element("strong", card ? CharacterEvolution.nameAt(card, stage) : "空き枠"), element("small", card ? card.role + " Lv." + level : "未編成"));
+    if (card) CharacterEvolution.paintPortrait(img, card.id, stage, evolutionPortraitBounds[card.id - 1][stage]);
+    portrait.append(img);
+    li.append(portrait, element("strong", card ? CharacterEvolution.nameAt(card, stage) : "空き枠"), element("small", card ? card.role + " Lv." + level : "未編成"));
     return li;
   }));
 }
@@ -2147,7 +2153,8 @@ node("open-help").addEventListener("click", () => openPanel("briefing", "遊び�
 node("open-records").addEventListener("click", () => {
   const list = element("dl");
   list.className = "records";
-  for (const [label, value] of [...campaignCountries.map(key => [campaignLevels[key].name + "の制圧拠点", savedFront(profile, key).cleared.length + " / " + campaignLevels[key].count]),
+  const unlocked = campaignCountries.filter(key => frontUnlocked(profile, key));
+  for (const [label, value] of [...unlocked.map(key => [campaignLevels[key].name + "の制圧拠点", savedFront(profile, key).cleared.length + " / " + campaignLevels[key].count]),
     ["獲得勲章", medals + " / " + commandData.stages.length * 3], ["加入した仲間", profile.members.length + " / " + commandData.roster.length],
     ["勝利時の最高打鍵速度", Math.max(0, ...records.map(r => r.kpm)) + " 打/分"]]) {
     list.append(element("dt", label), element("dd", value));

@@ -47,6 +47,7 @@ main.shell { padding-bottom: 20px; }
 .command-fronts { flex: none; width: 100%; padding-block: clamp(10px,1.8vh,24px) 10px; }
 .fronts { display: flex; flex-wrap: wrap; gap: 5px 10px; }
 .fronts a { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; padding: 5px 12px; min-height: 36px; border: 1px solid #485861; border-radius: 6px; color: var(--paper); }
+.fronts a[hidden] { display: none; }
 .fronts a[aria-current] { background: #293c40; border-color: #6b9689; }
 .fronts a[href]:hover { border-color: var(--mint); }
 .fronts a[aria-disabled] { border-style: dashed; color: var(--dim); }

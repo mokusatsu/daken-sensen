@@ -26,7 +26,7 @@
   font-size: clamp(80px, 11vw, 152px); font-weight: 950; letter-spacing: .11em; text-shadow: 0 4px #553d29, 0 9px 28px #0a1b21;
 }
 #outcome[data-win="false"] { --accent: #943d48; --metal: #ffaaa0; --sky: #362737; --glow: #cb564a; border-color: #9b8387; }
-#outcome::backdrop, #strategy-dialog::backdrop { background: #111d25bd; }
+#outcome::backdrop, #strategy-dialog::backdrop, #medal-dialog::backdrop { background: #111d25bd; }
 .result-hero {
   position: relative;
   isolation: isolate;
@@ -114,7 +114,7 @@
   background: linear-gradient(transparent, #add5ee 85%, #e3f5ff);
 }
 
-#outcome .play-dialog-body { flex: 1; display: flex; flex-direction: column; min-height: 0;
+#outcome .play-dialog-body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto;
   gap: clamp(6px, 1.1vh, 12px); padding: clamp(6px, 1.4vh, 15px) clamp(12px, 1.8vw, 25px); }
 .battle-summary { flex: none; display: flex; align-items: center; gap: 12px; }
 .battle-summary .battle-metrics { flex: 1; min-width: 0; }
@@ -151,8 +151,12 @@
 #outcome #result-advice { margin: 0; font-size: 12px; color: #475958; }
 #outcome .award-strip { display: flex; align-items: center; gap: 5px; margin: 0; padding: 0; list-style: none; }
 #outcome .award-strip:empty, #result-advice:empty { display: none; }
-#outcome .award-strip :is(span, li, strong) { padding: 3px 7px; border: 1px solid #c8c3b4; border-radius: 4px; color: #656451; font-size: 12px; }
+#outcome .award-strip :is(span, button, strong) { padding: 3px 7px; border: 1px solid #c8c3b4; border-radius: 4px; color: #656451; font-size: 12px; }
+#outcome .award-strip button { min-height: 32px; background: #fffef9; font-weight: 700; cursor: pointer; white-space: nowrap; }
 #outcome .award-strip :is(.earned, strong) { color: #614817; background: #f7e7bc; border-color: #d9bf83; }
+#outcome .award-strip button:hover { border-color: #78633d; }
+#outcome .award-strip button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#medal-dialog { width: min(380px, calc(100vw - 26px)); }
 #outcome .result-xp { margin: 0 auto 0 0; white-space: nowrap; color: #644918; font-size: 12px; font-weight: 700; }
 .result-xp strong { margin-left: 6px; font: 800 19px var(--mono); }
 #outcome #result-join { border-color: #a68542; background: #fcf0cd; color: #4c3a18; }

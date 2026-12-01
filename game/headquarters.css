@@ -41,7 +41,10 @@ progress::-webkit-progress-bar { background: #3d4a50; } progress::-webkit-progre
 .panel-top h2 { display: flex; align-items: center; gap: 9px; font-size: 19px; }
 .squad { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; }
 .squad li { min-width: 0; text-align: center; padding: 6px 2px 8px; background: linear-gradient(150deg,#33434e,#28333e); border: 1px solid #41505a; border-radius: 6px; }
-.squad canvas { width: 100%; height: clamp(42px,6.8vh,70px); display: block; object-fit: contain; image-rendering: pixelated; }
+.squad-portrait { --portrait-fade: 20px; height: clamp(42px,6.8vh,70px); }
+.squad canvas { width: 100%; height: calc(100% + var(--portrait-fade)); display: block; object-fit: contain; object-position: center top;
+  image-rendering: pixelated; mask-image: linear-gradient(to bottom,#000 calc(100% - var(--portrait-fade)),transparent); }
+.squad :is(strong, small) { position: relative; text-shadow: 0 1px 3px #18242e; }
 .squad strong { display: block; margin-top: 3px; font-size: clamp(11px,1vw,15px); }
 .squad small { font-size: 11px; color: #b9c9cc; }
 .drill-pane { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; background: #1b3738; border-color: #395755; }
@@ -60,11 +63,11 @@ progress::-webkit-progress-bar { background: #3d4a50; } progress::-webkit-progre
 @media (max-height: 700px) and (min-width: 850px) {
   .hero { min-height: 225px; } .hero-content { padding: 19px 37px; } h1 { font-size: 64px; margin: 3px 0 6px; }
   .hero-actions { margin-top: 12px; } .launch { min-height: 43px; } .war-status { margin-block: 10px; padding-block: 6px; }
-  .squad-pane, .drill-pane { padding: 11px 15px; } .squad canvas { height: 42px; }
+  .squad-pane, .drill-pane { padding: 11px 15px; } .squad-portrait { height: 42px; }
 }
 @media (max-width: 760px) {
   .operations { grid-template-columns: 1fr; } .war-status { gap: 10px; } .war-stat { display: grid; gap: 1px; }
-  .squad strong { font-size: 12px; } .squad canvas { height: 53px; }
+  .squad strong { font-size: 12px; } .squad-portrait { height: 53px; }
   .drill-pane { min-height: 155px; } .target-tab { right: 9px; bottom: 9px; }
 }
 @media (max-width: 520px) {

@@ -30,7 +30,7 @@ const CommandShell = (() => {
     mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
   }
   if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
-    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}"><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
   </nav></div>`);
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
@@ -60,12 +60,15 @@ const CommandShell = (() => {
     get("nav-map").href = page === "map" ? "#main" : mapHref;
     get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
     get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
+    const activeFrontIndex = campaignCountries.indexOf(activeCountry(profile));
     for (const link of document.querySelectorAll(".fronts a")) {
       const dest = link.dataset.mapCountry;
+      const destIndex = campaignCountries.indexOf(dest);
       if (dest === country) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
-      const locked = !frontUnlocked(profile, dest);
-      const previous = campaignCountries[campaignCountries.indexOf(dest) - 1];
+      const locked = destIndex > activeFrontIndex;
+      link.hidden = destIndex > activeFrontIndex + 1;
+      const previous = campaignCountries[destIndex - 1];
       get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
         : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
       if (locked) {

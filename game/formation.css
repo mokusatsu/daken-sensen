@@ -20,7 +20,8 @@
   display: grid; width: 100%; height: 100%; min-width: 0; padding: 6px; gap: 6px;
   border: 1px solid #455660; border-radius: 6px; color: var(--paper); text-align: start; background: linear-gradient(150deg,#33434e,#28333e);
 }
-.slot { grid-template-rows: auto auto; align-items: center; }
+.slot { grid-template-rows: auto auto; align-content: start; align-items: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 67%,color-mix(in srgb,var(--tint,#a6c7c1) 25%,#293943),#273640 76%); }
 .card { grid-template-rows: minmax(74px,1fr) auto; }
 .slot:hover, .card:hover { border-color: var(--mint); }
 .slot[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
@@ -31,17 +32,26 @@
   position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; border-radius: 4px;
   background: radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--tint,#a6c7c1) 25%,#293943),#273640 76%);
 }
+.art-portrait { position: absolute; inset: 0; }
 .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; padding: 6px; object-fit: contain; pointer-events: none; image-rendering: pixelated; }
-.slot-art { isolation: isolate; height: clamp(58px,9vh,102px); }
+.slot-art { --portrait-fade: 20px; isolation: isolate; height: clamp(58px,9vh,102px); overflow: visible; background: none; }
+.slot-art .art-portrait { inset-block-start: 4px; }
+.slot-art canvas { height: calc(100% + var(--portrait-fade)); padding: 0; object-position: center top;
+  mask-image: linear-gradient(to bottom,#000 calc(100% - var(--portrait-fade)),transparent); }
 .card-art { height: clamp(76px,15vh,160px); }
 .art-tags { position: absolute; inset: 3px 3px auto; display: grid; grid-template-columns: 1fr auto; gap: 2px; justify-items: start; pointer-events: none; }
 .art-tags .type { grid-column: 1; }
 .type, .role-tag { padding: 2px 5px; border-radius: 3px; font-size: 10px; line-height: 1.3; font-weight: 750; white-space: nowrap; }
 .type { background: var(--type-paper); color: var(--type-ink); }
 .role-tag { grid-area: 1/2; background: #182730; color: #e2ebe7; }
+@media (max-width: 640px) {
+  .slot-art { min-height: 68px; }
+  .slot-art .art-portrait { inset-block-start: 32px; }
+}
 .slot.empty .art { border: 1px dashed #60717b; background: #23313a; }
 .plus { color: var(--dim); font-size: 23px; }
 .slot-text, .card-meta { display: flex; align-items: baseline; gap: 3px 6px; min-width: 0; }
+.slot-text { position: relative; text-shadow: 0 1px 3px #18242e; }
 .slot-name, .card-name { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.22; font-weight: 750; }
 .slot-name { font-size: 13px; } .card-name { font-size: clamp(13px,1.2vw,17px); }
 .slot-lv, .card-lv { color: var(--mint); font: 700 12px/1.25 var(--mono); white-space: nowrap; }

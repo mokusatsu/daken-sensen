@@ -28,13 +28,16 @@ function paintSquad() {
   const cap = allyLevelCap(profile);
   node("squad").replaceChildren(...squadCards.map(card => {
     const li = element("li");
+    const portrait = element("div");
+    portrait.className = "squad-portrait";
     const img = element("canvas");
     img.width = 85; img.height = 62;
     img.setAttribute("aria-hidden", "true");
     const level = card ? allyLevel(profile.levels[card.id], cap) : 1;
     const stage = card ? CharacterEvolution.stageAt(card.id, level) : 0;
-    if (card) CharacterEvolution.paintPortrait(img, card.id, stage);
-    li.append(img, element("strong", card ? CharacterEvolution.nameAt(card, stage) : "空き枠"), element("small", card ? card.role + " Lv." + level : "未編成"));
+    if (card) CharacterEvolution.paintPortrait(img, card.id, stage, evolutionPortraitBounds[card.id - 1][stage]);
+    portrait.append(img);
+    li.append(portrait, element("strong", card ? CharacterEvolution.nameAt(card, stage) : "空き枠"), element("small", card ? card.role + " Lv." + level : "未編成"));
     return li;
   }));
 }
@@ -116,7 +119,8 @@ node("open-help").addEventListener("click", () => openPanel("briefing", "遊び�
 node("open-records").addEventListener("click", () => {
   const list = element("dl");
   list.className = "records";
-  for (const [label, value] of [...campaignCountries.map(key => [campaignLevels[key].name + "の制圧拠点", savedFront(profile, key).cleared.length + " / " + campaignLevels[key].count]),
+  const unlocked = campaignCountries.filter(key => frontUnlocked(profile, key));
+  for (const [label, value] of [...unlocked.map(key => [campaignLevels[key].name + "の制圧拠点", savedFront(profile, key).cleared.length + " / " + campaignLevels[key].count]),
     ["獲得勲章", medals + " / " + commandData.stages.length * 3], ["加入した仲間", profile.members.length + " / " + commandData.roster.length],
     ["勝利時の最高打鍵速度", Math.max(0, ...records.map(r => r.kpm)) + " 打/分"]]) {
     list.append(element("dt", label), element("dd", value));

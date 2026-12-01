@@ -60,7 +60,7 @@
       <div class="stage-intel">
         <div class="guard">
           <figure class="portrait"><canvas id="guard-canvas" aria-hidden="true"></canvas></figure>
-          <div><h3 id="guard-label">初回攻略で加入</h3><p id="guard-name"></p></div>
+          <div><h3 id="guard-label">門番</h3><p id="guard-name"></p></div>
         </div>
         <dl class="reward"><dt>攻略報酬</dt><dd id="reward-xp"></dd></dl>
       </div>
@@ -682,7 +682,7 @@ function showDispatch(stage) {
   medals.textContent = ["◆ 制圧", record?.precision ? "◆ 精密" : "◇ 精密", record?.command ? "◆ 指揮" : "◇ 指揮"].join("　");
   medals.title = "精密は3語以上・正確率95%以上、指揮は号令を使って勝利";
   get("reward-xp").textContent = details.xp.toLocaleString("ja-JP") + " XP";
-  get("guard-label").textContent = released ? "加入済み" : "初回攻略で加入";
+  get("guard-label").textContent = released ? "加入済み" : "門番";
   get("enemy-average").textContent = enemyLevelLabel(details.averageEnemyLevel);
   get("enemy-lineup").replaceChildren(...details.enemies.map(({id, level}) => {
     const unit = unitsById.get(id);

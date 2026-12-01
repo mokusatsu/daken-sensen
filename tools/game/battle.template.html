@@ -212,7 +212,7 @@
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
-<link rel="stylesheet" href="battle-result.css">
+<link rel="stylesheet" href="battle-result.css?v=41ca11fd">
 <link rel="stylesheet" href="hometown-mission.css">
 </head>
 <body class="play-page">
@@ -371,6 +371,13 @@
       <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
     </div>
   </footer>
+</dialog>
+<dialog class="play-dialog" id="medal-dialog" aria-labelledby="medal-title" aria-describedby="medal-condition">
+  <header class="play-dialog-head"><h2 id="medal-title"></h2></header>
+  <div class="play-dialog-body"><p id="medal-condition"></p></div>
+  <form class="play-dialog-actions" method="dialog">
+    <button class="play-button" type="submit" aria-keyshortcuts="F" autofocus>閉じる</button>
+  </form>
 </dialog>
 <dialog id="mission-evolution" class="mission-evolution" data-bgm="evolution" aria-labelledby="mission-evolution-name">
   <div class="mission-evolution-stage">

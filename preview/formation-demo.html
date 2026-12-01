@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="play-layout.css">
 <link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="evolution-scene.css">
-<link rel="stylesheet" href="formation.css">
+<link rel="stylesheet" href="formation.css?v=d731795a">
 <link rel="stylesheet" href="filter-picker.css?v=76255bdd">
 <link rel="stylesheet" href="type-guide.css?v=fbdc3b01">
 <link rel="stylesheet" href="players.css">
@@ -134,7 +134,7 @@
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
 <script src="filter-picker.js?v=abc7b3f6"></script>
 <script src="type-guide.js?v=e96432bf"></script>
-<script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
+<script src="character-evolution.js"></script><script src="media/evolution/portrait-bounds.js?v=7de68eb8"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
 <script src="evolution-scene.js"></script>
 <script src="formation-data.js"></script><script src="strategy-text.js"></script>
 <template id="campaign-screen" data-players="demo" data-former-game="../game/formation.html"><script>
@@ -256,9 +256,11 @@ function characterLabel(card, level) {
 
 function artBox(className) {
   const box = element("span", "art " + className);
+  const portrait = element("span", "art-portrait");
   const image = element("canvas");
   image.setAttribute("aria-hidden", "true");
-  box.append(image, element("span", "art-tags"));
+  portrait.append(image);
+  box.append(portrait, element("span", "art-tags"));
   return box;
 }
 
@@ -267,12 +269,15 @@ function showPortrait(box, card) {
   const id = card ? card.id + "-" + stage : "";
   if (box.dataset.portraitId === id) return;
   box.dataset.portraitId = id;
-  const image = box.firstElementChild;
+  const image = box.querySelector("canvas");
   const tags = box.querySelector(".art-tags");
+  const inSlot = box.classList.contains("slot-art");
+  const tile = inSlot ? box.parentElement : box;
+  tile.style.setProperty("--tint", card ? card.types[0][2] : "");
   image.hidden = !card;
   if (card) {
-    CharacterEvolution.paintPortrait(image, card.id, stage);
-    box.style.setProperty("--tint", card.types[0][2]);
+    const bounds = inSlot ? evolutionPortraitBounds[card.id - 1][stage] : undefined;
+    CharacterEvolution.paintPortrait(image, card.id, stage, bounds);
     tags.replaceChildren(...typePills(card), element("span", "role-tag", card.role));
   } else {
     tags.replaceChildren();

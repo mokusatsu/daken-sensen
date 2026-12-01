@@ -962,6 +962,21 @@ reveal.addEventListener("close", () => {
 });
 get("strategy-open").addEventListener("click", () => strategy.showModal());
 
+function addResultMedal(name, earned, condition) {
+  const badge = make("button", (earned ? "◆ " : "◇ ") + name, earned ? "earned" : "unearned");
+  badge.type = "button";
+  badge.setAttribute("aria-label", name + (earned ? " 獲得" : " 未達成"));
+  badge.setAttribute("aria-haspopup", "dialog");
+  badge.setAttribute("aria-controls", "medal-dialog");
+  badge.addEventListener("click", () => {
+    get("medal-title").textContent = name;
+    get("medal-condition").textContent = condition;
+    badge.focus({preventScroll: true});
+    get("medal-dialog").showModal();
+  });
+  get("result-medals").append(badge);
+}
+
 function recordCampaignBattle(won, stats) {
   const progress = session.state;
   const front = session.front;
@@ -973,11 +988,9 @@ function recordCampaignBattle(won, stats) {
     kpm: Math.max(stats.kpm, previous.kpm ?? 0), accuracy: Math.max(stats.accuracy, previous.accuracy ?? 0),
     precision: Boolean(stats.precision || previous.precision), command: Boolean(stats.command || previous.command),
   };
-  for (const [name, earned] of [["制圧", true], ["精密", stats.precision], ["指揮", stats.command]]) {
-    const badge = make("span", (earned ? "◆ " : "◇ ") + name, earned ? "earned" : "unearned");
-    badge.setAttribute("aria-label", name + (earned ? " 獲得" : " 未達成"));
-    get("result-medals").append(badge);
-  }
+  addResultMedal("制圧", true, "敵拠点のHPを0にして勝利する。");
+  addResultMedal("精密", stats.precision, "3語以上を完了し、正確率95%以上で勝利する。");
+  addResultMedal("指揮", stats.command, "総攻撃か補給を1回以上発令して勝利する。");
   progress.experience += stage.xp;
   get("result-xp").textContent = "+" + stage.xp.toLocaleString("ja-JP") + " XP";
   const first = !front.cleared.includes(stage.id);
