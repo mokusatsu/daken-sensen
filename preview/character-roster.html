@@ -111,7 +111,7 @@
     padding: 3px 7px; font-size: 11px; line-height: 1.3; border-radius: 5px;
     color: var(--type-ink); background: var(--type-fill); font-weight: 700;
   }
-  .type-badge::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: var(--type-ink); }
+  .type-badge::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 1px; background: var(--type-theme); }
   .role-chip { margin-left: auto; color: var(--muted); white-space: nowrap; font-size: 11px; font-weight: 700; }
   .empty {
     padding: 48px 18px; text-align: center; color: var(--muted); border: 1px dashed #c8bfd5;
@@ -423,14 +423,14 @@
   </div>
 </dialog>
 <script src="../game/campaign.js"></script>
-<script src="../game/character-catalog.js"></script>
+<script src="../game/character-catalog.js?v=f69476b2b383"></script>
 <script src="../game/filter-picker.js?v=abc7b3f6"></script>
 <script src="../game/type-guide.js?v=e96432bf"></script>
 <script src="../game/character-sprites.js"></script>
 <script>
 "use strict";
 
-const {types, metrics, roles, districts, units, typeCodes, numberOf, multiplier} = CharacterCatalog;
+const {types, typeThemes, metrics, roles, districts, units, typeCodes, numberOf, multiplier} = CharacterCatalog;
 const {spriteFor, drawStack, spriteSheet, bakeClips, motionFps} = createCharacterSprites();
 const research = [
   ["ネコ", "2,700", "216", 3, 10, 140, 1.23, 0.27, 2, 75, "単体", "安価なつなぎ"],
@@ -471,6 +471,7 @@ function make(tag, className, content) {
 function badge(code) {
   const [name, ink, fill] = types[code];
   const label = make("span", "type-badge", name);
+  label.style.setProperty("--type-theme", typeThemes[code]);
   label.style.setProperty("--type-ink", ink);
   label.style.setProperty("--type-fill", fill);
   return label;

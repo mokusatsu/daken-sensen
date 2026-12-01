@@ -7,6 +7,7 @@ import {join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import createAttackMixer from "../../game/attack-audio.js";
 import game from "../../game/battle-art.js";
+import catalog from "../../game/character-catalog.js";
 import {openPerformances} from "./performances.mjs";
 import {materials, sampleCuts, vectors} from "./attack-voices.mjs";
 
@@ -91,7 +92,8 @@ async function renderStem(id) {
 const usedCuts=new Set();
 const creditsByType={};
 for (const [type,family] of Object.entries(materials)) {
-  const [name,color]=game.names[type];
+  const [name]=catalog.types[type];
+  const color=catalog.typeThemes[type];
   assert.deepEqual(Object.keys(family.attacks),Object.keys(vectors),"Role coverage "+type);
   types[type]={name,color,...family}; creditsByType[type]={};
   for(const [role,cue] of Object.entries(family.attacks)) {

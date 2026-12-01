@@ -10,26 +10,32 @@ const CharacterCatalog = (() => {
   }
 
   // タイプは表示順に並べ、攻撃側から見た ×2、×0.5、×0 の相手を指定する。
-  const types = {
-    N: ["ノーマル", ...typeTagColors("#a4acaf"), "", "RM", "H"],
-    G: ["くさ", ...typeTagColors("#9bcc50"), "WRD", "GFBVPLM", ""],
-    F: ["ほのお", ...typeTagColors("#fd7d24"), "GBIM", "WRFL", ""],
-    W: ["みず", ...typeTagColors("#4592c4"), "FDR", "GWL", ""],
-    E: ["でんき", ...typeTagColors("#eed535"), "WV", "GEL", "D"],
-    B: ["むし", ...typeTagColors("#729f3f"), "GSA", "FVPKHMY", ""],
-    V: ["ひこう", ...typeTagColors("#3dc7ef"), "GBK", "ERM", ""],
-    R: ["いわ", ...typeTagColors("#a38c21"), "FVBI", "DKM", ""],
-    P: ["どく", ...typeTagColors("#b97fc9"), "GY", "PRDH", "M"],
-    D: ["じめん", ...typeTagColors("#ab9842"), "FEMPR", "GB", "V"],
-    I: ["こおり", ...typeTagColors("#51c4e7"), "GVDL", "FWIM", ""],
-    K: ["かくとう", ...typeTagColors("#d56723"), "NIRAM", "VBPSY", "H"],
-    S: ["エスパー", ...typeTagColors("#f366b9"), "PK", "SM", "A"],
-    H: ["ゴースト", ...typeTagColors("#7b62a3"), "SH", "A", "N"],
-    L: ["ドラゴン", ...typeTagColors("#53a4cf"), "L", "M", "Y"],
-    A: ["あく", ...typeTagColors("#707070"), "SH", "KAY", ""],
-    M: ["はがね", ...typeTagColors("#9eb7b8"), "RIY", "FWEM", ""],
-    Y: ["フェアリー", ...typeTagColors("#fdb9e9"), "KLA", "FPM", ""],
+  const typeDefinitions = {
+    N: ["ノーマル", "#a4acaf", "", "RM", "H"],
+    G: ["くさ", "#9bcc50", "WRD", "GFBVPLM", ""],
+    F: ["ほのお", "#fd7d24", "GBIM", "WRFL", ""],
+    W: ["みず", "#4592c4", "FDR", "GWL", ""],
+    E: ["でんき", "#eed535", "WV", "GEL", "D"],
+    B: ["むし", "#729f3f", "GSA", "FVPKHMY", ""],
+    V: ["ひこう", "#3dc7ef", "GBK", "ERM", ""],
+    R: ["いわ", "#a38c21", "FVBI", "DKM", ""],
+    P: ["どく", "#b97fc9", "GY", "PRDH", "M"],
+    D: ["じめん", "#ab9842", "FEMPR", "GB", "V"],
+    I: ["こおり", "#51c4e7", "GVDL", "FWIM", ""],
+    K: ["かくとう", "#d56723", "NIRAM", "VBPSY", "H"],
+    S: ["エスパー", "#f366b9", "PK", "SM", "A"],
+    H: ["ゴースト", "#7b62a3", "SH", "A", "N"],
+    L: ["ドラゴン", "#53a4cf", "L", "M", "Y"],
+    A: ["あく", "#707070", "SH", "KAY", ""],
+    M: ["はがね", "#9eb7b8", "RIY", "FWEM", ""],
+    Y: ["フェアリー", "#fdb9e9", "KLA", "FPM", ""],
   };
+  const typeThemes = {};
+  const types = {};
+  for (const [code, [name, theme, ...matchups]] of Object.entries(typeDefinitions)) {
+    typeThemes[code] = theme;
+    types[code] = [name, ...typeTagColors(theme), ...matchups];
+  }
 
   const metrics = ["体力", "基礎威力", "射程", "移動速度", "攻撃頻度", "出撃費", "再出撃"];
   const ratingLimits = [5, 5, 5, 10, 5, 5, 5];
@@ -286,7 +292,7 @@ const CharacterCatalog = (() => {
       return value;
     }, 1);
   }
-  return {types, metrics, ratingLimits, roles, districts, units, typeCodes, entryNumber, numberOf, multiplier};
+  return {types, typeThemes, metrics, ratingLimits, roles, districts, units, typeCodes, entryNumber, numberOf, multiplier};
 })();
 
 if (typeof module !== "undefined") module.exports = CharacterCatalog;

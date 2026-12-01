@@ -248,7 +248,7 @@
       button.type = "button"; button.dataset.axis=axis; button.dataset.value=value;
       if(axis==="type") {
         button.textContent=types[value].name;
-        button.style.setProperty("--tint","color-mix(in srgb, "+types[value].color+" 55%, white)");
+        button.style.setProperty("--tint",types[value].color);
       } else if(axis==="role") {
         button.append(el("strong",roles[value].name),el("small"));
       } else {
