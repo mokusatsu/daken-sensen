@@ -57,6 +57,13 @@ const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習
   enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : missionRequested
   ? mission && {...campaignStage, averageEnemyLevel: mission.level, enemies: campaignStage.enemies.map(({id}) => ({id, level: mission.level}))}
   : campaignStage;
+const fieldPreview = Boolean(get("demo-navigation"));
+const regionEntry = stage?.country === "japan"
+  ? japanFieldIndex.find(entry => entry.id === stage.id)
+  : !session && fieldPreview && japanFieldIndex.find(entry => entry.key === battleParams.get("field"));
+let regionalField = null;
+let backdropFrame = -2;
+const fieldName = regionEntry?.name ?? stage?.name ?? "草丘の関所";
 const reserveCount = bossWaveCount(stage);
 const validTeam = session?.state.slots.some(id => cardsById.has(id));
 if (missionRequested && !mission) GamePlayers.go(missionTrainingLink(true));
@@ -209,9 +216,32 @@ function makeBackdrop() {
   scene = compact.matches
     ? {width: 880, height: 460, scale: .78, middle: 226}
     : {width: 1280, height: 535, scale: 1.12, middle: 258};
+  if (regionalField) {
+    scene.scale *= .86;
+    scene.middle -= 20;
+  }
   field.width = backdrop.width = scene.width;
   field.height = backdrop.height = scene.height;
   const ctx = backdrop.getContext("2d");
+  backdropFrame=-2;
+  if (regionalField) updateRegionalBackdrop(0);
+  else {
+    paintDefaultBackdrop(ctx);
+    finishBattleBackdrop(ctx,scene.width,scene.height);
+  }
+}
+
+function updateRegionalBackdrop(seconds) {
+  const frame=regionalField.hasMotion && !reducedMotion.matches ? Math.floor(seconds*12) : -1;
+  if (frame===backdropFrame) return;
+  backdropFrame=frame;
+  const ctx=backdrop.getContext("2d");
+  regionalField.paint(ctx,scene,project);
+  if (regionalField.hasMotion) regionalField.paintMotion(ctx,scene,frame>=0 ? frame/12 : null);
+  finishBattleBackdrop(ctx,scene.width,scene.height);
+}
+
+function paintDefaultBackdrop(ctx) {
   const {width, height} = scene;
   const ground = ctx.createLinearGradient(0, 0, width, height);
   const palettes = {
@@ -444,6 +474,7 @@ function drawHit(ctx, effect, age, example = false) {
 function render(now) {
   const ctx = worldContext;
   ctx.imageSmoothingEnabled = false;
+  if (regionalField) updateRegionalBackdrop(battle.time);
   ctx.drawImage(backdrop, 0, 0);
   const reserves = battle.reserves;
   const reserveOffset = reserves && !reducedMotion.matches ? Math.max(0, 1 - (battle.time - reserves.startedAt) / .5) ** 2 : 0;
@@ -469,7 +500,8 @@ function render(now) {
     if (item.actor) drawActor(ctx, item.actor, item.x, item.y);
     else {
       const scale = item.team === 0 ? 1.40 : 1.65;
-      packed(ctx, art.forts[item.team], item.x, item.y, compact.matches ? scale * 1.13 : scale);
+      if (regionalField && item.team === 0) regionalField.drawEnemyFort(ctx, item.x, item.y, scene.scale);
+      else packed(ctx, art.forts[item.team], item.x, item.y, compact.matches ? scale * 1.13 : scale);
       const health = battle.teams[item.team].health / battle.settings.baseHealth;
       if (stage && health < .65) {
         for (let i = 0; i < (health < .3 ? 5 : 3); i++) {
@@ -1059,7 +1091,7 @@ function showResult() {
   const scenery = campaignStage && commandData.stages.find(item => item.country === session.country && item.id === campaignStage.id)?.image;
   if (scenery) outcome.style.setProperty("--report-scenery", 'url("media/' + scenery + '")');
   get("winner").textContent = won && stage && !drill ? "攻略完了" : won ? "勝利" : "敗北";
-  get("result-stage").textContent = stage?.name ?? "草丘の関所";
+  get("result-stage").textContent = fieldName;
   get("result-time").textContent = clock(stage ? activeSeconds : battle.time);
   get("result-reward").hidden = !(stage && !drill && won);
   get("mission-result").hidden = !missionVictory;
@@ -1444,6 +1476,7 @@ function campaignEnemyIncome(stage) {
 }
 
 async function restart(opening = false) {
+  if (regionEntry && !regionalField) return;
   if (missionRequested) {
     if (!mission) return;
     session.sync();
@@ -1544,7 +1577,7 @@ async function restart(opening = false) {
   }
   get("income").textContent = typing ? "タイピングで増加" : "+" + rules.income + " / 秒";
   get("enemy-deck-label").textContent = "敵の編成　" + enemy.ids.length + "体";
-  if (!stage) recordEvent(battle, "草丘の関所で進軍開始");
+  if (!stage) recordEvent(battle, fieldName + "で進軍開始");
   if (opening && !stage && !imported) for (let i = 0; i < 384; i++) stepBattle(battle, step);
   paused = opening && !stage && matchMedia("(prefers-reduced-motion: reduce)").matches;
   sample = null;
@@ -1570,7 +1603,7 @@ get("pause").addEventListener("click", () => {
   queueFrame();
 });
 function retryBattle() {
-  if (campaignStage && !drill && !mission && battle) {
+  if (!(fieldPreview && regionEntry) && campaignStage && !drill && !mission && battle) {
     radio.stop();
     GamePlayers.go(session.href(session.mapFile, stage.id, {sortie: 1}));
   } else restart();
@@ -1639,6 +1672,7 @@ screenListen(compact, "change", () => {
   makeBackdrop();
   if (battle) queueFrame();
 });
+screenListen(reducedMotion, "change", () => { if (battle) queueFrame(); });
 for (const factor of [.25, .5, 1, 2, 4, 0]) {
   const button = make("button", undefined, "impact");
   button.type = "button";
@@ -1655,8 +1689,6 @@ for (const factor of [.25, .5, 1, 2, 4, 0]) {
   get("impact-buttons").append(button);
 }
 
-makeBackdrop();
-worldContext.drawImage(backdrop, 0, 0);
 if (stage) {
   document.body.classList.add("live-front");
   const position = get("guide-position");
@@ -1669,7 +1701,7 @@ if (stage) {
     fitPromptGuide();
   }).observe(wordPanel.querySelector(".prompt-block"));
   const cornerLayout = new ResizeObserver(() => {
-    if (!document.body.classList.contains("field-prompt")) return;
+    if (!scene || !document.body.classList.contains("field-prompt")) return;
     const canvas = field.getBoundingClientRect();
     const panel = wordPanel.getBoundingClientRect();
     const scale = Math.min(canvas.width / scene.width, canvas.height / scene.height);
@@ -1710,13 +1742,35 @@ if (stage) {
   campaignLinks();
 } else if (!session) {
   get("screen-label").textContent = "模擬戦";
-  get("battle-title").textContent = "草丘の関所";
+  get("battle-title").textContent = fieldName;
   get("battle-subtitle").textContent = "模擬戦 ／ 10レーン";
 }
 fillPlans();
 fillRoles();
 get("enemy-bar").max = get("ally-bar").max = rules.baseHealth;
-restart(true).then(() => {
+async function startBattlefield() {
+  if (regionEntry) {
+    const definition = await loadJapanField(regionEntry);
+    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+    regionalField = createRegionalField(art,definition);
+    if (fieldPreview && !mission) {
+      addFieldModeLink(art,stage,regionEntry);
+      get("battle-subtitle").textContent = regionEntry.prefecture + (stage ? " ／ 拠点戦" : " ／ 模擬戦");
+    } else {
+      get("battle-subtitle").textContent += " ／ " + regionEntry.prefecture;
+    }
+    document.title = fieldName + "｜打鍵戦線";
+    get("battle-title").textContent = fieldName;
+    field.setAttribute("aria-label", regionalField.description);
+  }
+  makeBackdrop();
+  worldContext.drawImage(backdrop, 0, 0);
+  await restart(true);
   if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   for (const button of get("impact-buttons").children) button.disabled = !battle;
+}
+startBattlefield().catch(error => {
+  if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+  console.error(error);
+  get("battle-subtitle").textContent = "戦場を読み込めませんでした。ページを開き直してください。";
 });

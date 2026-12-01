@@ -4,12 +4,14 @@ import {resolve, posix} from "node:path";
 import {fileURLToPath} from "node:url";
 import {parse, serialize} from "parse5";
 import {renderTemplate, inlineJson} from "./browser.cjs";
+import {buildJapanFieldIndex} from "./build-japan-fields.cjs";
 import {markup} from "../stage-map/build.cjs";
 import eu from "../stage-map/eu.json" with {type: "json"};
 import asia from "../stage-map/asia.json" with {type: "json"};
 import originalMaps from "../stage-map/maps.json" with {type: "json"};
 
 const configs = {...originalMaps, eu, asia};
+buildJapanFieldIndex();
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
 const write = (file, text) => writeFileSync(resolve(root, file), text);

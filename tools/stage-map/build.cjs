@@ -25,6 +25,7 @@ function markup(country, config, template, assets) {
     (config.regions.some(region => region.inset) ? " アラスカとハワイは別縮尺です。" : "");
   const replacements = {
     COUNTRY: country,
+    FIELD_INDEX: country === "japan" ? '<script src="regional-fields/index.js"></script>' : "",
     TITLE: escapeHtml(config.title),
     AREA: escapeHtml(config.areaName),
     COUNT: assets.areas.length,

@@ -144,6 +144,7 @@
 <noscript><p class="wrap">部隊編成の操作にはJavaScriptが必要です。</p></noscript>
 <script src="campaign.js?v=be798091"></script>
 <script src="command-data.js?v=dcd591ac"></script>
+<script src="regional-fields/index.js"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
 <script src="media/sfx/bank.js"></script><script src="media/sfx/scenes.js"></script><script src="sound.js?v=639a82a6"></script><script src="command-shell.js?v=b8ee1c6a"></script>
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
@@ -581,7 +582,8 @@ get("open-mission").addEventListener("click", () => {
   const mission = hometownMission(session.state, card.id);
   if (!mission || state.levels[card.id] !== mission.level) return;
   const {origin, nextLevel} = mission;
-  get("mission-origin").textContent = origin.name + "　／　" + origin.landmark;
+  const originField = origin.country === "japan" && japanFieldIndex.find(entry => entry.id === origin.id);
+  get("mission-origin").textContent = origin.name + "　／　" + (originField?.name ?? origin.landmark);
   get("mission-instruction").textContent = currentName(card) + "がさらにレベルアップするには、故郷・" + origin.name + "の特別ミッションに勝利する必要があります。";
   get("mission-reward").textContent = "敵全員 Lv." + mission.level + "　／　勝利で Lv." + nextLevel + " に進化・＋" + number.format(origin.xp) + " XP";
   missionConfirm.style.setProperty("--mission-scenery", 'url("media/' + origin.image + '")');

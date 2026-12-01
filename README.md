@@ -51,7 +51,7 @@ Node.js 22.12以降で `npm ci`、`npm run build` を順に実行する。作戦
 - [ドラゴンの量産・重前衛・大技](preview/media/sfx/attack-demo-dragon.mp3)
 - [本編の勝利・敗北を聴く](preview/media/sfx/battle-result.mp3)・[勝敗音とゲームの効果音を試す](preview/sound-demo.html#effects)・[全11組を勝利・敗北の順で聴く](preview/media/sfx/result-pairs.mp3)・[本編の演出音](preview/media/sfx/field-scenes.mp3)
 - 毒液の聴き比べ　[速攻・重前衛・連打](preview/media/sfx/attack-demo-poison-roles.mp3)・[相性6段階](preview/media/sfx/attack-demo-poison-six.mp3)
-- [ゲーム進行](docs/game-lifecycle.md)・[戦闘ルール](docs/battle-spec.md)・[役割とバランス](docs/battle-balance.md)・[地図の生成](docs/stage-map-generation.md)
+- [ゲーム進行](docs/game-lifecycle.md)・[戦闘ルール](docs/battle-spec.md)・[ご当地戦場の生成・レビュー仕様](docs/regional-battlefield-generation.md)・[役割とバランス](docs/battle-balance.md)・[地図の生成](docs/stage-map-generation.md)
 
 図鑑や日米のマップを更新したら、次のコマンドで配布用データを再生成する。進化スプライト・バトルの生成に使うPlaywrightとChromiumは地図生成と共通。既存環境のパスは `--playwright` と `--browser` で指定できる。
 

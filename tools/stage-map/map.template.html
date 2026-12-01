@@ -95,6 +95,7 @@
 </dialog>
 <script src="campaign.js?v=9e0fc47a"></script>
 <script src="command-data.js?v=dcd591ac"></script>
+%%FIELD_INDEX%%
 <script src="character-catalog.js"></script><script src="type-guide.js?v=e96432bf"></script>
 <script src="character-evolution.js"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
@@ -650,7 +651,8 @@ function showStage(stage) {
   for (const button of stageSteps) {
     button.disabled = !selector.options[selector.selectedIndex + Number(button.dataset.stageStep)];
   }
-  get("stage-region").textContent = stage.region.name;
+  const field = document.body.dataset.country === "japan" && japanFieldIndex.find(entry => entry.id === stage.id);
+  get("stage-region").textContent = field ? stage.region.name + " ／ " + field.name : stage.region.name;
   get("stage-number").textContent = "第" + stage.number + "ステージ";
   get("stage-name").textContent = stage.name;
   const image = get("stage-scenery");

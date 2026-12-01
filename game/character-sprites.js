@@ -67,15 +67,21 @@ function createCharacterSprites(pitch = .65) {
     };
   }
 
-  function sculpt(recipe) {
+  function sculpt(recipe, scale = 1, stretchX = 1) {
+    if (!Number.isFinite(scale) || scale <= 0) throw new RangeError("断面モデルの縮尺が不正です");
+    if (!Number.isFinite(stretchX) || stretchX <= 0) throw new RangeError("断面モデルの横方向の倍率が不正です");
+    const coarse = scale < 1;
+    const faceScaleX = scale * stretchX;
     const volume = new Uint8Array(voxelPlane * voxelLevels);
     let levels = 0;
     let halfWidth = 0;
     let halfDepth = 0;
 
-    function paint(x, y, z, rx, ry, rz, material, inside) {
-      const x0 = Math.max(-voxelAxis + 1, Math.ceil(x - rx));
-      const x1 = Math.min(voxelAxis - 1, Math.floor(x + rx));
+    function paint(x, y, z, rx, ry, rz, material, inside, snapX = false) {
+      const centerX = snapX ? Math.round(x * stretchX) : x * stretchX;
+      const radiusX = rx * stretchX;
+      const x0 = Math.max(-voxelAxis + 1, Math.ceil(centerX - radiusX));
+      const x1 = Math.min(voxelAxis - 1, Math.floor(centerX + radiusX));
       const y0 = Math.max(-voxelAxis + 1, Math.ceil(y - ry));
       const y1 = Math.min(voxelAxis - 1, Math.floor(y + ry));
       const z0 = Math.max(0, Math.ceil(z - rz));
@@ -84,7 +90,7 @@ function createCharacterSprites(pitch = .65) {
         for (let row = y0; row <= y1; row++) {
           let index = voxelIndex(x0, row, height);
           for (let column = x0; column <= x1; column++, index++) {
-            if (inside(column - x, row - y, height - z)) {
+            if (inside((column - centerX) / stretchX, row - y, height - z)) {
               volume[index] = material;
             }
           }
@@ -102,12 +108,18 @@ function createCharacterSprites(pitch = .65) {
     }
 
     function box(x, y, z, rx, ry, rz, round, material) {
+      // 1ボクセルより薄い板を最寄りの断面に置く。
+      const keepThinLayers = coarse && material && Math.max(rx, ry, rz) >= 1;
+      if (keepThinLayers) {
+        if (ry < .5) y = Math.round(y);
+        if (rz < .5) z = Math.round(z);
+      }
       paint(x, y, z, rx, ry, rz, material, (dx, dy, dz) => {
         const ex = Math.max(0, Math.abs(dx) - rx + round);
         const ey = Math.max(0, Math.abs(dy) - ry + round);
         const ez = Math.max(0, Math.abs(dz) - rz + round);
         return ex * ex + ey * ey + ez * ez <= round * round;
-      });
+      }, keepThinLayers && rx * stretchX < .5);
     }
 
     function taper(x, y, base, height, lower, upper, depth, material) {
@@ -120,6 +132,7 @@ function createCharacterSprites(pitch = .65) {
     }
 
     function rod(x, y, z, ex, ey, ez, radius, material) {
+      if (coarse && material) radius = Math.max(radius, Math.SQRT1_2);
       const vx = ex - x;
       const vy = ey - y;
       const vz = ez - z;
@@ -133,6 +146,7 @@ function createCharacterSprites(pitch = .65) {
     }
 
     function hoop(x, y, z, radius, tube, plane, material) {
+      if (coarse && material) tube = Math.max(tube, Math.SQRT1_2);
       const span = radius + tube;
       paint(x, y, z, plane === "x" ? tube : span, plane === "y" ? tube : span, plane === "z" ? tube : span,
         material, (dx, dy, dz) => {
@@ -151,8 +165,14 @@ function createCharacterSprites(pitch = .65) {
     function face(x, z, gap, expression) {
       const dark = materials.ink;
       function mark(cx, cz, rx, rz, color) {
+        cx *= faceScaleX;
+        cz *= scale;
+        rx *= faceScaleX;
+        rz *= scale;
+        const x0 = Math.max(-halfWidth, Math.ceil(cx - rx));
+        const x1 = Math.min(halfWidth, Math.floor(cx + rx));
         for (let height = Math.max(0, Math.ceil(cz - rz)); height <= Math.floor(cz + rz); height++) {
-          for (let column = Math.ceil(cx - rx); column <= Math.floor(cx + rx); column++) {
+          for (let column = x0; column <= x1; column++) {
             if (((column - cx) / rx) ** 2 + ((height - cz) / rz) ** 2 > 1) continue;
             for (let row = halfDepth; row >= -halfDepth; row--) {
               const index = voxelIndex(column, row, height);
@@ -206,7 +226,8 @@ function createCharacterSprites(pitch = .65) {
       const material = materials[style];
       if (material === undefined) throw new Error("断面モデルの色が不明です " + style);
       const plane = op === "r" ? tokens.pop() : null;
-      const args = tokens.map(Number);
+      // 円錐台の奥行きは比率で指定する。
+      const args = tokens.map((token, i) => Number(token) * (op === "t" && i === 6 ? 1 : scale));
       switch (op) {
         case "e": oval(...args, material); break;
         case "b": box(...args, material); break;
@@ -262,7 +283,7 @@ function createCharacterSprites(pitch = .65) {
     }
     if (!count) throw new Error("空のスプライトです");
     return {
-      width, depth, area, halfWidth, halfDepth, data, radii, count, prow, ...projection(radii),
+      width, depth, area, halfWidth, halfDepth, data, radii, count, prow, scale, ...projection(radii),
     };
   }
 
@@ -277,8 +298,10 @@ function createCharacterSprites(pitch = .65) {
     return spriteCache.get(key);
   }
 
-  function drawStack(canvas, sprite, angle) {
-    const {width, area, halfWidth, halfDepth, data, radii, count, frameHalf, frameHeight, floor} = sprite;
+  function drawStack(canvas, sprite, angle, {depth = false, surface = false} = {}) {
+    const {width, area, halfWidth, halfDepth, data, radii, count, frameHalf, frameHeight, floor, scale = 1} = sprite;
+    const coarse = scale < 1;
+    const colors = sprite.pixelColors ?? pixelColors;
     const frameWidth = frameHalf * 2 + 1;
     if (canvas.width !== frameWidth) canvas.width = frameWidth;
     if (canvas.height !== frameHeight) canvas.height = frameHeight;
@@ -286,20 +309,41 @@ function createCharacterSprites(pitch = .65) {
     const image = ctx.createImageData(frameWidth, frameHeight);
     const output = new Uint32Array(image.data.buffer);
     const silhouette = new Uint32Array(output.length);
+    const depths = depth || coarse ? new Float32Array(output.length).fill(-Infinity) : undefined;
     const radians = angle * Math.PI / 180;
     const cos = Math.cos(radians);
     const sin = Math.sin(radians);
 
-    // 下の断面から順に、表示先のピクセルを逆回転して最近傍の色を拾う。
     for (let z = 0; z < count; z++) {
       const radius = radii[z];
       if (radius < 0) continue;
       const center = floor - z;
+      if (coarse) {
+        // 小型モデルの棒や輪は、各ボクセルを直接投影して輪郭をつなぐ。
+        for (let y = -halfDepth; y <= halfDepth; y++) {
+          for (let x = -halfWidth; x <= halfWidth; x++) {
+            const color = data[z * area + (y + halfDepth) * width + x + halfWidth];
+            if (!color) continue;
+            const flatY = x * sin + y * cos;
+            const sx = frameHalf + Math.round(x * cos - y * sin);
+            const sy = center + Math.round(flatY * pitch);
+            const i = sy * frameWidth + sx;
+            const viewDepth = flatY + pitch * z;
+            if (viewDepth <= depths[i]) continue;
+            silhouette[i] = colors[color];
+            depths[i] = viewDepth;
+          }
+        }
+        continue;
+      }
+      // 表示先のピクセルを逆回転して最近傍の色を拾う。
       const reach = Math.ceil(radius);
       const rise = Math.ceil(radius * pitch);
       for (let sy = center - rise; sy <= center + rise; sy++) {
         if (sy < 1 || sy >= frameHeight - 1) continue;
         const flatY = (sy - center) / pitch;
+        // 原点に対する視線方向の座標。値が大きいほど手前にある。
+        const viewDepth = flatY + pitch * z;
         const yToX = flatY * sin;
         const yToY = flatY * cos;
         for (let sx = -reach; sx <= reach; sx++) {
@@ -307,25 +351,40 @@ function createCharacterSprites(pitch = .65) {
           const y = Math.round(yToY - sx * sin);
           if (Math.abs(x) > halfWidth || Math.abs(y) > halfDepth) continue;
           const color = data[z * area + (y + halfDepth) * width + x + halfWidth];
-          if (color) silhouette[sy * frameWidth + frameHalf + sx] = pixelColors[color];
+          if (!color) continue;
+          const i = sy * frameWidth + frameHalf + sx;
+          silhouette[i] = colors[color];
+          if (depths) depths[i] = viewDepth;
         }
       }
     }
 
-    const shadowWidth = Math.max(5, frameHalf * .57);
+    const shadowWidth = Math.max(5 * scale, (frameHalf - 2 + 2 * scale) * .57);
+    const shadowHeight = 4 * scale;
+    const outlineNeighbors = [-1, 1, -frameWidth, frameWidth];
     for (let y = 1; y < frameHeight - 1; y++) {
       for (let x = 1; x < frameWidth - 1; x++) {
         const i = y * frameWidth + x;
         if (silhouette[i]) {
           output[i] = silhouette[i];
+        } else if (surface) {
+          // 地面に敷く舗装は隣り合う区画とひと続きになる。
+          continue;
         } else if (silhouette[i - 1] || silhouette[i + 1] || silhouette[i - frameWidth] || silhouette[i + frameWidth]) {
           output[i] = outerInk;
-        } else if (((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - 1) / 4) ** 2 <= 1) {
+          if (depth) {
+            for (const offset of outlineNeighbors) {
+              const neighbor = i + offset;
+              if (silhouette[neighbor]) depths[i] = Math.max(depths[i], depths[neighbor]);
+            }
+          }
+        } else if (((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - scale) / shadowHeight) ** 2 <= 1) {
           output[i] = shadowInk;
         }
       }
     }
     ctx.putImageData(image, 0, 0);
+    return depth ? depths : undefined;
   }
 
   function spriteSheet(frames) {

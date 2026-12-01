@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本の戦場図鑑｜打鍵戦線</title>
+<link rel="stylesheet" href="../game/command-shell.css">
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#14232b;color:#f4f0e4;font-family:"Yu Gothic UI",Meiryo,sans-serif}
+  main{width:min(1200px,95vw);margin:0 auto;padding:24px 0 48px}a{color:#acdfd2}
+  header,nav,.heading{display:flex;align-items:center;justify-content:space-between;gap:16px}header{padding-bottom:16px;border-bottom:1px solid #49616a}
+  header a{font-size:.88rem}.heading{align-items:flex-end;padding:22px 0 15px}.heading p{margin:0 0 5px;color:#c2cfc9;font-size:.9rem}
+  h1,h2{margin:0}h1{font-size:1.05rem;letter-spacing:.06em}h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(1.7rem,4vw,3.15rem);line-height:1.2}
+  select,button,.play{color:#f5f1e6;background:#263b44;border:1px solid #627780;border-radius:5px;min-height:40px;padding:7px 14px;font:inherit}
+  button,.play,select{cursor:pointer}button:disabled{opacity:.4;cursor:default}.play{background:#b1e2c8;color:#18362c;font-weight:bold;text-decoration:none}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#253840;border-radius:4px}
+  nav{padding:12px 0;border-bottom:1px solid #49616a}nav div{display:flex;gap:8px}#description{line-height:1.8;max-width:65em}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:18px 0}dt{color:#b4c3c1}dd{margin:0}details{margin-top:18px}summary{cursor:pointer;color:#c2dbd2}ul{line-height:1.8}
+  @media(max-width:630px){main{padding-top:14px}.heading{display:grid}.heading label{font-size:.85rem}select{max-width:96vw}nav{gap:4px}nav button{padding:6px 9px}}
+  .layers{margin:10px 0 0;display:flex;align-items:center;gap:6px;font-size:.9rem}.layers input{accent-color:#acdfd2}
+</style></head><body><main>
+<header><h1>日本の戦場図鑑</h1><a href="index.html">デモ一覧</a></header>
+<div class="heading"><div><p id="where"></p><h2 id="name">戦場を読み込み中…</h2></div><label>戦場を選ぶ <select id="picker"></select></label></div>
+<canvas id="picture" width="1280" height="535" aria-label="戦場の全景"></canvas>
+<label class="layers"><input id="terrain-only" type="checkbox">地形だけを見る</label>
+<nav aria-label="戦場を移動"><div><button id="prev" type="button">← 前の戦場</button><button id="next" type="button">次の戦場 →</button></div><a class="play" id="play" href="battle-demo.html">模擬戦を開く</a></nav>
+<p id="description"></p><dl><dt>取材地</dt><dd id="site"></dd><dt>敵拠点</dt><dd id="landmark"></dd></dl>
+<details><summary>現地の資料</summary><ul id="sources"></ul></details>
+</main>
+<script src="../game/battle-art.js"></script><script src="../game/character-sprites.js"></script>
+<script src="../game/regional-fields/index.js"></script><script src="../game/regional-fields/field-terrain.js"></script>
+<script src="../game/regional-fields/landscape.js"></script><script src="../game/regional-fields/regional-battlefield.js"></script>
+<script src="japan-fields.js"></script>
+</body></html>

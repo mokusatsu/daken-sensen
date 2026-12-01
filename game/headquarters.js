@@ -57,7 +57,8 @@ node("target-index").textContent = (conquered ? "最終拠点" : "攻略目標")
 node("target-place").textContent = nextBase.name;
 const targetLevel = node("target-enemy-level");
 if (targetLevel && Number.isFinite(nextBase.averageEnemyLevel)) targetLevel.textContent = enemyLevelLabel(nextBase.averageEnemyLevel);
-node("target-landmark").textContent = nextBase.landmark;
+const targetField = country === "japan" && japanFieldIndex.find(entry => entry.id === nextBase.id);
+node("target-landmark").textContent = targetField?.name ?? nextBase.landmark;
 node("target-scenery").src = "game/media/" + nextBase.image;
 if (conquered) {
   node("title").textContent = "全戦線制圧";
