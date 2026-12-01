@@ -88,6 +88,19 @@
   .summon-hint { font-size: 12px; color: var(--muted); }
   .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .auto-toggle[aria-pressed="true"] { border-color: #a993da; background: var(--soft); color: var(--purple); }
+  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }
+  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }
+  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;
+    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);
+    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }
+  .auto-strategy button[aria-pressed="true"] { border-color: currentColor; background: var(--soft); color: var(--purple); }
+  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .auto-strategy button:disabled { opacity: .65; }
+  .auto-strategy button[aria-pressed="true"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;
+    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }
+  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }
+  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }
+  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }
   .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }
   .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }
   .bank span { color: var(--muted); font: 700 11px/1.4 "Yu Gothic UI", "Meiryo", sans-serif; }
@@ -194,7 +207,7 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=807a7930">
+<link rel="stylesheet" href="front.css?v=474a3b1a">
 <link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
@@ -234,7 +247,7 @@
       <div class="countdown" id="countdown" hidden><output id="count-number" aria-label="出撃までの秒数"></output></div>
     </figure>
     <div class="caption"><span id="line-caption">会敵すると全レーンの前線が固定</span><span id="army-count">敵 0体 ／ 味方 0体</span></div>
-    <section class="type-console" id="type-console" aria-label="タイピングと号令" hidden>
+    <section class="type-console" id="type-console" aria-label="タイピング・号令・出撃戦略" hidden>
       <div class="input-module">
         <div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong></div>
         <div class="prompt-block">
@@ -246,7 +259,10 @@
       <div class="command-block">
         <div class="command-head"><strong>指揮ゲージ</strong><span id="charge-text">0 / 6</span></div>
         <div class="charge-meter" id="charge-meter" role="meter" aria-label="指揮ゲージ" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="order-buttons"><button id="assault" aria-keyshortcuts="ArrowUp" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↑</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="ArrowDown" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↓</kbd> 補給</strong><small>HP+120 <span>コスト+90</span></small></button></div>
+        <div class="command-directions">
+          <button class="order-action" id="assault" aria-keyshortcuts="ArrowUp" type="button" disabled><kbd class="order-key" aria-hidden="true">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>
+          <button class="order-action" id="supply" aria-keyshortcuts="ArrowDown" type="button" disabled><kbd class="order-key" aria-hidden="true">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>
+        </div>
       </div>
     </section>
   </section>
@@ -256,8 +272,15 @@
       <div class="deploy-head">
         <h2 id="deploy-title">味方の出撃</h2>
         <button class="button" id="toggle-keys" aria-pressed="false" type="button" hidden>画面キー</button>
-        <button class="button auto-toggle" id="auto-summon" type="button" aria-pressed="true" aria-keyshortcuts="Shift+J" disabled>オート召喚 <strong id="auto-state">ON</strong><kbd class="summon-key" aria-hidden="true">Shift+J</kbd></button>
+        <button class="button auto-toggle" id="auto-summon" type="button" aria-pressed="true" aria-keyshortcuts="Shift+H" disabled>オート召喚 <strong id="auto-state">ON</strong><kbd class="summon-key" aria-hidden="true">Shift+H</kbd></button>
         <p class="bank"><span>コスト</span> <output id="ally-cost"></output> <span id="income"></span></p>
+        <div class="auto-strategy" id="auto-strategy" role="group" aria-label="オート召喚の出撃戦略">
+          <button class="strategy-step" type="button" data-strategy-step="-1" aria-label="低コスト側へ" aria-keyshortcuts="ArrowLeft" disabled><kbd class="order-key" aria-hidden="true">←</kbd></button>
+          <button type="button" data-auto-strategy="low" aria-pressed="false" aria-keyshortcuts="Shift+J" disabled><span>低コスト</span><kbd class="summon-key" aria-hidden="true">Shift+J</kbd></button>
+          <button type="button" data-auto-strategy="balanced" aria-pressed="true" aria-keyshortcuts="Shift+K" disabled><span>バランス</span><kbd class="summon-key" aria-hidden="true">Shift+K</kbd></button>
+          <button type="button" data-auto-strategy="high" aria-pressed="false" aria-keyshortcuts="Shift+L" disabled><span>高コスト</span><kbd class="summon-key" aria-hidden="true">Shift+L</kbd></button>
+          <button class="strategy-step" type="button" data-strategy-step="1" aria-label="高コスト側へ" aria-keyshortcuts="ArrowRight" disabled><kbd class="order-key" aria-hidden="true">→</kbd></button>
+        </div>
       </div>
       <ul class="deck" id="ally-deck"></ul>
     </section>
@@ -380,7 +403,7 @@
     <ol class="guide-notes">
       <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
       <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
-      <li><strong>送り出す部隊を選ぶ</strong><p>オート召喚はコストがたまると味方を送り出します。手動召喚では出撃させる仲間を選べます。</p></li>
+      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>
     </ol>
   </div>
   <footer class="play-dialog-actions">

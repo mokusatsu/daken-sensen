@@ -67,6 +67,11 @@ const reveal = get("recruit-reveal");
 const strategy = get("strategy-dialog");
 const details = get("battle-details");
 const summonKeys = ["A", "S", "D", "F", "G"];
+const autoStrategyKeys = ["J", "K", "L"];
+const autoStrategySelector = get("auto-strategy");
+const autoStrategyButtons = Array.from(autoStrategySelector.querySelectorAll("[data-auto-strategy]"));
+const autoStrategySteps = autoStrategySelector.querySelectorAll("[data-strategy-step]");
+if (stage) get("supply").before(autoStrategySelector);
 const radio = fieldRadio(session?.state.volume ?? .6, BattleAttacks);
 CommandShell.bind(session, {radio, onSettingsChange: () => {
   if (session) { get("battle-volume").value = Math.round(session.state.volume * 100); campaignLinks(); }
@@ -519,10 +524,42 @@ function summon(cardId) {
   finishCommand();
 }
 
-function showAutoMode() {
-  const auto = battle.teams[1].auto;
-  get("auto-summon").setAttribute("aria-pressed", String(auto));
-  get("auto-state").textContent = auto ? "ON" : "OFF";
+function canSelectAutoStrategy() {
+  return battle && !loading && battle.winner === null && !document.querySelector("dialog[open]");
+}
+
+function showAutoMode(canOrder) {
+  const {auto, autoStrategy} = battle.teams[1];
+  const toggle = get("auto-summon");
+  toggle.disabled = !canOrder;
+  toggle.setAttribute("aria-pressed", String(auto));
+  const status = get("auto-state");
+  const text = auto ? "ON" : "OFF";
+  if (status.textContent !== text) status.textContent = text;
+
+  const disabled = !canSelectAutoStrategy();
+  for (const button of autoStrategyButtons) {
+    button.disabled = disabled;
+    const pressed = String(button.dataset.autoStrategy === autoStrategy.mode);
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+  }
+  for (const button of autoStrategySteps) {
+    const edge = Number(button.dataset.strategyStep) < 0 ? "low" : "high";
+    button.disabled = disabled || autoStrategy.mode === edge;
+  }
+}
+
+function selectAutoStrategy(index) {
+  if (!canSelectAutoStrategy()) return;
+  const mode = autoStrategyButtons[index].dataset.autoStrategy;
+  setAutoStrategy(battle, 1, mode);
+  showAutoMode(canSummon());
+}
+
+function stepAutoStrategy(direction) {
+  const mode = battle.teams[1].autoStrategy.mode;
+  const current = autoStrategyButtons.findIndex(button => button.dataset.autoStrategy === mode);
+  selectAutoStrategy(clamp(current + direction, 0, autoStrategyButtons.length - 1));
 }
 
 function toggleAuto() {
@@ -531,7 +568,6 @@ function toggleAuto() {
   army.auto = !army.auto;
   army.nextCard = null;
   if (army.auto) army.nextBuy = battle.time;
-  showAutoMode();
   finishCommand();
 }
 
@@ -715,7 +751,7 @@ function updateHud() {
     else returning[unit.team]++;
   }
   const canOrder = canSummon();
-  get("auto-summon").disabled = !canOrder;
+  showAutoMode(canOrder);
   for (const [i, key] of ["enemy", "ally"].entries()) {
     const army = battle.teams[i];
     get(key + "-cost").value = Math.floor(army.cost);
@@ -1277,8 +1313,20 @@ if (stage) {
 }
 
 screenListen(document, "keydown", event => {
-  if (!battle || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat ||
-      document.querySelector("dialog[open]") || event.target.matches?.("select, input, textarea")) return;
+  if (!battle || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey ||
+      document.querySelector("dialog[open]") || event.target.closest?.("select, input, textarea, [contenteditable]")) return;
+  const shiftLetter = event.shiftKey ? (event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase()) : "";
+  const strategyIndex = autoStrategyKeys.indexOf(shiftLetter);
+  const direction = !event.shiftKey ? (event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0) : 0;
+  if ((strategyIndex !== -1 || direction) && canSelectAutoStrategy()) {
+    event.preventDefault();
+    if (!event.repeat) {
+      if (strategyIndex !== -1) selectAutoStrategy(strategyIndex);
+      else stepAutoStrategy(direction);
+    }
+    return;
+  }
+  if (event.repeat) return;
   if (event.key === "Escape" && !get("pause").disabled) {
     event.preventDefault();
     get("pause").click();
@@ -1286,11 +1334,10 @@ screenListen(document, "keydown", event => {
   }
   if (!canSummon()) return;
   if (event.shiftKey) {
-    const key = event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase();
-    const slot = summonKeys.indexOf(key);
-    if (key === "J" || slot !== -1) {
+    const slot = summonKeys.indexOf(shiftLetter);
+    if (shiftLetter === "H" || slot !== -1) {
       event.preventDefault();
-      if (key === "J") toggleAuto();
+      if (shiftLetter === "H") toggleAuto();
       else if (allySlots[slot]) summon(allySlots[slot]);
       return;
     }
@@ -1414,6 +1461,7 @@ async function restart(opening = false) {
   const prepared = createBattle(art, seed, {
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
+    autoStrategy: [null, "balanced"],
     settings: typing ? {teamIncome: [drill ? 14 : campaignEnemyIncome(stage), 0]} : undefined,
   });
   const sounds = [];
@@ -1464,7 +1512,6 @@ async function restart(opening = false) {
   }
   fillDeck(0);
   fillDeck(1);
-  showAutoMode();
   get("type-console").hidden = !typing;
   typingEngine = null;
   score = typing ? FieldOrders.scorecard() : null;
@@ -1517,6 +1564,8 @@ function retryBattle() {
 }
 get("reset").addEventListener("click", retryBattle);
 get("auto-summon").addEventListener("click", toggleAuto);
+autoStrategyButtons.forEach((button, index) => button.addEventListener("click", () => selectAutoStrategy(index)));
+for (const button of autoStrategySteps) button.addEventListener("click", () => stepAutoStrategy(Number(button.dataset.strategyStep)));
 get("again").addEventListener("click", retryBattle);
 get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });

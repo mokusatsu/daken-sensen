@@ -88,6 +88,19 @@
   .summon-hint { font-size: 12px; color: var(--muted); }
   .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .auto-toggle[aria-pressed="true"] { border-color: #a993da; background: var(--soft); color: var(--purple); }
+  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }
+  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }
+  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;
+    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);
+    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }
+  .auto-strategy button[aria-pressed="true"] { border-color: currentColor; background: var(--soft); color: var(--purple); }
+  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .auto-strategy button:disabled { opacity: .65; }
+  .auto-strategy button[aria-pressed="true"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;
+    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }
+  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }
+  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }
+  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }
   .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }
   .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }
   .bank span { color: var(--muted); font: 700 11px/1.4 "Yu Gothic UI", "Meiryo", sans-serif; }
@@ -194,12 +207,13 @@
     .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
-<link rel="stylesheet" href="front.css?v=807a7930">
+<link rel="stylesheet" href="front.css?v=474a3b1a">
 <link rel="stylesheet" href="command-shell.css?v=c9b2e362">
 <link rel="stylesheet" href="recruit.css">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="battle-result.css">
+<link rel="stylesheet" href="hometown-mission.css">
 </head>
 <body class="play-page">
 <header class="mast" data-screen="battle"></header>
@@ -236,7 +250,7 @@
       <div class="countdown" id="countdown" hidden><output id="count-number" aria-label="出撃までの秒数"></output></div>
     </figure>
     <div class="caption"><span id="line-caption">会敵すると全レーンの前線が固定</span><span id="army-count">敵 0体 ／ 味方 0体</span></div>
-    <section class="type-console" id="type-console" aria-label="タイピングと号令" hidden>
+    <section class="type-console" id="type-console" aria-label="タイピング・号令・出撃戦略" hidden>
       <div class="input-module">
         <div class="transmit-head"><strong><i aria-hidden="true"></i> 指令入力</strong></div>
         <div class="prompt-block">
@@ -248,7 +262,10 @@
       <div class="command-block">
         <div class="command-head"><strong>指揮ゲージ</strong><span id="charge-text">0 / 6</span></div>
         <div class="charge-meter" id="charge-meter" role="meter" aria-label="指揮ゲージ" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="order-buttons"><button id="assault" aria-keyshortcuts="ArrowUp" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↑</kbd> 総攻撃</strong><small>6秒間 威力×1.5</small></button><button id="supply" aria-keyshortcuts="ArrowDown" type="button" disabled><strong><kbd class="order-key" aria-hidden="true">↓</kbd> 補給</strong><small>HP+120 <span>コスト+90</span></small></button></div>
+        <div class="command-directions">
+          <button class="order-action" id="assault" aria-keyshortcuts="ArrowUp" type="button" disabled><kbd class="order-key" aria-hidden="true">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>
+          <button class="order-action" id="supply" aria-keyshortcuts="ArrowDown" type="button" disabled><kbd class="order-key" aria-hidden="true">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>
+        </div>
       </div>
     </section>
   </section>
@@ -258,8 +275,15 @@
       <div class="deploy-head">
         <h2 id="deploy-title">味方の出撃</h2>
         <button class="button" id="toggle-keys" aria-pressed="false" type="button" hidden>画面キー</button>
-        <button class="button auto-toggle" id="auto-summon" type="button" aria-pressed="true" aria-keyshortcuts="Shift+J" disabled>オート召喚 <strong id="auto-state">ON</strong><kbd class="summon-key" aria-hidden="true">Shift+J</kbd></button>
+        <button class="button auto-toggle" id="auto-summon" type="button" aria-pressed="true" aria-keyshortcuts="Shift+H" disabled>オート召喚 <strong id="auto-state">ON</strong><kbd class="summon-key" aria-hidden="true">Shift+H</kbd></button>
         <p class="bank"><span>コスト</span> <output id="ally-cost"></output> <span id="income"></span></p>
+        <div class="auto-strategy" id="auto-strategy" role="group" aria-label="オート召喚の出撃戦略">
+          <button class="strategy-step" type="button" data-strategy-step="-1" aria-label="低コスト側へ" aria-keyshortcuts="ArrowLeft" disabled><kbd class="order-key" aria-hidden="true">←</kbd></button>
+          <button type="button" data-auto-strategy="low" aria-pressed="false" aria-keyshortcuts="Shift+J" disabled><span>低コスト</span><kbd class="summon-key" aria-hidden="true">Shift+J</kbd></button>
+          <button type="button" data-auto-strategy="balanced" aria-pressed="true" aria-keyshortcuts="Shift+K" disabled><span>バランス</span><kbd class="summon-key" aria-hidden="true">Shift+K</kbd></button>
+          <button type="button" data-auto-strategy="high" aria-pressed="false" aria-keyshortcuts="Shift+L" disabled><span>高コスト</span><kbd class="summon-key" aria-hidden="true">Shift+L</kbd></button>
+          <button class="strategy-step" type="button" data-strategy-step="1" aria-label="高コスト側へ" aria-keyshortcuts="ArrowRight" disabled><kbd class="order-key" aria-hidden="true">→</kbd></button>
+        </div>
       </div>
       <ul class="deck" id="ally-deck"></ul>
     </section>
@@ -290,6 +314,15 @@
 </dialog>
 <dialog class="play-dialog" id="outcome" aria-labelledby="winner" closedby="none">
   <div class="result-intro" id="result-intro" tabindex="-1" hidden></div>
+  <section class="mission-result" id="mission-result" hidden aria-labelledby="mission-result-title">
+    <div>
+      <p id="mission-result-place"></p>
+      <h2 id="mission-result-title">レベル上限解放</h2>
+      <p id="mission-result-name"></p>
+      <p id="mission-result-level"></p>
+    </div>
+    <canvas id="mission-result-actor" aria-hidden="true"></canvas>
+  </section>
   <header class="result-hero">
     <div class="result-sky" aria-hidden="true"><i class="result-wave"></i></div>
     <div class="result-heading">
@@ -299,7 +332,7 @@
     </div>
     <ul id="result-squad" aria-label="編成した味方キャラ"></ul>
   </header>
-  <div class="play-dialog-body" role="region" aria-label="今回の戦績">
+  <div class="play-dialog-body" id="result-report" role="region" aria-label="今回の戦績">
     <div class="battle-summary">
       <dl class="result-metrics battle-metrics">
         <div><dt>戦闘時間</dt><dd id="result-time"></dd></div>
@@ -336,10 +369,22 @@
       <a class="play-button" id="result-map" aria-keyshortcuts="2" href="japan-stage-map.html">地図へ</a>
       <a class="play-button" id="result-team" aria-keyshortcuts="3" href="formation.html">編成を見直す</a>
       <button class="play-button" id="again" aria-keyshortcuts="H" type="button">再挑戦</button>
+      <button class="play-button" id="mission-stats" aria-expanded="false" aria-controls="result-report" type="button" hidden>戦績を見る</button>
       <button class="play-button primary" id="strategy-open" type="button" aria-haspopup="dialog" aria-controls="strategy-dialog" aria-keyshortcuts="G" hidden>攻略のおすすめ</button>
       <a class="play-button primary" id="result-next" aria-keyshortcuts="S" hidden>次の県へ</a>
     </div>
   </footer>
+</dialog>
+<dialog id="mission-evolution" class="mission-evolution" data-bgm="evolution" aria-labelledby="mission-evolution-name">
+  <div class="mission-evolution-stage">
+    <canvas width="960" height="540" aria-hidden="true"></canvas>
+    <header><p id="mission-evolution-place"></p><p>故郷の特別ミッション</p></header>
+    <div class="mission-evolution-caption" aria-live="polite" aria-atomic="true">
+      <h2 id="mission-evolution-name"></h2><p id="mission-evolution-level"></p>
+    </div>
+  </div>
+  <div class="mission-whiteout" aria-hidden="true"></div>
+  <button class="play-button" type="button" autofocus>演出をスキップ</button>
 </dialog>
 <dialog class="play-dialog" id="strategy-dialog" aria-labelledby="strategy-title">
   <header class="play-dialog-head"><h2 id="strategy-title">攻略のおすすめ</h2></header>
@@ -361,7 +406,7 @@
     <ol class="guide-notes">
       <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
       <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
-      <li><strong>送り出す部隊を選ぶ</strong><p>オート召喚はコストがたまると味方を送り出します。手動召喚では出撃させる仲間を選べます。</p></li>
+      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>
     </ol>
   </div>
   <footer class="play-dialog-actions">
@@ -423,6 +468,9 @@
 <script src="command-shell.js?v=b8ee1c6a"></script><script src="battle-art.js"></script>
 <script src="hit-sparks.js?v=04c498b7a42a"></script>
 <script src="strategy-text.js"></script><script src="result-pages.js"></script>
+<script src="character-catalog.js"></script><script src="character-sprites.js"></script>
+<script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
+<script src="hometown-evolution.js"></script>
 <script id="typing-rules" type="application/json">{"schemaVersion":"1.0.0","inputRuleVersion":"romaji-1.0.0","title":"ことば便 ローマ字受理規則","normalization":{"input":"ascii_lowercase","reading":"none"},"tables":{"basic":{"あ":["a"],"い":["i","yi"],"う":["u","wu","whu"],"え":["e"],"お":["o"],"か":["ka","ca"],"き":["ki"],"く":["ku","cu","qu"],"け":["ke"],"こ":["ko","co"],"さ":["sa"],"し":["si","shi","ci"],"す":["su"],"せ":["se","ce"],"そ":["so"],"た":["ta"],"ち":["ti","chi"],"つ":["tu","tsu"],"て":["te"],"と":["to"],"な":["na"],"に":["ni"],"ぬ":["nu"],"ね":["ne"],"の":["no"],"は":["ha"],"ひ":["hi"],"ふ":["hu","fu"],"へ":["he"],"ほ":["ho"],"ま":["ma"],"み":["mi"],"む":["mu"],"め":["me"],"も":["mo"],"や":["ya"],"ゆ":["yu"],"よ":["yo"],"ら":["ra"],"り":["ri"],"る":["ru"],"れ":["re"],"ろ":["ro"],"わ":["wa"],"を":["wo"],"が":["ga"],"ぎ":["gi"],"ぐ":["gu"],"げ":["ge"],"ご":["go"],"ざ":["za"],"じ":["zi","ji"],"ず":["zu"],"ぜ":["ze"],"ぞ":["zo"],"だ":["da"],"ぢ":["di"],"づ":["du"],"で":["de"],"ど":["do"],"ば":["ba"],"び":["bi"],"ぶ":["bu"],"べ":["be"],"ぼ":["bo"],"ぱ":["pa"],"ぴ":["pi"],"ぷ":["pu"],"ぺ":["pe"],"ぽ":["po"],"ゔ":["vu"],"ー":["-"],"ぁ":["xa","la"],"ぃ":["xi","li"],"ぅ":["xu","lu"],"ぇ":["xe","le"],"ぉ":["xo","lo"],"ゃ":["xya","lya"],"ゅ":["xyu","lyu"],"ょ":["xyo","lyo"],"っ":["xtu","ltu","xtsu","ltsu"]},"yoon":{"きゃ":["kya"],"きゅ":["kyu"],"きょ":["kyo"],"ぎゃ":["gya"],"ぎゅ":["gyu"],"ぎょ":["gyo"],"にゃ":["nya"],"にゅ":["nyu"],"にょ":["nyo"],"ひゃ":["hya"],"ひゅ":["hyu"],"ひょ":["hyo"],"びゃ":["bya"],"びゅ":["byu"],"びょ":["byo"],"ぴゃ":["pya"],"ぴゅ":["pyu"],"ぴょ":["pyo"],"みゃ":["mya"],"みゅ":["myu"],"みょ":["myo"],"りゃ":["rya"],"りゅ":["ryu"],"りょ":["ryo"],"しゃ":["sya","sha"],"しゅ":["syu","shu"],"しょ":["syo","sho"],"ちゃ":["tya","cya","cha"],"ちゅ":["tyu","cyu","chu"],"ちょ":["tyo","cyo","cho"],"じゃ":["zya","jya","ja"],"じゅ":["zyu","jyu","ju"],"じょ":["zyo","jyo","jo"],"ぢゃ":["dya"],"ぢゅ":["dyu"],"ぢょ":["dyo"]},"foreign":{"いぇ":["ye"],"うぃ":["wi"],"うぇ":["we"],"うぉ":["who"],"しぇ":["sye","she"],"じぇ":["zye","je","jye"],"ちぇ":["tye","che","cye"],"てぃ":["thi"],"てゅ":["thu"],"でぃ":["dhi"],"でゅ":["dhu"],"ふぁ":["fa"],"ふぃ":["fi"],"ふぇ":["fe"],"ふぉ":["fo"],"ふゅ":["fyu"],"ゔぁ":["va"],"ゔぃ":["vi"],"ゔぇ":["ve"],"ゔぉ":["vo"],"ゔゅ":["vyu"]}},"nasal":{"kana":"ん","always":["nn","n'","xn"],"contextPrefix":"n","blockedNextInitials":["a","i","u","e","o","y"]},"sokuon":{"kana":"っ","blockedNextInitials":["a","i","u","e","o","n"],"tPrefixBefore":["chi","cha","chu","cho","che"],"tPrefix":"t"},"composition":{"allowSeparateKanaInput":true,"preSplitByLongestMatch":false,"contextRuleAppliesToFollowingEdge":true},"contentRestrictions":{"forbiddenReadingChars":["ゐ","ゑ","ゎ","ヵ","ヶ","ゝ","ゞ","々"],"forbidConsecutiveSokuon":true,"forbidTerminalSokuon":true,"relaxedForbiddenChars":["ん","っ","ぁ","ぃ","ぅ","ぇ","ぉ","ゃ","ゅ","ょ","ー"]},"tagOrder":["n","sokuon","yoon","long_mark","foreign"],"tagDescriptions":{"n":"読み内の「ん」の出現","sokuon":"読み内の「っ」の出現","yoon":"tables.yoonにある基本拗音ペアの出現","long_mark":"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。","foreign":"tables.foreignにある外来音ペアの出現"},"canonicalLengthDefinition":"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。","guideDefinition":"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。"}</script>
 <script id="typing-engine">
 "use strict";
@@ -860,9 +908,14 @@ function createBattle(data, seed, options = {}) {
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     teams: decks.map((deck, team) => {
       const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning));
+      const mode = options.autoStrategy?.[team];
       return {
         cards, seed: (seed ^ (team ? 0x9e3779b9 : 0xc2b2ae35)) >>> 0,
         auto: options.auto?.[team] ?? true,
+        autoStrategy: mode ? {
+          mode, bias: mode === "high" ? "high" : "low", lastLine: null, recentCosts: [],
+          prices: [...new Set(cards.map(card => card.cost))].sort((a, b) => a - b),
+        } : null,
         health: settings.baseHealth, cost: settings.initialCost, nextBuy: 0, nextCard: null, assaultUntil: 0,
         ready: new Map(cards.map(card => [card.id, 0])),
         purchases: new Map(cards.map(card => [card.id, 0])),
@@ -930,18 +983,96 @@ function deploy(battle, team, cardId) {
   return true;
 }
 
+function preferShortRange(battle, team, ready) {
+  if (!battle.settings.frontlineFirst || battle.units.some(unit => unit.team === team && unit.card.ratings[2] <= 2)) return ready;
+  const short = ready.filter(card => card.ratings[2] <= 2);
+  return short.length ? short : ready;
+}
+
+function updateAutoBias(battle, team) {
+  const army = battle.teams[team];
+  const strategy = army.autoStrategy;
+  const allies = battle.units.filter(unit => unit.team === team && unit.hp > 0);
+  let bias = strategy.bias;
+  if (battle.front !== null) {
+    strategy.lastLine = laneStop(battle, team);
+    const frontline = allies.filter(unit => holdsFront(battle, unit)).length;
+    if (frontline >= 3) bias = "high";
+    if (frontline <= 1) bias = "low";
+  } else if (bias === "high" && strategy.lastLine !== null) {
+    const direction = rules.directions[team];
+    const advancing = allies.filter(unit => (!unit.recoil || unit.returnTo !== null) &&
+      ((unit.returnTo ?? unit.u) - strategy.lastLine) * direction >= -.04).length;
+    if (advancing < 2) bias = "low";
+  } else {
+    bias = "low";
+  }
+  if (strategy.bias !== bias) {
+    strategy.bias = bias;
+    army.nextCard = null;
+  }
+}
+
+function setAutoStrategy(battle, team, mode) {
+  const army = battle.teams[team];
+  const strategy = army.autoStrategy;
+  if (!strategy || strategy.mode === mode || !["low", "balanced", "high"].includes(mode)) return;
+  strategy.mode = mode;
+  strategy.bias = mode === "high" ? "high" : "low";
+  strategy.lastLine = null;
+  army.nextCard = null;
+  if (mode === "balanced") updateAutoBias(battle, team);
+}
+
+function pickAutoCard(army, candidates) {
+  const {bias, prices, recentCosts} = army.autoStrategy;
+  const groups = new Map();
+  for (const card of candidates) {
+    if (!groups.has(card.cost)) groups.set(card.cost, []);
+    groups.get(card.cost).push(card);
+  }
+  if (groups.size > 1 && recentCosts.length === 2 && recentCosts[0] === recentCosts[1]) {
+    groups.delete(recentCosts[1]);
+  }
+  const weighted = Array.from(groups, ([cost, cards]) => {
+    const rank = prices.indexOf(cost);
+    return {cards, weight: bias === "high" ? rank + 1 : prices.length - rank};
+  });
+  let roll = random(army) * weighted.reduce((total, group) => total + group.weight, 0);
+  for (const {cards, weight} of weighted) {
+    if (roll < weight) return cards.length === 1 ? cards[0] : cards[Math.floor(random(army) * cards.length)];
+    roll -= weight;
+  }
+}
+
+function deployWithStrategy(battle, team, army) {
+  const strategy = army.autoStrategy;
+  if (strategy.mode === "balanced") updateAutoBias(battle, team);
+  const ready = army.cards.filter(card => battle.time >= army.ready.get(card.id) && card.cost <= battle.settings.costLimit);
+  const candidates = preferShortRange(battle, team, ready);
+  if (!candidates.length) return;
+  const card = candidates.find(entry => entry.id === army.nextCard) ?? pickAutoCard(army, candidates);
+  army.nextCard = card.id;
+  if (deploy(battle, team, card.id)) {
+    strategy.recentCosts.push(card.cost);
+    if (strategy.recentCosts.length > 2) strategy.recentCosts.shift();
+  }
+}
+
 function buyUnits(battle, dt) {
   const {costLimit, income, teamIncome} = battle.settings;
   for (const [team, army] of battle.teams.entries()) {
     army.cost = Math.min(costLimit, army.cost + dt * (teamIncome?.[team] ?? income));
     if (!army.auto || battle.time < army.nextBuy) continue;
     army.nextBuy = battle.time + .42 + random(army) * .34;
+    if (army.autoStrategy) {
+      deployWithStrategy(battle, team, army);
+      continue;
+    }
     if (army.nextCard === null) {
       const ready = army.cards.filter(card => battle.time >= army.ready.get(card.id));
       if (!ready.length) continue;
-      const front = battle.settings.frontlineFirst && !battle.units.some(unit =>
-        unit.team === team && unit.card.ratings[2] <= 2) ? ready.filter(card => card.ratings[2] <= 2) : [];
-      const candidates = front.length ? front : ready;
+      const candidates = preferShortRange(battle, team, ready);
       army.nextCard = candidates[Math.floor(random(army) * candidates.length)].id;
     }
     deploy(battle, team, army.nextCard);
@@ -1314,7 +1445,7 @@ function stepBattle(battle, dt = rules.step) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle,
+    rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
     laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight,
   };
 }
@@ -1561,22 +1692,47 @@ const cardsById = new Map(art.cards.map(card => [card.id, card]));
 const plans = new Map(art.presets.map(preset => [preset.id, preset]));
 const session = openCampaign(art.opening[1]);
 const imported = session ? null : readFormation();
-const drill = session && new URLSearchParams(location.search).get("exercise") === "daily"
+const battleParams = new URLSearchParams(location.search);
+const missionRequested = Boolean(session && battleParams.has("mission"));
+const missionUnit = Number(battleParams.get("mission"));
+const drill = session && !missionRequested && battleParams.get("exercise") === "daily"
   ? FieldOrders.daily(FieldOrders.dayKey()) : null;
 const frontStages = session ? art.stages.filter(entry => entry.country === session.country) : [];
 const campaignStage = session && stageAvailable(frontStages, session.stageId, session.front.cleared)
   ? frontStages.find(entry => entry.id === session.stageId) : null;
+function sortieMission() {
+  const mission = hometownMission(session.state, missionUnit);
+  return mission && campaignStage?.recruit === mission.unit && mission.origin.country === session.country &&
+    mission.origin.id === session.stageId && !battleParams.has("exercise") &&
+    session.state.levels[mission.unit] === mission.level && session.state.slots.includes(mission.unit) ? mission : null;
+}
+const mission = missionRequested ? sortieMission() : null;
+const missionScenery = mission && new Image();
+if (missionScenery) missionScenery.src = "media/" + mission.origin.image;
+function missionTrainingLink(open = false) {
+  const origin = commandData.stages.find(stage => stage.recruit === missionUnit);
+  return session.href("formation.html", origin?.id ?? session.stageId,
+    {unit: missionUnit, country: origin?.country ?? session.country, ...(open ? {training: 1} : {})});
+}
 const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習", boss: false,
-  enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : campaignStage;
+  enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : missionRequested
+  ? mission && {...campaignStage, averageEnemyLevel: mission.level, enemies: campaignStage.enemies.map(({id}) => ({id, level: mission.level}))}
+  : campaignStage;
 const reserveCount = bossWaveCount(stage);
 const validTeam = session?.state.slots.some(id => cardsById.has(id));
-if (session && (!stage || (!drill && !validTeam))) GamePlayers.go(session.href(session.mapFile));
+if (missionRequested && !mission) GamePlayers.go(missionTrainingLink(true));
+else if (session && (!stage || (!drill && !validTeam))) GamePlayers.go(session.href(session.mapFile));
 const guide = get("battle-guide");
 const outcome = get("outcome");
 const reveal = get("recruit-reveal");
 const strategy = get("strategy-dialog");
 const details = get("battle-details");
 const summonKeys = ["A", "S", "D", "F", "G"];
+const autoStrategyKeys = ["J", "K", "L"];
+const autoStrategySelector = get("auto-strategy");
+const autoStrategyButtons = Array.from(autoStrategySelector.querySelectorAll("[data-auto-strategy]"));
+const autoStrategySteps = autoStrategySelector.querySelectorAll("[data-strategy-step]");
+if (stage) get("supply").before(autoStrategySelector);
 const radio = fieldRadio(session?.state.volume ?? .6, BattleAttacks);
 CommandShell.bind(session, {radio, onSettingsChange: () => {
   if (session) { get("battle-volume").value = Math.round(session.state.volume * 100); campaignLinks(); }
@@ -2029,10 +2185,42 @@ function summon(cardId) {
   finishCommand();
 }
 
-function showAutoMode() {
-  const auto = battle.teams[1].auto;
-  get("auto-summon").setAttribute("aria-pressed", String(auto));
-  get("auto-state").textContent = auto ? "ON" : "OFF";
+function canSelectAutoStrategy() {
+  return battle && !loading && battle.winner === null && !document.querySelector("dialog[open]");
+}
+
+function showAutoMode(canOrder) {
+  const {auto, autoStrategy} = battle.teams[1];
+  const toggle = get("auto-summon");
+  toggle.disabled = !canOrder;
+  toggle.setAttribute("aria-pressed", String(auto));
+  const status = get("auto-state");
+  const text = auto ? "ON" : "OFF";
+  if (status.textContent !== text) status.textContent = text;
+
+  const disabled = !canSelectAutoStrategy();
+  for (const button of autoStrategyButtons) {
+    button.disabled = disabled;
+    const pressed = String(button.dataset.autoStrategy === autoStrategy.mode);
+    if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
+  }
+  for (const button of autoStrategySteps) {
+    const edge = Number(button.dataset.strategyStep) < 0 ? "low" : "high";
+    button.disabled = disabled || autoStrategy.mode === edge;
+  }
+}
+
+function selectAutoStrategy(index) {
+  if (!canSelectAutoStrategy()) return;
+  const mode = autoStrategyButtons[index].dataset.autoStrategy;
+  setAutoStrategy(battle, 1, mode);
+  showAutoMode(canSummon());
+}
+
+function stepAutoStrategy(direction) {
+  const mode = battle.teams[1].autoStrategy.mode;
+  const current = autoStrategyButtons.findIndex(button => button.dataset.autoStrategy === mode);
+  selectAutoStrategy(clamp(current + direction, 0, autoStrategyButtons.length - 1));
 }
 
 function toggleAuto() {
@@ -2041,7 +2229,6 @@ function toggleAuto() {
   army.auto = !army.auto;
   army.nextCard = null;
   if (army.auto) army.nextBuy = battle.time;
-  showAutoMode();
   finishCommand();
 }
 
@@ -2225,7 +2412,7 @@ function updateHud() {
     else returning[unit.team]++;
   }
   const canOrder = canSummon();
-  get("auto-summon").disabled = !canOrder;
+  showAutoMode(canOrder);
   for (const [i, key] of ["enemy", "ally"].entries()) {
     const army = battle.teams[i];
     get(key + "-cost").value = Math.floor(army.cost);
@@ -2321,6 +2508,7 @@ function campaignLinks() {
   CommandShell.refresh();
   get("result-map").href = session.href(session.mapFile);
   get("result-team").href = session.href("formation.html");
+  if (mission) get("result-team").href = missionTrainingLink(battle?.winner === 1);
   if (drill) {
     get("result-map").href = session.href("../index.html");
     get("result-map").textContent = "作戦本部へ";
@@ -2487,10 +2675,33 @@ function playResultMusic(musicOnly = false) {
     follow: get("result-destinations").hidden ? "joinMark" : null});
 }
 
+get("mission-stats").addEventListener("click", () => {
+  const report = get("result-report");
+  report.hidden = !report.hidden;
+  get("mission-result").classList.toggle("with-report", !report.hidden);
+  const button = get("mission-stats");
+  button.setAttribute("aria-expanded", String(!report.hidden));
+  button.textContent = report.hidden ? "戦績を見る" : "戦績を閉じる";
+  if (!report.hidden) paginateBattleReview();
+});
+
+function showMissionVictory(earned) {
+  const unit = CharacterCatalog.units[mission.unit - 1];
+  const next = CharacterEvolution.nameAt(unit, 2);
+  const level = "Lv." + mission.nextLevel;
+  get("mission-result-place").textContent = stage.name + "　／　故郷の特別ミッション";
+  get("mission-result-name").textContent = next;
+  get("mission-result-level").textContent = earned ? "Lv." + mission.level + " → " + level : level;
+  get("mission-result-title").textContent = earned ? "レベル上限解放" : "特別ミッション勝利";
+  get("result-xp").textContent = "+" + stage.xp.toLocaleString("ja-JP") + " XP";
+  drawPortrait(get("mission-result-actor"), cardsById.get(mission.unit).evolutions[1].frontPortrait);
+}
+
 function showResult() {
   if (resultShown) return;
   resultShown = true;
   const won = battle.winner === 1;
+  const missionVictory = Boolean(mission && won);
   outcome.classList.remove("final-clear");
   outcome.dataset.win = String(won);
   const scenery = campaignStage && commandData.stages.find(item => item.country === session.country && item.id === campaignStage.id)?.image;
@@ -2499,14 +2710,22 @@ function showResult() {
   get("result-stage").textContent = stage?.name ?? "草丘の関所";
   get("result-time").textContent = clock(stage ? activeSeconds : battle.time);
   get("result-reward").hidden = !(stage && !drill && won);
+  get("mission-result").hidden = !missionVictory;
+  outcome.querySelector(".result-hero").hidden = missionVictory;
+  get("result-report").hidden = missionVictory;
+  get("mission-stats").hidden = !missionVictory;
+  get("again").hidden = missionVictory;
   get("result-join").hidden = true;
   get("result-next").hidden = true;
   get("strategy-open").hidden = won;
-  get("result-team").textContent = won ? "編成・育成" : "編成を見直す";
+  get("result-team").textContent = missionVictory ? "育成に戻る" : won ? "編成・育成" : "編成を見直す";
+  get("result-team").classList.toggle("primary", missionVictory);
+  get("result-team").setAttribute("aria-keyshortcuts", missionVictory ? "S" : "3");
   get("result-team").hidden = Boolean(drill);
   get("result-kind").textContent = "";
   const report = reviewBattle(battle);
   if (session) session.sync();
+  const earned = missionVictory && claimHometownVictory(session.state, mission.unit);
   const advice = won ? null : battleStrategy(report);
   if (stage) {
     const stats = FieldOrders.metrics(score, activeSeconds);
@@ -2520,18 +2739,23 @@ function showResult() {
     get("result-medals").replaceChildren();
     let next;
     if (drill) showExerciseScore(won, stats);
-    else next = recordCampaignBattle(won, stats);
-    if (!drill && !won && !session.front.cleared.includes(stage.id)) {
+    else if (mission) {
+      if (earned) session.save();
+      get("result-reward").hidden = !earned;
+      get("result-kind").textContent = "故郷の特別ミッション";
+      if (missionVictory) showMissionVictory(earned);
+    } else next = recordCampaignBattle(won, stats);
+    if (!mission && !drill && !won && !session.front.cleared.includes(stage.id)) {
       const target = campaignFront(session.state).nextBase;
       if (target.country === stage.country && target.id === stage.id) {
         session.state.sortieGuide = {country: stage.country, id: stage.id,
           enemies: battle.teams[0].cards.map(card => card.name + "　Lv." + card.level + "　" + typeNames(card.type) + " ／ " + card.roleName),
           types: advice.types.join(" "), roles: advice.roles[1] ?? "", pick: advice.picks.map(lines => lines.join(" ")).join("\n")};
       }
-    } else if (!drill && won && session.state.sortieGuide?.country === stage.country && session.state.sortieGuide.id === stage.id) {
+    } else if (!mission && !drill && won && session.state.sortieGuide?.country === stage.country && session.state.sortieGuide.id === stage.id) {
       session.state.sortieGuide = null;
     }
-    session.save();
+    if (!mission) session.save();
     campaignLinks();
     const advance = get("result-next");
     if (!advance.hidden) {
@@ -2547,12 +2771,12 @@ function showResult() {
     }
   }
   if (advice) {
-    const formationHref = advice.formation ? session.href("formation.html", stage.id, advice.formation) : null;
+    const formationHref = mission ? missionTrainingLink() : advice.formation ? session.href("formation.html", stage.id, advice.formation) : null;
     if (formationHref) get("result-team").href = formationHref;
     showBattleStrategy(advice, formationHref);
   }
   renderBattleReview(report);
-  renderResultSquad();
+  if (!missionVictory) renderResultSquad();
   const pending = !get("result-join").hidden;
   setRecruitPending(pending);
   if (details.open) details.close();
@@ -2565,15 +2789,32 @@ function showResult() {
   intro.focus({preventScroll: true});
   const introTime = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1000 : 2000;
   resultKeysUnlockAt = performance.now() + introTime;
-  const action = pending ? get("result-join") : get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
+  const action = missionVictory ? get("result-team") : pending ? get("result-join")
+    : get("result-next").hidden ? get(drill ? "result-map" : "again") : get("result-next");
   const resultId = restartId;
   setTimeout(() => {
     if (!outcome.open || restartId !== resultId) return;
     intro.hidden = true;
-    showResultWeather(outcome.querySelector(".result-hero"), won);
-    outcome.setAttribute("aria-labelledby", "winner");
-    paginateBattleReview();
-    action.focus({preventScroll: true});
+    if (missionVictory) {
+      outcome.setAttribute("aria-labelledby", "mission-result-title");
+      const finish = () => {
+        playResultMusic(true);
+        action.focus({preventScroll: true});
+      };
+      if (earned) {
+        const guards = stage.enemies.map(({id}) => id).filter(id => id !== mission.unit);
+        for (const neighbour of frontStages) {
+          if (guards.length >= 3) break;
+          if (neighbour.region === stage.region && neighbour.recruit !== mission.unit && !guards.includes(neighbour.recruit)) guards.push(neighbour.recruit);
+        }
+        playHometownEvolution(get("mission-evolution"), mission, missionScenery, guards, radio, finish);
+      } else finish();
+    } else {
+      showResultWeather(outcome.querySelector(".result-hero"), won);
+      outcome.setAttribute("aria-labelledby", "winner");
+      paginateBattleReview();
+      action.focus({preventScroll: true});
+    }
   }, introTime);
   playResultMusic();
 }
@@ -2733,8 +2974,20 @@ if (stage) {
 }
 
 screenListen(document, "keydown", event => {
-  if (!battle || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat ||
-      document.querySelector("dialog[open]") || event.target.matches?.("select, input, textarea")) return;
+  if (!battle || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey ||
+      document.querySelector("dialog[open]") || event.target.closest?.("select, input, textarea, [contenteditable]")) return;
+  const shiftLetter = event.shiftKey ? (event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase()) : "";
+  const strategyIndex = autoStrategyKeys.indexOf(shiftLetter);
+  const direction = !event.shiftKey ? (event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0) : 0;
+  if ((strategyIndex !== -1 || direction) && canSelectAutoStrategy()) {
+    event.preventDefault();
+    if (!event.repeat) {
+      if (strategyIndex !== -1) selectAutoStrategy(strategyIndex);
+      else stepAutoStrategy(direction);
+    }
+    return;
+  }
+  if (event.repeat) return;
   if (event.key === "Escape" && !get("pause").disabled) {
     event.preventDefault();
     get("pause").click();
@@ -2742,11 +2995,10 @@ screenListen(document, "keydown", event => {
   }
   if (!canSummon()) return;
   if (event.shiftKey) {
-    const key = event.code.startsWith("Key") ? event.code.slice(3) : event.key.toUpperCase();
-    const slot = summonKeys.indexOf(key);
-    if (key === "J" || slot !== -1) {
+    const slot = summonKeys.indexOf(shiftLetter);
+    if (shiftLetter === "H" || slot !== -1) {
       event.preventDefault();
-      if (key === "J") toggleAuto();
+      if (shiftLetter === "H") toggleAuto();
       else if (allySlots[slot]) summon(allySlots[slot]);
       return;
     }
@@ -2840,6 +3092,11 @@ function campaignEnemyIncome(stage) {
 }
 
 async function restart(opening = false) {
+  if (missionRequested) {
+    if (!mission) return;
+    session.sync();
+    if (!sortieMission()) return GamePlayers.go(missionTrainingLink(true));
+  }
   const id = ++restartId;
   radio.stop();
   SceneMusic.setScene(null);
@@ -2865,6 +3122,7 @@ async function restart(opening = false) {
   const prepared = createBattle(art, seed, {
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
+    autoStrategy: [null, "balanced"],
     settings: typing ? {teamIncome: [drill ? 14 : campaignEnemyIncome(stage), 0]} : undefined,
   });
   const sounds = [];
@@ -2878,10 +3136,11 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && stage.frontNumber === frontStages.length) scores.push(session.country === "asia" ? "finale" : "unlock");
+  if (campaignStage && !drill && !mission && stage.frontNumber === frontStages.length) scores.push(session.country === "asia" ? "finale" : "unlock");
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
   if (stage?.recruit) sheets.add(stage.recruit);
+  if (mission) sheets.add(cardsById.get(mission.unit).evolutions[1].frontPortrait[6]);
   try {
     await Promise.all([HitSparks.ready, ...Array.from(sheets, loadAtlas)]);
   } catch {
@@ -2914,7 +3173,6 @@ async function restart(opening = false) {
   }
   fillDeck(0);
   fillDeck(1);
-  showAutoMode();
   get("type-console").hidden = !typing;
   typingEngine = null;
   score = typing ? FieldOrders.scorecard() : null;
@@ -2960,13 +3218,15 @@ get("pause").addEventListener("click", () => {
   queueFrame();
 });
 function retryBattle() {
-  if (campaignStage && !drill && battle) {
+  if (campaignStage && !drill && !mission && battle) {
     radio.stop();
     GamePlayers.go(session.href(session.mapFile, stage.id, {sortie: 1}));
   } else restart();
 }
 get("reset").addEventListener("click", retryBattle);
 get("auto-summon").addEventListener("click", toggleAuto);
+autoStrategyButtons.forEach((button, index) => button.addEventListener("click", () => selectAutoStrategy(index)));
+for (const button of autoStrategySteps) button.addEventListener("click", () => stepAutoStrategy(Number(button.dataset.strategyStep)));
 get("again").addEventListener("click", retryBattle);
 get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });
@@ -3086,8 +3346,10 @@ if (stage) {
   });
   document.title = stage.name + "｜打鍵戦線";
   if (drill) get("screen-label").textContent = "日替わり演習";
+  if (mission) get("screen-label").textContent = "特別ミッション";
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
+    : mission ? "故郷の特別ミッション　／　敵全員 Lv." + mission.level + (reserveCount ? "　増援" + reserveCount + "回" : "")
     : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
   if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";

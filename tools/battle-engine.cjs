@@ -84,9 +84,14 @@ function createBattle(data, seed, options = {}) {
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     teams: decks.map((deck, team) => {
       const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning));
+      const mode = options.autoStrategy?.[team];
       return {
         cards, seed: (seed ^ (team ? 0x9e3779b9 : 0xc2b2ae35)) >>> 0,
         auto: options.auto?.[team] ?? true,
+        autoStrategy: mode ? {
+          mode, bias: mode === "high" ? "high" : "low", lastLine: null, recentCosts: [],
+          prices: [...new Set(cards.map(card => card.cost))].sort((a, b) => a - b),
+        } : null,
         health: settings.baseHealth, cost: settings.initialCost, nextBuy: 0, nextCard: null, assaultUntil: 0,
         ready: new Map(cards.map(card => [card.id, 0])),
         purchases: new Map(cards.map(card => [card.id, 0])),
@@ -154,18 +159,96 @@ function deploy(battle, team, cardId) {
   return true;
 }
 
+function preferShortRange(battle, team, ready) {
+  if (!battle.settings.frontlineFirst || battle.units.some(unit => unit.team === team && unit.card.ratings[2] <= 2)) return ready;
+  const short = ready.filter(card => card.ratings[2] <= 2);
+  return short.length ? short : ready;
+}
+
+function updateAutoBias(battle, team) {
+  const army = battle.teams[team];
+  const strategy = army.autoStrategy;
+  const allies = battle.units.filter(unit => unit.team === team && unit.hp > 0);
+  let bias = strategy.bias;
+  if (battle.front !== null) {
+    strategy.lastLine = laneStop(battle, team);
+    const frontline = allies.filter(unit => holdsFront(battle, unit)).length;
+    if (frontline >= 3) bias = "high";
+    if (frontline <= 1) bias = "low";
+  } else if (bias === "high" && strategy.lastLine !== null) {
+    const direction = rules.directions[team];
+    const advancing = allies.filter(unit => (!unit.recoil || unit.returnTo !== null) &&
+      ((unit.returnTo ?? unit.u) - strategy.lastLine) * direction >= -.04).length;
+    if (advancing < 2) bias = "low";
+  } else {
+    bias = "low";
+  }
+  if (strategy.bias !== bias) {
+    strategy.bias = bias;
+    army.nextCard = null;
+  }
+}
+
+function setAutoStrategy(battle, team, mode) {
+  const army = battle.teams[team];
+  const strategy = army.autoStrategy;
+  if (!strategy || strategy.mode === mode || !["low", "balanced", "high"].includes(mode)) return;
+  strategy.mode = mode;
+  strategy.bias = mode === "high" ? "high" : "low";
+  strategy.lastLine = null;
+  army.nextCard = null;
+  if (mode === "balanced") updateAutoBias(battle, team);
+}
+
+function pickAutoCard(army, candidates) {
+  const {bias, prices, recentCosts} = army.autoStrategy;
+  const groups = new Map();
+  for (const card of candidates) {
+    if (!groups.has(card.cost)) groups.set(card.cost, []);
+    groups.get(card.cost).push(card);
+  }
+  if (groups.size > 1 && recentCosts.length === 2 && recentCosts[0] === recentCosts[1]) {
+    groups.delete(recentCosts[1]);
+  }
+  const weighted = Array.from(groups, ([cost, cards]) => {
+    const rank = prices.indexOf(cost);
+    return {cards, weight: bias === "high" ? rank + 1 : prices.length - rank};
+  });
+  let roll = random(army) * weighted.reduce((total, group) => total + group.weight, 0);
+  for (const {cards, weight} of weighted) {
+    if (roll < weight) return cards.length === 1 ? cards[0] : cards[Math.floor(random(army) * cards.length)];
+    roll -= weight;
+  }
+}
+
+function deployWithStrategy(battle, team, army) {
+  const strategy = army.autoStrategy;
+  if (strategy.mode === "balanced") updateAutoBias(battle, team);
+  const ready = army.cards.filter(card => battle.time >= army.ready.get(card.id) && card.cost <= battle.settings.costLimit);
+  const candidates = preferShortRange(battle, team, ready);
+  if (!candidates.length) return;
+  const card = candidates.find(entry => entry.id === army.nextCard) ?? pickAutoCard(army, candidates);
+  army.nextCard = card.id;
+  if (deploy(battle, team, card.id)) {
+    strategy.recentCosts.push(card.cost);
+    if (strategy.recentCosts.length > 2) strategy.recentCosts.shift();
+  }
+}
+
 function buyUnits(battle, dt) {
   const {costLimit, income, teamIncome} = battle.settings;
   for (const [team, army] of battle.teams.entries()) {
     army.cost = Math.min(costLimit, army.cost + dt * (teamIncome?.[team] ?? income));
     if (!army.auto || battle.time < army.nextBuy) continue;
     army.nextBuy = battle.time + .42 + random(army) * .34;
+    if (army.autoStrategy) {
+      deployWithStrategy(battle, team, army);
+      continue;
+    }
     if (army.nextCard === null) {
       const ready = army.cards.filter(card => battle.time >= army.ready.get(card.id));
       if (!ready.length) continue;
-      const front = battle.settings.frontlineFirst && !battle.units.some(unit =>
-        unit.team === team && unit.card.ratings[2] <= 2) ? ready.filter(card => card.ratings[2] <= 2) : [];
-      const candidates = front.length ? front : ready;
+      const candidates = preferShortRange(battle, team, ready);
       army.nextCard = candidates[Math.floor(random(army) * candidates.length)].id;
     }
     deploy(battle, team, army.nextCard);
@@ -538,7 +621,7 @@ function stepBattle(battle, dt = rules.step) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle,
+    rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
     laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight,
   };
 }
