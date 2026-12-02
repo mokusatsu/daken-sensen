@@ -49,14 +49,19 @@ function stageVictoryXp(stage) {
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
 
-function exerciseRewardXp(progress, stages = commandData.stages) {
+function exerciseRewardMultiplier(progress, day) {
+  const exercise = progress.exercise;
+  return Math.max(1, 5 - (exercise?.day === day ? exercise.attempts ?? 0 : 0));
+}
+
+function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
   let highest;
   for (const stage of stages) {
     if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
       highest = stage;
     }
   }
-  return (highest?.xp ?? 0) * 5;
+  return Math.min((highest?.xp ?? 0) * multiplier, maxCampaignExperience - (progress.experience ?? 0));
 }
 
 function allyLevelCap(progress) {
@@ -233,6 +238,7 @@ function openCampaign(starters = []) {
           day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
           baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
           losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
+          attempts: integer(exercise.attempts, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -281,7 +287,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {

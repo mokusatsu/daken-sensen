@@ -1,4 +1,4 @@
-GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/headquarters.css?v=710ae255b590"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\">\n          <p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p>\n          <h2 id=\"drill-title\"></h2>\n          <p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n          <div class=\"drill-footer\">\n            <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a>\n            <div class=\"drill-reward\"><span>クリア報酬</span><strong><span id=\"drill-reward-xp\"></span> <small>EXP</small></strong></div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/headquarters.css?v=edd1d9e4d7fe"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\">\n          <p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p>\n          <h2 id=\"drill-title\"></h2>\n          <p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n          <div class=\"drill-footer\" id=\"drill-footer\" hidden=\"\">\n            <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a>\n            <div class=\"drill-reward\"><span>クリア報酬</span><strong><span id=\"drill-reward-xp\"></span> <small>EXP</small></strong></div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -49,14 +49,19 @@ function stageVictoryXp(stage) {
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
 
-function exerciseRewardXp(progress, stages = commandData.stages) {
+function exerciseRewardMultiplier(progress, day) {
+  const exercise = progress.exercise;
+  return Math.max(1, 5 - (exercise?.day === day ? exercise.attempts ?? 0 : 0));
+}
+
+function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
   let highest;
   for (const stage of stages) {
     if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
       highest = stage;
     }
   }
-  return (highest?.xp ?? 0) * 5;
+  return Math.min((highest?.xp ?? 0) * multiplier, maxCampaignExperience - (progress.experience ?? 0));
 }
 
 function allyLevelCap(progress) {
@@ -233,6 +238,7 @@ function openCampaign(starters = []) {
           day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
           baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
           losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
+          attempts: integer(exercise.attempts, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -281,7 +287,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -2201,11 +2207,16 @@ function showDaily() {
   const day = FieldOrders.dayKey(now);
   node("drill-date").dateTime = day;
   node("drill-date").textContent = day.slice(5).replace("-", ".");
-  node("drill-title").textContent = FieldOrders.daily(day).name;
-  node("drill-reward-xp").textContent = "+" + exerciseRewardXp(profile).toLocaleString("ja-JP");
+  const xp = exerciseRewardXp(profile, exerciseRewardMultiplier(profile, day));
+  node("drill-title").textContent = xp ? FieldOrders.daily(day).name : "演習未開放";
+  node("drill-footer").hidden = !xp;
+  node("drill-reward-xp").textContent = "+" + xp.toLocaleString("ja-JP");
   const exercise = profile.exercise;
-  node("drill-brief").textContent = exercise?.day === day && exercise.best !== undefined
-    ? "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
+  let brief = "貸与部隊で挑む、90秒の拠点戦。";
+  if (!xp) brief = profile.experience >= maxCampaignExperience
+    ? "経験値が上限に達しています。" : "拠点を1か所制圧すると挑戦できます。";
+  else if (exercise?.day === day && exercise.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
+  node("drill-brief").textContent = brief;
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   midnightTimer = setTimeout(showDaily, tomorrow - now + 50);

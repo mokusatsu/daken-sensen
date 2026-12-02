@@ -55,6 +55,7 @@ progress::-webkit-progress-bar { background: #3d4a50; } progress::-webkit-progre
 .drill-pane h2 { font-size: clamp(20px,2vw,29px); margin: 5px 0; letter-spacing: -.04em; }
 .drill-info > p:not(.drill-label) { color: #d4e1db; font-size: 13px; }
 .drill-footer { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 9px; }
+.drill-footer[hidden] { display: none; }
 .drill-action { min-height: 38px; color: var(--mint); border-bottom: 1px solid #74a89a; font-size: 14px; white-space: nowrap; }
 .drill-action:hover { color: white; }
 .drill-reward { margin-inline-start: auto; padding-inline-start: 10px; border-inline-start: 1px solid #92b69a55; text-align: end; }

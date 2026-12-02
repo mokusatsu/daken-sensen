@@ -77,11 +77,16 @@ function showDaily() {
   const day = FieldOrders.dayKey(now);
   node("drill-date").dateTime = day;
   node("drill-date").textContent = day.slice(5).replace("-", ".");
-  node("drill-title").textContent = FieldOrders.daily(day).name;
-  node("drill-reward-xp").textContent = "+" + exerciseRewardXp(profile).toLocaleString("ja-JP");
+  const xp = exerciseRewardXp(profile, exerciseRewardMultiplier(profile, day));
+  node("drill-title").textContent = xp ? FieldOrders.daily(day).name : "演習未開放";
+  node("drill-footer").hidden = !xp;
+  node("drill-reward-xp").textContent = "+" + xp.toLocaleString("ja-JP");
   const exercise = profile.exercise;
-  node("drill-brief").textContent = exercise?.day === day && exercise.best !== undefined
-    ? "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
+  let brief = "貸与部隊で挑む、90秒の拠点戦。";
+  if (!xp) brief = profile.experience >= maxCampaignExperience
+    ? "経験値が上限に達しています。" : "拠点を1か所制圧すると挑戦できます。";
+  else if (exercise?.day === day && exercise.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
+  node("drill-brief").textContent = brief;
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   midnightTimer = setTimeout(showDaily, tomorrow - now + 50);

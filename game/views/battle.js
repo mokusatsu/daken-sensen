@@ -49,14 +49,19 @@ function stageVictoryXp(stage) {
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
 
-function exerciseRewardXp(progress, stages = commandData.stages) {
+function exerciseRewardMultiplier(progress, day) {
+  const exercise = progress.exercise;
+  return Math.max(1, 5 - (exercise?.day === day ? exercise.attempts ?? 0 : 0));
+}
+
+function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
   let highest;
   for (const stage of stages) {
     if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
       highest = stage;
     }
   }
-  return (highest?.xp ?? 0) * 5;
+  return Math.min((highest?.xp ?? 0) * multiplier, maxCampaignExperience - (progress.experience ?? 0));
 }
 
 function allyLevelCap(progress) {
@@ -233,6 +238,7 @@ function openCampaign(starters = []) {
           day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
           baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
           losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
+          attempts: integer(exercise.attempts, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -281,7 +287,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -3852,6 +3858,7 @@ let resultKeysUnlockAt = 0;
 let countdownRemaining = 0;
 let promptDeck;
 let score;
+let exerciseMultiplier = 0;
 let battleSeed;
 let messageUntil = 0;
 let activeSeconds = 0;
@@ -4647,7 +4654,7 @@ function campaignLinks() {
 
 function exerciseProgress() {
   const saved = session.state.exercise;
-  return saved?.day === drill.day ? saved : {day: drill.day, won: false, losses: 0};
+  return saved?.day === drill.day ? saved : {day: drill.day, won: false, losses: 0, attempts: 0};
 }
 
 function startExercise() {
@@ -4659,6 +4666,20 @@ function startExercise() {
     session.save();
   }
   return FieldOrders.exerciseDifficulty(baseTpm, progress.losses);
+}
+
+function beginExerciseAttempt() {
+  session.sync();
+  const multiplier = exerciseRewardMultiplier(session.state, drill.day);
+  if (!exerciseRewardXp(session.state, multiplier) || session.state.exercise?.day > drill.day) {
+    GamePlayers.go(session.href("../index.html"));
+    return false;
+  }
+  const progress = exerciseProgress();
+  exerciseMultiplier = multiplier;
+  session.state.exercise = {...progress, attempts: progress.attempts + 1};
+  session.save();
+  return true;
 }
 
 function showExerciseScore(won, stats) {
@@ -4673,7 +4694,7 @@ function showExerciseScore(won, stats) {
     session.state.exercise = {...prior, best, won: won || prior.won, losses: prior.losses + Number(!won)};
   }
   if (won) {
-    const xp = Math.min(exerciseRewardXp(session.state), maxCampaignExperience - session.state.experience);
+    const xp = exerciseRewardXp(session.state, exerciseMultiplier);
     session.state.experience += xp;
     get("result-xp").textContent = "+" + xp.toLocaleString("ja-JP") + " EXP";
     get("result-reward").hidden = xp === 0;
@@ -5212,6 +5233,7 @@ function tick(now) {
       countdownRemaining = Math.max(0, countdownRemaining - delta);
       showCountdown();
       if (!countdownRemaining) {
+        if (drill && !beginExerciseAttempt()) return;
         recordEvent(battle, stage.name + "で進軍開始");
         radio.play("start");
         updateHud();
@@ -5269,6 +5291,12 @@ async function restart(opening = false) {
   if (regionEntry && !regionalField) return;
   if (drill && drill.day !== FieldOrders.dayKey()) {
     return GamePlayers.go(session.href("battle.html", session.stageId, {exercise: "daily"}));
+  }
+  if (drill) {
+    session.sync();
+    if (!exerciseRewardXp(session.state, exerciseRewardMultiplier(session.state, drill.day))) {
+      return GamePlayers.go(session.href("../index.html"));
+    }
   }
   if (missionRequested) {
     if (!mission) return;
@@ -5359,6 +5387,7 @@ async function restart(opening = false) {
   get("type-console").hidden = !typing;
   typingEngine = null;
   score = typing ? FieldOrders.scorecard() : null;
+  exerciseMultiplier = 0;
   activeSeconds = 0;
   timeout = false;
   showReserveStatus();
