@@ -1,4 +1,4 @@
-GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=c25243ad0808"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n    </div>\n  </main>\n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n    </div>\n  </main>\n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -44,6 +44,21 @@ function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
+function stageVictoryXp(stage) {
+  const waves = bossWaveCount(stage);
+  return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
+}
+
+function exerciseRewardXp(progress, stages = commandData.stages) {
+  let highest;
+  for (const stage of stages) {
+    if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
+      highest = stage;
+    }
+  }
+  return (highest?.xp ?? 0) * 5;
+}
+
 function allyLevelCap(progress) {
   return campaignLevels[activeCountry(progress)].allyCap;
 }
@@ -66,7 +81,7 @@ function claimHometownVictory(progress, unit) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += mission.origin.xp;
+  progress.experience += stageVictoryXp(mission.origin);
   return true;
 }
 
@@ -114,6 +129,53 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
 function stageAvailable(stages, id, cleared) {
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+const typingPaceMinSeconds = 15;
+const typingPaceMinVariance = 9;
+const typingPaceMaxVariance = 360;
+const typingPaceMaxDrift = 10;
+
+function readTypingPace(saved) {
+  const validTpm = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER * 4;
+  if (validTpm(saved?.tpm) && Number.isFinite(saved.variance) && Number.isFinite(saved.drift)) {
+    return {tpm: saved.tpm,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, saved.variance)),
+      drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, saved.drift))};
+  }
+  if (Array.isArray(saved?.samples) && saved.samples.length <= 2 && saved.samples.every(validTpm)) {
+    return {samples: saved.samples};
+  }
+}
+
+function updateTypingPace(pace, correct, seconds) {
+  if (!Number.isSafeInteger(correct) || correct < 0 || !Number.isFinite(seconds) || seconds < typingPaceMinSeconds) return pace;
+  const observation = correct * 60 / seconds;
+  if (pace?.tpm === undefined) {
+    const samples = [...(pace?.samples ?? []), observation];
+    if (samples.length < 3) return {samples};
+    samples.sort((a, b) => a - b);
+    return {tpm: samples[1], variance: 64, drift: 0};
+  }
+
+  const gate = 2.5;
+  const residual = observation - pace.tpm;
+  const drift = pace.drift * 0.8;
+  const observationVariance = Math.max(36, 5400 / seconds);
+  const adapting = Math.abs(drift) >= 5 && Math.sign(drift) === Math.sign(residual);
+  const processVariance = adapting ? Math.max(900, (residual / gate) ** 2) : 9;
+  const predictedVariance = pace.variance + processVariance;
+  const totalVariance = predictedVariance + observationVariance;
+  const standardized = residual / Math.sqrt(totalVariance);
+  if (Math.abs(standardized) <= gate) {
+    const gain = predictedVariance / totalVariance;
+    const variance = (1 - gain) * predictedVariance;
+    return {tpm: pace.tpm + gain * residual,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, variance)), drift};
+  }
+
+  const contribution = Math.sign(standardized) * Math.min(Math.abs(standardized), 3.5);
+  return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
 function openCampaign(starters = []) {
@@ -166,8 +228,11 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        typingPace: readTypingPace(saved.typingPace),
         exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
+          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
+          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -216,7 +281,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -231,6 +296,8 @@ function screenListen(target, event, callback, options) {
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
+  const paceBandStarts = [0, 40, 60, 70, 90, 110, 120, 140, 160, 170, 190, 210, 230, 240, 260, 280, 300, 330, 350, 380, 400];
+  const paceBandAt200 = paceBandStarts.indexOf(190);
   const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
@@ -409,6 +476,22 @@ const GamePlayers = (() => {
     });
     return dialog;
   }
+  function stylePaceBackground(button, savedPace) {
+    const tpm = readTypingPace(savedPace)?.tpm;
+    if (tpm === undefined) return;
+    const nextBand = paceBandStarts.findIndex(start => tpm < start);
+    const band = (nextBand === -1 ? paceBandStarts.length : nextBand) - 1;
+    const left = 14;
+    const right = 86;
+    const positionAt200 = 100 * 2 / 3;
+    const position = band <= paceBandAt200
+      ? left + (positionAt200 - left) * band / paceBandAt200
+      : positionAt200 + (right - positionAt200) * (band - paceBandAt200) / (paceBandStarts.length - 1 - paceBandAt200);
+    const progress = (position - left) / (right - left);
+    const hue = 221 + (34 - 221) * progress;
+    button.style.setProperty("--player-pace-tint", `hsl(${hue} 49% 57% / 0.34)`);
+    button.style.setProperty("--player-pace-position", `${position}%`);
+  }
   function listPlayers() {
     const roster = picker.querySelector(".player-roster");
     const list = picker.querySelector(".player-list");
@@ -421,6 +504,7 @@ const GamePlayers = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.player = id;
+      stylePaceBackground(button, record.progress?.typingPace);
       if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       const title = document.createElement("strong");
       title.textContent = record.name;

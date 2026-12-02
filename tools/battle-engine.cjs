@@ -2,6 +2,7 @@
 
 const rules = {
   lanes: 10,
+  laneSpacing: 37,
   homes: [106, 894],
   forts: [76, 925],
   directions: [1, -1],

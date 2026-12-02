@@ -1,4 +1,4 @@
-GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=d731795aa5b7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n    <p id=\"mission-party-note\" role=\"status\" hidden=\"\">出撃するには本人を編成してください。</p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button\" id=\"mission-assign\" type=\"button\" aria-keyshortcuts=\"G\" hidden=\"\">編成する</button>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
+GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=d731795aa5b7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n    <p id=\"mission-party-note\" role=\"status\" hidden=\"\">出撃するには本人を編成してください。</p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button\" id=\"mission-assign\" type=\"button\" aria-keyshortcuts=\"G\" hidden=\"\">編成する</button>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -44,6 +44,21 @@ function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
+function stageVictoryXp(stage) {
+  const waves = bossWaveCount(stage);
+  return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
+}
+
+function exerciseRewardXp(progress, stages = commandData.stages) {
+  let highest;
+  for (const stage of stages) {
+    if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
+      highest = stage;
+    }
+  }
+  return (highest?.xp ?? 0) * 5;
+}
+
 function allyLevelCap(progress) {
   return campaignLevels[activeCountry(progress)].allyCap;
 }
@@ -66,7 +81,7 @@ function claimHometownVictory(progress, unit) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += mission.origin.xp;
+  progress.experience += stageVictoryXp(mission.origin);
   return true;
 }
 
@@ -114,6 +129,53 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
 function stageAvailable(stages, id, cleared) {
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+const typingPaceMinSeconds = 15;
+const typingPaceMinVariance = 9;
+const typingPaceMaxVariance = 360;
+const typingPaceMaxDrift = 10;
+
+function readTypingPace(saved) {
+  const validTpm = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER * 4;
+  if (validTpm(saved?.tpm) && Number.isFinite(saved.variance) && Number.isFinite(saved.drift)) {
+    return {tpm: saved.tpm,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, saved.variance)),
+      drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, saved.drift))};
+  }
+  if (Array.isArray(saved?.samples) && saved.samples.length <= 2 && saved.samples.every(validTpm)) {
+    return {samples: saved.samples};
+  }
+}
+
+function updateTypingPace(pace, correct, seconds) {
+  if (!Number.isSafeInteger(correct) || correct < 0 || !Number.isFinite(seconds) || seconds < typingPaceMinSeconds) return pace;
+  const observation = correct * 60 / seconds;
+  if (pace?.tpm === undefined) {
+    const samples = [...(pace?.samples ?? []), observation];
+    if (samples.length < 3) return {samples};
+    samples.sort((a, b) => a - b);
+    return {tpm: samples[1], variance: 64, drift: 0};
+  }
+
+  const gate = 2.5;
+  const residual = observation - pace.tpm;
+  const drift = pace.drift * 0.8;
+  const observationVariance = Math.max(36, 5400 / seconds);
+  const adapting = Math.abs(drift) >= 5 && Math.sign(drift) === Math.sign(residual);
+  const processVariance = adapting ? Math.max(900, (residual / gate) ** 2) : 9;
+  const predictedVariance = pace.variance + processVariance;
+  const totalVariance = predictedVariance + observationVariance;
+  const standardized = residual / Math.sqrt(totalVariance);
+  if (Math.abs(standardized) <= gate) {
+    const gain = predictedVariance / totalVariance;
+    const variance = (1 - gain) * predictedVariance;
+    return {tpm: pace.tpm + gain * residual,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, variance)), drift};
+  }
+
+  const contribution = Math.sign(standardized) * Math.min(Math.abs(standardized), 3.5);
+  return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
 function openCampaign(starters = []) {
@@ -166,8 +228,11 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        typingPace: readTypingPace(saved.typingPace),
         exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
+          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
+          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -216,7 +281,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -971,6 +1036,8 @@ const GameKeys = (() => {
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
+  const paceBandStarts = [0, 40, 60, 70, 90, 110, 120, 140, 160, 170, 190, 210, 230, 240, 260, 280, 300, 330, 350, 380, 400];
+  const paceBandAt200 = paceBandStarts.indexOf(190);
   const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
@@ -1149,6 +1216,22 @@ const GamePlayers = (() => {
     });
     return dialog;
   }
+  function stylePaceBackground(button, savedPace) {
+    const tpm = readTypingPace(savedPace)?.tpm;
+    if (tpm === undefined) return;
+    const nextBand = paceBandStarts.findIndex(start => tpm < start);
+    const band = (nextBand === -1 ? paceBandStarts.length : nextBand) - 1;
+    const left = 14;
+    const right = 86;
+    const positionAt200 = 100 * 2 / 3;
+    const position = band <= paceBandAt200
+      ? left + (positionAt200 - left) * band / paceBandAt200
+      : positionAt200 + (right - positionAt200) * (band - paceBandAt200) / (paceBandStarts.length - 1 - paceBandAt200);
+    const progress = (position - left) / (right - left);
+    const hue = 221 + (34 - 221) * progress;
+    button.style.setProperty("--player-pace-tint", `hsl(${hue} 49% 57% / 0.34)`);
+    button.style.setProperty("--player-pace-position", `${position}%`);
+  }
   function listPlayers() {
     const roster = picker.querySelector(".player-roster");
     const list = picker.querySelector(".player-list");
@@ -1161,6 +1244,7 @@ const GamePlayers = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.player = id;
+      stylePaceBackground(button, record.progress?.typingPace);
       if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       const title = document.createElement("strong");
       title.textContent = record.name;

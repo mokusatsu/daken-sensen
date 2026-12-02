@@ -28,7 +28,8 @@ function createFieldTerrainGrid() {
 
 function bakeFieldTerrain(renderer,camera,grid,court,height,top,highest,sideColor) {
   const {cell,half,width,area,pixelColors}=grid;
-  const count=highest+1, data=new Uint8Array(area*count);
+  // 側面も天面と同じパレットを使うため、断面には天面と同じ幅の色番号を格納する。
+  const count=highest+1, data=new top.constructor(area*count);
   const radii=new Float32Array(count).fill(-1);
   for (let row=0; row<width; row++) for (let col=0; col<width; col++) {
     const i=row*width+col, h=height[i];

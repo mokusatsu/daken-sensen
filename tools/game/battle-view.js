@@ -58,12 +58,10 @@ const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習
   ? mission && {...campaignStage, averageEnemyLevel: mission.level, enemies: campaignStage.enemies.map(({id}) => ({id, level: mission.level}))}
   : campaignStage;
 const fieldPreview = Boolean(get("demo-navigation"));
-const regionEntry = stage?.country === "japan"
-  ? japanFieldIndex.find(entry => entry.id === stage.id)
-  : !session && fieldPreview && japanFieldIndex.find(entry => entry.key === battleParams.get("field"));
+const regionEntry = battleFields.find(stage, !session && fieldPreview && battleParams.get("field"));
 let regionalField = null;
 let backdropFrame = -2;
-const fieldName = regionEntry?.name ?? stage?.name ?? "草丘の関所";
+let fieldName = regionEntry?.name ?? stage?.name ?? "草丘の関所";
 const reserveCount = bossWaveCount(stage);
 const validTeam = session?.state.slots.some(id => cardsById.has(id));
 if (missionRequested && !mission) GamePlayers.go(missionTrainingLink(true));
@@ -157,7 +155,7 @@ function drawPortrait(canvas, frame) {
 }
 
 function across(lane) {
-  return (lane - (rules.lanes - 1) / 2) * 37;
+  return (lane - (rules.lanes - 1) / 2) * rules.laneSpacing;
 }
 
 function project(u, v, z = 0) {
@@ -887,18 +885,42 @@ function campaignLinks() {
   }
 }
 
+function exerciseProgress() {
+  const saved = session.state.exercise;
+  return saved?.day === drill.day ? saved : {day: drill.day, won: false, losses: 0};
+}
+
+function startExercise() {
+  session.sync();
+  const progress = exerciseProgress();
+  const baseTpm = progress.baseTpm ?? session.state.typingPace?.tpm ?? 60;
+  if (progress.baseTpm === undefined && !(session.state.exercise?.day > drill.day)) {
+    session.state.exercise = {...progress, baseTpm};
+    session.save();
+  }
+  return FieldOrders.exerciseDifficulty(baseTpm, progress.losses);
+}
+
 function showExerciseScore(won, stats) {
   const damage = 1 - battle.teams[0].health / battle.settings.baseHealth;
   const typingPoints = Math.min(500, score.words * 10) + (score.words ? stats.accuracy * 2 : 0);
   const clearBonus = won ? 3000 + Math.floor(Math.max(0, drill.limit - activeSeconds) * 25) : 0;
   const points = Math.round(3000 * damage) + typingPoints + clearBonus;
-  const saved = session.state.exercise;
-  const prior = saved?.day === drill.day ? saved : {best: 0, won: false};
-  const best = Math.max(prior.best, points);
-  if (!saved || saved.day <= drill.day) session.state.exercise = {day: drill.day, best, won: won || prior.won};
+  const prior = exerciseProgress();
+  const priorBest = prior.best ?? 0;
+  const best = Math.max(priorBest, points);
+  if (!(session.state.exercise?.day > drill.day)) {
+    session.state.exercise = {...prior, best, won: won || prior.won, losses: prior.losses + Number(!won)};
+  }
+  if (won) {
+    const xp = Math.min(exerciseRewardXp(session.state), maxCampaignExperience - session.state.experience);
+    session.state.experience += xp;
+    get("result-xp").textContent = "+" + xp.toLocaleString("ja-JP") + " EXP";
+    get("result-reward").hidden = xp === 0;
+  }
   get("result-kind").textContent = drill.day.replaceAll("-", ".") + "　" + (won ? "演習成功" : timeout ? "時間切れ" : "演習終了");
   get("result-medals").append(make("strong", points.toLocaleString("ja-JP") + " 点"), make("span",
-    (points > prior.best ? "自己ベスト更新　" : "本日のベスト　") + best.toLocaleString("ja-JP") + " 点"));
+    (points > priorBest ? "自己ベスト更新　" : "本日のベスト　") + best.toLocaleString("ja-JP") + " 点"));
   if (!won) get("result-advice").textContent = "敵拠点へのダメージも得点になります。今日は同じ貸与部隊とお題で再挑戦できます。";
 }
 
@@ -1023,8 +1045,9 @@ function recordCampaignBattle(won, stats) {
   addResultMedal("制圧", true, "敵拠点のHPを0にして勝利する。");
   addResultMedal("精密", stats.precision, "3語以上を完了し、正確率95%以上で勝利する。");
   addResultMedal("指揮", stats.command, "総攻撃か補給を1回以上発令して勝利する。");
-  progress.experience += stage.xp;
-  get("result-xp").textContent = "+" + stage.xp.toLocaleString("ja-JP") + " XP";
+  const xp = stageVictoryXp(stage);
+  progress.experience += xp;
+  get("result-xp").textContent = "+" + xp.toLocaleString("ja-JP") + " XP";
   const first = !front.cleared.includes(stage.id);
   get("result-kind").textContent = first ? "初回攻略" : "再攻略";
   if (first) front.cleared.push(stage.id);
@@ -1077,12 +1100,12 @@ function showMissionVictory(earned) {
   get("mission-result-name").textContent = next;
   get("mission-result-level").textContent = earned ? "Lv." + mission.level + " → " + level : level;
   get("mission-result-title").textContent = earned ? "レベル上限解放" : "特別ミッション勝利";
-  get("result-xp").textContent = "+" + stage.xp.toLocaleString("ja-JP") + " XP";
+  get("result-xp").textContent = "+" + stageVictoryXp(mission.origin).toLocaleString("ja-JP") + " XP";
   drawPortrait(get("mission-result-actor"), cardsById.get(mission.unit).evolutions[1].frontPortrait);
 }
 
 function showResult() {
-  if (resultShown) return;
+  if (resultShown || battle.winner === null) return;
   resultShown = true;
   const won = battle.winner === 1;
   const missionVictory = Boolean(mission && won);
@@ -1128,7 +1151,12 @@ function showResult() {
       get("result-reward").hidden = !earned;
       get("result-kind").textContent = "故郷の特別ミッション";
       if (missionVictory) showMissionVictory(earned);
-    } else next = recordCampaignBattle(won, stats);
+    } else {
+      if (stage === campaignStage && GamePlayers.active !== "victory-demo") {
+        session.state.typingPace = updateTypingPace(session.state.typingPace, score.correct, activeSeconds);
+      }
+      next = recordCampaignBattle(won, stats);
+    }
     if (!mission && !drill && !won && !session.front.cleared.includes(stage.id)) {
       const target = campaignFront(session.state).nextBase;
       if (target.country === stage.country && target.id === stage.id) {
@@ -1479,6 +1507,9 @@ function campaignEnemyIncome(stage) {
 
 async function restart(opening = false) {
   if (regionEntry && !regionalField) return;
+  if (drill && drill.day !== FieldOrders.dayKey()) {
+    return GamePlayers.go(session.href("battle.html", session.stageId, {exercise: "daily"}));
+  }
   if (missionRequested) {
     if (!mission) return;
     session.sync();
@@ -1510,7 +1541,7 @@ async function restart(opening = false) {
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
     autoStrategy: [null, "balanced"],
-    settings: typing ? {teamIncome: [drill ? 14 : campaignEnemyIncome(stage), 0]} : undefined,
+    settings: typing ? {teamIncome: [0, 0]} : undefined,
   });
   const sounds = [];
   for (const [side, army] of prepared.teams.entries()) {
@@ -1555,8 +1586,13 @@ async function restart(opening = false) {
   battleSeed = seed;
   battle = prepared;
   if (typing) {
+    const {initialCost, income} = drill ? startExercise() : {
+      initialCost: Math.min(25 + 2 * stage.number, session.state.typingPace?.tpm ?? Infinity),
+      income: campaignEnemyIncome(stage),
+    };
     battle.teams[1].cost = 0;
-    battle.teams[0].cost = drill ? 180 : Math.min(450, 25 + 20 * stage.number);
+    battle.teams[0].cost = initialCost;
+    battle.settings.teamIncome[0] = income;
   }
   fillDeck(0);
   fillDeck(1);
@@ -1752,12 +1788,13 @@ fillRoles();
 get("enemy-bar").max = get("ally-bar").max = rules.baseHealth;
 async function startBattlefield() {
   if (regionEntry) {
-    const definition = await loadJapanField(regionEntry);
+    const definition = await battleFields.load(regionEntry);
     if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     regionalField = createRegionalField(art,definition);
+    fieldName = regionalField.name;
     if (fieldPreview && !mission) {
-      addFieldModeLink(art,stage,regionEntry);
-      get("battle-subtitle").textContent = regionEntry.prefecture + (stage ? " ／ 拠点戦" : " ／ 模擬戦");
+      battleFields.link(art,stage,regionEntry);
+      get("battle-subtitle").textContent = (definition.place ?? regionEntry.prefecture) + (stage ? " ／ 拠点戦" : " ／ 模擬戦");
     } else {
       get("battle-subtitle").textContent += " ／ " + regionEntry.prefecture;
     }

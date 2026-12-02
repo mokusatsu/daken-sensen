@@ -1,4 +1,4 @@
-GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/headquarters.css?v=bd7fb40c9ab5"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\"><p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p><h2 id=\"drill-title\"></h2><p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n        <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a></div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/headquarters.css?v=710ae255b590"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\">\n          <p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p>\n          <h2 id=\"drill-title\"></h2>\n          <p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n          <div class=\"drill-footer\">\n            <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a>\n            <div class=\"drill-reward\"><span>クリア報酬</span><strong><span id=\"drill-reward-xp\"></span> <small>EXP</small></strong></div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -44,6 +44,21 @@ function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
+function stageVictoryXp(stage) {
+  const waves = bossWaveCount(stage);
+  return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
+}
+
+function exerciseRewardXp(progress, stages = commandData.stages) {
+  let highest;
+  for (const stage of stages) {
+    if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
+      highest = stage;
+    }
+  }
+  return (highest?.xp ?? 0) * 5;
+}
+
 function allyLevelCap(progress) {
   return campaignLevels[activeCountry(progress)].allyCap;
 }
@@ -66,7 +81,7 @@ function claimHometownVictory(progress, unit) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += mission.origin.xp;
+  progress.experience += stageVictoryXp(mission.origin);
   return true;
 }
 
@@ -114,6 +129,53 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
 function stageAvailable(stages, id, cleared) {
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+const typingPaceMinSeconds = 15;
+const typingPaceMinVariance = 9;
+const typingPaceMaxVariance = 360;
+const typingPaceMaxDrift = 10;
+
+function readTypingPace(saved) {
+  const validTpm = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER * 4;
+  if (validTpm(saved?.tpm) && Number.isFinite(saved.variance) && Number.isFinite(saved.drift)) {
+    return {tpm: saved.tpm,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, saved.variance)),
+      drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, saved.drift))};
+  }
+  if (Array.isArray(saved?.samples) && saved.samples.length <= 2 && saved.samples.every(validTpm)) {
+    return {samples: saved.samples};
+  }
+}
+
+function updateTypingPace(pace, correct, seconds) {
+  if (!Number.isSafeInteger(correct) || correct < 0 || !Number.isFinite(seconds) || seconds < typingPaceMinSeconds) return pace;
+  const observation = correct * 60 / seconds;
+  if (pace?.tpm === undefined) {
+    const samples = [...(pace?.samples ?? []), observation];
+    if (samples.length < 3) return {samples};
+    samples.sort((a, b) => a - b);
+    return {tpm: samples[1], variance: 64, drift: 0};
+  }
+
+  const gate = 2.5;
+  const residual = observation - pace.tpm;
+  const drift = pace.drift * 0.8;
+  const observationVariance = Math.max(36, 5400 / seconds);
+  const adapting = Math.abs(drift) >= 5 && Math.sign(drift) === Math.sign(residual);
+  const processVariance = adapting ? Math.max(900, (residual / gate) ** 2) : 9;
+  const predictedVariance = pace.variance + processVariance;
+  const totalVariance = predictedVariance + observationVariance;
+  const standardized = residual / Math.sqrt(totalVariance);
+  if (Math.abs(standardized) <= gate) {
+    const gain = predictedVariance / totalVariance;
+    const variance = (1 - gain) * predictedVariance;
+    return {tpm: pace.tpm + gain * residual,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, variance)), drift};
+  }
+
+  const contribution = Math.sign(standardized) * Math.min(Math.abs(standardized), 3.5);
+  return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
 function openCampaign(starters = []) {
@@ -166,8 +228,11 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        typingPace: readTypingPace(saved.typingPace),
         exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
+          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
+          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -216,7 +281,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -1141,6 +1206,12 @@ const FieldOrders = (() => {
     const seed = daySeed(day);
     return {...drills[seed % drills.length], seed, day, limit: 90};
   }
+  function exerciseDifficulty(baseTpm, losses) {
+    const tpm = Math.min(235, baseTpm) * 0.9 ** losses;
+    const upperRate = 0.9 - 0.07 * Math.min(1, Math.max(0, (baseTpm - 160) / 40));
+    const rate = Math.min(upperRate, Math.max(0.35, 0.35 + (tpm - 40) * 0.006));
+    return {initialCost: Math.round(tpm * 0.35), income: tpm * 18 / 60 * rate};
+  }
   const fullCharge = 6;
   function scorecard() {
     return {correct: 0, misses: 0, words: 0, clean: true, chain: 0, longest: 0, charge: 0, orders: 0};
@@ -1166,7 +1237,7 @@ const FieldOrders = (() => {
     return {accuracy, kpm: seconds > 0 ? Math.round(score.correct * 60 / seconds) : 0,
       precision: score.words >= 3 && accuracy >= 95, command: score.orders > 0};
   }
-  return {deck, dayKey, daily, fullCharge, scorecard, strike, metrics};
+  return {deck, dayKey, daily, exerciseDifficulty, fullCharge, scorecard, strike, metrics};
 })();
 if (typeof module !== "undefined") module.exports = FieldOrders;
 
@@ -1706,6 +1777,8 @@ const GameKeys = (() => {
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
+  const paceBandStarts = [0, 40, 60, 70, 90, 110, 120, 140, 160, 170, 190, 210, 230, 240, 260, 280, 300, 330, 350, 380, 400];
+  const paceBandAt200 = paceBandStarts.indexOf(190);
   const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
@@ -1884,6 +1957,22 @@ const GamePlayers = (() => {
     });
     return dialog;
   }
+  function stylePaceBackground(button, savedPace) {
+    const tpm = readTypingPace(savedPace)?.tpm;
+    if (tpm === undefined) return;
+    const nextBand = paceBandStarts.findIndex(start => tpm < start);
+    const band = (nextBand === -1 ? paceBandStarts.length : nextBand) - 1;
+    const left = 14;
+    const right = 86;
+    const positionAt200 = 100 * 2 / 3;
+    const position = band <= paceBandAt200
+      ? left + (positionAt200 - left) * band / paceBandAt200
+      : positionAt200 + (right - positionAt200) * (band - paceBandAt200) / (paceBandStarts.length - 1 - paceBandAt200);
+    const progress = (position - left) / (right - left);
+    const hue = 221 + (34 - 221) * progress;
+    button.style.setProperty("--player-pace-tint", `hsl(${hue} 49% 57% / 0.34)`);
+    button.style.setProperty("--player-pace-position", `${position}%`);
+  }
   function listPlayers() {
     const roster = picker.querySelector(".player-roster");
     const list = picker.querySelector(".player-list");
@@ -1896,6 +1985,7 @@ const GamePlayers = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.player = id;
+      stylePaceBackground(button, record.progress?.typingPace);
       if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       const title = document.createElement("strong");
       title.textContent = record.name;
@@ -2112,8 +2202,10 @@ function showDaily() {
   node("drill-date").dateTime = day;
   node("drill-date").textContent = day.slice(5).replace("-", ".");
   node("drill-title").textContent = FieldOrders.daily(day).name;
-  node("drill-brief").textContent = profile.exercise?.day === day
-    ? "本日の自己ベスト　" + profile.exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
+  node("drill-reward-xp").textContent = "+" + exerciseRewardXp(profile).toLocaleString("ja-JP");
+  const exercise = profile.exercise;
+  node("drill-brief").textContent = exercise?.day === day && exercise.best !== undefined
+    ? "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   midnightTimer = setTimeout(showDaily, tomorrow - now + 50);

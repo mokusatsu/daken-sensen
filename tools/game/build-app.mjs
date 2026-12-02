@@ -29,6 +29,7 @@ const pages = {
 for (const name of ["battle", "formation"]) {
   const fields = {ENTRY_BASE: "", ENTRY_MODE: 'data-players="' + name + '"', DEMO_MENU: "", DEMO_ACTION: "", DEMO_LINKS: ""};
   if (name === "battle") Object.assign(fields, {
+    BATTLE_FIELDS: "japanBattleFields",
     SIMULATION: read("tools/battle-engine.cjs"), VIEW: read("tools/game/battle-view.js"),
     BATTLE_REVIEW: read("tools/game/battle-review.js"), TYPING_ENGINE: read("tools/typing/romaji-engine.cjs"),
     TYPING_RULES: inlineJson(JSON.parse(read("tools/typing/romaji-rules-v1.json"))),

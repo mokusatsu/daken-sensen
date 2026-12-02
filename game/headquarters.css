@@ -49,13 +49,18 @@ progress::-webkit-progress-bar { background: #3d4a50; } progress::-webkit-progre
 .squad small { font-size: 11px; color: #b9c9cc; }
 .drill-pane { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; background: #1b3738; border-color: #395755; }
 .drill-pane::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(#49736c26 1px,transparent 1px),linear-gradient(90deg,#49736c26 1px,transparent 1px); background-size: 18px 18px; mask-image: linear-gradient(90deg,transparent,#000); }
-.drill-info { position: relative; }
+.drill-info { position: relative; width: 100%; }
 .drill-label { color: var(--mint); font-size: 12px; letter-spacing: .04em; }
 .drill-label time { font: 700 12px var(--mono); }
 .drill-pane h2 { font-size: clamp(20px,2vw,29px); margin: 5px 0; letter-spacing: -.04em; }
 .drill-info > p:not(.drill-label) { color: #d4e1db; font-size: 13px; }
-.drill-action { margin-top: 9px; min-height: 38px; color: var(--mint); border-bottom: 1px solid #74a89a; font-size: 14px; }
+.drill-footer { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 9px; }
+.drill-action { min-height: 38px; color: var(--mint); border-bottom: 1px solid #74a89a; font-size: 14px; white-space: nowrap; }
 .drill-action:hover { color: white; }
+.drill-reward { margin-inline-start: auto; padding-inline-start: 10px; border-inline-start: 1px solid #92b69a55; text-align: end; }
+.drill-reward > span { display: block; color: #d4e1db; font-size: 11px; font-weight: 700; }
+.drill-reward strong { display: block; color: #ffd29b; font-size: clamp(20px, 2.5vw, 26px); line-height: 1.15; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drill-reward small { font-size: .54em; }
 .radar { position: absolute; right: -31px; bottom: -35px; z-index: -1; width: 155px; height: 155px; border-radius: 50%; border: 1px solid #679c885e; background: repeating-radial-gradient(circle, transparent 0 18px,#7aae9040 19px 20px, transparent 21px 34px); }
 .radar i { display: block; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 80deg,transparent 275deg,#7adaaa3b 350deg,transparent 352deg); animation: sweep 12s linear infinite; }
 .radar b { width: 5px; height: 5px; background: #96d9b2; box-shadow: 23px 38px #7fba99,-36px 49px #7cb99a; position: absolute; left: 44%; top: 23%; }

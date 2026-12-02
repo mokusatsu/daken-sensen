@@ -1,4 +1,4 @@
-GameApp.register("game/field-guide.html", {"title":"仲間図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=c25243ad0808"},{"href":"game/keyboard.css?v=ecbc991edd4d"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=787483af132c"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span>/ 600 冊</span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2>地区目録</h2>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"登録した巻の索引\">\n      <form id=\"index-filters\"><label>キーワード<input type=\"search\" id=\"volume-search\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label></form>\n      <p id=\"volume-found\" role=\"status\"></p><ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"jacket-stage\" aria-hidden=\"true\">\n        <div class=\"jacket\">\n          <div class=\"opening-cover jacket-front\">\n            <span class=\"cover-art\"><canvas id=\"jacket-portrait\"></canvas></span>\n            <span class=\"cover-title\" id=\"jacket-title\"></span>\n          </div>\n          <div class=\"jacket-spine\"><div class=\"jacket-spine-face\"></div></div>\n        </div>\n      </div>\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-label=\"キャラクターモデル\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n      </section>\n    </article>\n  </dialog>\n  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("game/field-guide.html", {"title":"仲間図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=787483af132c"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span>/ 600 冊</span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2>地区目録</h2>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"登録した巻の索引\">\n      <form id=\"index-filters\"><label>キーワード<input type=\"search\" id=\"volume-search\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label></form>\n      <p id=\"volume-found\" role=\"status\"></p><ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"jacket-stage\" aria-hidden=\"true\">\n        <div class=\"jacket\">\n          <div class=\"opening-cover jacket-front\">\n            <span class=\"cover-art\"><canvas id=\"jacket-portrait\"></canvas></span>\n            <span class=\"cover-title\" id=\"jacket-title\"></span>\n          </div>\n          <div class=\"jacket-spine\"><div class=\"jacket-spine-face\"></div></div>\n        </div>\n      </div>\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-label=\"キャラクターモデル\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n      </section>\n    </article>\n  </dialog>\n  <noscript><p>仲間図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -44,6 +44,21 @@ function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
+function stageVictoryXp(stage) {
+  const waves = bossWaveCount(stage);
+  return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
+}
+
+function exerciseRewardXp(progress, stages = commandData.stages) {
+  let highest;
+  for (const stage of stages) {
+    if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
+      highest = stage;
+    }
+  }
+  return (highest?.xp ?? 0) * 5;
+}
+
 function allyLevelCap(progress) {
   return campaignLevels[activeCountry(progress)].allyCap;
 }
@@ -66,7 +81,7 @@ function claimHometownVictory(progress, unit) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += mission.origin.xp;
+  progress.experience += stageVictoryXp(mission.origin);
   return true;
 }
 
@@ -114,6 +129,53 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
 function stageAvailable(stages, id, cleared) {
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+const typingPaceMinSeconds = 15;
+const typingPaceMinVariance = 9;
+const typingPaceMaxVariance = 360;
+const typingPaceMaxDrift = 10;
+
+function readTypingPace(saved) {
+  const validTpm = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER * 4;
+  if (validTpm(saved?.tpm) && Number.isFinite(saved.variance) && Number.isFinite(saved.drift)) {
+    return {tpm: saved.tpm,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, saved.variance)),
+      drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, saved.drift))};
+  }
+  if (Array.isArray(saved?.samples) && saved.samples.length <= 2 && saved.samples.every(validTpm)) {
+    return {samples: saved.samples};
+  }
+}
+
+function updateTypingPace(pace, correct, seconds) {
+  if (!Number.isSafeInteger(correct) || correct < 0 || !Number.isFinite(seconds) || seconds < typingPaceMinSeconds) return pace;
+  const observation = correct * 60 / seconds;
+  if (pace?.tpm === undefined) {
+    const samples = [...(pace?.samples ?? []), observation];
+    if (samples.length < 3) return {samples};
+    samples.sort((a, b) => a - b);
+    return {tpm: samples[1], variance: 64, drift: 0};
+  }
+
+  const gate = 2.5;
+  const residual = observation - pace.tpm;
+  const drift = pace.drift * 0.8;
+  const observationVariance = Math.max(36, 5400 / seconds);
+  const adapting = Math.abs(drift) >= 5 && Math.sign(drift) === Math.sign(residual);
+  const processVariance = adapting ? Math.max(900, (residual / gate) ** 2) : 9;
+  const predictedVariance = pace.variance + processVariance;
+  const totalVariance = predictedVariance + observationVariance;
+  const standardized = residual / Math.sqrt(totalVariance);
+  if (Math.abs(standardized) <= gate) {
+    const gain = predictedVariance / totalVariance;
+    const variance = (1 - gain) * predictedVariance;
+    return {tpm: pace.tpm + gain * residual,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, variance)), drift};
+  }
+
+  const contribution = Math.sign(standardized) * Math.min(Math.abs(standardized), 3.5);
+  return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
 function openCampaign(starters = []) {
@@ -166,8 +228,11 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        typingPace: readTypingPace(saved.typingPace),
         exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
+          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
+          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -216,7 +281,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -921,6 +986,8 @@ const GameKeys = (() => {
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
+  const paceBandStarts = [0, 40, 60, 70, 90, 110, 120, 140, 160, 170, 190, 210, 230, 240, 260, 280, 300, 330, 350, 380, 400];
+  const paceBandAt200 = paceBandStarts.indexOf(190);
   const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
@@ -1099,6 +1166,22 @@ const GamePlayers = (() => {
     });
     return dialog;
   }
+  function stylePaceBackground(button, savedPace) {
+    const tpm = readTypingPace(savedPace)?.tpm;
+    if (tpm === undefined) return;
+    const nextBand = paceBandStarts.findIndex(start => tpm < start);
+    const band = (nextBand === -1 ? paceBandStarts.length : nextBand) - 1;
+    const left = 14;
+    const right = 86;
+    const positionAt200 = 100 * 2 / 3;
+    const position = band <= paceBandAt200
+      ? left + (positionAt200 - left) * band / paceBandAt200
+      : positionAt200 + (right - positionAt200) * (band - paceBandAt200) / (paceBandStarts.length - 1 - paceBandAt200);
+    const progress = (position - left) / (right - left);
+    const hue = 221 + (34 - 221) * progress;
+    button.style.setProperty("--player-pace-tint", `hsl(${hue} 49% 57% / 0.34)`);
+    button.style.setProperty("--player-pace-position", `${position}%`);
+  }
   function listPlayers() {
     const roster = picker.querySelector(".player-roster");
     const list = picker.querySelector(".player-list");
@@ -1111,6 +1194,7 @@ const GamePlayers = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.player = id;
+      stylePaceBackground(button, record.progress?.typingPace);
       if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       const title = document.createElement("strong");
       title.textContent = record.name;

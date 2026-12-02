@@ -66,7 +66,8 @@ function createJapanLandscape(renderer, camera, recipe, id) {
     else if (/brick|pav|cobble|masonry|stonework/.test(key) || name==="path" && recipe.path==="stone") textures[name]="paving";
     else if (/plant|forest|tree|grove|grass|meadow|lawn|woodland/.test(key) || name==="ground" && recipe.type!=="town") textures[name]="grass";
   }
-  const height = new Uint8Array(area), top = new Uint8Array(area), walls = new Uint8Array(area);
+  const ColorIndex = grid.pixelColors.length > 256 ? Uint16Array : Uint8Array;
+  const height = new Uint8Array(area), top = new ColorIndex(area), walls = new ColorIndex(area);
   const yaw = camera.heading * Math.PI/180, sin = Math.sin(yaw), cos = Math.cos(yaw);
   const {type,forms=[],features}=recipe;
   const localFeatures=indexTerrainFeatures(features);

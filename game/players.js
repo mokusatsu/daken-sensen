@@ -3,6 +3,8 @@
 const GamePlayers = (() => {
   const prefix = "typing-war.player.v1.";
   const tabKey = "typing-war.tab.v1";
+  const paceBandStarts = [0, 40, 60, 70, 90, 110, 120, 140, 160, 170, 190, 210, 230, 240, 260, 280, 300, 330, 350, 380, 400];
+  const paceBandAt200 = paceBandStarts.indexOf(190);
   const home = new URL("../index.html", typeof screenLife === "undefined" ? document.currentScript.src : screenLife.gameBase);
   const address = new URL(location.href);
   const isFile = address.protocol === "file:";
@@ -181,6 +183,22 @@ const GamePlayers = (() => {
     });
     return dialog;
   }
+  function stylePaceBackground(button, savedPace) {
+    const tpm = readTypingPace(savedPace)?.tpm;
+    if (tpm === undefined) return;
+    const nextBand = paceBandStarts.findIndex(start => tpm < start);
+    const band = (nextBand === -1 ? paceBandStarts.length : nextBand) - 1;
+    const left = 14;
+    const right = 86;
+    const positionAt200 = 100 * 2 / 3;
+    const position = band <= paceBandAt200
+      ? left + (positionAt200 - left) * band / paceBandAt200
+      : positionAt200 + (right - positionAt200) * (band - paceBandAt200) / (paceBandStarts.length - 1 - paceBandAt200);
+    const progress = (position - left) / (right - left);
+    const hue = 221 + (34 - 221) * progress;
+    button.style.setProperty("--player-pace-tint", `hsl(${hue} 49% 57% / 0.34)`);
+    button.style.setProperty("--player-pace-position", `${position}%`);
+  }
   function listPlayers() {
     const roster = picker.querySelector(".player-roster");
     const list = picker.querySelector(".player-list");
@@ -193,6 +211,7 @@ const GamePlayers = (() => {
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.player = id;
+      stylePaceBackground(button, record.progress?.typingPace);
       if (shortcuts[index]) button.setAttribute("aria-keyshortcuts", shortcuts[index]);
       const title = document.createElement("strong");
       title.textContent = record.name;

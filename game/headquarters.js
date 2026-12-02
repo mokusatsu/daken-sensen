@@ -78,8 +78,10 @@ function showDaily() {
   node("drill-date").dateTime = day;
   node("drill-date").textContent = day.slice(5).replace("-", ".");
   node("drill-title").textContent = FieldOrders.daily(day).name;
-  node("drill-brief").textContent = profile.exercise?.day === day
-    ? "本日の自己ベスト　" + profile.exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
+  node("drill-reward-xp").textContent = "+" + exerciseRewardXp(profile).toLocaleString("ja-JP");
+  const exercise = profile.exercise;
+  node("drill-brief").textContent = exercise?.day === day && exercise.best !== undefined
+    ? "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点" : "貸与部隊で挑む、90秒の拠点戦。";
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   midnightTimer = setTimeout(showDaily, tomorrow - now + 50);

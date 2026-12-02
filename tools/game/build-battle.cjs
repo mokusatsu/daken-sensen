@@ -127,6 +127,8 @@ async function main() {
     }
   }
   data.stages = stages;
+  const {lanes,laneSpacing,forts,homes}=require("../battle-engine.cjs").rules;
+  data.fieldLayout={lanes,laneSpacing,forts,homes};
   await writeFile(resolve(game, "battle-art.js"), "const battleArt = " + inlineJson(data) + ";\nif (typeof module !== 'undefined') module.exports = battleArt;\n");
   await writeScreen("battle", template, {
     SIMULATION: engine.trimEnd(), BATTLE_REVIEW: review.trimEnd(), VIEW: view.trimEnd(),

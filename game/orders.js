@@ -913,6 +913,12 @@ const FieldOrders = (() => {
     const seed = daySeed(day);
     return {...drills[seed % drills.length], seed, day, limit: 90};
   }
+  function exerciseDifficulty(baseTpm, losses) {
+    const tpm = Math.min(235, baseTpm) * 0.9 ** losses;
+    const upperRate = 0.9 - 0.07 * Math.min(1, Math.max(0, (baseTpm - 160) / 40));
+    const rate = Math.min(upperRate, Math.max(0.35, 0.35 + (tpm - 40) * 0.006));
+    return {initialCost: Math.round(tpm * 0.35), income: tpm * 18 / 60 * rate};
+  }
   const fullCharge = 6;
   function scorecard() {
     return {correct: 0, misses: 0, words: 0, clean: true, chain: 0, longest: 0, charge: 0, orders: 0};
@@ -938,6 +944,6 @@ const FieldOrders = (() => {
     return {accuracy, kpm: seconds > 0 ? Math.round(score.correct * 60 / seconds) : 0,
       precision: score.words >= 3 && accuracy >= 95, command: score.orders > 0};
   }
-  return {deck, dayKey, daily, fullCharge, scorecard, strike, metrics};
+  return {deck, dayKey, daily, exerciseDifficulty, fullCharge, scorecard, strike, metrics};
 })();
 if (typeof module !== "undefined") module.exports = FieldOrders;

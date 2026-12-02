@@ -41,6 +41,21 @@ function bossWaveCount(stage) {
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
+function stageVictoryXp(stage) {
+  const waves = bossWaveCount(stage);
+  return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
+}
+
+function exerciseRewardXp(progress, stages = commandData.stages) {
+  let highest;
+  for (const stage of stages) {
+    if (stage.number > (highest?.number ?? 0) && savedFront(progress, stage.country)?.cleared?.includes(stage.id)) {
+      highest = stage;
+    }
+  }
+  return (highest?.xp ?? 0) * 5;
+}
+
 function allyLevelCap(progress) {
   return campaignLevels[activeCountry(progress)].allyCap;
 }
@@ -63,7 +78,7 @@ function claimHometownVictory(progress, unit) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += mission.origin.xp;
+  progress.experience += stageVictoryXp(mission.origin);
   return true;
 }
 
@@ -111,6 +126,53 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
 function stageAvailable(stages, id, cleared) {
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
+}
+
+const typingPaceMinSeconds = 15;
+const typingPaceMinVariance = 9;
+const typingPaceMaxVariance = 360;
+const typingPaceMaxDrift = 10;
+
+function readTypingPace(saved) {
+  const validTpm = value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER * 4;
+  if (validTpm(saved?.tpm) && Number.isFinite(saved.variance) && Number.isFinite(saved.drift)) {
+    return {tpm: saved.tpm,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, saved.variance)),
+      drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, saved.drift))};
+  }
+  if (Array.isArray(saved?.samples) && saved.samples.length <= 2 && saved.samples.every(validTpm)) {
+    return {samples: saved.samples};
+  }
+}
+
+function updateTypingPace(pace, correct, seconds) {
+  if (!Number.isSafeInteger(correct) || correct < 0 || !Number.isFinite(seconds) || seconds < typingPaceMinSeconds) return pace;
+  const observation = correct * 60 / seconds;
+  if (pace?.tpm === undefined) {
+    const samples = [...(pace?.samples ?? []), observation];
+    if (samples.length < 3) return {samples};
+    samples.sort((a, b) => a - b);
+    return {tpm: samples[1], variance: 64, drift: 0};
+  }
+
+  const gate = 2.5;
+  const residual = observation - pace.tpm;
+  const drift = pace.drift * 0.8;
+  const observationVariance = Math.max(36, 5400 / seconds);
+  const adapting = Math.abs(drift) >= 5 && Math.sign(drift) === Math.sign(residual);
+  const processVariance = adapting ? Math.max(900, (residual / gate) ** 2) : 9;
+  const predictedVariance = pace.variance + processVariance;
+  const totalVariance = predictedVariance + observationVariance;
+  const standardized = residual / Math.sqrt(totalVariance);
+  if (Math.abs(standardized) <= gate) {
+    const gain = predictedVariance / totalVariance;
+    const variance = (1 - gain) * predictedVariance;
+    return {tpm: pace.tpm + gain * residual,
+      variance: Math.min(typingPaceMaxVariance, Math.max(typingPaceMinVariance, variance)), drift};
+  }
+
+  const contribution = Math.sign(standardized) * Math.min(Math.abs(standardized), 3.5);
+  return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
 function openCampaign(starters = []) {
@@ -163,8 +225,11 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        typingPace: readTypingPace(saved.typingPace),
         exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: integer(exercise.best, 1e7), won: exercise.won === true,
+          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
+          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
+          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
         } : null,
       };
     } catch {
@@ -213,7 +278,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {

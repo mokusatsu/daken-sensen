@@ -230,6 +230,15 @@ function createRegionalField(art, definition) {
   return definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
 }
 
+const japanBattleFields = {
+  find(stage, demoKey) {
+    return stage?.country === "japan" ? japanFieldIndex.find(entry => entry.id === stage.id)
+      : demoKey && japanFieldIndex.find(entry => entry.key === demoKey);
+  },
+  load: loadJapanField,
+  link: addFieldModeLink,
+};
+
 function finishBattleBackdrop(ctx,width,height) {
   ctx.fillStyle = "rgba(128, 128, 128, 0.2)";
   ctx.fillRect(0,0,width,height);
