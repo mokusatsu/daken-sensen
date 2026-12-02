@@ -15,6 +15,14 @@
 .section-head h2 { font-size: clamp(16px,1.55vw,22px); line-height: 1.25; }
 .count { color: var(--mint); font: 700 13px/1.25 var(--mono); white-space: nowrap; }
 .slots, .cards { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; margin: 0; list-style: none; padding: 0; }
+.cards[data-size] {
+  --roster-columns: 5;
+  --roster-rows: 1;
+  grid-template-columns: repeat(var(--roster-columns),minmax(0,1fr));
+}
+.cards[data-size="small"] { --roster-columns: 10; --roster-rows: 2; gap: 4px; }
+.cards[data-size="smallest"] { --roster-columns: 15; --roster-rows: 3; gap: 3px; }
+.cards[data-size]:not([data-size="normal"]) { grid-template-rows: repeat(var(--roster-rows),minmax(0,1fr)); }
 .slots li, .cards li { min-width: 0; min-height: 0; }
 .slot, .card {
   display: grid; width: 100%; height: 100%; min-width: 0; padding: 6px; gap: 6px;
@@ -26,7 +34,7 @@
 .slot:hover, .card:hover { border-color: var(--mint); }
 .slot[aria-pressed="true"] { border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
 .card[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
-.slot-number { position: absolute; z-index: -1; right: 7px; bottom: 1px; color: #d9e6ed38; font: 850 clamp(38px,6.6vh,67px)/.92 var(--mono); pointer-events: none; user-select: none; }
+.slot-number { position: absolute; z-index: -1; right: 7px; bottom: 1px; color: #d9e6ed38; font: italic 850 clamp(38px,6.6vh,67px)/.92 var(--mono); pointer-events: none; user-select: none; }
 .slot[aria-pressed="true"] .slot-number { color: #ffad753f; }
 .art {
   position: relative; display: grid; place-items: center; min-width: 0; overflow: hidden; border-radius: 4px;
@@ -57,6 +65,37 @@
 .slot-lv, .card-lv { color: var(--mint); font: 700 12px/1.25 var(--mono); white-space: nowrap; }
 .occupied { color: var(--dim); font-size: 10px; white-space: nowrap; }
 .occupied:empty { display: none; }
+.mission-party {
+  --sheet: var(--panel); --ink: var(--paper); --rule: var(--line); --muted: var(--dim);
+  width: min(880px, calc(100% - 20px)); overflow: auto;
+}
+.mission-party::backdrop { background: #0a1018c7; }
+.mission-party .play-dialog-head, .mission-party .play-dialog-actions { padding-inline: clamp(12px, 3vw, 24px); }
+.mission-party .play-dialog-head { box-shadow: inset 3px 0 var(--orange); }
+.mission-party .play-dialog-body {
+  grid-template-rows: auto repeat(2, 1fr); gap: 12px; padding-block: clamp(12px, 2.4vh, 20px);
+}
+.mission-party button { min-height: 44px; touch-action: manipulation; }
+.mission-party .slot { gap: 4px; }
+#mission-slots .slot { grid-template-rows: auto auto 1fr; }
+#mission-slots .slot::after { justify-self: center; align-self: end; margin: 0; }
+.mission-party .slot:active, .mission-reserve .slot { border-color: var(--orange); }
+.mission-reserve .slot { align-content: center; }
+.mission-party .slot.in-motion { position: relative; z-index: 1; pointer-events: none; }
+.mission-party .slot-text { flex-wrap: wrap; }
+.mission-party .slot-name { flex-basis: max-content; }
+.mission-party .slot-lv { margin-inline-start: auto; }
+.mission-party .slot-art { height: clamp(43px, 10vh, 86px); }
+.mission-reserve-note { grid-column: 2 / -1; align-self: center; padding-inline: 8px; }
+.mission-reserve-note h3 { font-size: 1em; color: var(--orange); }
+@media (max-width: 640px) {
+  .mission-party .slot { padding: 4px; gap: 2px; }
+  .mission-party .slot-art { height: clamp(43px, 11vw, 64px); min-height: 0; }
+  .mission-party .slot-art .art-portrait { inset-block-start: 3px; }
+  .mission-party .art-tags { display: none; }
+  .mission-party .slot-name { font-size: 12px; }
+  .mission-party .slot-lv { font-size: 10px; }
+}
 .button, .team-actions a {
   display: inline-flex; align-items: center; justify-content: center; min-height: 39px; padding: 5px 12px;
   border: 1px solid #647780; border-radius: 6px; background: #293944; color: var(--paper); font-size: 13px; font-weight: 750; white-space: nowrap;
@@ -107,4 +146,49 @@
 @media (max-height: 700px) {
   .formation { gap: 6px; padding-bottom: 8px; } .team, .roster { padding-block: 7px; }
   .formation .button, .team-actions a { min-height: 33px; } .selection { padding-block: 7px; }
+}
+.roster-size { display: inline-flex; align-items: center; gap: 8px; }
+.formation .roster-size .button {
+  width: 44px; min-height: 44px; padding: 0; touch-action: manipulation;
+}
+.formation .roster-size .button::after { display: none; }
+.formation .roster-size kbd { margin-inline-start: 0; border-color: var(--paper); }
+.roster-size .button:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+.roster-size .button:active:enabled { border-color: var(--mint); background: #35534d; }
+.roster-size output { min-width: 3em; color: var(--mint); font-size: 12px; text-align: center; white-space: nowrap; }
+.roster:has(.roster-size) .pagination .count { min-width: 6ch; text-align: center; }
+.cards[data-size]:not([data-size="normal"]) .card { gap: 3px; padding: 4px; }
+.cards[data-size]:not([data-size="normal"]) .card-meta { flex-wrap: wrap; column-gap: 4px; }
+.cards[data-size]:not([data-size="normal"]) .card-name { font-size: 12px; }
+.cards[data-size]:not([data-size="normal"]) .card-lv { font-size: 10px; }
+.cards[data-size]:not([data-size="normal"]) .occupied { flex-basis: 100%; font-size: 9px; }
+.cards[data-size]:not([data-size="normal"]) :is(.type,.role-tag) { padding: 1px 3px; font-size: 9px; }
+.cards[data-size]:not([data-size="normal"]) .art canvas { padding: 2px; }
+.cards[data-size="smallest"] .card-meta { display: contents; }
+.cards[data-size="smallest"] :is(.card-art,.card-lv) { grid-area: 1 / 1; }
+.cards[data-size="smallest"] .card-lv {
+  z-index: 1; place-self: end; margin: 0 2px 2px 0; padding: 1px 3px;
+  border-radius: 3px; background: #182730; pointer-events: none;
+}
+.cards[data-size="smallest"] .card-name {
+  grid-area: 2 / 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  min-height: 2lh; overflow: hidden; font-size: 11px;
+}
+.cards[data-size="smallest"] .card-name:has(wbr) { word-break: keep-all; }
+.cards[data-size="smallest"] :is(.role-tag,.occupied) { display: none; }
+.cards[data-size="smallest"] .art-tags { grid-template-columns: auto; justify-content: start; inset: 2px 2px auto; }
+#roster-sort { min-width: 110px; }
+@media (max-width: 839px), (max-height: 549px), (orientation: portrait) {
+  .cards[data-size="normal"] { --roster-columns: 4; }
+  .cards[data-size="small"] { --roster-columns: 8; }
+  .cards[data-size="smallest"] { --roster-columns: 10; }
+  .cards[data-size]:not([data-size="normal"]) .card { grid-template-rows: minmax(55px,1fr) auto; }
+  .cards[data-size]:not([data-size="normal"]) .card-art { height: clamp(55px,9vh,85px); }
+  .cards[data-size="smallest"] .card-art { height: 55px; }
+}
+@media (max-width: 640px) {
+  .cards[data-size="normal"] { --roster-columns: 2; }
+  .cards[data-size="small"], .cards[data-size="smallest"] { --roster-columns: 4; }
+  .formation:has(.roster-size) :is(.selection,.selection-group) { display: flex; flex-wrap: wrap; }
+  .formation:has(.roster-size) .selection-group + .selection-group { border-left: 0; padding-left: 0; }
 }

@@ -1,4 +1,4 @@
-GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=d731795aa5b7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=ecbc991edd4d"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n    <p id=\"mission-party-note\" role=\"status\" hidden=\"\">出撃するには本人を編成してください。</p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button\" id=\"mission-assign\" type=\"button\" aria-keyshortcuts=\"G\" hidden=\"\">編成する</button>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
+GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=57482307cda7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <button id=\"roster-sort\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-keyshortcuts=\"O\" title=\"並び順を切り替える\">図鑑順</button>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"roster-size\" role=\"group\" aria-label=\"手持ちキャラの表示サイズ\">\n        <button id=\"roster-larger\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を拡大\" aria-keyshortcuts=\"Plus\" disabled=\"\"><kbd>+</kbd></button>\n        <output id=\"roster-size-label\" aria-live=\"polite\">標準</output>\n        <button id=\"roster-smaller\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を縮小\" aria-keyshortcuts=\"-\"><kbd>-</kbd></button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\" data-size=\"normal\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\" aria-controls=\"mission-party\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog mission-party\" id=\"mission-party\" aria-labelledby=\"mission-party-title\" aria-describedby=\"mission-party-question\">\n  <header class=\"play-dialog-head\"><h2 id=\"mission-party-title\">出撃部隊の入れ替え</h2></header>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-party-question\"></p>\n    <ol class=\"slots\" id=\"mission-slots\" aria-label=\"出撃枠\" data-key-start=\"\"></ol>\n    <div class=\"slots mission-reserve\">\n      <div class=\"mission-reserve-note\" role=\"status\">\n        <h3 id=\"mission-reserve-title\"></h3>\n        <p id=\"mission-swap-note\"></p>\n      </div>\n    </div>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">キャンセル</button></form>\n    <button class=\"button primary\" id=\"mission-party-sortie\" type=\"button\" aria-keyshortcuts=\"S\" disabled=\"\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -945,7 +945,7 @@ const GameKeys = (() => {
   }, true);
 
   screenListen(document, "keydown", event => {
-    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== "+") ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
     const step = directions.get(key);
@@ -983,7 +983,8 @@ const GameKeys = (() => {
     }
     const scope = dialog ?? document;
     const shown = Array.from(scope.querySelectorAll(controls)).filter(el => !el.hasAttribute("data-letter") && visible(el));
-    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
+    const shortcutKey = key === "+" ? "plus" : key;
+    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === shortcutKey);
     if (directOnly && !shortcut) return;
     const items = shown.filter(enabled);
     if (!items.length) return;
@@ -1395,12 +1396,16 @@ const data = formationData;
 const renderer = createCharacterSprites();
 
 const session = openCampaign(data.starters);
-const availableCards = session ? data.cards.filter(card => session.state.members.includes(card.id)) : data.cards.slice(0, 9);
+const availableCards = (session ? data.cards.filter(card => session.state.members.includes(card.id)) : data.cards.slice(0, 9))
+  .sort((a, b) => a.id - b.id);
 const owned = new Map(availableCards.map(card => [card.id, card]));
 const storageKey = "typing-war.formation-demo.v1";
 const number = new Intl.NumberFormat("ja-JP");
 const training = get("character-detail");
 const missionConfirm = get("mission-confirm");
+const missionParty = get("mission-party");
+const missionSortie = get("mission-sortie");
+const missionPartySortie = get("mission-party-sortie");
 const evolutionScene = get("evolution-scene");
 const radio = fieldRadio(session?.state.volume ?? .6);
 const playEvolution = createEvolutionScene(evolutionScene, renderer, radio);
@@ -1408,6 +1413,9 @@ const turntable = get("portrait");
 const detailCanvas = get("detail-canvas");
 const spinButton = get("auto-rotate");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let missionSlots = [];
+let missionReplacement = null;
+let missionSwapAnimations = [];
 let autoRotate = !reducedMotion.matches;
 let levelUpAnimation = null;
 let trainingCard = null;
@@ -1457,8 +1465,29 @@ function restore() {
   return initial;
 }
 
-function rosterColumns() {
-  return getComputedStyle(get("cards")).gridTemplateColumns.split(" ").length;
+const cardsGrid = get("cards");
+const largerRoster = get("roster-larger");
+const smallerRoster = get("roster-smaller");
+const rosterSizes = [["normal", "標準"], ["small", "縮小 1"], ["smallest", "縮小 2"]];
+const rosterSizeKey = "typing-war.formation-roster-size.v1";
+let rosterSizeIndex = 0;
+try {
+  const savedSize = localStorage.getItem(rosterSizeKey);
+  rosterSizeIndex = Math.max(0, rosterSizes.findIndex(([size]) => size === savedSize));
+} catch { /* 保存領域を使えない場合は標準表示で開く。 */ }
+applyRosterSize();
+
+function applyRosterSize() {
+  const [size, label] = rosterSizes[rosterSizeIndex];
+  cardsGrid.dataset.size = size;
+  get("roster-size-label").value = label;
+  largerRoster.disabled = rosterSizeIndex === 0;
+  smallerRoster.disabled = rosterSizeIndex === rosterSizes.length - 1;
+}
+
+function rosterPageSize() {
+  const style = getComputedStyle(cardsGrid);
+  return Number(style.getPropertyValue("--roster-columns")) * Number(style.getPropertyValue("--roster-rows"));
 }
 
 let state = restore();
@@ -1471,15 +1500,19 @@ let activeSlot = session && owned.has(requestedId) && Number.isInteger(requested
 const initialId = session && owned.has(requestedId) ? requestedId : state.slots[0] ?? data.starters[0];
 let candidate = owned.get(initialId);
 let inspectSource = "roster";
-let pageSize = rosterColumns();
-let rosterPage = Math.floor(availableCards.indexOf(candidate) / pageSize);
+let pageSize = rosterPageSize();
+let rosterPage = Math.floor(Math.max(0, availableCards.indexOf(candidate)) / pageSize);
 
 function inspectedCard() {
   return inspectSource === "slot" ? owned.get(state.slots[activeSlot]) : candidate;
 }
 
 function currentStage(card) {
-  return CharacterEvolution.stageAt(card.id, allyLevel(state.levels[card.id], allyLevelCap(session?.state)));
+  return CharacterEvolution.stageAt(card.id, levelOf(card));
+}
+
+function levelOf(card) {
+  return allyLevel(state.levels[card.id], allyLevelCap(session?.state));
 }
 
 function currentName(card) {
@@ -1585,31 +1618,68 @@ function playLevelUp() {
   };
 }
 
-const slotNodes = state.slots.map((_, index) => {
-  const item = element("li");
-  const button = element("button", "slot");
+function createFormationSlot(index) {
+  const tile = element(index === undefined ? "div" : "button", "slot");
   const art = artBox("slot-art");
-  const watermark = element("span", "slot-number", index + 1);
-  watermark.setAttribute("aria-hidden", "true");
   const plus = element("span", "plus", "+");
-  const text = element("span", "slot-text");
+  const label = element("span", "slot-text");
   const name = element("span", "slot-name");
   const level = element("span", "slot-lv");
-  button.type = "button";
-  button.dataset.slot = String(index + 1);
+  if (index !== undefined) {
+    const watermark = element("span", "slot-number", index + 1);
+    watermark.setAttribute("aria-hidden", "true");
+    tile.type = "button";
+    tile.dataset.slot = String(index + 1);
+    art.append(watermark);
+  }
   plus.setAttribute("aria-hidden", "true");
-  art.append(watermark, plus);
-  text.append(name, level);
-  button.append(art, text);
-  item.append(button);
-  get("slots").append(item);
-  button.addEventListener("click", () => {
+  art.append(plus);
+  label.append(name, level);
+  tile.append(art, label);
+  return {tile, art, plus, name, level};
+}
+
+function appendFormationSlot(list, index) {
+  const slot = createFormationSlot(index);
+  const item = element("li");
+  item.append(slot.tile);
+  list.append(item);
+  return slot;
+}
+
+function renderFormationSlot(slot, id, pressed, index) {
+  const card = owned.get(id);
+  const name = card ? currentName(card) : "空き枠";
+  slot.tile.classList.toggle("empty", !card);
+  slot.plus.hidden = !!card;
+  slot.name.textContent = name;
+  slot.level.textContent = card ? "Lv." + levelOf(card) : "";
+  showPortrait(slot.art, card);
+  if (index !== undefined) {
+    const description = card ? characterLabel(card, slot.level.textContent) : name;
+    slot.tile.setAttribute("aria-label", `枠 ${index + 1} ${description}`);
+    slot.tile.setAttribute("aria-pressed", String(pressed));
+  }
+}
+
+const slotNodes = state.slots.map((_, index) => {
+  const slot = appendFormationSlot(get("slots"), index);
+  slot.tile.addEventListener("click", () => {
     activeSlot = index;
     inspectSource = "slot";
     render();
   });
-  return {button, art, plus, name, level};
+  return slot;
 });
+
+const missionSlotNodes = state.slots.map((_, index) => {
+  const slot = appendFormationSlot(get("mission-slots"), index);
+  slot.tile.setAttribute("aria-keyshortcuts", String(index + 1));
+  slot.tile.addEventListener("click", () => selectMissionSlot(index));
+  return slot;
+});
+const missionReserve = createFormationSlot();
+missionParty.querySelector(".mission-reserve").prepend(missionReserve.tile);
 
 const cardNodes = availableCards.map(card => {
   const item = element("li");
@@ -1624,7 +1694,7 @@ const cardNodes = availableCards.map(card => {
   meta.append(status, name, level);
   button.append(art, meta);
   item.append(button);
-  get("cards").append(item);
+  cardsGrid.append(item);
   button.addEventListener("click", () => {
     candidate = card;
     inspectSource = "roster";
@@ -1634,20 +1704,19 @@ const cardNodes = availableCards.map(card => {
 });
 
 let matchingCards = availableCards;
+let orderByLevel = false;
+let displayedOrder = cardNodes;
+const rosterSort = get("roster-sort");
 const typeFilter = get("filter-type"), roleFilter = get("filter-role");
 const filterTypes = new Set(availableCards.flatMap(card => card.types.map(([name]) => name)));
 const filterRoles = new Set(availableCards.map(card => card.role));
 FilterPicker.bind(typeFilter, "タイプ", Array.from(filterTypes, name => [name, name]), filterRoster);
 FilterPicker.bind(roleFilter, "役割", Array.from(filterRoles, name => [name, name]), filterRoster);
 function filterRoster() {
-  matchingCards = availableCards.filter(card => (!typeFilter.value || card.types.some(([name]) => name === typeFilter.value))
-    && (!roleFilter.value || card.role === roleFilter.value));
-  rosterPage = 0;
-  if (!matchingCards.slice(0, pageSize).includes(candidate)) candidate = matchingCards[0];
-  render();
+  render(true);
 }
 
-function render() {
+function render(resetRosterPage = false) {
   const guide = session?.state.sortieGuide;
   const targetBase = guide && campaignFront(session.state).nextBase;
   const unlocked = guide && guide.country === targetBase.country && guide.id === targetBase.id;
@@ -1666,6 +1735,22 @@ function render() {
   } else if (get("sortie-guide").open) get("sortie-guide").close();
   const cap = allyLevelCap(session?.state);
   const occupant = state.slots[activeSlot];
+  const order = orderByLevel
+    ? [...cardNodes].sort((a, b) => levelOf(b.card) - levelOf(a.card) || a.card.id - b.card.id)
+    : cardNodes;
+  let focusedCard;
+  if (order.some((entry, index) => entry !== displayedOrder[index])) {
+    focusedCard = cardsGrid.contains(document.activeElement) ? document.activeElement : null;
+    cardsGrid.append(...order.map(entry => entry.item));
+    displayedOrder = order;
+  }
+  matchingCards = order.map(entry => entry.card)
+    .filter(card => (!typeFilter.value || card.types.some(([name]) => name === typeFilter.value))
+      && (!roleFilter.value || card.role === roleFilter.value));
+  if (resetRosterPage) {
+    rosterPage = 0;
+    if (!matchingCards.slice(0, pageSize).includes(candidate)) candidate = matchingCards[0];
+  }
   const pageCount = Math.ceil(matchingCards.length / pageSize);
   const first = rosterPage * pageSize;
   const visible = new Set(matchingCards.slice(first, first + pageSize));
@@ -1691,29 +1776,26 @@ function render() {
   get("previous-page").disabled = rosterPage === 0;
   get("next-page").disabled = rosterPage + 1 >= pageCount;
   for (const [index, slot] of slotNodes.entries()) {
-    const card = owned.get(state.slots[index]);
-    const name = card ? currentName(card) : "空き枠";
-    slot.button.setAttribute("aria-pressed", String(index === activeSlot));
-    slot.button.classList.toggle("empty", !card);
-    slot.plus.hidden = !!card;
-    slot.name.textContent = name;
-    slot.level.textContent = card ? "Lv." + allyLevel(state.levels[card.id], cap) : "";
-    showPortrait(slot.art, card);
-    const description = card ? characterLabel(card, slot.level.textContent) : name;
-    slot.button.setAttribute("aria-label", `枠 ${index + 1} ${description}`);
+    renderFormationSlot(slot, state.slots[index], index === activeSlot, index);
   }
   for (const entry of cardNodes) {
     const index = state.slots.indexOf(entry.card.id);
     entry.item.hidden = !visible.has(entry.card);
     if (entry.item.hidden) continue;
-    entry.name.textContent = currentName(entry.card);
+    const name = currentName(entry.card);
+    const nameBreakAt = cardsGrid.dataset.size === "smallest"
+      ? CharacterEvolution.nameBreakAt(CharacterCatalog.units[entry.card.id - 1], currentStage(entry.card))
+      : 0;
+    if (nameBreakAt) entry.name.replaceChildren(name.slice(0, nameBreakAt), element("wbr"), name.slice(nameBreakAt));
+    else entry.name.textContent = name;
     showPortrait(entry.art, entry.card);
     entry.button.setAttribute("aria-pressed", String(entry.card === candidate));
-    entry.level.textContent = "Lv." + allyLevel(state.levels[entry.card.id], cap);
+    entry.level.textContent = "Lv." + levelOf(entry.card);
     entry.status.textContent = index >= 0 ? "編成 " + (index + 1) : "";
     const label = characterLabel(entry.card, entry.level.textContent);
     entry.button.setAttribute("aria-label", index >= 0 ? label + "、" + entry.status.textContent : label);
   }
+  focusedCard?.focus({preventScroll: true});
 
   const target = inspectedCard();
   const slotLabel = "出撃枠" + (activeSlot + 1);
@@ -1769,7 +1851,10 @@ function renderTraining(card) {
   get("open-mission").hidden = !atMission;
   if (missionConfirm.open) {
     if (atMission) updateMissionParty(card.id);
-    else missionConfirm.close();
+    else {
+      if (missionParty.open) missionParty.close();
+      missionConfirm.close();
+    }
   }
 }
 
@@ -1791,6 +1876,11 @@ function commit(message, statusId = "status") {
 get("sortie-guide-open").addEventListener("click", () => {
   if (syncFormation() && !get("sortie-guide-open").disabled) get("sortie-guide").showModal();
 });
+rosterSort.addEventListener("click", () => {
+  orderByLevel = !orderByLevel;
+  rosterSort.textContent = orderByLevel ? "レベル順" : "図鑑順";
+  render(true);
+});
 get("previous-page").addEventListener("click", () => {
   rosterPage--;
   render();
@@ -1801,15 +1891,36 @@ get("next-page").addEventListener("click", () => {
   render();
 });
 
-new ResizeObserver(([entry]) => {
-  // 育成中は一覧が非表示になるため、列数の更新は表示時だけ行う。
-  if (!entry.contentRect.width) return;
-  const columns = rosterColumns();
-  if (columns === pageSize) return;
-  rosterPage = Math.floor(rosterPage * pageSize / columns);
-  pageSize = columns;
+function updateRosterPageSize() {
+  const nextSize = rosterPageSize();
+  if (nextSize === pageSize) return;
+  const first = rosterPage * pageSize;
+  const selected = matchingCards.indexOf(candidate);
+  const anchor = selected >= first && selected < first + pageSize ? selected : first;
+  pageSize = nextSize;
+  rosterPage = Math.floor(anchor / pageSize);
   render();
-}).observe(get("cards"));
+}
+
+function changeRosterSize(step) {
+  const nextIndex = rosterSizeIndex + step;
+  if (!rosterSizes[nextIndex]) return;
+  const focused = document.activeElement;
+  rosterSizeIndex = nextIndex;
+  applyRosterSize();
+  try {
+    localStorage.setItem(rosterSizeKey, cardsGrid.dataset.size);
+  } catch { /* 保存領域を使えない場合も表示は切り替える。 */ }
+  if (focused === largerRoster && largerRoster.disabled) smallerRoster.focus({preventScroll: true});
+  if (focused === smallerRoster && smallerRoster.disabled) largerRoster.focus({preventScroll: true});
+  updateRosterPageSize();
+}
+
+largerRoster.addEventListener("click", () => changeRosterSize(-1));
+smallerRoster.addEventListener("click", () => changeRosterSize(1));
+new ResizeObserver(([entry]) => {
+  if (entry.contentRect.width) updateRosterPageSize();
+}).observe(cardsGrid);
 
 get("open-training").addEventListener("click", () => {
   const card = inspectedCard();
@@ -1830,9 +1941,83 @@ spinButton.setAttribute("aria-pressed", String(autoRotate));
 
 function updateMissionParty(id) {
   const assigned = state.slots.includes(id);
-  get("mission-sortie").disabled = !assigned;
-  get("mission-assign").hidden = assigned;
-  get("mission-party-note").hidden = assigned;
+  if (assigned) {
+    missionSortie.removeAttribute("aria-haspopup");
+    if (missionParty.open) missionParty.close();
+    return;
+  }
+  missionSortie.setAttribute("aria-haspopup", "dialog");
+  if (!missionParty.open) return;
+  if (state.slots.some((member, index) => member !== missionSlots[index])) resetMissionSwap(id);
+  else if (!missionSwapAnimations.length) renderMissionSwap(id);
+}
+
+function renderMissionSwap(id) {
+  const index = missionReplacement;
+  const member = index === null ? id : missionSlots[index];
+  missionSlotNodes.forEach((slot, i) => renderFormationSlot(slot, i === index ? id : missionSlots[i], i === index, i));
+  renderFormationSlot(missionReserve, member);
+  get("mission-reserve-title").textContent = index === null ? "編成に加えるキャラ" : member === null ? "空き枠に追加" : "編成から外れるキャラ";
+  get("mission-swap-note").textContent = index === null ? "入れ替える枠を選んでください。"
+    : "枠 " + (index + 1) + " に " + currentName(owned.get(id)) + " を加えます。";
+  missionPartySortie.disabled = index === null;
+}
+
+function clearMissionSwapAnimation() {
+  for (const animation of missionSwapAnimations) {
+    animation.effect.target.classList.remove("in-motion");
+    animation.cancel();
+  }
+  missionSwapAnimations = [];
+}
+
+function resetMissionSwap(id) {
+  clearMissionSwapAnimation();
+  missionSlots = [...state.slots];
+  missionReplacement = null;
+  renderMissionSwap(id);
+}
+
+function animateMissionCard(from, to, inverse) {
+  const start = from.getBoundingClientRect();
+  const end = to.getBoundingClientRect();
+  const dx = end.left - start.left;
+  const dy = end.top - start.top;
+  const distance = Math.hypot(dx, dy);
+  const logBase = Math.log(9);
+  const bend = Math.min(distance, dx === 0 && inverse ? 64 : 164);
+  const direction = inverse ? -1 : 1;
+  const frames = Array.from({length: 33}, (_, index) => {
+    const time = index / 32;
+    const progress = time * time * (3 - 2 * time);
+    const curve = inverse ? Math.expm1(logBase * progress) / 8 : Math.log1p(8 * progress) / logBase;
+    // The curves bend away from opposite sides of the line between the slots.
+    const offset = direction * bend * (curve - progress) / distance;
+    const x = dx * progress - dy * offset;
+    const y = dy * progress + dx * offset;
+    return {transform: `translate(${x}px, ${y}px)`};
+  });
+  from.classList.add("in-motion");
+  return from.animate(frames, {duration: 520, fill: "both"});
+}
+
+async function selectMissionSlot(index) {
+  if (!missionParty.open || !trainingCard || missionReplacement === index || missionSwapAnimations.length) return;
+  const {id} = trainingCard;
+  if (!reducedMotion.matches) {
+    const previous = missionSlotNodes[missionReplacement]?.tile;
+    const target = missionSlotNodes[index].tile;
+    const reserve = missionReserve.tile;
+    missionPartySortie.disabled = true;
+    const moving = [animateMissionCard(previous ?? reserve, target, false), animateMissionCard(target, reserve, true)];
+    if (previous) moving.push(animateMissionCard(reserve, previous, false));
+    missionSwapAnimations = moving;
+    const finished = await Promise.all(moving.map(animation => animation.finished)).then(() => true, () => false);
+    if (!finished || !missionParty.open || missionSwapAnimations !== moving) return;
+    clearMissionSwapAnimation();
+  }
+  missionReplacement = index;
+  renderMissionSwap(id);
 }
 
 get("open-mission").addEventListener("click", () => {
@@ -1847,38 +2032,57 @@ get("open-mission").addEventListener("click", () => {
   get("mission-reward").textContent = "敵全員 Lv." + mission.level + "　／　勝利で Lv." + nextLevel + " に進化・＋" + number.format(origin.xp) + " XP";
   missionConfirm.style.setProperty("--mission-scenery", 'url("media/' + origin.image + '")');
   renderer.drawStack(get("mission-actor"), trainingSprite, 0);
+  missionSortie.disabled = false;
   updateMissionParty(card.id);
   missionConfirm.showModal();
   syncSpin();
 });
 
 missionConfirm.addEventListener("close", () => {
+  if (missionConfirm.open) return;
+  if (missionParty.open) missionParty.close();
   if (!training.open) return;
   syncSpin();
   (get("open-mission").hidden ? training.querySelector('form[method="dialog"] button') : get("open-mission")).focus();
 });
 
-get("mission-assign").addEventListener("click", () => {
-  if (!trainingCard || !syncFormation()) return;
-  candidate = trainingCard;
-  inspectSource = "roster";
-  const empty = state.slots.indexOf(null);
-  if (empty >= 0) activeSlot = empty;
-  missionConfirm.close();
-  training.close();
-  render();
-  get("status").textContent = currentName(candidate) + "を入れる出撃枠を選んでください。";
-  get("slots").querySelector("[aria-pressed='true']")?.focus();
+missionParty.addEventListener("close", () => {
+  if (missionParty.open) return;
+  clearMissionSwapAnimation();
+  missionReplacement = null;
+  if (missionConfirm.open && !missionSortie.disabled) missionSortie.focus();
 });
 
-get("mission-sortie").addEventListener("click", () => {
-  if (!trainingCard || !syncFormation()) return;
+function startMission(mission) {
+  const {origin, unit} = mission;
+  missionSortie.disabled = true;
+  missionPartySortie.disabled = true;
+  GamePlayers.go(session.href("battle.html", origin.id, {country: origin.country, mission: unit}), {replace: false});
+}
+
+missionSortie.addEventListener("click", () => {
+  if (!trainingCard || !syncFormation() || !missionConfirm.open || missionParty.open) return;
   const {id} = trainingCard;
   const mission = hometownMission(session.state, id);
-  if (!mission || state.levels[id] !== mission.level || !state.slots.includes(id)) return;
-  const {origin} = mission;
-  get("mission-sortie").disabled = true;
-  GamePlayers.go(session.href("battle.html", origin.id, {country: origin.country, mission: id}), {replace: false});
+  if (!mission || state.levels[id] !== mission.level) return;
+  if (state.slots.includes(id)) {
+    startMission(mission);
+    return;
+  }
+  get("mission-party-question").textContent = currentName(trainingCard) + " を編成に加えて出撃する必要があります。入れ替えますか？";
+  resetMissionSwap(id);
+  missionParty.showModal();
+});
+
+missionPartySortie.addEventListener("click", () => {
+  if (!trainingCard || !syncFormation() || !missionParty.open || missionReplacement === null || missionSwapAnimations.length) return;
+  const {id} = trainingCard;
+  const mission = hometownMission(session.state, id);
+  if (!mission || state.levels[id] !== mission.level || state.slots.includes(id)) return;
+  state.slots[missionReplacement] = id;
+  missionParty.close();
+  commit(currentName(trainingCard) + "を編成しました。");
+  startMission(mission);
 });
 spinButton.addEventListener("click", () => {
   autoRotate = !autoRotate;

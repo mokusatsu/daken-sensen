@@ -63,7 +63,7 @@ const GameKeys = (() => {
   }, true);
 
   screenListen(document, "keydown", event => {
-    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== "+") ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
     const step = directions.get(key);
@@ -101,7 +101,8 @@ const GameKeys = (() => {
     }
     const scope = dialog ?? document;
     const shown = Array.from(scope.querySelectorAll(controls)).filter(el => !el.hasAttribute("data-letter") && visible(el));
-    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === key);
+    const shortcutKey = key === "+" ? "plus" : key;
+    const shortcut = key.length === 1 && key !== " " && shown.find(el => el.getAttribute("aria-keyshortcuts")?.toLowerCase() === shortcutKey);
     if (directOnly && !shortcut) return;
     const items = shown.filter(enabled);
     if (!items.length) return;

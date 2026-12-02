@@ -1,5 +1,6 @@
 :where(a, button)[aria-keyshortcuts]:not(:has(.summon-key, .order-key))::after,
 .home-keys :where(a[href], button, summary):focus:not([aria-keyshortcuts])::after,
+.roster-size kbd,
 .player-form:has(#player-name:focus:not([data-key-field])) button[type="submit"]::after {
   display: inline-block; flex: none; box-sizing: border-box; margin-inline-start: .4em;
   min-width: 1.55em; padding: 2px 4px; vertical-align: middle; text-align: center; white-space: nowrap;
