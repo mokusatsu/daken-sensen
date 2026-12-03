@@ -4,7 +4,7 @@ import {resolve, posix} from "node:path";
 import {fileURLToPath} from "node:url";
 import {parse, serialize} from "parse5";
 import {renderTemplate, inlineJson} from "./browser.cjs";
-import {buildJapanFieldIndex} from "./build-japan-fields.cjs";
+import {buildRegionalFieldIndex} from "./build-regional-fields.cjs";
 import {markup} from "../stage-map/build.cjs";
 import eu from "../stage-map/eu.json" with {type: "json"};
 import asia from "../stage-map/asia.json" with {type: "json"};
@@ -18,7 +18,7 @@ function write(file, text) {
   if (!check) return writeFileSync(resolve(root, file), text);
   if (read(file) !== text) throw new Error(file + " を npm run build で更新してください");
 }
-buildJapanFieldIndex(write);
+buildRegionalFieldIndex(write);
 const digest = text => createHash("sha256").update(text).digest("hex").slice(0, 12);
 const version = file => file + "?v=" + digest(read(file));
 const pages = {
@@ -29,7 +29,7 @@ const pages = {
 for (const name of ["battle", "formation"]) {
   const fields = {ENTRY_BASE: "", ENTRY_MODE: 'data-players="' + name + '"', DEMO_MENU: "", DEMO_ACTION: "", DEMO_LINKS: ""};
   if (name === "battle") Object.assign(fields, {
-    BATTLE_FIELDS: "japanBattleFields",
+    BATTLE_FIELDS: "regionalBattleFields",
     SIMULATION: read("tools/battle-engine.cjs"), VIEW: read("tools/game/battle-view.js"),
     BATTLE_REVIEW: read("tools/game/battle-review.js"), TYPING_ENGINE: read("tools/typing/romaji-engine.cjs"),
     TYPING_RULES: inlineJson(JSON.parse(read("tools/typing/romaji-rules-v1.json"))),

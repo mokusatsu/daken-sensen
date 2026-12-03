@@ -3591,7 +3591,7 @@ if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById(
 
 yield GamePlayers;
 
-const battleFields = japanBattleFields;
+const battleFields = regionalBattleFields;
 "use strict";
 
 const roleCounters = {
@@ -5652,11 +5652,12 @@ async function startBattlefield() {
     if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     regionalField = createRegionalField(art,definition);
     fieldName = regionalField.name;
+    const place = definition.place ?? regionEntry.place ?? regionEntry.prefecture;
     if (fieldPreview && !mission) {
       battleFields.link(art,stage,regionEntry);
-      get("battle-subtitle").textContent = (definition.place ?? regionEntry.prefecture) + (stage ? " ／ 拠点戦" : " ／ 模擬戦");
-    } else {
-      get("battle-subtitle").textContent += " ／ " + regionEntry.prefecture;
+      get("battle-subtitle").textContent = (place ?? "") + (stage ? " ／ 拠点戦" : " ／ 模擬戦");
+    } else if (place) {
+      get("battle-subtitle").textContent += " ／ " + place;
     }
     document.title = fieldName + "｜打鍵戦線";
     get("battle-title").textContent = fieldName;

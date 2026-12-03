@@ -2,7 +2,7 @@ const gameRoutes = {
   "index.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/regional-fields/index.js?v=8fa490734ccc",
+      "game/regional-fields/index.js?v=babeaba3c4ba",
       "game/character-evolution.js?v=0dd42a673136",
       "game/media/evolution/portrait-bounds.js?v=7de68eb8ac87",
       "game/bgm-plan.js?v=a1d7fcef9e95",
@@ -51,20 +51,20 @@ const gameRoutes = {
       "game/strategy-text.js?v=13fdaa2e9f04",
       "game/character-catalog.js?v=eb48cdf740b1",
       "game/character-sprites.js?v=bb68eb88c2d6",
-      "game/regional-fields/index.js?v=8fa490734ccc",
+      "game/regional-fields/index.js?v=babeaba3c4ba",
       "game/regional-fields/field-terrain.js?v=774b2cc535ca",
-      "game/regional-fields/landscape.js?v=4e6b81faffa2",
-      "game/regional-fields/regional-battlefield.js?v=e4b63d5ca8b9",
+      "game/regional-fields/landscape.js?v=23f78a8e6bb8",
+      "game/regional-fields/regional-battlefield.js?v=ca58f9a0591a",
       "game/character-evolution.js?v=0dd42a673136",
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=98cea4d61b23"
     ],
-    "chunk": "game/views/battle.js?v=65b512a03f53"
+    "chunk": "game/views/battle.js?v=d1547b69fcef"
   },
   "game/formation.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/regional-fields/index.js?v=8fa490734ccc",
+      "game/regional-fields/index.js?v=babeaba3c4ba",
       "game/bgm-plan.js?v=a1d7fcef9e95",
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee",
@@ -83,7 +83,7 @@ const gameRoutes = {
   "game/japan-stage-map.html": {
     "assets": [
       "game/command-data.js?v=627695983b3c",
-      "game/regional-fields/index.js?v=8fa490734ccc",
+      "game/regional-fields/index.js?v=babeaba3c4ba",
       "game/character-catalog.js?v=eb48cdf740b1",
       "game/character-evolution.js?v=0dd42a673136",
       "game/bgm-plan.js?v=a1d7fcef9e95",

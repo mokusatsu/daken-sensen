@@ -55,7 +55,7 @@ function renderTemplate(template, fields) {
 
 const inlineJson = value => JSON.stringify(value).replace(/</g, "\\u003c");
 async function writeScreen(name, template, fields = {}) {
-  const fieldDemos = ["japan-fort-entrance.js", "japan-field-revisions.js", "overseas-field-demo.js"];
+  const fieldDemos = ["japan-field-revisions.js", "overseas-field-demo.js"];
   const hasFieldDemos = name === "battle" && fieldDemos.every(file => existsSync(resolve(preview, file)));
   const demoMenu = `<template id="demo-navigation" data-title="${name === "formation" ? "編成の試用" : "模擬戦"}">
     <a id="nav-home" href="../preview/index.html">デモ一覧</a><a id="nav-map" href="../preview/battle-demo.html">模擬戦</a>

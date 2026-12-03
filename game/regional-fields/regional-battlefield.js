@@ -200,29 +200,61 @@ function drawFieldMotion(ctx,scene,pitch,emitter,seconds,visible) {
   }
 }
 
-const japanFieldBase = new URL(".", document.currentScript.src);
-const japanFieldDefinitions = new Map();
-const japanFieldLoads = new Map();
-function registerJapanField(field) { japanFieldDefinitions.set(field.id, field); }
+const regionalFieldBase = new URL(".", document.currentScript.src);
+const regionalFieldDefinitions = new Map();
+const japanFieldRevisions = new Map();
+const fieldScriptLoads = new Map();
 
-function loadJapanField(entry) {
-  if (japanFieldLoads.has(entry.id)) return japanFieldLoads.get(entry.id);
-  const extra = entry.id === 47 || entry.id === 46 ? [entry.key+"-terrain",entry.key+"-field"] : [];
-  const files = [...extra, String(entry.id).padStart(2,"0")];
-  const ready = Promise.all(files.map(file => new Promise((resolve,reject) => {
+function registerRegionalField(field) { regionalFieldDefinitions.set(field.country + "/" + field.id, field); }
+function registerJapanField(field) { regionalFieldDefinitions.set("japan/" + field.id, field); }
+function registerJapanFieldRevision(key, revise) { japanFieldRevisions.set(key, revise); }
+
+function loadFieldScript(url) {
+  const path = url.href;
+  if (fieldScriptLoads.has(path)) return fieldScriptLoads.get(path);
+  const ready = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.async = false;
-    script.src = new URL(file+".js?v="+entry.version,japanFieldBase).href;
+    script.src = path;
     script.onload = () => { script.remove(); resolve(); };
-    script.onerror = () => { script.remove(); reject(new Error(file+" を読み込めませんでした")); };
+    script.onerror = () => {
+      script.remove();
+      fieldScriptLoads.delete(path);
+      reject(new Error(url.pathname + " を読み込めませんでした"));
+    };
     document.head.append(script);
-  }))).then(() => {
-    const field = japanFieldDefinitions.get(entry.id);
-    if (!field) throw new Error(entry.prefecture+"の戦場を読み込めませんでした");
-    return field;
-  }).catch(error => { japanFieldLoads.delete(entry.id); throw error; });
-  japanFieldLoads.set(entry.id,ready);
+  });
+  fieldScriptLoads.set(path, ready);
   return ready;
+}
+
+function loadFieldFile(file, version) {
+  return loadFieldScript(new URL(file + ".js?v=" + version, regionalFieldBase));
+}
+
+async function loadJapanField(entry) {
+  const extra = entry.id === 47 || entry.id === 46 ? [entry.key + "-terrain", entry.key + "-field"] : [];
+  const files = [...extra, String(entry.id).padStart(2, "0")];
+  await Promise.all(files.map(file => loadFieldFile(file, entry.version)));
+  const field = regionalFieldDefinitions.get("japan/" + entry.id);
+  if (!field) throw new Error(entry.prefecture + "の戦場が登録されていません");
+  return field;
+}
+
+async function loadRegionalField(entry) {
+  if (entry.country === "japan") {
+    const [base] = await Promise.all([
+      loadJapanField(entry), loadFieldFile("japan-revisions/" + entry.key, entry.version),
+    ]);
+    const field = japanFieldRevisions.get(entry.key)?.(base);
+    if (!field || typeof field !== "object") throw new Error(entry.prefecture + "の戦場の修正が無効です");
+    return field;
+  }
+  const key = entry.country + "/" + entry.id;
+  await loadFieldFile(key, entry.version);
+  const field = regionalFieldDefinitions.get(key);
+  if (!field) throw new Error(entry.place + "の戦場が登録されていません");
+  return field;
 }
 
 function createRegionalField(art, definition) {
@@ -230,12 +262,19 @@ function createRegionalField(art, definition) {
   return definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
 }
 
+const regionalBattleFields = {
+  find(stage) {
+    return stage && regionalFieldIndex[stage.country]?.find(entry => entry.id === stage.id);
+  },
+  load: loadRegionalField,
+};
+
 const japanBattleFields = {
   find(stage, demoKey) {
     return stage?.country === "japan" ? japanFieldIndex.find(entry => entry.id === stage.id)
       : demoKey && japanFieldIndex.find(entry => entry.key === demoKey);
   },
-  load: loadJapanField,
+  load: loadRegionalField,
   link: addFieldModeLink,
 };
 

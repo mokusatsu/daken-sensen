@@ -198,3 +198,17 @@ function buildJapanField(art, kit, definition) {
     paint:scenery.paint,paintTerrain:scenery.paintTerrain,paintMotion:scenery.paintMotion,hasMotion:scenery.hasMotion,
     drawEnemyFort(ctx,x,y,scale) { stamp(ctx,"fort",x,y,scale*(definition.fortScale ?? 1.83)); }};
 }
+
+// 敷居の中心をローカル +y（正面）と +x（横）で測る。距離は拡大後のワールド単位。
+function withJapanFortEntrance(definition, forwardDistance, lateralDistance = 0) {
+  return {...definition, build(art, kit) {
+    const field = definition.build ? definition.build.call(this,art,kit) : buildJapanField(art,kit,this);
+    const angle = art.camera.heading*Math.PI/180;
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    const dx = sin*forwardDistance - cos*lateralDistance;
+    const dy = (-cos*forwardDistance - sin*lateralDistance)*art.camera.pitch;
+    return {...field, drawEnemyFort(ctx,x,y,scale) {
+      field.drawEnemyFort(ctx,x+dx*scale,y+dy*scale,scale);
+    }};
+  }};
+}
