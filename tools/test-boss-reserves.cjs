@@ -3,7 +3,7 @@
 const assert = require("node:assert/strict");
 const art = require("../game/battle-art.js");
 const {bossWaveCount} = require("../game/campaign.js");
-const {createBattle, enlist, holdsFront, rules, stepBattle} = require("./battle-engine.cjs");
+const {createBattle, enlist, hitTarget, holdsFront, rules, stepBattle} = require("./battle-engine.cjs");
 
 function stageBattle(name) {
   const stage = art.stages.find(entry => entry.name === name);
@@ -15,7 +15,7 @@ function stageBattle(name) {
 
 function siege(battle, attacker, power) {
   attacker.u = rules.homes[0];
-  attacker.card = {...attacker.card, power, impactFrames: [0]};
+  attacker.card = {...attacker.card, levelOnePower: power * 4, impactFrames: [0]};
   attacker.attack = {start: battle.time, next: 0};
 }
 
@@ -95,4 +95,22 @@ const texas = defendersAfterHit("テキサス州", 15, 0);
 assert.equal(texas.length, 5);
 assert.equal(texas.filter(unit => unit.card.role === "h").length, 2);
 assert(texas.every(unit => texas.filter(other => other.card === unit.card).length <= 2));
+
+function baseDamageByStrike(cardId, level, assault, team) {
+  const battle = createBattle(art, 43, {decks:[[cardId], [cardId]], levels:[{[cardId]:level}, {[cardId]:level}]});
+  const attacker = enlist(battle, team, battle.teams[team].cards[0], 0);
+  const baseTeam = 1 - team;
+  if (assault) battle.teams[team].assaultUntil = 6;
+  return attacker.card.impactFrames.map((_, strikeIndex) => {
+    const before = battle.teams[baseTeam].health;
+    hitTarget(battle, attacker, {baseTeam, factor:1, type:attacker.card.type[0]}, 1, strikeIndex);
+    return before - battle.teams[baseTeam].health;
+  });
+}
+
+for (const team of [0, 1]) for (const level of [1, 30, 90]) for (const assault of [false, true]) {
+  assert.deepEqual(baseDamageByStrike(1, level, assault, team), [5]);
+  assert.deepEqual(baseDamageByStrike(8, level, assault, team), [5, 5]);
+}
+
 console.log("地方ボス14拠点の配分、中央配置、増援の編成、同時攻撃とダメージ繰り越しを確認");

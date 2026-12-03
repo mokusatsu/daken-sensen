@@ -58,10 +58,12 @@ function makeCard(card, level = 1, tuning = balance) {
   const growth = 9 + level;
   const role = traits[card.role];
   const form = card.evolutions?.findLast(entry => level >= entry.fromLevel);
+  const levelOnePower = role?.power ?? tuning.power[power];
   return {
     ...card, ...form, level,
     hp: Math.round((role?.hp ?? tuning.hp[stamina]) * growth / 10),
-    power: Math.round((role?.power ?? tuning.power[power]) * growth / 10),
+    levelOnePower,
+    power: Math.round(levelOnePower * growth / 10),
     range: role?.range ?? tuning.range[range],
     speed: tuning.speed[speed],
     recovery: tuning.recovery[speedOfAttack],
@@ -178,8 +180,7 @@ function updateAutoBias(battle, team) {
     if (frontline <= 1) bias = "low";
   } else if (bias === "high" && strategy.lastLine !== null) {
     const direction = rules.directions[team];
-    const advancing = allies.filter(unit => (!unit.recoil || unit.returnTo !== null) &&
-      ((unit.returnTo ?? unit.u) - strategy.lastLine) * direction >= -.04).length;
+    const advancing = allies.filter(unit => !unit.recoil && (unit.u - strategy.lastLine) * direction >= -.04).length;
     if (advancing < 2) bias = "low";
   } else {
     bias = "low";
@@ -346,9 +347,8 @@ function activeUnit(unit) {
 }
 
 function holdsFront(battle, unit) {
-  if (battle.front === null || unit.hp <= 0 || (unit.recoil && unit.returnTo === null)) return false;
-  const position = unit.returnTo ?? unit.u;
-  return Math.abs(position - laneStop(battle, unit.team)) < .04;
+  return battle.front !== null && unit.hp > 0 && !unit.recoil &&
+    Math.abs(unit.u - laneStop(battle, unit.team)) < .04;
 }
 
 function atLine(battle, unit) {
@@ -368,7 +368,15 @@ function advanceUnits(battle, dt) {
   }
   for (const [team, direction] of rules.directions.entries()) {
     const order = battle.units.filter(unit => unit.team === team).sort((a, b) => (b.u - a.u) * direction);
-    const forward = laneStop(battle, team) * direction;
+    let forward = laneStop(battle, team) * direction;
+    if (battle.front === null) {
+      for (const unit of battle.units) {
+        if (unit.team !== team && unit.hp > 0 && unit.returnTo !== null) {
+          // 復帰中の相手をすり抜けず、押し戻した距離を詰める。
+          forward = Math.min(forward, unit.u * direction - rules.gap * 2);
+        }
+      }
+    }
     const room = Array(rules.lanes).fill(forward);
     const home = rules.forts[team] * direction;
     const covered = battle.front !== null && order.some(unit =>
@@ -400,7 +408,7 @@ function findFront(battle) {
   let enemy = -Infinity;
   let ally = Infinity;
   for (const unit of battle.units) {
-    if (!activeUnit(unit)) continue;
+    if (unit.hp <= 0 || unit.recoil) continue;
     if (unit.team === 0) enemy = Math.max(enemy, unit.u);
     else ally = Math.min(ally, unit.u);
   }
@@ -434,8 +442,14 @@ function bestTarget(battle, attacker) {
   if (!activeUnit(attacker)) return null;
   if (battle.front === null) {
     const baseTeam = 1 - attacker.team;
-    return Math.abs(attacker.u - rules.homes[baseTeam]) < .04
-      ? {baseTeam, type: attacker.card.type[0], factor: 1} : null;
+    const home = rules.homes[baseTeam];
+    const direction = rules.directions[attacker.team];
+    const distance = (home - attacker.u) * direction;
+    const atBase = Math.abs(distance) < .04;
+    // 拠点前の会敵限界まで詰め、守備兵が拠点側へ押し込まれているなら攻城できる。
+    const atSiegeLine = distance <= rules.gap * 2 + .04 && battle.units.some(unit =>
+      unit.team === baseTeam && unit.hp > 0 && unit.returnTo !== null && (unit.u - home) * direction >= -.04);
+    return atBase || atSiegeLine ? {baseTeam, type: attacker.card.type[0], factor: 1} : null;
   }
   let best = null;
   const comfort = traits[attacker.card.role].comfort ?? 0;
@@ -485,7 +499,14 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
   const {unit, baseTeam, factor, type} = target;
   const card = attacker.card;
   const strength = battle.time < battle.teams[attacker.team].assaultUntil ? 1.5 : 1;
-  const damage = factor ? Math.max(1, Math.round(card.power * strength * ratio * (target.strength ?? 1) * factor / card.impactFrames.length)) : 0;
+  let damage;
+  if (baseTeam !== undefined) {
+    const perStrike = card.levelOnePower / (4 * card.impactFrames.length);
+    // 多段攻撃は各打撃までの累計を丸め、合計をLv.1の威力の4分の1にそろえる。
+    damage = Math.round(perStrike * (strikeIndex + 1)) - Math.round(perStrike * strikeIndex);
+  } else {
+    damage = factor ? Math.max(1, Math.round(card.power * strength * ratio * (target.strength ?? 1) * factor / card.impactFrames.length)) : 0;
+  }
   const role = traits[card.role];
   const stats = battle.teams[attacker.team].stats;
   const splash = ratio !== 1;
@@ -553,19 +574,26 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
   }
 }
 
-function queueStrike(battle, attacker, target, attacks, strikeIndex) {
+function strikeTargets(battle, attacker, target) {
   const role = traits[attacker.card.role];
   const primary = target.unit;
-  attacks.push({attacker, target, ratio: 1, strikeIndex});
-  if (!primary || !role.spread || !battle.tuning.splash) return;
+  const hits = [{target, ratio: 1}];
+  if (!primary || !role.spread || !battle.tuning.splash) return hits;
   const nearby = battle.units.filter(unit => unit !== primary && inRange(attacker, unit) &&
     Math.abs(unit.u - primary.u) <= 52 && Math.abs(unit.lane - primary.lane) <= role.spread);
   nearby.sort((a, b) => Math.abs(a.lane - primary.lane) - Math.abs(b.lane - primary.lane) ||
     Math.abs(a.u - primary.u) - Math.abs(b.u - primary.u));
   for (const unit of nearby.slice(0, role.extra ?? 2)) {
     const factor = affinity(battle.data.matchups, target.type, unit.card.type);
-    attacks.push({attacker, target: {unit, type: target.type, factor}, ratio: role.splash * battle.tuning.splash, strikeIndex});
+    hits.push({target: {unit, type: target.type, factor}, ratio: role.splash * battle.tuning.splash});
   }
+  return hits;
+}
+
+function stopAttack(battle, actor, attack) {
+  if (actor.attack !== attack) return;
+  actor.attack = null;
+  if (attack.next > 0) actor.readyAt = battle.time + actor.card.recovery;
 }
 
 function fight(battle) {
@@ -576,23 +604,35 @@ function fight(battle) {
       if (battle.time >= actor.readyAt && bestTarget(battle, actor)) actor.attack = {start: battle.time, next: 0};
       continue;
     }
-    const elapsed = battle.time - actor.attack.start;
-    const {impactFrames, frames, recovery} = actor.card;
-    while (actor.attack.next < impactFrames.length && elapsed >= impactFrames[actor.attack.next] / battle.data.fps) {
-      const strikeIndex = actor.attack.next++;
+    const attack = actor.attack;
+    const elapsed = battle.time - attack.start;
+    const {impactFrames, frames} = actor.card;
+    while (attack.next < impactFrames.length && elapsed >= impactFrames[attack.next] / battle.data.fps) {
       const target = bestTarget(battle, actor);
-      if (target) queueStrike(battle, actor, target, attacks, strikeIndex);
+      if (!target) {
+        stopAttack(battle, actor, attack);
+        break;
+      }
+      attacks.push({attacker:actor, attack, hits:strikeTargets(battle, actor, target), strikeIndex:attack.next++});
     }
-    if (elapsed >= frames / battle.data.fps) {
-      actor.attack = null;
-      actor.readyAt = battle.time + recovery;
-    }
+    if (elapsed >= frames / battle.data.fps) stopAttack(battle, actor, attack);
   }
   // 同じ時刻に命中した攻撃は、出撃順だけで片方が取り消されないようにする。
-  for (const {attacker, target, ratio, strikeIndex} of attacks) {
+  for (const {attacker, attack, hits, strikeIndex} of attacks) {
     if (battle.winner !== null) break;
-    if (target.unit?.hp <= 0) continue;
-    hitTarget(battle, attacker, target, ratio, strikeIndex);
+    let targets = hits;
+    if (hits[0].target.unit?.hp <= 0) {
+      const target = bestTarget(battle, attacker);
+      if (!target) {
+        stopAttack(battle, attacker, attack);
+        continue;
+      }
+      targets = strikeTargets(battle, attacker, target);
+    }
+    for (const {target, ratio} of targets) {
+      if (target.unit?.hp <= 0) continue;
+      hitTarget(battle, attacker, target, ratio, strikeIndex);
+    }
   }
 }
 
@@ -613,7 +653,6 @@ function stepBattle(battle, dt = rules.step) {
     if (!holding[0] || !holding[1]) {
       const fallen = !holding[0] && !holding[1] ? "両陣営" : sides[holding[0] ? 1 : 0];
       battle.front = null;
-      for (const unit of battle.units) unit.returnTo = null;
       recordEvent(battle, fallen + "の前列が崩れ、会敵ラインが解除された");
     }
   }

@@ -775,12 +775,9 @@ function updateHud() {
   updateBattleMusic();
   const alive = [0, 0];
   const contact = [0, 0];
-  const returning = [0, 0];
   for (const unit of battle.units) {
     alive[unit.team]++;
-    if (!holdsFront(battle, unit)) continue;
-    if (activeUnit(unit)) contact[unit.team]++;
-    else returning[unit.team]++;
+    if (holdsFront(battle, unit)) contact[unit.team]++;
   }
   const canOrder = canSummon();
   showAutoMode(canOrder);
@@ -824,9 +821,8 @@ function updateHud() {
     : engaged ? "会敵中" : sieging ? "攻城中" : "進軍中";
   get("phase").classList.toggle("engaged", engaged);
   get("time").textContent = drill ? "残り " + clock(Math.ceil(Math.max(0, drill.limit - activeSeconds))) : clock(battle.time);
-  const frontCount = team => contact[team] + "体" + (returning[team] ? "（復帰中 " + returning[team] + "体）" : "");
-  get("line-caption").textContent = engaged ? "会敵ライン固定　前列の敵 " + frontCount(0) + " ／ 味方 " + frontCount(1)
-    : "会敵すると全レーンの前線が固定";
+  get("line-caption").textContent = engaged ? "会敵ライン　前列の敵 " + contact[0] + "体 ／ 味方 " + contact[1] + "体"
+    : "会敵すると全レーン共通の前線で交戦";
   get("army-count").textContent = "出撃中　敵 " + alive[0] + "体 ／ 味方 " + alive[1] + "体";
   get("pause").textContent = paused ? "再開" : "一時停止";
   get("pause").disabled = finished || loading;
@@ -845,7 +841,7 @@ function updateHud() {
     get("supply").disabled = !ready || (army.health >= battle.settings.baseHealth && army.cost >= battle.settings.costLimit);
     get("type-console").classList.toggle("charged", score.charge === FieldOrders.fullCharge);
     get("assault").classList.toggle("active-order", orderActive);
-    get("assault").lastElementChild.textContent = orderActive ? "発令中　残り" + Math.ceil(army.assaultUntil - battle.time) + "秒" : "6秒間 威力×1.5";
+    get("assault").lastElementChild.textContent = orderActive ? "発令中　残り" + Math.ceil(army.assaultUntil - battle.time) + "秒" : "6秒間 対兵威力×1.5";
     get("field-message").hidden = !messageUntil || battle.time >= messageUntil;
     get("touch-board").classList.toggle("inactive", paused || !canOrder);
   }
@@ -1382,7 +1378,7 @@ function issueOrder(kind) {
   let message;
   if (kind === "assault") {
     army.assaultUntil = battle.time + 6;
-    message = "総攻撃！　味方の威力 ×1.5";
+    message = "総攻撃！　味方の対兵威力 ×1.5";
   } else {
     army.health = Math.min(battle.settings.baseHealth, army.health + 120);
     army.cost = Math.min(battle.settings.costLimit, army.cost + 90);
