@@ -92,6 +92,7 @@ let resultKeysUnlockAt = 0;
 let countdownRemaining = 0;
 let promptDeck;
 let score;
+let battleHistoryEntry;
 let exerciseMultiplier = 0;
 let battleSeed;
 let messageUntil = 0;
@@ -887,31 +888,30 @@ function campaignLinks() {
 }
 
 function exerciseProgress() {
-  const saved = session.state.exercise;
-  return saved?.day === drill.day ? saved : {day: drill.day, won: false, losses: 0, attempts: 0};
+  return exerciseProgressForDay(session.state, drill.day);
 }
 
 function startExercise() {
   session.sync();
   const progress = exerciseProgress();
   const baseTpm = progress.baseTpm ?? session.state.typingPace?.tpm ?? 60;
-  if (progress.baseTpm === undefined && !(session.state.exercise?.day > drill.day)) {
-    session.state.exercise = {...progress, baseTpm};
+  if (progress.baseTpm === undefined) {
+    session.state.exerciseDays[drill.day] = {...progress, baseTpm};
     session.save();
   }
-  return FieldOrders.exerciseDifficulty(baseTpm, progress.losses);
+  return FieldOrders.exerciseDifficulty(baseTpm, progress.losses, drill.enemy);
 }
 
 function beginExerciseAttempt() {
   session.sync();
   const multiplier = exerciseRewardMultiplier(session.state, drill.day);
-  if (!exerciseRewardXp(session.state, multiplier) || session.state.exercise?.day > drill.day) {
+  if (!exerciseRewardXp(session.state, multiplier)) {
     GamePlayers.go(session.href("../index.html"));
     return false;
   }
   const progress = exerciseProgress();
   exerciseMultiplier = multiplier;
-  session.state.exercise = {...progress, attempts: progress.attempts + 1};
+  session.state.exerciseDays[drill.day] = {...progress, attempts: progress.attempts + 1};
   session.save();
   return true;
 }
@@ -924,9 +924,7 @@ function showExerciseScore(won, stats) {
   const prior = exerciseProgress();
   const priorBest = prior.best ?? 0;
   const best = Math.max(priorBest, points);
-  if (!(session.state.exercise?.day > drill.day)) {
-    session.state.exercise = {...prior, best, won: won || prior.won, losses: prior.losses + Number(!won)};
-  }
+  session.state.exerciseDays[drill.day] = {...prior, best, won: won || prior.won, losses: prior.losses + Number(!won)};
   if (won) {
     const xp = exerciseRewardXp(session.state, exerciseMultiplier);
     session.state.experience += xp;
@@ -1119,10 +1117,46 @@ function showMissionVictory(earned) {
   drawPortrait(get("mission-result-actor"), cardsById.get(mission.unit).evolutions[1].frontPortrait);
 }
 
+function estimatesTypingPace() {
+  return Boolean(drill || (stage && stage === campaignStage)) && GamePlayers.active !== "victory-demo";
+}
+
+function saveBattleHistory(entry) {
+  BattleHistory.save(entry).catch(error => console.error("戦闘履歴を保存できませんでした", error));
+}
+
+function startBattleHistory() {
+  const playerId = GamePlayers.active;
+  if (!playerId || playerId === "victory-demo") return;
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
+  battleHistoryEntry = {
+    id, playerId, startedAt: new Date().toISOString(), mode: drill ? "daily" : mission ? "mission" : "campaign",
+    ...(drill ? {day: drill.day} : {country: stage.country, stageId: stage.id}),
+    ...(mission ? {unitId: mission.unit} : {}),
+    name: stage.name, outcome: "unfinished",
+  };
+  saveBattleHistory(battleHistoryEntry);
+}
+
+function finishBattleHistory(outcome) {
+  if (!battleHistoryEntry) return;
+  const entry = battleHistoryEntry;
+  battleHistoryEntry = null;
+  saveBattleHistory({...entry, outcome, endedAt: new Date().toISOString(), activeSeconds,
+    correct: score.correct, misses: score.misses, words: score.words, orders: score.orders,
+    tpm: activeSeconds > 0 ? score.correct * 60 / activeSeconds : null,
+    eligibleForTypingPace: outcome !== "abandoned" && estimatesTypingPace() && activeSeconds >= typingPaceMinSeconds});
+}
+
+const leaveBattle = () => finishBattleHistory("abandoned");
+screenListen(window, "pagehide", leaveBattle);
+if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", leaveBattle);
+
 function showResult() {
   if (resultShown || battle.winner === null) return;
   resultShown = true;
   const won = battle.winner === 1;
+  finishBattleHistory(won ? "win" : timeout ? "timeout" : "loss");
   const missionVictory = Boolean(mission && won);
   outcome.classList.remove("final-clear");
   outcome.dataset.win = String(won);
@@ -1151,6 +1185,9 @@ function showResult() {
   const advice = won ? null : battleStrategy(report);
   if (stage) {
     const stats = FieldOrders.metrics(score, activeSeconds);
+    if (estimatesTypingPace()) {
+      session.state.typingPace = updateTypingPace(session.state.typingPace, score.correct, activeSeconds);
+    }
     get("typing-result").hidden = false;
     get("result-accuracy").textContent = score.correct || score.misses ? stats.accuracy + "%" : "—";
     get("result-kpm").textContent = stats.kpm;
@@ -1166,12 +1203,7 @@ function showResult() {
       get("result-reward").hidden = !earned;
       get("result-kind").textContent = "故郷の特別ミッション";
       if (missionVictory) showMissionVictory(earned);
-    } else {
-      if (stage === campaignStage && GamePlayers.active !== "victory-demo") {
-        session.state.typingPace = updateTypingPace(session.state.typingPace, score.correct, activeSeconds);
-      }
-      next = recordCampaignBattle(won, stats);
-    }
+    } else next = recordCampaignBattle(won, stats);
     if (!mission && !drill && !won && !session.front.cleared.includes(stage.id)) {
       const target = campaignFront(session.state).nextBase;
       if (target.country === stage.country && target.id === stage.id) {
@@ -1468,6 +1500,7 @@ function tick(now) {
       showCountdown();
       if (!countdownRemaining) {
         if (drill && !beginExerciseAttempt()) return;
+        startBattleHistory();
         recordEvent(battle, stage.name + "で進軍開始");
         radio.play("start");
         updateHud();
@@ -1600,6 +1633,7 @@ async function restart(opening = false) {
   }
   if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   if (id !== restartId) return;
+  leaveBattle();
   for (const key of atlases.keys()) if (!sheets.has(key)) atlases.delete(key);
   loading = false;
   resultShown = false;

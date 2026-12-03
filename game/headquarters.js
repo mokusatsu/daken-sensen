@@ -81,11 +81,11 @@ function showDaily() {
   node("drill-title").textContent = xp ? FieldOrders.daily(day).name : "演習未開放";
   node("drill-footer").hidden = !xp;
   node("drill-reward-xp").textContent = "+" + xp.toLocaleString("ja-JP");
-  const exercise = profile.exercise;
+  const exercise = profile.exerciseDays[day];
   let brief = "貸与部隊で挑む、90秒の拠点戦。";
   if (!xp) brief = profile.experience >= maxCampaignExperience
     ? "経験値が上限に達しています。" : "拠点を1か所制圧すると挑戦できます。";
-  else if (exercise?.day === day && exercise.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
+  else if (exercise?.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
   node("drill-brief").textContent = brief;
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);

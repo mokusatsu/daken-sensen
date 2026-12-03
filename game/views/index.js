@@ -49,9 +49,35 @@ function stageVictoryXp(stage) {
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
 
+const validExerciseDay = day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day);
+
+function readExerciseDays(saved) {
+  const exerciseDays = {};
+  const integer = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max ? value : 0;
+  function saveDay(day, entry) {
+    if (!validExerciseDay(day) || !entry || typeof entry !== "object") return;
+    exerciseDays[day] = {
+      day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
+      baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      losses: integer(entry.losses), attempts: integer(entry.attempts),
+    };
+  }
+  const legacy = saved.exercise;
+  saveDay(legacy?.day, legacy);
+  for (const [day, entry] of Object.entries(saved.exerciseDays ?? {})) saveDay(day, entry);
+  const exerciseLegacyDay = validExerciseDay(saved.exerciseLegacyDay) ? saved.exerciseLegacyDay
+    : validExerciseDay(legacy?.day) ? legacy.day : undefined;
+  return {exerciseDays, exerciseLegacyDay};
+}
+
+function exerciseProgressForDay(progress, day) {
+  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+}
+
 function exerciseRewardMultiplier(progress, day) {
-  const exercise = progress.exercise;
-  return Math.max(1, 5 - (exercise?.day === day ? exercise.attempts ?? 0 : 0));
+  const minimum = 1.5;
+  if (day < progress.exerciseLegacyDay) return minimum;
+  return Math.max(minimum, 5 - 0.5 * exerciseProgressForDay(progress, day).attempts);
 }
 
 function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
@@ -219,7 +245,6 @@ function openCampaign(starters = []) {
         assigned.add(id);
         return id;
       });
-      const exercise = saved.exercise;
       const guide = saved.sortieGuide;
       return {
         revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
@@ -234,12 +259,7 @@ function openCampaign(starters = []) {
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
         typingPace: readTypingPace(saved.typingPace),
-        exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
-          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
-          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
-          attempts: integer(exercise.attempts, Number.MAX_SAFE_INTEGER),
-        } : null,
+        ...readExerciseDays(saved),
       };
     } catch {
       return null;
@@ -254,7 +274,7 @@ function openCampaign(starters = []) {
   const state = stored ?? {
     revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
-    volume: .6, touchKeys: null, guidePosition: "field", exercise: null,
+    volume: .6, touchKeys: null, guidePosition: "field", exerciseDays: {},
   };
 
   function persist() {
@@ -287,7 +307,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -1212,11 +1232,27 @@ const FieldOrders = (() => {
     const seed = daySeed(day);
     return {...drills[seed % drills.length], seed, day, limit: 90};
   }
-  function exerciseDifficulty(baseTpm, losses) {
-    const tpm = Math.min(235, baseTpm) * 0.9 ** losses;
-    const upperRate = 0.9 - 0.07 * Math.min(1, Math.max(0, (baseTpm - 160) / 40));
-    const rate = Math.min(upperRate, Math.max(0.35, 0.35 + (tpm - 40) * 0.006));
-    return {initialCost: Math.round(tpm * 0.35), income: tpm * 18 / 60 * rate};
+  const drillIncomeTpm = [100, 140, 200, 275, 400];
+  const drillIncome = {
+    area: [21.3, 38, 57, 66, 72],
+    siege: [21.3, 32, 52, 72, 78],
+    guard: [21.3, 29, 40, 47, 55],
+    rush: [21.3, 34, 50, 59, 64],
+  };
+  function exerciseDifficulty(baseTpm, losses, enemy) {
+    const retryFactor = 0.9 ** losses;
+    const tpm = Math.min(235, baseTpm) * retryFactor;
+    const initialCost = Math.round(tpm * 0.35);
+    if (baseTpm <= 100) {
+      const rate = Math.max(0.35, 0.35 + (tpm - 40) * 0.006);
+      return {initialCost, income: tpm * 18 / 60 * rate};
+    }
+    const cappedTpm = Math.min(400, baseTpm);
+    const upper = drillIncomeTpm.findIndex(point => point >= cappedTpm);
+    const lowerTpm = drillIncomeTpm[upper - 1];
+    const fraction = (cappedTpm - lowerTpm) / (drillIncomeTpm[upper] - lowerTpm);
+    const [low, high] = [drillIncome[enemy][upper - 1], drillIncome[enemy][upper]];
+    return {initialCost, income: (low + (high - low) * fraction) * retryFactor};
   }
   const fullCharge = 6;
   function scorecard() {
@@ -2212,11 +2248,11 @@ function showDaily() {
   node("drill-title").textContent = xp ? FieldOrders.daily(day).name : "演習未開放";
   node("drill-footer").hidden = !xp;
   node("drill-reward-xp").textContent = "+" + xp.toLocaleString("ja-JP");
-  const exercise = profile.exercise;
+  const exercise = profile.exerciseDays[day];
   let brief = "貸与部隊で挑む、90秒の拠点戦。";
   if (!xp) brief = profile.experience >= maxCampaignExperience
     ? "経験値が上限に達しています。" : "拠点を1か所制圧すると挑戦できます。";
-  else if (exercise?.day === day && exercise.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
+  else if (exercise?.best !== undefined) brief = "本日の自己ベスト　" + exercise.best.toLocaleString("ja-JP") + " 点";
   node("drill-brief").textContent = brief;
   clearTimeout(midnightTimer);
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);

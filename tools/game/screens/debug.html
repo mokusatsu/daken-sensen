@@ -59,9 +59,15 @@
         </div>
         <p class="debug-feedback" id="debug-unlock-status" role="status"></p>
       </form>
+      <section class="debug-panel" aria-labelledby="debug-battle-history-title">
+        <h2 id="debug-battle-history-title">戦闘履歴</h2>
+        <div class="debug-actions"><button class="debug-button" id="debug-battle-history" type="button">履歴をJSONで保存</button></div>
+        <p class="debug-feedback" id="debug-battle-history-status" role="status"></p>
+      </section>
     </div>
   </main>
   <script src="../game/campaign.js"></script><script src="../game/command-data.js"></script>
+  <script src="../game/battle-history.js"></script>
   <script src="../game/bgm-plan.js"></script><script src="../game/scene-music.js"></script>
   <template id="campaign-screen" data-players="debug"><script>
     "use strict";
@@ -78,6 +84,31 @@
 
     get("debug-player").textContent = GamePlayers.get(GamePlayers.active).name;
     get("debug-player-link").href = gameFile("../debug/index.html");
+    const exportHistory = get("debug-battle-history");
+    const historyStatus = get("debug-battle-history-status");
+    exportHistory.addEventListener("click", async () => {
+      exportHistory.disabled = true;
+      try {
+        const records = await BattleHistory.list(GamePlayers.active);
+        if (screenLife.signal.aborted) return;
+        if (!records.length) {
+          historyStatus.textContent = "保存済みの戦闘履歴がありません。";
+          return;
+        }
+        records.sort((first, second) => first.startedAt.localeCompare(second.startedAt));
+        const url = URL.createObjectURL(new Blob([JSON.stringify(records, null, 2)], {type: "application/json"}));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "daken-sensen-battle-history.json";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        historyStatus.textContent = format.format(records.length) + "戦分の履歴を書き出しました。";
+      } catch {
+        historyStatus.textContent = "戦闘履歴を読み込めませんでした。";
+      } finally {
+        exportHistory.disabled = false;
+      }
+    });
     exp.max = maxCampaignExperience;
     exp.value = state.experience;
     for (const key of campaignCountries) country.add(new Option(campaignLevels[key].name, key));

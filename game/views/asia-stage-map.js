@@ -51,9 +51,35 @@ function stageVictoryXp(stage) {
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
 
+const validExerciseDay = day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day);
+
+function readExerciseDays(saved) {
+  const exerciseDays = {};
+  const integer = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max ? value : 0;
+  function saveDay(day, entry) {
+    if (!validExerciseDay(day) || !entry || typeof entry !== "object") return;
+    exerciseDays[day] = {
+      day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
+      baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      losses: integer(entry.losses), attempts: integer(entry.attempts),
+    };
+  }
+  const legacy = saved.exercise;
+  saveDay(legacy?.day, legacy);
+  for (const [day, entry] of Object.entries(saved.exerciseDays ?? {})) saveDay(day, entry);
+  const exerciseLegacyDay = validExerciseDay(saved.exerciseLegacyDay) ? saved.exerciseLegacyDay
+    : validExerciseDay(legacy?.day) ? legacy.day : undefined;
+  return {exerciseDays, exerciseLegacyDay};
+}
+
+function exerciseProgressForDay(progress, day) {
+  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+}
+
 function exerciseRewardMultiplier(progress, day) {
-  const exercise = progress.exercise;
-  return Math.max(1, 5 - (exercise?.day === day ? exercise.attempts ?? 0 : 0));
+  const minimum = 1.5;
+  if (day < progress.exerciseLegacyDay) return minimum;
+  return Math.max(minimum, 5 - 0.5 * exerciseProgressForDay(progress, day).attempts);
 }
 
 function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
@@ -221,7 +247,6 @@ function openCampaign(starters = []) {
         assigned.add(id);
         return id;
       });
-      const exercise = saved.exercise;
       const guide = saved.sortieGuide;
       return {
         revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
@@ -236,12 +261,7 @@ function openCampaign(starters = []) {
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
         typingPace: readTypingPace(saved.typingPace),
-        exercise: /^\d{4}-\d{2}-\d{2}$/.test(exercise?.day) ? {
-          day: exercise.day, best: exercise.best === undefined ? undefined : integer(exercise.best, 1e7), won: exercise.won === true,
-          baseTpm: Number.isFinite(exercise.baseTpm) && exercise.baseTpm >= 0 ? exercise.baseTpm : undefined,
-          losses: integer(exercise.losses, Number.MAX_SAFE_INTEGER),
-          attempts: integer(exercise.attempts, Number.MAX_SAFE_INTEGER),
-        } : null,
+        ...readExerciseDays(saved),
       };
     } catch {
       return null;
@@ -256,7 +276,7 @@ function openCampaign(starters = []) {
   const state = stored ?? {
     revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
-    volume: .6, touchKeys: null, guidePosition: "field", exercise: null,
+    volume: .6, touchKeys: null, guidePosition: "field", exerciseDays: {},
   };
 
   function persist() {
@@ -289,7 +309,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier};
+if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
