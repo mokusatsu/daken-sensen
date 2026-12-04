@@ -457,6 +457,7 @@ function fieldRadio(volume, attacks) {
       source.disconnect(); gain.disconnect(); position?.disconnect();
     };
     source.start(when, Math.min(offset, buffer.duration));
+    return gain.gain;
   }
   async function play(name) {
     if (!volume || document.hidden) return;
@@ -473,12 +474,13 @@ function fieldRadio(volume, attacks) {
     }
     start(buffer, "cue", levels[name] ?? .85, when, {rate:name === "key" ? .95 + Math.random() * .1 : 1});
   }
-  async function present(name, {follow, offset = 0, score, loop = true, musicOnly = false} = {}) {
+  async function present(name, {follow, offset = 0, score, loop = true, musicOnly = false,
+    scoreFromStart = false, collapse = false} = {}) {
     stop("scene");
     stop("hit", .09);
     stop("cue", .035);
     generation++;
-    if (score) currentResult = {name, score, loop, offset};
+    if (score) currentResult = {name, score, loop, offset, scoreFromStart};
     if (!volume || document.hidden) {
       suspendedResult = currentResult;
       return;
@@ -486,14 +488,43 @@ function fieldRadio(volume, attacks) {
     const id = sceneNumber, requested = performance.now();
     await unlock();
     if (context?.state !== "running") return;
-    const [buffer, tag, music] = await Promise.all([
+    const [buffer, tag, music, rumble] = await Promise.all([
       soundBuffer(name), follow && soundBuffer(follow), score && ResultMusic.score(context, score).catch(() => null),
+      collapse && soundBuffer("fortCollapse"),
     ]);
-    if (!buffer || id !== sceneNumber || !volume || document.hidden || (!score && performance.now() - requested > 500)) return;
+    if (id !== sceneNumber || !volume || document.hidden) return;
     const when = context.currentTime;
+    if (collapse) {
+      const elapsed = (performance.now() - requested) / 1000;
+      if (elapsed >= (rumble?.duration ?? 5)) return;
+      const fanfareDelay = .46;
+      const fanfareEnd = fanfareDelay + (buffer?.duration ?? 0);
+      if (rumble) {
+        const envelope = [[0, .95], [.32, .95], [fanfareDelay, .51], [fanfareEnd, .51], [fanfareEnd + .25, .88]];
+        let level = .88;
+        for (let i = 1; i < envelope.length; i++) {
+          const [to, endLevel] = envelope[i];
+          if (elapsed >= to) continue;
+          const [from, startLevel] = envelope[i - 1];
+          level = startLevel + (endLevel - startLevel) * (elapsed - from) / (to - from);
+          break;
+        }
+        const gain = start(rumble, "scene", level, when, {offset: elapsed});
+        gain.setValueAtTime(level, when);
+        for (const [t, value] of envelope) {
+          if (t > elapsed) gain.linearRampToValueAtTime(value, when + t - elapsed);
+        }
+      }
+      if (buffer && elapsed < fanfareEnd) {
+        start(buffer, "scene", .61, when + Math.max(0, fanfareDelay - elapsed), {offset: Math.max(0, elapsed - fanfareDelay)});
+      }
+      if (tag && elapsed < fanfareEnd + .04) start(tag, "scene", levels[follow], when + fanfareEnd + .04 - elapsed);
+      return;
+    }
+    if (!buffer || (!score && performance.now() - requested > 500)) return;
     if (music) {
       resultPlayback = ResultMusic.start(context, master, name, buffer, music,
-        {loop, offset: musicOnly ? Math.max(buffer.duration, offset) : offset,
+        {loop, scoreOnly: scoreFromStart, offset: musicOnly && !scoreFromStart ? Math.max(buffer.duration, offset) : offset,
           ended() { resultPlayback = currentResult = null; }});
     } else if (!musicOnly) start(buffer, "scene", levels[name], when, {offset});
     if (tag && !musicOnly) start(tag, "scene", levels[follow], when + buffer.duration - offset + .04);

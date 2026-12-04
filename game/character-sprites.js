@@ -295,7 +295,7 @@ function createCharacterSprites(pitch = .65) {
     return spriteCache.get(key);
   }
 
-  function drawStack(canvas, sprite, angle, {depth = false, surface = false} = {}) {
+  function drawStack(canvas, sprite, angle, {depth = false, surface = false, removeBottom = 0} = {}) {
     const {width, area, halfWidth, halfDepth, data, radii, count, frameHalf, frameHeight, floor, scale = 1} = sprite;
     const coarse = scale < 1;
     const colors = sprite.pixelColors ?? pixelColors;
@@ -311,10 +311,10 @@ function createCharacterSprites(pitch = .65) {
     const cos = Math.cos(radians);
     const sin = Math.sin(radians);
 
-    for (let z = 0; z < count; z++) {
+    for (let z = removeBottom; z < count; z++) {
       const radius = radii[z];
       if (radius < 0) continue;
-      const center = floor - z;
+      const center = floor - (z - removeBottom);
       if (coarse) {
         // 小型モデルの棒や輪は、各ボクセルを直接投影して輪郭をつなぐ。
         for (let y = -halfDepth; y <= halfDepth; y++) {

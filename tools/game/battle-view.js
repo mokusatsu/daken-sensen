@@ -88,6 +88,8 @@ let paused = false;
 let loading = false;
 let restartId = 0;
 let resultShown = false;
+let pendingResult = null;
+let collapse = null;
 let resultKeysUnlockAt = 0;
 let countdownRemaining = 0;
 let promptDeck;
@@ -383,7 +385,7 @@ function drawFront(ctx, reserveOffset) {
   plaque(ctx, "会敵ライン", x, y - 34, "#382c47", "#ffe4a0");
 }
 
-function drawActor(ctx, actor, x, y) {
+function drawActor(ctx, actor, x, y, collapseTime) {
   const {card, hp, u, recoil, attack, team} = actor;
   const pose = card.poses[team];
   const scale = (compact.matches ? 1.19 : .99) + .22 * u / 1000;
@@ -392,7 +394,10 @@ function drawActor(ctx, actor, x, y) {
   const kick = recoil ? clamp(Math.abs(recoil.to - recoil.from) / 40, .4, 1.8) * Math.sin(Math.PI * liftProgress) : 0;
   const lift = 8 * kick;
   const attackTime = attack ? (attack.pausedAt ?? battle.time) - attack.start : 0;
-  const frame = attack ? pose.attack[clamp(Math.floor(attackTime * art.fps), 0, pose.attack.length - 1)]
+  const siege = collapse?.attackers.get(actor.id);
+  const siegeFrame = siege && Math.floor(((siege.offset + collapseTime) % siege.cycle) * art.fps);
+  const frame = collapse ? (siege ? pose.attack[siegeFrame] ?? pose.idle : pose.idle)
+    : attack ? pose.attack[clamp(Math.floor(attackTime * art.fps), 0, pose.attack.length - 1)]
     : actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   ctx.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
   ctx.strokeStyle = flags[team];
@@ -471,9 +476,55 @@ function drawHit(ctx, effect, age, example = false) {
   ctx.restore();
 }
 
+function startFortCollapse(now, team) {
+  const surviving = battle.units.filter(actor => actor.team !== team && actor.hp > 0);
+  const attackers = surviving.filter(actor => bestTarget(battle, actor)?.baseTeam === team);
+  if (!attackers.length && surviving.length) {
+    attackers.push(surviving.reduce((nearest, actor) =>
+      Math.abs(actor.u - rules.homes[team]) < Math.abs(nearest.u - rules.homes[team]) ? actor : nearest));
+  }
+  return {team, start: now, effect: createFortCollapse(art, team, battleSeed),
+    attackers: new Map(attackers.map(actor => [actor.id, {
+      offset: actor.attack ? Math.max(0, battle.time - actor.attack.start) : (actor.id % 4) * .13,
+      cycle: actor.card.poses[actor.team].attack.length / art.fps + .20,
+    }]))};
+}
+
+function drawSiegeHits(ctx, time) {
+  if (time >= fortSinkDuration) return;
+  const sink = 1 - collapseProgress(time, fortSinkDuration);
+  const baseU = rules.forts[collapse.team];
+  for (const actor of battle.units) {
+    const timing = collapse.attackers.get(actor.id);
+    if (!timing) continue;
+    const phase = (timing.offset + time) % timing.cycle;
+    const last = actor.card.impactFrames.findLast(frame => frame / art.fps <= phase);
+    if (last === undefined) continue;
+    const age = (phase - last / art.fps) * 1000 / HitSparks.layout.durationMs;
+    if (age >= 1) continue;
+    const effect = {type: actor.card.type[0], role: actor.card.role, team: actor.team};
+    const [x, y] = project(baseU, across(actor.lane) * .19, 7 + sink * 35);
+    const [fromX, fromY] = project(actor.u, across(actor.lane), 26);
+    HitSparks.drawTrail(ctx, effect, age, x, y, fromX, fromY);
+    HitSparks.draw(ctx, effect, x, y, 21, 2, age, 1.15, laneAngle + (actor.team === 0 ? Math.PI : 0));
+  }
+}
+
 function render(now) {
   const ctx = worldContext;
+  const collapseTime = collapse ? Math.min(fortCollapseDuration, (now - collapse.start) / 1000) : 0;
+  ctx.save();
   ctx.imageSmoothingEnabled = false;
+  if (collapse) {
+    const [x, y] = project(rules.forts[collapse.team], 0);
+    const pan = reducedMotion.matches ? 0 : collapseEase(collapseProgress(collapseTime, 2.7));
+    const zoom = 1 + .78 * pan;
+    const shiftX = scene.width / 2 * (1 - pan) + (x + (scene.width / 2 - x) * .16) * pan;
+    const shiftY = scene.height / 2 * (1 - pan) + (y - 50) * pan;
+    ctx.translate(clamp(scene.width / 2 - shiftX * zoom, scene.width * (1 - zoom), 0),
+      clamp(scene.height / 2 - shiftY * zoom, scene.height * (1 - zoom), 0));
+    ctx.scale(zoom, zoom);
+  }
   if (regionalField) updateRegionalBackdrop(battle.time);
   ctx.drawImage(backdrop, 0, 0);
   const reserves = battle.reserves;
@@ -485,7 +536,8 @@ function render(now) {
       const [x, y] = project(actor.u + offset.u * reserveOffset, across(actor.lane + offset.lane * reserveOffset));
       return {actor, x, y};
     }
-    const join = actor.recoil || actor.attack || atLine(battle, actor) ? 1 : clamp((battle.time - actor.born) / .78, 0, 1);
+    const join = actor.recoil || actor.attack || collapse?.attackers.has(actor.id) || atLine(battle, actor)
+      ? 1 : clamp((battle.time - actor.born) / .78, 0, 1);
     const spread = join * join * (3 - 2 * join);
     const u = actor.u + (rules.forts[actor.team] - rules.homes[actor.team]) * (1 - spread);
     const [x, y] = project(u, across(actor.lane) * spread);
@@ -497,11 +549,19 @@ function render(now) {
   }
   actorOrder.sort((a, b) => a.y - b.y);
   for (const item of actorOrder) {
-    if (item.actor) drawActor(ctx, item.actor, item.x, item.y);
+    if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime);
     else {
-      const scale = item.team === 0 ? 1.40 : 1.65;
-      if (regionalField && item.team === 0) regionalField.drawEnemyFort(ctx, item.x, item.y, scene.scale);
-      else packed(ctx, art.forts[item.team], item.x, item.y, compact.matches ? scale * 1.13 : scale);
+      const scale = (item.team === 0 ? 1.40 : 1.65) * (compact.matches ? 1.13 : 1);
+      const regional = regionalField && item.team === 0;
+      if (collapse?.team === item.team) {
+        const drawIntact = paint => regional ? regionalField.drawEnemyFort(paint, item.x, item.y, scene.scale)
+          : packed(paint, art.forts[item.team], item.x, item.y, scale);
+        const drawCut = regional ? drawIntact : paint => collapse.effect.drawDefaultCut(paint, item.x, item.y, scale);
+        collapse.effect.draw(ctx, item.x, item.y, collapseTime, drawIntact, drawCut);
+        continue;
+      }
+      if (regional) regionalField.drawEnemyFort(ctx, item.x, item.y, scene.scale);
+      else packed(ctx, art.forts[item.team], item.x, item.y, scale);
       const health = battle.teams[item.team].health / battle.settings.baseHealth;
       if (stage && health < .65) {
         for (let i = 0; i < (health < .3 ? 5 : 3); i++) {
@@ -514,8 +574,12 @@ function render(now) {
       plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
     }
   }
-  for (const effect of battle.effects) drawHit(ctx, effect, battle.time - effect.time);
-  if (orderPulse && battle.time < orderPulse.start + 1.1) {
+  for (const effect of battle.effects) {
+    const age = battle.time - effect.time + collapseTime;
+    if (age < .95) drawHit(ctx, effect, age);
+  }
+  if (collapse) drawSiegeHits(ctx, collapseTime);
+  if (!collapse && orderPulse && battle.time < orderPulse.start + 1.1) {
     const t = (battle.time - orderPulse.start) / 1.1;
     ctx.save();
     ctx.globalAlpha = .85 * (1 - t);
@@ -530,6 +594,7 @@ function render(now) {
     if (age < 1) drawHit(ctx, sample, age, true);
     else sample = null;
   }
+  ctx.restore();
 }
 
 const deckNodes = [new Map(), new Map()];
@@ -817,7 +882,7 @@ function updateHud() {
   }
   lastBaseHp = battle.teams.map(army => army.health);
   const sieging = battle.time - lastBreachAt < 1.8;
-  get("phase").textContent = finished ? "決着" : loading || countdownRemaining ? "出撃準備" : paused ? "一時停止"
+  get("phase").textContent = finished ? (collapse && !resultShown ? "拠点陥落" : "決着") : loading || countdownRemaining ? "出撃準備" : paused ? "一時停止"
     : engaged ? "会敵中" : sieging ? "攻城中" : "進軍中";
   get("phase").classList.toggle("engaged", engaged);
   get("time").textContent = drill ? "残り " + clock(Math.ceil(Math.max(0, drill.limit - activeSeconds))) : clock(battle.time);
@@ -845,8 +910,6 @@ function updateHud() {
     get("field-message").hidden = !messageUntil || battle.time >= messageUntil;
     get("touch-board").classList.toggle("inactive", paused || !canOrder);
   }
-  if (finished && !resultShown) showResult();
-
   if (eventHead !== battle.events[0]) {
     eventHead = battle.events[0];
     get("events").replaceChildren(...battle.events.slice(0, 5).map(info => {
@@ -1020,7 +1083,7 @@ reveal.addEventListener("close", () => {
   if (outcome.open && resultShown && !loading) {
     showResultWeather(outcome.querySelector(".result-hero"), true);
     get("result-next").focus({preventScroll: true});
-    playResultMusic(true);
+    playResultMusic({musicOnly: true});
   }
 });
 get("strategy-open").addEventListener("click", () => strategy.showModal());
@@ -1083,12 +1146,13 @@ function recordCampaignBattle(won, stats) {
 }
 
 function resultScoreKey(id) { return id + "-" + bgmPlan[id].toLowerCase(); }
-function playResultMusic(musicOnly = false) {
-  const name = battle.winner === 1 ? "victory" : "defeat";
+function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
+function resultFollowCue() { return get("result-destinations").hidden ? "joinMark" : null; }
+function playResultMusic(options = {}) {
+  const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
   const id = drill ? "drill-score" : frontClear ? (session.country === "asia" ? "finale" : "unlock") : name;
-  radio.present(name, {score: resultScoreKey(id), loop: !frontClear, musicOnly,
-    follow: get("result-destinations").hidden ? "joinMark" : null});
+  radio.present(name, {score: resultScoreKey(id), loop: !frontClear, follow: resultFollowCue(), ...options});
 }
 
 get("mission-stats").addEventListener("click", () => {
@@ -1148,9 +1212,7 @@ const leaveBattle = () => finishBattleHistory("abandoned");
 screenListen(window, "pagehide", leaveBattle);
 if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", leaveBattle);
 
-function showResult() {
-  if (resultShown || battle.winner === null) return;
-  resultShown = true;
+function prepareResult() {
   const won = battle.winner === 1;
   finishBattleHistory(won ? "win" : timeout ? "timeout" : "loss");
   const missionVictory = Boolean(mission && won);
@@ -1234,6 +1296,11 @@ function showResult() {
   if (!missionVictory) renderResultSquad();
   const pending = !get("result-join").hidden;
   setRecruitPending(pending);
+  return () => showResult(won, missionVictory, earned, pending);
+}
+
+function showResult(won, missionVictory, earned, pending) {
+  resultShown = true;
   if (details.open) details.close();
   const intro = get("result-intro");
   intro.textContent = won ? "勝利" : "敗北";
@@ -1253,7 +1320,7 @@ function showResult() {
     if (missionVictory) {
       outcome.setAttribute("aria-labelledby", "mission-result-title");
       const finish = () => {
-        playResultMusic(true);
+        playResultMusic({musicOnly: true});
         action.focus({preventScroll: true});
       };
       if (earned) {
@@ -1271,7 +1338,7 @@ function showResult() {
       action.focus({preventScroll: true});
     }
   }, introTime);
-  playResultMusic();
+  playResultMusic(collapse ? {musicOnly: true, scoreFromStart: true} : {});
 }
 
 function fitPromptText(element, lines) {
@@ -1532,14 +1599,29 @@ function tick(now) {
       }
     }
   }
+  const resolved = battle.winner !== null && !resultShown && !pendingResult;
+  if (resolved) {
+    const defeated = 1 - battle.winner;
+    if (battle.teams[defeated].health === 0) {
+      collapse = startFortCollapse(now, defeated);
+      get("type-console").hidden = true;
+    }
+    pendingResult = prepareResult();
+    if (collapse) radio.present(resultCueName(), {follow: resultFollowCue(), collapse: true});
+  }
   if (paused || battleMenuOpen()) radio.stop("hit");
   sinceHud += elapsed;
-  if (sinceHud > .095 || battle.winner !== null) {
+  if (resolved || (battle.winner === null && sinceHud > .095)) {
     sinceHud = 0;
     updateHud();
   }
   render(now);
-  if ((!paused && !battleMenuOpen() && !loading && battle.winner === null) || sample) queueFrame();
+  if (pendingResult && (!collapse || now - collapse.start >= fortCollapseDuration * 1000)) {
+    pendingResult();
+    pendingResult = null;
+    get("phase").textContent = "決着";
+  }
+  if ((!paused && !battleMenuOpen() && !loading && battle.winner === null) || pendingResult || sample) queueFrame();
   else priorTime = 0;
 }
 
@@ -1633,6 +1715,8 @@ async function restart(opening = false) {
   for (const key of atlases.keys()) if (!sheets.has(key)) atlases.delete(key);
   loading = false;
   resultShown = false;
+  pendingResult = null;
+  collapse = null;
   countdownRemaining = stage ? 3 : 0;
   allySlots = stage && !drill ? session.state.slots : ally.ids;
   battleSeed = seed;

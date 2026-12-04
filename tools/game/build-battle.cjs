@@ -18,6 +18,7 @@ async function main() {
   const data = pagesOnly ? require("../../game/battle-art.js") : await withPreviewPage("battle", async page => {
     await page.addScriptTag({path: resolve(game, "character-catalog.js")});
     await page.addScriptTag({path: resolve(game, "character-sprites.js")});
+    await page.addScriptTag({path: resolve(game, "fort-collapse.js")});
     await page.addScriptTag({path: resolve(game, "character-evolution.js")});
     await page.addScriptTag({path: resolve(game, "evolution-bodies.js")});
     await page.addScriptTag({path: resolve(game, "evolution-models.js")});
@@ -99,10 +100,7 @@ async function main() {
         return card;
       });
       startAtlas(0);
-      const forts = [
-        "b 0 0 5 28 23 5 3 deep;b 0 0 12 26 20 4 3 slate;b 0 1 22 20 16 11 3 clay;b 0 14 19 8 5 10 2 ink;b 0 16 12 7 5 3 1 red;k 18 -8 29 8 9 18 red;k 18 -8 44 9 9 4 sun;b 0 -2 33 12 9 8 3 red;b 0 -2 43 12 9 3 2 tea;l -2 -3 40 -2 -3 57 1.7 slate;b 4 -3 55 7 2 4 1 gold;k 18 2 22 4 5 4 gold",
-        "b 0 0 5 29 22 5 3 deep;b 0 0 12 26 20 4 3 slate;b 0 1 22 20 16 11 3 iv;b 0 14 20 8 5 10 2 plum;b 0 16 12 8 5 3 1 lil;k 18 -8 28 8 9 17 ash;t -18 -8 40 10 10 3 .91 plum;t 18 -8 40 10 10 3 .91 lil;b 0 -4 34 12 8 9 3 lil;b 0 -4 44 13 9 3 2 plum;l 2 -4 43 2 -4 58 1.7 deep;b 8 -4 56 7 2 4 1 sea;k 18 2 24 3 4 5 sky",
-      ].map((recipe, team) => pack(sculpt(recipe), headingFor(team)));
+      const forts = battleFortRecipes.map((recipe, team) => pack(sculpt(recipe), headingFor(team)));
       finishAtlas();
       const names = Object.fromEntries(typeCodes.map(code => [code, types[code].slice(0, 3)]));
       const matchups = Object.fromEntries(typeCodes.map(code => [code,

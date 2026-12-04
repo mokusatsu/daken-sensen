@@ -41,8 +41,8 @@ const ResultMusic = (() => {
 
   // SEはその場で1回鳴らす。続くBGMは独立した音源なので、2周目は曲の頭へ直接戻る。
   function start(context, destination, name, effect, music, options = {}) {
-    const fade = Math.min(overlap[name], effect.duration);
-    const musicAt = effect.duration - fade;
+    const fade = options.scoreOnly ? .018 : Math.min(overlap[name], effect.duration);
+    const musicAt = options.scoreOnly ? 0 : effect.duration - fade;
     const offset = options.offset || 0;
     const when = context.currentTime + .006;
     const origin = when - offset;
@@ -72,13 +72,13 @@ const ResultMusic = (() => {
 
     const effectLevel = name === "victory" ? .86 : .82;
     let outgoing;
-    if (offset < effect.duration) {
+    if (!options.scoreOnly && offset < effect.duration) {
       outgoing = voice(effect);
       outgoing.gain.value = effectLevel * Math.min(1, (effect.duration - offset) / fade);
       outgoing.source.start(when, offset);
     }
     const onset = Math.max(origin + musicAt, when);
-    const endFade = origin + effect.duration;
+    const endFade = origin + musicAt + fade;
     const phase = Math.max(0, offset - musicAt);
     const progress = Math.min(1, phase / fade);
     if (outgoing) {

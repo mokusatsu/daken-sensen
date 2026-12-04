@@ -31,8 +31,17 @@ function createFieldModels(art) {
   }
   function stamp(ctx, name, x, y, scale) {
     const s = frame(name, undefined, 1, false);
-    ctx.drawImage(s.canvas, Math.round(x - s.x * scale), Math.round(y - s.y * scale),
-      Math.round(s.canvas.width * scale), Math.round(s.canvas.height * scale));
+    let canvas = s.canvas;
+    if (ctx.fortCut) {
+      const source = models.get(name);
+      const sprite = source.volumes.get("1/1");
+      canvas = document.createElement("canvas");
+      drawStack(canvas, sprite, source.angle, {surface: source.surface,
+        removeBottom: Math.floor(sprite.count * ctx.fortCut.progress)});
+      ctx.fortCut.stamped = true;
+    }
+    ctx.drawImage(canvas, Math.round(x - s.x * scale), Math.round(y - s.y * scale),
+      Math.round(canvas.width * scale), Math.round(canvas.height * scale));
   }
 
   return {renderer, model, stamp, heading, sceneryFrame};
