@@ -1460,9 +1460,11 @@ function fieldRadio(volume, attacks) {
       if (elapsed >= (rumble?.duration ?? 5)) return;
       const fanfareDelay = .46;
       const fanfareEnd = fanfareDelay + (buffer?.duration ?? 0);
+      const followAt = fanfareEnd + .04;
       if (rumble) {
-        const envelope = [[0, .95], [.32, .95], [fanfareDelay, .51], [fanfareEnd, .51], [fanfareEnd + .25, .88]];
-        let level = .88;
+        const accentEnd = tag ? followAt + tag.duration : fanfareEnd;
+        const envelope = [[0, .97], [.32, .97], [fanfareDelay, .88], [accentEnd, .88], [accentEnd + .25, .96]];
+        let level = .96;
         for (let i = 1; i < envelope.length; i++) {
           const [to, endLevel] = envelope[i];
           if (elapsed >= to) continue;
@@ -1477,9 +1479,9 @@ function fieldRadio(volume, attacks) {
         }
       }
       if (buffer && elapsed < fanfareEnd) {
-        start(buffer, "scene", .61, when + Math.max(0, fanfareDelay - elapsed), {offset: Math.max(0, elapsed - fanfareDelay)});
+        start(buffer, "scene", .32, when + Math.max(0, fanfareDelay - elapsed), {offset: Math.max(0, elapsed - fanfareDelay)});
       }
-      if (tag && elapsed < fanfareEnd + .04) start(tag, "scene", levels[follow], when + fanfareEnd + .04 - elapsed);
+      if (tag && elapsed < followAt) start(tag, "scene", .30, when + followAt - elapsed);
       return;
     }
     if (!buffer || (!score && performance.now() - requested > 500)) return;
