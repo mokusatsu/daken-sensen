@@ -342,7 +342,7 @@ function sortieSweep(context, motion, duration) {
 }
 
 function fieldRadio(volume, attacks) {
-  let context, master, battlefield, hitLevel, resume;
+  let context, master, battlefield, hitLevel, collapseMix, resume;
   let generation = 0, sceneNumber = 0, warming = false;
   const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
   const voices = new Set(), hitBuffers = new Map(), lastHit = new Map();
@@ -435,7 +435,7 @@ function fieldRadio(volume, attacks) {
     for (const voice of voices) if (!group || voice.group === group) release(voice, fade);
     if (!group || group === "hit") lastHit.clear();
   }
-  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0} = {}) {
+  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0, output} = {}) {
     const source = context.createBufferSource(), gain = context.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
@@ -443,7 +443,7 @@ function fieldRadio(volume, attacks) {
     source.connect(gain);
     const position = pan && context.createStereoPanner ? context.createStereoPanner() : null;
     if (position) { position.pan.value = pan; gain.connect(position); }
-    (position || gain).connect(group === "hit" ? battlefield : master);
+    (position || gain).connect(output ?? (group === "hit" ? battlefield : master));
     const voice = {source, gain, group, priority, when};
     voices.add(voice);
     source.onended = () => {
@@ -491,6 +491,15 @@ function fieldRadio(volume, attacks) {
     if (collapse) {
       const elapsed = (performance.now() - requested) / 1000;
       if (elapsed >= (rumble?.duration ?? 5)) return;
+      if (!collapseMix) {
+        collapseMix = context.createDynamicsCompressor();
+        collapseMix.threshold.value = -4;
+        collapseMix.knee.value = 2;
+        collapseMix.ratio.value = 12;
+        collapseMix.attack.value = .001;
+        collapseMix.release.value = .055;
+        collapseMix.connect(master);
+      }
       const fanfareDelay = .46;
       const fanfareEnd = fanfareDelay + (buffer?.duration ?? 0);
       const followAt = fanfareEnd + .04;
@@ -505,16 +514,17 @@ function fieldRadio(volume, attacks) {
           level = startLevel + (endLevel - startLevel) * (elapsed - from) / (to - from);
           break;
         }
-        const gain = start(rumble, "scene", level, when, {offset: elapsed});
+        const gain = start(rumble, "scene", level, when, {offset: elapsed, output: collapseMix});
         gain.setValueAtTime(level, when);
         for (const [t, value] of envelope) {
           if (t > elapsed) gain.linearRampToValueAtTime(value, when + t - elapsed);
         }
       }
       if (buffer && elapsed < fanfareEnd) {
-        start(buffer, "scene", .32, when + Math.max(0, fanfareDelay - elapsed), {offset: Math.max(0, elapsed - fanfareDelay)});
+        start(buffer, "scene", .61, when + Math.max(0, fanfareDelay - elapsed),
+          {offset: Math.max(0, elapsed - fanfareDelay), output: collapseMix});
       }
-      if (tag && elapsed < followAt) start(tag, "scene", .30, when + followAt - elapsed);
+      if (tag && elapsed < followAt) start(tag, "scene", levels[follow], when + followAt - elapsed, {output: collapseMix});
       return;
     }
     if (!buffer || (!score && performance.now() - requested > 500)) return;
