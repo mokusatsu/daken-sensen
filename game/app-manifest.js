@@ -61,7 +61,7 @@ const gameRoutes = {
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=98cea4d61b23"
     ],
-    "chunk": "game/views/battle.js?v=450786100b2c"
+    "chunk": "game/views/battle.js?v=9060d6f3374b"
   },
   "game/formation.html": {
     "assets": [

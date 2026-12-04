@@ -1147,12 +1147,11 @@ function recordCampaignBattle(won, stats) {
 
 function resultScoreKey(id) { return id + "-" + bgmPlan[id].toLowerCase(); }
 function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
-function resultFollowCue() { return get("result-destinations").hidden ? "joinMark" : null; }
 function playResultMusic(options = {}) {
   const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
   const id = drill ? "drill-score" : frontClear ? (session.country === "asia" ? "finale" : "unlock") : name;
-  radio.present(name, {score: resultScoreKey(id), loop: !frontClear, follow: resultFollowCue(), ...options});
+  radio.present(name, {score: resultScoreKey(id), loop: !frontClear, ...options});
 }
 
 get("mission-stats").addEventListener("click", () => {
@@ -1335,6 +1334,7 @@ function showResult(won, missionVictory, earned, pending) {
       showResultWeather(outcome.querySelector(".result-hero"), won);
       outcome.setAttribute("aria-labelledby", "winner");
       paginateBattleReview();
+      if (pending) radio.play("joinMark");
       action.focus({preventScroll: true});
     }
   }, introTime);
@@ -1607,7 +1607,7 @@ function tick(now) {
       get("type-console").hidden = true;
     }
     pendingResult = prepareResult();
-    if (collapse) radio.present(resultCueName(), {follow: resultFollowCue(), collapse: true});
+    if (collapse) radio.present(resultCueName(), {collapse: true});
   }
   if (paused || battleMenuOpen()) radio.stop("hit");
   sinceHud += elapsed;
