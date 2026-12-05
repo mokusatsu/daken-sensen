@@ -913,22 +913,19 @@ const FieldOrders = (() => {
     const seed = daySeed(day);
     return {...drills[seed % drills.length], seed, day, limit: 90};
   }
-  const drillIncomeTpm = [100, 140, 200, 275, 400];
+  const drillIncomeTpm = [0, 40, 60, 80, 100, 140, 200, 275, 400];
   const drillIncome = {
-    area: [21.3, 38, 57, 66, 72],
-    siege: [21.3, 32, 52, 72, 78],
-    guard: [21.3, 29, 40, 47, 55],
-    rush: [21.3, 34, 50, 59, 64],
+    area: [0, 7, 13.5, 20, 26.5, 40, 59, 77, 82],
+    siege: [0, 7.5, 12, 17, 22, 30, 44, 60, 73],
+    guard: [0, 6.5, 11.5, 16, 20.5, 29, 43, 54, 58],
+    rush: [0, 7.5, 13, 18, 23.5, 35, 52, 72, 75],
   };
   function exerciseDifficulty(baseTpm, losses, enemy) {
     const retryFactor = 0.9 ** losses;
-    const tpm = Math.min(235, baseTpm) * retryFactor;
+    const tpm = Math.min(235, Math.max(0, baseTpm)) * retryFactor;
     const initialCost = Math.round(tpm * 0.35);
-    if (baseTpm <= 100) {
-      const rate = Math.max(0.35, 0.35 + (tpm - 40) * 0.006);
-      return {initialCost, income: tpm * 18 / 60 * rate};
-    }
-    const cappedTpm = Math.min(400, baseTpm);
+    const cappedTpm = Math.min(400, Math.max(0, baseTpm));
+    if (cappedTpm === 0) return {initialCost, income: 0};
     const upper = drillIncomeTpm.findIndex(point => point >= cappedTpm);
     const lowerTpm = drillIncomeTpm[upper - 1];
     const fraction = (cappedTpm - lowerTpm) / (drillIncomeTpm[upper] - lowerTpm);

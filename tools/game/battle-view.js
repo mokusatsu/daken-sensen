@@ -906,7 +906,7 @@ function updateHud() {
     get("supply").disabled = !ready || (army.health >= battle.settings.baseHealth && army.cost >= battle.settings.costLimit);
     get("type-console").classList.toggle("charged", score.charge === FieldOrders.fullCharge);
     get("assault").classList.toggle("active-order", orderActive);
-    get("assault").lastElementChild.textContent = orderActive ? "発令中　残り" + Math.ceil(army.assaultUntil - battle.time) + "秒" : "6秒間 対兵威力×1.5";
+    get("assault").lastElementChild.textContent = orderActive ? "発令中　残り" + Math.ceil(army.assaultUntil - battle.time) + "秒" : "6秒間 威力×1.5";
     get("field-message").hidden = !messageUntil || battle.time >= messageUntil;
     get("touch-board").classList.toggle("inactive", paused || !canOrder);
   }
@@ -1445,7 +1445,7 @@ function issueOrder(kind) {
   let message;
   if (kind === "assault") {
     army.assaultUntil = battle.time + 6;
-    message = "総攻撃！　味方の対兵威力 ×1.5";
+    message = "総攻撃！　味方の威力 ×1.5";
   } else {
     army.health = Math.min(battle.settings.baseHealth, army.health + 120);
     army.cost = Math.min(battle.settings.costLimit, army.cost + 90);

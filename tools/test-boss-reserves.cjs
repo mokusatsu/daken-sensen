@@ -109,8 +109,8 @@ function baseDamageByStrike(cardId, level, assault, team) {
 }
 
 for (const team of [0, 1]) for (const level of [1, 30, 90]) for (const assault of [false, true]) {
-  assert.deepEqual(baseDamageByStrike(1, level, assault, team), [5]);
-  assert.deepEqual(baseDamageByStrike(8, level, assault, team), [5, 5]);
+  assert.deepEqual(baseDamageByStrike(1, level, assault, team), assault ? [8] : [5]);
+  assert.deepEqual(baseDamageByStrike(8, level, assault, team), assault ? [7, 7] : [5, 5]);
 }
 
 console.log("地方ボス14拠点の配分、中央配置、増援の編成、同時攻撃とダメージ繰り越しを確認");

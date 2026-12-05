@@ -12,20 +12,21 @@ function check(baseTpm, losses, initialCost, income, enemy = "area") {
 }
 
 check(0, 0, 0, 0);
-check(40, 0, 14, 4.2);
-check(60, 0, 21, 8.46);
-check(80, 0, 28, 14.16);
-check(100, 0, 35, 21.3);
-check(100, 1, 31, 17.55);
-check(120, 0, 42, 29.65);
-for (const [enemy, amounts] of Object.entries({area:[38,57,66,72], siege:[32,52,72,78],
-  guard:[29,40,47,55], rush:[34,50,59,64]})) {
-  [140, 200, 275, 400].forEach((baseTpm, index) =>
-    check(baseTpm, 0, [49, 70, 82, 82][index], amounts[index], enemy));
+check(20, 0, 7, 3.5);
+check(100, 1, 31, 26.5 * 0.9);
+check(120, 0, 42, 33.25);
+for (const [enemy, amounts] of Object.entries({
+  area: [7, 13.5, 20, 26.5, 40, 59, 77, 82],
+  siege: [7.5, 12, 17, 22, 30, 44, 60, 73],
+  guard: [6.5, 11.5, 16, 20.5, 29, 43, 54, 58],
+  rush: [7.5, 13, 18, 23.5, 35, 52, 72, 75],
+})) {
+  [40, 60, 80, 100, 140, 200, 275, 400].forEach((baseTpm, index) =>
+    check(baseTpm, 0, [14, 21, 28, 35, 49, 70, 82, 82][index], amounts[index], enemy));
 }
-check(400, 1, 74, 70.2, "siege");
-check(400, 2, 67, 63.18, "siege");
-check(600, 0, 82, 78, "siege");
+check(400, 1, 74, 73 * 0.9, "siege");
+check(400, 2, 67, 73 * 0.81, "siege");
+check(600, 0, 82, 73, "siege");
 
 assert.equal(exerciseRewardXp({cleared: []}, 5, stages), 0);
 assert.equal(exerciseRewardXp({cleared: [40]}, 5, stages), 2600); // 福岡県の増援補正前EXP

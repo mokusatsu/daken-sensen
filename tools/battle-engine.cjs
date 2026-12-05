@@ -507,8 +507,8 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
   const strength = battle.time < battle.teams[attacker.team].assaultUntil ? 1.5 : 1;
   let damage;
   if (baseTeam !== undefined) {
-    const perStrike = card.levelOnePower / (4 * card.impactFrames.length);
-    // 多段攻撃は各打撃までの累計を丸め、合計をLv.1の威力の4分の1にそろえる。
+    const perStrike = card.levelOnePower * strength / (4 * card.impactFrames.length);
+    // 多段攻撃は各打撃までの累計を丸め、合計をLv.1の威力の4分の1（総攻撃中は1.5倍）にそろえる。
     damage = Math.round(perStrike * (strikeIndex + 1)) - Math.round(perStrike * strikeIndex);
   } else {
     damage = factor ? Math.max(1, Math.round(card.power * strength * ratio * (target.strength ?? 1) * factor / card.impactFrames.length)) : 0;
