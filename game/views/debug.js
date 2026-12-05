@@ -1,4 +1,4 @@
-GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n      <section class=\"debug-panel\" aria-labelledby=\"debug-battle-history-title\">\n        <h2 id=\"debug-battle-history-title\">戦闘履歴</h2>\n        <div class=\"debug-actions\"><button class=\"debug-button\" id=\"debug-battle-history\" type=\"button\">履歴をJSONで保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-battle-history-status\" role=\"status\"></p>\n      </section>\n    </div>\n  </main>\n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n      <section class=\"debug-panel\" aria-labelledby=\"debug-battle-history-title\">\n        <h2 id=\"debug-battle-history-title\">戦闘履歴</h2>\n        <div class=\"debug-actions\"><button class=\"debug-button\" id=\"debug-battle-history\" type=\"button\">履歴をJSONで保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-battle-history-status\" role=\"status\"></p>\n      </section>\n      <form class=\"debug-panel\" id=\"debug-growth\" aria-labelledby=\"debug-growth-title\">\n        <h2 id=\"debug-growth-title\">レベルアップ補正</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-growth-mode\">計算方式</label>\n          <select id=\"debug-growth-mode\" aria-describedby=\"debug-growth-help\">\n            <option value=\"curve\">新計算方式（曲線補正・デフォルト）</option>\n            <option value=\"legacy\">従来方式（線形 +10%/Lv）</option>\n          </select>\n        </div>\n        <p class=\"debug-help\" id=\"debug-growth-help\">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.99 で 10.8倍）になります。</p>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">補正方式を保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-growth-status\" role=\"status\"></p>\n      </form>\n    </div>\n  </main>\n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -258,6 +258,7 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        levelGrowth: saved.levelGrowth === "legacy" ? "legacy" : "curve",
         typingPace: readTypingPace(saved.typingPace),
         ...readExerciseDays(saved),
       };
@@ -274,7 +275,7 @@ function openCampaign(starters = []) {
   const state = stored ?? {
     revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
-    volume: .6, touchKeys: null, guidePosition: "field", exerciseDays: {},
+    volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
 
   function persist() {
@@ -315,6 +316,109 @@ function screenListen(target, event, callback, options) {
   }
   target.addEventListener(event, callback, options);
 }
+
+;
+"use strict";
+
+const LevelGrowth = (() => {
+  const curveId = "micro31_0.44";
+  const curve = {
+    hp: {
+      h0: 14.40338798,
+      slope: 0.04557889,
+      steps: [
+        [18, 3, 0.54861773],
+        [31, 3, 0.22871967199999998],
+        [59, 5, 0.92],
+        [72, 4, 0.52482114],
+      ],
+    },
+    power: {
+      h0: 13.29499002,
+      slope: 0,
+      steps: [
+        [18, 3, 0.83981392],
+        [31, 3, 0.28348720000000005],
+        [59, 5, 0.92],
+        [70, 2, 0.44],
+      ],
+    },
+  };
+
+  function smoothIntegral(level, center, halfWidth) {
+    const a = center - halfWidth;
+    const b = center + halfWidth;
+    if (level <= a) return 0;
+    if (level >= b) return level - center;
+    const u = (level - a) / (2 * halfWidth);
+    return 2 * halfWidth * u * u * u * (1 - 0.5 * u);
+  }
+
+  function convexNoWaveGrowth(spec) {
+    const {h0, slope, steps} = spec;
+    let rate = slope;
+    const changed = steps.map(([c, w, s]) => {
+      const d = s - rate;
+      rate = s;
+      return [c, w, d];
+    });
+    const inv = x => 1 / (h0 + slope * (x - 1) + changed.reduce((z, [c, w, d]) => z + d * smoothIntegral(x, c, w), 0));
+    const q = [0.861136311594053, 0.339981043584856];
+    const weights = [0.347854845137454, 0.652145154862546];
+    function integral(a, b) {
+      const m = (a + b) / 2;
+      const h = (b - a) / 2;
+      return h * q.reduce((z, x, i) => z + weights[i] * (inv(m - h * x) + inv(m + h * x)), 0);
+    }
+    const xs = [...new Set([
+      ...Array.from({length: 197}, (_, i) => 1 + 0.5 * i),
+      ...steps.flatMap(([c, w]) => [c - w, c + w]),
+    ])].sort((a, b) => a - b);
+    const acc = [0];
+    for (let j = 1; j < xs.length; j++) acc.push(acc[j - 1] + integral(xs[j - 1], xs[j]));
+    return level => {
+      const x = Math.min(99, Math.max(1, level));
+      let a = 0;
+      let b = xs.length - 1;
+      while (a < b) {
+        const m = (a + b + 1) >> 1;
+        if (xs[m] <= x) a = m;
+        else b = m - 1;
+      }
+      return Math.exp(acc[a] + integral(xs[a], x));
+    };
+  }
+
+  const hp = convexNoWaveGrowth(curve.hp);
+  const power = convexNoWaveGrowth(curve.power);
+  const table = Object.freeze(Array.from({length: 99}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
+
+  function normalizeMode(mode) {
+    return mode === "legacy" ? "legacy" : "curve";
+  }
+
+  function levelMultipliers(level, mode = "curve") {
+    const safe = Number.isFinite(level) ? Math.max(1, Math.round(level)) : 1;
+    if (normalizeMode(mode) === "legacy") {
+      const ratio = (safe + 9) / 10;
+      return {hp: ratio, power: ratio};
+    }
+    return table[Math.min(99, safe) - 1];
+  }
+
+  function statAtLevel(base, level, stat = "hp", mode = "curve") {
+    const g = levelMultipliers(level, mode);
+    return Math.round(base * (stat === "power" ? g.power : g.hp));
+  }
+
+  function statsAtLevel(baseHp, basePower, level, mode = "curve") {
+    const g = levelMultipliers(level, mode);
+    return {hp: Math.round(baseHp * g.hp), power: Math.round(basePower * g.power)};
+  }
+
+  return {curveId, normalizeMode, levelMultipliers, statAtLevel, statsAtLevel};
+})();
+if (typeof module !== "undefined") module.exports = LevelGrowth;
 
 ;
 "use strict";
@@ -676,6 +780,7 @@ yield GamePlayers;
     const country = get("debug-country");
     const stage = get("debug-stage");
     const map = get("debug-map");
+    const growthMode = get("debug-growth-mode");
     const initial = campaignFront(state).nextBase;
     const format = new Intl.NumberFormat("ja-JP");
     const gameFile = file => new URL(file, screenLife.gameBase).href;
@@ -709,6 +814,7 @@ yield GamePlayers;
     });
     exp.max = maxCampaignExperience;
     exp.value = state.experience;
+    growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
     for (const key of campaignCountries) country.add(new Option(campaignLevels[key].name, key));
     country.value = initial.country;
 
@@ -780,9 +886,24 @@ yield GamePlayers;
         (added || recruits ? " 制圧 ＋" + added + "拠点、加入 ＋" + recruits + "体。" : "");
     });
 
+    get("debug-growth").addEventListener("submit", event => {
+      event.preventDefault();
+      session.sync();
+      const mode = LevelGrowth.normalizeMode(growthMode.value);
+      if (state.levelGrowth !== mode) {
+        state.levelGrowth = mode;
+        session.save();
+      }
+      growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
+      showAvailability();
+      get("debug-growth-status").textContent =
+        (mode === "legacy" ? "従来方式（線形 +10%/Lv）" : "新計算方式（曲線補正・デフォルト）") + "を保存しました。";
+    });
+
     screenListen(window, "storage", () => {
       if (!session.sync()) return;
       if (document.activeElement !== exp) exp.value = state.experience;
+      if (document.activeElement !== growthMode) growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
       showAvailability();
     });
     chooseStage(initial.id);

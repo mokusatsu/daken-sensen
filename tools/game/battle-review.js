@@ -156,7 +156,7 @@ function battleStrategy(report) {
   const slots = roster ? roster.slots : team.map(card => card.id);
   const cap = allyLevelCap(roster);
   const pool = roster ? art.cards.filter(card => roster.members.includes(card.id))
-    .map(card => makeCard(card, allyLevel(roster.levels[card.id], cap))) : team;
+    .map(card => makeCard(card, allyLevel(roster.levels[card.id], cap), balance, roster.levelGrowth)) : team;
   const choices = pool.map(card => ({card, attack: bestAttackType(art.matchups, card.type, target.type),
     incoming: bestAttackType(art.matchups, target.type, card.type).factor}));
   const first = bestStrategyPick(choices, counters);

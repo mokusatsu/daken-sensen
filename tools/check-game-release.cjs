@@ -1,5 +1,5 @@
-const {execFileSync, spawnSync} = require("node:child_process");
-const {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync} = require("node:fs");
+const {execFileSync} = require("node:child_process");
+const {existsSync, mkdirSync, mkdtempSync, rmSync} = require("node:fs");
 const {join, resolve} = require("node:path");
 
 const git = (cwd, args, env = process.env) =>
@@ -11,20 +11,9 @@ const primary = paths(git(".", ["worktree", "list", "--porcelain", "-z"]))[0].sl
 const sources = new Set([resolve(primary), resolve(current)]);
 if (process.env.GAME_SOURCE_WORKTREE) sources.add(resolve(process.env.GAME_SOURCE_WORKTREE));
 
-// この3ファイルは開発用HTMLが直接読む旧配置の試作。今後の試作は preview/ に置く。
-const demoModules = ["super-form-models.js", "super-form-stories.js", "super-forms.js"];
 const scope = ["index.html", "debug", "game", "tools/game", "tools/stage-map", "tools/typing",
   "tools/battle-engine.cjs", "start-game.bat", "package.json", "package-lock.json",
   ".gitattributes", ".githooks", "tools/check-game-release.cjs", "AGENTS.md"];
-
-function demoOnly(file, source, manifest, env) {
-  if (!demoModules.some(name => file === "game/" + name) || manifest.includes(file)) return false;
-  const result = spawnSync("git", ["grep", "--cached", "-q", "-F", "-e", file.slice(5), "--",
-    "game", "tools/game", "tools/stage-map", "index.html", "debug"], {cwd: source, env});
-  if (result.status === 0) return false;
-  if (result.status === 1) return true;
-  throw result.error || new Error("本編の参照を確認できません " + file);
-}
 
 function check(source) {
   const base = git(source, ["merge-base", "HEAD", candidate]).trim();
@@ -43,10 +32,7 @@ function check(source) {
     const tree = git(source, ["write-tree"], env).trim();
     const delta = ref => paths(git(source, ["diff", "--name-only", "--no-renames", "-z", ref, tree, "--", ...scope]));
     const localChanges = new Set(delta(base));
-    const missing = delta(candidate).filter(file => localChanges.has(file));
-    // 試作が本編から参照されるようになったときは、通常のファイルとして照合する。
-    const manifest = readFileSync(join(source, "game/app-manifest.js"), "utf8");
-    return missing.filter(file => !demoOnly(file, source, manifest, env));
+    return delta(candidate).filter(file => localChanges.has(file));
   } finally {
     rmSync(temp, {recursive:true, force:true});
   }

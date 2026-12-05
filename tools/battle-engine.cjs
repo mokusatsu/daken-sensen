@@ -52,18 +52,22 @@ const reactions = {
 };
 const sides = ["敵", "味方"];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const levelGrowth = typeof LevelGrowth !== "undefined" ? LevelGrowth
+  : typeof require === "function" ? require("../game/level-growth.js") : null;
 
-function makeCard(card, level = 1, tuning = balance) {
+function makeCard(card, level = 1, tuning = balance, growthMode = "curve") {
   const [stamina, power, range, speed, speedOfAttack, price, speedOfDeploy] = card.ratings.map(rank => rank - 1);
-  const growth = 9 + level;
   const role = traits[card.role];
   const form = card.evolutions?.findLast(entry => level >= entry.fromLevel);
+  const levelOneHp = role?.hp ?? tuning.hp[stamina];
   const levelOnePower = role?.power ?? tuning.power[power];
+  const multipliers = levelGrowth ? levelGrowth.levelMultipliers(level, growthMode) : {hp: (9 + level) / 10, power: (9 + level) / 10};
   return {
     ...card, ...form, level,
-    hp: Math.round((role?.hp ?? tuning.hp[stamina]) * growth / 10),
+    growthScale: Math.sqrt(multipliers.hp * multipliers.power),
+    hp: Math.round(levelOneHp * multipliers.hp),
     levelOnePower,
-    power: Math.round(levelOnePower * growth / 10),
+    power: Math.round(levelOnePower * multipliers.power),
     range: role?.range ?? tuning.range[range],
     speed: tuning.speed[speed],
     recovery: tuning.recovery[speedOfAttack],
@@ -78,6 +82,7 @@ function createBattle(data, seed, options = {}) {
   const byId = new Map(data.cards.map(card => [card.id, card]));
   const decks = options.decks ?? data.opening;
   const waves = options.reserveCount ?? 0;
+  const growthMode = options.levelGrowth ?? "curve";
   return {
     data, settings, tuning, trace: options.trace ?? true,
     reserves: waves ? {
@@ -86,7 +91,7 @@ function createBattle(data, seed, options = {}) {
     } : null,
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     teams: decks.map((deck, team) => {
-      const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning));
+      const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning, growthMode));
       const mode = options.autoStrategy?.[team];
       return {
         cards, seed: (seed ^ (team ? 0x9e3779b9 : 0xc2b2ae35)) >>> 0,
@@ -204,23 +209,24 @@ function setAutoStrategy(battle, team, mode) {
 
 function pickAutoCard(army, candidates) {
   const {bias, prices, recentCosts} = army.autoStrategy;
-  const groups = new Map();
-  for (const card of candidates) {
-    if (!groups.has(card.cost)) groups.set(card.cost, []);
-    groups.get(card.cost).push(card);
-  }
-  if (groups.size > 1 && recentCosts.length === 2 && recentCosts[0] === recentCosts[1]) {
-    groups.delete(recentCosts[1]);
-  }
-  const weighted = Array.from(groups, ([cost, cards]) => {
-    const rank = prices.indexOf(cost);
-    return {cards, weight: bias === "high" ? rank + 1 : prices.length - rank};
+  const costs = new Set(candidates.map(card => card.cost));
+  const blockedCost = costs.size > 1 && recentCosts.length === 2 && recentCosts[0] === recentCosts[1]
+    ? recentCosts[1] : null;
+  const pool = blockedCost === null ? candidates : candidates.filter(card => card.cost !== blockedCost);
+  const avgGrowth = pool.reduce((sum, card) => sum + (card.growthScale ?? 1), 0) / pool.length || 1;
+  const alpha = bias === "low" ? 0.35 : 0.65;
+  const weighted = pool.map(card => {
+    const rank = prices.indexOf(card.cost);
+    const costWeight = bias === "high" ? rank + 1 : prices.length - rank;
+    const levelWeight = clamp(Math.pow((card.growthScale ?? 1) / avgGrowth, alpha), 0.4, 2.5);
+    return {card, weight: costWeight * levelWeight};
   });
-  let roll = random(army) * weighted.reduce((total, group) => total + group.weight, 0);
-  for (const {cards, weight} of weighted) {
-    if (roll < weight) return cards.length === 1 ? cards[0] : cards[Math.floor(random(army) * cards.length)];
+  let roll = random(army) * weighted.reduce((total, entry) => total + entry.weight, 0);
+  for (const {card, weight} of weighted) {
+    if (roll < weight) return card;
     roll -= weight;
   }
+  return weighted[weighted.length - 1].card;
 }
 
 function deployWithStrategy(battle, team, army) {
@@ -662,6 +668,6 @@ function stepBattle(battle, dt = rules.step) {
 if (typeof module !== "undefined") {
   module.exports = {
     rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
-    laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight,
+    pickAutoCard, laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight,
   };
 }

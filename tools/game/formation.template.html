@@ -164,6 +164,7 @@
 </dialog>
 <noscript><p class="wrap">部隊編成の操作にはJavaScriptが必要です。</p></noscript>
 <script src="campaign.js?v=be798091"></script>
+<script src="level-growth.js"></script>
 <script src="command-data.js?v=dcd591ac"></script>
 <script src="regional-fields/index.js"></script>
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
@@ -218,8 +219,8 @@ function levelUpCost(level) {
   return 120 + (level - 1) * 60;
 }
 
-function statAtLevel(base, level) {
-  return Math.round(base * (level + 9) / 10);
+function statAtLevel(base, level, stat = "hp") {
+  return LevelGrowth.statAtLevel(base, level, stat, session?.state.levelGrowth);
 }
 
 function restore() {
@@ -623,8 +624,8 @@ function renderTraining(card) {
   get("character-types").replaceChildren(...typePills(card));
   get("flavor").textContent = CharacterEvolution.flavorAt(card, stage);
   for (const key of ["hp", "power"]) {
-    get(key).textContent = number.format(statAtLevel(card[key], level));
-    get("next-" + key).textContent = atLimit ? "" : "→ " + number.format(statAtLevel(card[key], level + 1));
+    get(key).textContent = number.format(statAtLevel(card[key], level, key));
+    get("next-" + key).textContent = atLimit ? "" : "→ " + number.format(statAtLevel(card[key], level + 1, key));
   }
   get("deploy-cost").textContent = number.format(card.cost);
   get("level-path").textContent = atLimit ? "Lv." + level : "Lv." + level + " → Lv." + (level + 1);

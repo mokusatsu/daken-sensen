@@ -1674,6 +1674,7 @@ async function restart(opening = false) {
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
     autoStrategy: [null, "balanced"],
+    levelGrowth: session?.state.levelGrowth,
     settings: typing ? {teamIncome: [0, 0]} : undefined,
   });
   const sounds = [];

@@ -64,9 +64,22 @@
         <div class="debug-actions"><button class="debug-button" id="debug-battle-history" type="button">履歴をJSONで保存</button></div>
         <p class="debug-feedback" id="debug-battle-history-status" role="status"></p>
       </section>
+      <form class="debug-panel" id="debug-growth" aria-labelledby="debug-growth-title">
+        <h2 id="debug-growth-title">レベルアップ補正</h2>
+        <div class="debug-field">
+          <label for="debug-growth-mode">計算方式</label>
+          <select id="debug-growth-mode" aria-describedby="debug-growth-help">
+            <option value="curve">新計算方式（曲線補正・デフォルト）</option>
+            <option value="legacy">従来方式（線形 +10%/Lv）</option>
+          </select>
+        </div>
+        <p class="debug-help" id="debug-growth-help">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.99 で 10.8倍）になります。</p>
+        <div class="debug-actions"><button class="debug-button primary" type="submit">補正方式を保存</button></div>
+        <p class="debug-feedback" id="debug-growth-status" role="status"></p>
+      </form>
     </div>
   </main>
-  <script src="../game/campaign.js"></script><script src="../game/command-data.js"></script>
+  <script src="../game/campaign.js"></script><script src="../game/level-growth.js"></script><script src="../game/command-data.js"></script>
   <script src="../game/battle-history.js"></script>
   <script src="../game/bgm-plan.js"></script><script src="../game/scene-music.js"></script>
   <template id="campaign-screen" data-players="debug"><script>
@@ -78,6 +91,7 @@
     const country = get("debug-country");
     const stage = get("debug-stage");
     const map = get("debug-map");
+    const growthMode = get("debug-growth-mode");
     const initial = campaignFront(state).nextBase;
     const format = new Intl.NumberFormat("ja-JP");
     const gameFile = file => new URL(file, screenLife.gameBase).href;
@@ -111,6 +125,7 @@
     });
     exp.max = maxCampaignExperience;
     exp.value = state.experience;
+    growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
     for (const key of campaignCountries) country.add(new Option(campaignLevels[key].name, key));
     country.value = initial.country;
 
@@ -182,9 +197,24 @@
         (added || recruits ? " 制圧 ＋" + added + "拠点、加入 ＋" + recruits + "体。" : "");
     });
 
+    get("debug-growth").addEventListener("submit", event => {
+      event.preventDefault();
+      session.sync();
+      const mode = LevelGrowth.normalizeMode(growthMode.value);
+      if (state.levelGrowth !== mode) {
+        state.levelGrowth = mode;
+        session.save();
+      }
+      growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
+      showAvailability();
+      get("debug-growth-status").textContent =
+        (mode === "legacy" ? "従来方式（線形 +10%/Lv）" : "新計算方式（曲線補正・デフォルト）") + "を保存しました。";
+    });
+
     screenListen(window, "storage", () => {
       if (!session.sync()) return;
       if (document.activeElement !== exp) exp.value = state.experience;
+      if (document.activeElement !== growthMode) growthMode.value = LevelGrowth.normalizeMode(state.levelGrowth);
       showAvailability();
     });
     chooseStage(initial.id);

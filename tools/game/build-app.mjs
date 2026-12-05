@@ -41,7 +41,7 @@ for (const country of Object.keys(configs)) {
     read("tools/stage-map/map.template.html"), JSON.parse(read("tools/stage-map/" + country + "-assets.json")));
 }
 
-const local = new Set(["orders.js", "campaign.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
+const local = new Set(["orders.js", "campaign.js", "level-growth.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
   "type-guide.js", "filter-picker.js", "result-pages.js", "evolution-scene.js", "hometown-evolution.js", "books.js"]);
 const attr = (node, key) => node.attrs.find(entry => entry.name === key)?.value;
 const manifest = {}, titles = {};

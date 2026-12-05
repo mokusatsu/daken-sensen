@@ -83,6 +83,8 @@ function createCharacterSprites(pitch = .65) {
       const y1 = Math.min(voxelAxis - 1, Math.floor(y + ry));
       const z0 = Math.max(0, Math.ceil(z - rz));
       const z1 = Math.min(voxelLevels - 2, Math.floor(z + rz));
+      // 枠外の部品で描画範囲を広げると、断面を切り出す際に隣の行や高さを読み込んでしまう。
+      if (x0 > x1 || y0 > y1 || z0 > z1) return;
       for (let height = z0; height <= z1; height++) {
         for (let row = y0; row <= y1; row++) {
           let index = voxelIndex(x0, row, height);

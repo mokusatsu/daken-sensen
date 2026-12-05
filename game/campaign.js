@@ -255,6 +255,7 @@ function openCampaign(starters = []) {
         volume: Number.isFinite(saved.volume) ? Math.min(1, Math.max(0, saved.volume)) : .6,
         touchKeys: typeof saved.touchKeys === "boolean" ? saved.touchKeys : null,
         guidePosition: saved.guidePosition === "side" ? "side" : "field",
+        levelGrowth: saved.levelGrowth === "legacy" ? "legacy" : "curve",
         typingPace: readTypingPace(saved.typingPace),
         ...readExerciseDays(saved),
       };
@@ -271,7 +272,7 @@ function openCampaign(starters = []) {
   const state = stored ?? {
     revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
-    volume: .6, touchKeys: null, guidePosition: "field", exerciseDays: {},
+    volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
 
   function persist() {

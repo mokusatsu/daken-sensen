@@ -6,7 +6,8 @@ const {resolve} = require("node:path");
 const vm = require("node:vm");
 const art = require("../game/battle-art.js");
 const {allyLevel, allyLevelCap} = require("../game/campaign.js");
-const scope = vm.createContext({art, allyLevel, allyLevelCap});
+const LevelGrowth = require("../game/level-growth.js");
+const scope = vm.createContext({art, allyLevel, allyLevelCap, LevelGrowth});
 for (const file of ["battle-engine.cjs", "../game/strategy-text.js", "game/battle-review.js"]) {
   vm.runInContext(readFileSync(resolve(__dirname, file), "utf8"), scope, {filename: file});
 }
