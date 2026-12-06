@@ -9,7 +9,7 @@ const gameRoutes = {
       "game/scene-music.js?v=96d89736ef93",
       "game/media/sfx/bank.js?v=41b68123aeee"
     ],
-    "chunk": "game/views/index.js?v=0d1a15f0633d"
+    "chunk": "game/views/index.js?v=d7937af5e6ba"
   },
   "game/field-guide.html": {
     "assets": [
@@ -61,7 +61,7 @@ const gameRoutes = {
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=98cea4d61b23"
     ],
-    "chunk": "game/views/battle.js?v=696d545e3eec"
+    "chunk": "game/views/battle.js?v=d6627e45371b"
   },
   "game/formation.html": {
     "assets": [
