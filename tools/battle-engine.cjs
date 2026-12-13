@@ -615,7 +615,7 @@ function stopAttack(battle, actor, attack) {
 }
 
 function earnSuper(battle, chain) {
-  if (battle.supers && battle.winner === null && chain > 0 && chain % 3 === 0) {
+  if (battle.supers && battle.winner === null && chain >= 3) {
     battle.supers.pending++;
   }
 }
@@ -725,9 +725,17 @@ function fight(battle) {
   for (const {attacker, attack, hits, strikeIndex, cast} of attacks) {
     if (battle.winner !== null) break;
     if (cast) {
+      const first = battle.effects.length;
       for (const {target, special} of cast.targets) {
         if (target.unit?.hp <= 0) continue;
         hitTarget(battle, attacker, target, 1, strikeIndex, special);
+      }
+      // 主対象が離脱済みでも、巻き込みが当たった段には一度だけ打撃音を付ける。
+      for (let i = first; i < battle.effects.length; i++) {
+        if (battle.effects[i].damage > 0) {
+          battle.effects[i].superSound = true;
+          break;
+        }
       }
       continue;
     }

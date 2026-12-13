@@ -1958,24 +1958,27 @@ function fieldRadio(volume, attacks) {
       present(saved.name, {...saved, musicOnly: true});
     }
   }
-  function playHits(hits) {
+  function playHits(hits, speed = 1) {
     if (!battlefield || !volume || document.hidden || context.state !== "running") return;
-    const priority = h => (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
-    hits.sort((a,b) => priority(b) - priority(a));
+    const priority = h => h.superSound ? 7 : (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
+    hits.sort((a,b) => priority(b) - priority(a) || a.time - b.time);
     const now = context.currentTime;
     let started = 0;
     for (const hit of hits) {
+      if (started >= 3 && !hit.superSound) break;
       const key = hit.team + "/" + hitKey(hit);
-      if (now - (lastHit.get(key) ?? -Infinity) < .085) continue;
+      if (!hit.superSound && now - (lastHit.get(key) ?? -Infinity) < .085) continue;
       const sounding = [...voices].filter(v => v.group === "hit");
       if (sounding.length >= 5) {
         const oldest = sounding.reduce((a,b) => a.priority < b.priority || (a.priority === b.priority && a.when <= b.when) ? a : b);
-        if (now - oldest.when < .12 && oldest.priority >= priority(hit)) continue;
+        if (!hit.superSound && now - oldest.when < .12 && oldest.priority >= priority(hit)) continue;
         release(oldest);
       }
       lastHit.set(key, now);
-      start(hitBuffer(hit), "hit", hit.team === 1 ? .46 : .32, context.currentTime, {pan:hit.pan, priority:priority(hit)});
-      if (++started === 3) break;
+      // 高速再生で同一フレームに入った連撃は、命中時刻の差を保って鳴らす。
+      const delay = hit.superSound ? (hit.time - hits[0].time) / speed : 0;
+      start(hitBuffer(hit), "hit", hit.team === 1 ? .46 : .32, now + delay, {pan:hit.pan, priority:priority(hit)});
+      started++;
     }
   }
   for (const event of ["pointerdown","keydown","click"]) screenListen(document, event, unlock, {capture:true,passive:true});

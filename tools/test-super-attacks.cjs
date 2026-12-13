@@ -27,19 +27,25 @@ function fixture(enemy = 1, ally = 21, seed = 42) {
   fight(battle);
   assert.equal(score.longest, 9);
   assert.equal(score.charge, orders.fullCharge);
-  assert.equal(battle.supers.pending, 3);
+  assert.equal(battle.supers.pending, 7);
+  orders.strike(score, {accepted: false});
+  for (let i = 0; i < 3; i++) {
+    orders.strike(score, {accepted: true, completed: true});
+    earnSuper(battle, score.chain);
+  }
+  assert.equal(score.chain, 2);
   const actor = add(1);
   fight(battle);
-  assert.equal(battle.supers.pending, 3);
+  assert.equal(battle.supers.pending, 7);
   const enemy = add(0);
   actor.attack = {start: 0, next: 0};
   fight(battle);
   assert.equal(actor.attack, null);
-  assert.equal(battle.supers.pending, 2);
+  assert.equal(battle.supers.pending, 6);
   enemy.hp = 0;
   battle.time = .8;
   fight(battle);
-  assert.equal(battle.supers.pending, 3);
+  assert.equal(battle.supers.pending, 7);
   assert.equal(actor.superCast, null);
 }
 
@@ -100,6 +106,23 @@ function fixture(enemy = 1, ally = 21, seed = 42) {
   fight(battle);
   for (let i = 0; i < 70; i++) stepBattle(battle);
   assert.equal(battle.settings.baseHealth - battle.teams[0].health, 2 * Math.round(actor.card.levelOnePower / 4));
+}
+
+// ほのおの3段攻撃。1段目で主対象が倒れ、残りは巻き込みだけが命中する。
+{
+  const {battle, add} = fixture();
+  add(1);
+  const main = add(0);
+  main.hp = 1;
+  add(0, 5);
+  add(0, 6);
+  earnSuper(battle, 4);
+  fight(battle);
+  for (let i = 0; i < 99; i++) stepBattle(battle);
+  const sounds = battle.effects.filter(effect => effect.superSound);
+  assert.deepEqual(sounds.map(hit => hit.strikeIndex), [0, 1, 2]);
+  assert.deepEqual(sounds.map(hit => hit.splash), [false, true, true]);
+  assert(sounds.every(hit => hit.type === "F" && hit.soundIndex === 0));
 }
 
 const selected = new Set();

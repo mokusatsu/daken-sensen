@@ -1411,15 +1411,12 @@ function setPrompt([word, reading]) {
   fitPromptLabels();
 }
 
-let chainTimer;
 function showChain(count) {
-  clearTimeout(chainTimer);
   const chain = get("chain");
-  const lit = count ? (count - 1) % 3 + 1 : 0;
+  const lit = Math.min(3, count);
   chain.setAttribute("aria-valuenow", lit);
   chain.classList.toggle("ready", lit === 3);
   chain.querySelectorAll("svg").forEach((icon, i) => icon.classList.toggle("on", i < lit));
-  if (lit === 3) chainTimer = setTimeout(() => showChain(0), 950);
 }
 
 function showPrompt(message, fault = false) {
@@ -1626,12 +1623,13 @@ function tick(now) {
         }
         const hits = [];
         for (const effect of battle.effects) {
-          if (effect.splash || effect.time <= beforeStep) continue;
+          if (effect.time <= beforeStep) continue;
+          if (effect.soundIndex !== undefined ? !effect.superSound : effect.splash) continue;
           const [x] = project(effect.u, across(effect.lane));
           hits.push({...effect, strikeIndex: effect.soundIndex ?? effect.strikeIndex,
             pan:clamp(2 * x / scene.width - 1, -1, 1) * .48});
         }
-        if (hits.length) radio.playHits(hits);
+        if (hits.length) radio.playHits(hits, Number(get("speed").value));
       }
       if (battle.reserves?.sent !== beforeWave) {
         showReserveStatus();
