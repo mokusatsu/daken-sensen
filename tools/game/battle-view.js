@@ -393,10 +393,14 @@ function drawActor(ctx, actor, x, y, collapseTime) {
   const liftProgress = recoil ? clamp((battle.time - recoil.start) / recoil.duration, 0, 1) : 0;
   const kick = recoil ? clamp(Math.abs(recoil.to - recoil.from) / 40, .4, 1.8) * Math.sin(Math.PI * liftProgress) : 0;
   const lift = 8 * kick;
+  const cast = !collapse && actor.superCast;
+  const castTime = cast ? battle.time - cast.start : 0;
+  const firing = cast && cast.released && !recoil;
   const attackTime = attack ? (attack.pausedAt ?? battle.time) - attack.start : 0;
   const siege = collapse?.attackers.get(actor.id);
   const siegeFrame = siege && Math.floor(((siege.offset + collapseTime) % siege.cycle) * art.fps);
   const frame = collapse ? (siege ? pose.attack[siegeFrame] ?? pose.idle : pose.idle)
+    : firing ? pose.attack[Math.max(0, Math.floor((castTime - cast.move.charge) * art.fps)) % pose.attack.length]
     : attack ? pose.attack[clamp(Math.floor(attackTime * art.fps), 0, pose.attack.length - 1)]
     : actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   ctx.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
@@ -416,7 +420,14 @@ function drawActor(ctx, actor, x, y, collapseTime) {
     pathLine(ctx, [x - 9, y + 5], [x, y + 8], "#82fae4", 2);
     pathLine(ctx, [x, y + 8], [x + 9, y + 5], "#82fae4", 2);
   }
-  if (recoil) {
+  if (cast && !cast.released) {
+    const crouch = reducedMotion.matches ? 0 : Math.sin(Math.PI * castTime / cast.move.charge) ** 2;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1 + crouch * .16, 1 - crouch * .19);
+    packed(ctx, frame, 0, 0, scale);
+    ctx.restore();
+  } else if (recoil) {
     ctx.save();
     ctx.translate(x, y - lift);
     ctx.rotate(kick * rules.directions[team] * -.24);
@@ -536,7 +547,7 @@ function render(now) {
       const [x, y] = project(actor.u + offset.u * reserveOffset, across(actor.lane + offset.lane * reserveOffset));
       return {actor, x, y};
     }
-    const join = actor.recoil || actor.attack || collapse?.attackers.has(actor.id) || atLine(battle, actor)
+    const join = actor.recoil || actor.attack || actor.superCast || collapse?.attackers.has(actor.id) || atLine(battle, actor)
       ? 1 : clamp((battle.time - actor.born) / .78, 0, 1);
     const spread = join * join * (3 - 2 * join);
     const u = actor.u + (rules.forts[actor.team] - rules.homes[actor.team]) * (1 - spread);
@@ -548,6 +559,23 @@ function render(now) {
     actorOrder.push({team, x, y});
   }
   actorOrder.sort((a, b) => a.y - b.y);
+  const supers = !collapse && battle.supers?.casts;
+  const layers = [];
+  if (supers?.length) {
+    const position = unit => {
+      const item = actorOrder.find(entry => entry.actor === unit);
+      if (item) return item;
+      const [x, y] = project(unit.u, across(unit.lane));
+      return {x, y};
+    };
+    for (const cast of supers) {
+      const target = cast.target.unit ? position(cast.target.unit)
+        : actorOrder.find(item => item.team === cast.target.baseTeam);
+      const state = {time: battle.time - cast.start, caster: position(cast.actor), target};
+      cast.move.draw(ctx, state, true);
+      layers.push({move: cast.move, state});
+    }
+  }
   for (const item of actorOrder) {
     if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime);
     else {
@@ -574,6 +602,7 @@ function render(now) {
       plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
     }
   }
+  for (const {move, state} of layers) move.draw(ctx, state, false);
   for (const effect of battle.effects) {
     const age = battle.time - effect.time + collapseTime;
     if (age < .95) drawHit(ctx, effect, age);
@@ -1065,7 +1094,8 @@ function showRecruit(card) {
 }
 outcome.addEventListener("cancel", event => event.preventDefault());
 function guardResultKeys(event) {
-  if (outcome.open && (performance.now() < resultKeysUnlockAt || event.repeat)) {
+  const collapsing = collapse && !resultShown;
+  if (collapsing || (outcome.open && (performance.now() < resultKeysUnlockAt || event.repeat))) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }
@@ -1381,6 +1411,17 @@ function setPrompt([word, reading]) {
   fitPromptLabels();
 }
 
+let chainTimer;
+function showChain(count) {
+  clearTimeout(chainTimer);
+  const chain = get("chain");
+  const lit = count ? (count - 1) % 3 + 1 : 0;
+  chain.setAttribute("aria-valuenow", lit);
+  chain.classList.toggle("ready", lit === 3);
+  chain.querySelectorAll("svg").forEach((icon, i) => icon.classList.toggle("on", i < lit));
+  if (lit === 3) chainTimer = setTimeout(() => showChain(0), 950);
+}
+
 function showPrompt(message, fault = false) {
   const guide = typingEngine.guide;
   get("typed").textContent = typingEngine.typedText;
@@ -1388,7 +1429,6 @@ function showPrompt(message, fault = false) {
   get("type-tail").textContent = guide.slice(1);
   get("type-feedback").textContent = message;
   get("type-console").classList.toggle("fault", fault);
-  get("chain").textContent = score.chain + " 語連続";
   fitPromptGuide();
   const charge = score.charge;
   get("charge-text").textContent = charge === FieldOrders.fullCharge ? "発令可能" : charge + " / 6";
@@ -1404,6 +1444,7 @@ function receiveLetter(letter) {
   const previousCharge = score.charge;
   const result = typingEngine.step(letter);
   FieldOrders.strike(score, result);
+  if (!result.accepted || result.completed) showChain(score.chain);
   if (!result.accepted) {
     showPrompt("次は「" + result.guide[0] + "」", true);
     radio.play("miss");
@@ -1416,6 +1457,7 @@ function receiveLetter(letter) {
   let message = gain ? "出撃コスト ＋" + gain : "コスト上限";
   let cue = "key";
   if (result.completed) {
+    earnSuper(battle, score.chain);
     const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
     setPrompt(promptDeck.next(tpm));
     message = score.chain ? "ノーミス達成" : "指令完了";
@@ -1579,11 +1621,15 @@ function tick(now) {
         accumulator -= step;
       }
       if (battle.time > beforeStep) {
+        for (const cast of battle.supers?.casts ?? []) {
+          if ((cast.announceAt ?? cast.start) > beforeStep) fieldMessage(cast.actor.card.name + "　" + cast.move.name + "！");
+        }
         const hits = [];
         for (const effect of battle.effects) {
           if (effect.splash || effect.time <= beforeStep) continue;
           const [x] = project(effect.u, across(effect.lane));
-          hits.push({...effect, pan:clamp(2 * x / scene.width - 1, -1, 1) * .48});
+          hits.push({...effect, strikeIndex: effect.soundIndex ?? effect.strikeIndex,
+            pan:clamp(2 * x / scene.width - 1, -1, 1) * .48});
         }
         if (hits.length) radio.playHits(hits);
       }
@@ -1671,6 +1717,7 @@ async function restart(opening = false) {
   const typing = Boolean(stage) && !autoDemo;
   const seed = drill?.seed ?? (stage ? Math.floor(Math.random() * 0x100000000) : initialSeed);
   const prepared = createBattle(art, seed, {
+    superMoves: typing ? SuperAttacks : null,
     reserveCount,
     decks: [enemy.ids, ally.ids], levels: [enemy.levels, ally.levels], auto: [true, autoDemo || typing],
     autoStrategy: [null, "balanced"],
@@ -1748,6 +1795,7 @@ async function restart(opening = false) {
   if (typing) {
     promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed, drill ? 150 : 0);
     setPrompt(promptDeck.first);
+    showChain(0);
     showPrompt("");
     showTouchKeys();
   }

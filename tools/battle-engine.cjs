@@ -90,6 +90,7 @@ function createBattle(data, seed, options = {}) {
       sent: 0, carriedDamage: 0, pending: false, startedAt: -Infinity, offsets: new Map(),
     } : null,
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
+    supers: options.superMoves ? {moves: options.superMoves, pending: 0, casts: [], seed: seed >>> 0} : null,
     teams: decks.map((deck, team) => {
       const cards = deck.map(id => makeCard(byId.get(id), options.levels?.[team]?.[id] ?? 1, tuning, growthMode));
       const mode = options.autoStrategy?.[team];
@@ -388,7 +389,7 @@ function advanceUnits(battle, dt) {
     const covered = battle.front !== null && order.some(unit =>
       !unit.recoil && unit.card.ratings[2] <= 2 && forward - unit.u * direction <= 44);
     for (const unit of order) {
-      if (!unit.recoil) {
+      if (!unit.recoil && !charging(unit)) {
         const position = unit.u * direction;
         const returning = unit.returnTo === null ? -Infinity : Math.min(forward, unit.returnTo * direction);
         const depth = covered && unit.card.ratings[2] >= 3 ? (unit.card.range - 75) * battle.tuning.cover : 0;
@@ -501,12 +502,22 @@ function recordStrike(battle, attacker, target, damage) {
   }
 }
 
-function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
+function charging(unit) {
+  return !!unit?.superCast && !unit.superCast.released;
+}
+
+function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0, special = null) {
   const {unit, baseTeam, factor, type} = target;
+  // タメ中も標的や巻き込みの候補に残し、この個体の被弾だけを無効化する。
+  if (charging(unit)) return;
   const card = attacker.card;
   const strength = battle.time < battle.teams[attacker.team].assaultUntil ? 1.5 : 1;
   let damage;
-  if (baseTeam !== undefined) {
+  if (special) {
+    const perHit = special.total / special.count;
+    damage = Math.round(perHit * (strikeIndex + 1)) - Math.round(perHit * strikeIndex);
+    if (!damage && special.total) return;
+  } else if (baseTeam !== undefined) {
     const perStrike = card.levelOnePower * strength / (4 * card.impactFrames.length);
     // 多段攻撃は各打撃までの累計を丸め、合計をLv.1の威力の4分の1（総攻撃中は1.5倍）にそろえる。
     damage = Math.round(perStrike * (strikeIndex + 1)) - Math.round(perStrike * strikeIndex);
@@ -515,12 +526,13 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0) {
   }
   const role = traits[card.role];
   const stats = battle.teams[attacker.team].stats;
-  const splash = ratio !== 1;
+  const splash = special ? special.splash : ratio !== 1;
   recordStrike(battle, attacker, target, damage);
   if (battle.trace) {
     const victim = unit ? unit.card.name : sides[baseTeam] + "拠点";
     battle.effects.push({
       time: battle.time, factor, damage, type, role: card.role, strikeIndex, splash,
+      ...(special && {soundIndex: strikeIndex % card.impactFrames.length}),
       slow: !!unit && !!damage && !!role.slow,
       u: unit ? unit.u : rules.homes[baseTeam], lane: unit ? unit.lane : 4.5,
       fromU: attacker.u, fromLane: attacker.lane, team: attacker.team,
@@ -602,10 +614,96 @@ function stopAttack(battle, actor, attack) {
   if (attack.next > 0) actor.readyAt = battle.time + actor.card.recovery;
 }
 
+function earnSuper(battle, chain) {
+  if (battle.supers && battle.winner === null && chain > 0 && chain % 3 === 0) {
+    battle.supers.pending++;
+  }
+}
+
+function beginSuper(battle) {
+  const state = battle.supers;
+  const candidates = [];
+  for (const actor of battle.units) {
+    if (actor.team !== 1 || actor.superCast || !activeUnit(actor)) continue;
+    const target = bestTarget(battle, actor);
+    if (target) candidates.push({actor, target});
+  }
+  if (!candidates.length) return;
+  const {actor, target} = candidates[Math.floor(random(state) * candidates.length)];
+  const move = state.moves.create(target.type);
+  const cast = {actor, target, move, start: battle.time, next: 0, released: false};
+  actor.attack = null;
+  actor.moving = false;
+  actor.superCast = cast;
+  state.pending--;
+  state.casts.push(cast);
+  recordEvent(battle, actor.card.name + "　" + move.name + "！", 1);
+}
+
+// 発射時の威力と対象を固定する。通常の多段攻撃で生じる丸めも含めて一回分を求める。
+function superTargets(battle, actor, primary, move) {
+  const {card} = actor;
+  const boost = battle.time < battle.teams[1].assaultUntil ? 1.5 : 1;
+  const count = move.hits.length;
+  function entry(target, splash) {
+    const n = card.impactFrames.length;
+    const power = card.power * boost * (target.strength ?? 1) * target.factor;
+    const normal = target.baseTeam !== undefined ? Math.round(card.levelOnePower * boost / 4)
+      : target.factor ? Math.max(1, Math.round(power / n)) * n : 0;
+    return {target, special: {count, splash, total: normal * (splash ? 1 : 2)}};
+  }
+  const targets = [entry(primary, false)];
+  if (!primary.unit) return targets;
+  for (const unit of battle.units) {
+    if (unit === primary.unit || unit.team === actor.team || unit.hp <= 0 ||
+        Math.abs(unit.u - primary.unit.u) > 52 || Math.abs(unit.lane - primary.unit.lane) > 2) continue;
+    const factor = affinity(battle.data.matchups, move.type, unit.card.type);
+    const strength = Math.abs(actor.u - unit.u) < (traits[card.role].comfort ?? 0) ? battle.tuning.closeShot : 1;
+    targets.push(entry({unit, type: move.type, factor, strength}, true));
+  }
+  return targets;
+}
+
+function advanceSupers(battle, attacks) {
+  const state = battle.supers;
+  if (state.pending) beginSuper(battle);
+  if (!state.casts.length) return;
+  state.casts = state.casts.filter(cast => {
+    const {actor} = cast;
+    const elapsed = battle.time - cast.start + 1e-9;
+    if (!cast.released && elapsed >= cast.move.charge) {
+      const target = battle.front !== null && cast.target.unit && inRange(actor, cast.target.unit)
+        ? cast.target : bestTarget(battle, actor);
+      if (!target) {
+        actor.superCast = null;
+        state.pending++;
+        return false;
+      }
+      if (target.type !== cast.move.type) {
+        cast.move = state.moves.create(target.type);
+        cast.announceAt = battle.time;
+      }
+      cast.target = target;
+      cast.released = true;
+      cast.targets = superTargets(battle, actor, target, cast.move);
+    }
+    const {hits, duration} = cast.move;
+    while (cast.released && cast.next < hits.length && elapsed >= hits[cast.next]) {
+      attacks.push({attacker: actor, cast, strikeIndex: cast.next++});
+    }
+    if (cast.next === hits.length && actor.superCast === cast) {
+      actor.superCast = null;
+      actor.readyAt = battle.time + actor.card.recovery;
+    }
+    return elapsed < duration;
+  });
+}
+
 function fight(battle) {
   const attacks = [];
+  if (battle.supers) advanceSupers(battle, attacks);
   for (const actor of battle.units) {
-    if (!activeUnit(actor)) continue;
+    if (actor.superCast || !activeUnit(actor)) continue;
     if (!actor.attack) {
       if (battle.time >= actor.readyAt && bestTarget(battle, actor)) actor.attack = {start: battle.time, next: 0};
       continue;
@@ -624,8 +722,15 @@ function fight(battle) {
     if (elapsed >= frames / battle.data.fps) stopAttack(battle, actor, attack);
   }
   // 同じ時刻に命中した攻撃は、出撃順だけで片方が取り消されないようにする。
-  for (const {attacker, attack, hits, strikeIndex} of attacks) {
+  for (const {attacker, attack, hits, strikeIndex, cast} of attacks) {
     if (battle.winner !== null) break;
+    if (cast) {
+      for (const {target, special} of cast.targets) {
+        if (target.unit?.hp <= 0) continue;
+        hitTarget(battle, attacker, target, 1, strikeIndex, special);
+      }
+      continue;
+    }
     let targets = hits;
     if (hits[0].target.unit?.hp <= 0) {
       const target = bestTarget(battle, attacker);
@@ -668,6 +773,6 @@ function stepBattle(battle, dt = rules.step) {
 if (typeof module !== "undefined") {
   module.exports = {
     rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
-    pickAutoCard, laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight,
+    pickAutoCard, laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight, earnSuper,
   };
 }

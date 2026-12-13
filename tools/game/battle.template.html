@@ -253,7 +253,14 @@
         <div class="prompt-block">
           <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
           <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
-          <div class="typing-status"><p id="type-feedback"></p><span id="chain">0 語連続</span></div>
+          <div class="typing-status">
+            <p id="type-feedback"></p>
+            <div id="chain" role="meter" aria-label="スーパー攻撃までのノーミス数" aria-valuemin="0" aria-valuemax="3">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+            </div>
+          </div>
         </div>
       </div>
       <div class="command-block">
@@ -410,6 +417,7 @@
     <ol class="guide-notes">
       <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
       <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
+      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>攻撃できる味方からランダムに1体が選ばれます。タメ中は無敵。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>
       <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>
     </ol>
   </div>
@@ -464,6 +472,15 @@
     </section>
   </div>
 </dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ember" viewBox="0 0 20 20">
+    <path fill="var(--rim)" d="M9 0h2v2h2v2h1v4h1V6h2v3h1v2h1v5h-2v2h-3v2H6v-2H3v-2H1v-6h2V7h1V5h2v4h1V6h2z"/>
+    <path fill="var(--base)" d="M10 2h1v2h2v6h2V9h1v2h2v4h-2v2h-3v2H7v-2H4v-2H2v-4h2V9h1v2h3V7h2z"/>
+    <path fill="var(--body)" d="M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z"/>
+    <path fill="var(--core)" d="M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z"/>
+    <path fill="var(--spark)" d="M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z"/>
+  </symbol>
+</svg>
 <script src="campaign.js?v=9e0fc47a"></script>
 <script src="level-growth.js"></script>
 <script src="battle-history.js"></script>
@@ -476,6 +493,7 @@
 <script src="hit-sparks.js?v=04c498b7a42a"></script>
 <script src="strategy-text.js"></script><script src="result-pages.js"></script>
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
+<script src="super-attacks.js"></script>
 <script src="fort-collapse.js"></script>
 <script src="regional-fields/index.js"></script><script src="regional-fields/field-terrain.js"></script>
 <script src="regional-fields/landscape.js"></script><script src="regional-fields/regional-battlefield.js"></script>

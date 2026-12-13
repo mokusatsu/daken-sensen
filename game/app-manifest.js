@@ -52,6 +52,7 @@ const gameRoutes = {
       "game/strategy-text.js?v=13fdaa2e9f04",
       "game/character-catalog.js?v=eb48cdf740b1",
       "game/character-sprites.js?v=cb612308c1b3",
+      "game/super-attacks.js?v=c13d7e15bb3b",
       "game/fort-collapse.js?v=d3536ac18e13",
       "game/regional-fields/index.js?v=babeaba3c4ba",
       "game/regional-fields/field-terrain.js?v=774b2cc535ca",
@@ -61,7 +62,7 @@ const gameRoutes = {
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=98cea4d61b23"
     ],
-    "chunk": "game/views/battle.js?v=d6627e45371b"
+    "chunk": "game/views/battle.js?v=e4df6257f8db"
   },
   "game/formation.html": {
     "assets": [

@@ -32,7 +32,14 @@
 .transmit-head strong { font-size: 13px; letter-spacing: .09em; }
 .transmit-head i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; background: var(--mint); border-radius: 50%; }
 .typing-status { display: flex; align-items: start; gap: 6px; margin-top: 4px; min-block-size: calc(16.2px * var(--prompt-feedback-lines)); }
-#chain { color: var(--mint); white-space: nowrap; font: 700 12px var(--mono); }
+#chain{display:flex;gap:5px;align-items:center;margin-left:auto;height:16px;flex:none}
+#chain svg{width:20px;height:20px;shape-rendering:crispEdges;--rim:#6a8695;--base:#213845;--body:#213845;--core:#152833;--spark:transparent}
+#chain .on{--rim:#246e77;--base:#13b6a3;--body:#68f9cb;--core:#efffce;--spark:#acfde5;filter:drop-shadow(0 0 3px #44ffb952)}
+#chain.ready .on{--rim:#ab4729;--base:#ff822b;--body:#ffcf53;--core:#fffde3;--spark:#fff788;filter:drop-shadow(0 0 4px #ffaf4088)}
+@media(prefers-reduced-motion:no-preference){
+ #chain .on{animation:igniteChain .24s ease-out;transform-origin:50% 85%}
+ @keyframes igniteChain{40%{transform:scale(1.12,1.25);filter:brightness(1.5)}}
+}
 .prompt-block {
   --prompt-word-size: clamp(21px,2.2vw,36px);
   --prompt-reading-size: clamp(11px,1vw,14px);
