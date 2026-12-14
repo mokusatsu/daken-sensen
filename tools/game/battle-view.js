@@ -77,7 +77,7 @@ const autoStrategySelector = get("auto-strategy");
 const autoStrategyButtons = Array.from(autoStrategySelector.querySelectorAll("[data-auto-strategy]"));
 const autoStrategySteps = autoStrategySelector.querySelectorAll("[data-strategy-step]");
 if (stage) get("supply").before(autoStrategySelector);
-const radio = fieldRadio(session?.state.volume ?? .6, BattleAttacks);
+const radio = fieldRadio(session?.state.volume ?? .6, BattleAttacks, superAttackSounds);
 CommandShell.bind(session, {radio, onSettingsChange: () => {
   if (session) { get("battle-volume").value = Math.round(session.state.volume * 100); campaignLinks(); }
 }});
@@ -1654,6 +1654,10 @@ function tick(now) {
     if (collapse) radio.present(resultCueName(), {collapse: true});
   }
   if (paused || battleMenuOpen()) radio.stop("hit");
+  if (battle.supers) {
+    const active = !paused && !battleMenuOpen() && !loading && battle.winner === null;
+    radio.syncSupers(active ? battle.supers.casts : [], battle.time, Number(get("speed").value));
+  }
   sinceHud += elapsed;
   if (resolved || (battle.winner === null && sinceHud > .095)) {
     sinceHud = 0;

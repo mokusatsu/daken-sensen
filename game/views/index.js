@@ -1752,7 +1752,7 @@ function sortieSweep(context, motion, duration) {
   return buffer;
 }
 
-function fieldRadio(volume, attacks) {
+function fieldRadio(volume, attacks, superSounds) {
   let context, master, battlefield, hitLevel, collapseMix, resume;
   let generation = 0, sceneNumber = 0, warming = false;
   const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
@@ -1768,8 +1768,7 @@ function fieldRadio(volume, attacks) {
     if (context && volume) for (const key of resultScores) ResultMusic.score(context, key).catch(() => {});
   }
 
-  function soundBuffer(name) {
-    const recording = library[name];
+  function soundBuffer(name, recording = library[name]) {
     if (!recording) return;
     if (!buffers.has(recording)) {
       const bytes = Uint8Array.from(atob(recording), ch => ch.charCodeAt(0));
@@ -1821,6 +1820,9 @@ function fieldRadio(volume, attacks) {
           battlefield.connect(hitLevel).connect(master);
         }
         for (const name of Object.keys(library)) soundBuffer(name);
+        if (superSounds) for (const [type, data] of Object.entries(superSounds)) {
+          soundBuffer(type, data).then(buffer => { if (buffer) superBuffers.set(type, buffer); });
+        }
         warmScores();
       }
       if (context.state === "running") { warm(); return; }
@@ -1846,7 +1848,7 @@ function fieldRadio(volume, attacks) {
     for (const voice of voices) if (!group || voice.group === group) release(voice, fade);
     if (!group || group === "hit") lastHit.clear();
   }
-  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0, output} = {}) {
+  function start(buffer, group, level, when, {pan = 0, rate = 1, offset = 0, priority = 0, output, cast} = {}) {
     const source = context.createBufferSource(), gain = context.createGain();
     source.buffer = buffer;
     source.playbackRate.value = rate;
@@ -1855,7 +1857,7 @@ function fieldRadio(volume, attacks) {
     const position = pan && context.createStereoPanner ? context.createStereoPanner() : null;
     if (position) { position.pan.value = pan; gain.connect(position); }
     (position || gain).connect(output ?? (group === "hit" ? battlefield : master));
-    const voice = {source, gain, group, priority, when};
+    const voice = {source, gain, group, priority, when, cast, offset};
     voices.add(voice);
     source.onended = () => {
       voices.delete(voice);
@@ -1958,8 +1960,34 @@ function fieldRadio(volume, attacks) {
       present(saved.name, {...saved, musicOnly: true});
     }
   }
+  const superBuffers = new Map();
+  function syncSupers(casts, time, rate) {
+    if (!battlefield || !volume || document.hidden || context.state !== "running") return;
+    if (!casts.length) { stop("super"); return; }
+    const now = context.currentTime;
+    const pending = new Set(casts);
+    for (const voice of voices) {
+      if (!voice.cast) continue;
+      const {cast, source, offset, when} = voice;
+      const position = offset + (now - when) * rate;
+      if (!pending.has(cast) || source.buffer !== superBuffers.get(cast.move.type) ||
+          source.playbackRate.value !== rate || Math.abs(position - (time - cast.start)) > .12) {
+        release(voice);
+      } else pending.delete(cast);
+    }
+    // タメから余韻までを一つの音源で再生し、再開時は戦闘時刻に合わせる。
+    for (const cast of pending) {
+      const buffer = superBuffers.get(cast.move.type), offset = Math.max(0, time - cast.start);
+      if (buffer && offset < buffer.duration) {
+        start(buffer, "super", .82, now, {cast, rate, offset, output: battlefield});
+      }
+    }
+  }
   function playHits(hits, speed = 1) {
     if (!battlefield || !volume || document.hidden || context.state !== "running") return;
+    // 専用音源を読み込めなかったときだけ、各段の通常攻撃音で補う。
+    hits = hits.filter(hit => !hit.superSound || !superBuffers.has(hit.type));
+    if (!hits.length) return;
     const priority = h => h.superSound ? 7 : (h.factor >= 2 ? 3 : 0) + (h.strikeIndex || h.role === "h" ? 2 : 0) + (h.team === 1 ? 1 : 0);
     hits.sort((a,b) => priority(b) - priority(a) || a.time - b.time);
     const now = context.currentTime;
@@ -1990,7 +2018,7 @@ function fieldRadio(volume, attacks) {
     warmList = [];
   }, {once: true});
   return {
-    play, present, playHits, stop, unlock,
+    play, present, playHits, syncSupers, stop, unlock,
     mapSweep(motion, duration, elapsed) {
       if (!volume || document.hidden || context?.state !== "running") return false;
       const buffer = sortieSweep(context, motion, duration / 1000);

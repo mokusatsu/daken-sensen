@@ -8,12 +8,44 @@ const GameApp = (() => {
   document.head.prepend(base);
   const views = new Map(), scripts = new Map(), soundBuffers = new Map();
   let current, styleNodes = [], sequence = 0, context;
+  const expiresAt = performance.timeOrigin + 6 * 60 * 60 * 1000;
+  let expired = false;
+
+  function checkExpiry() {
+    if (expired) return true;
+    if (Date.now() < expiresAt) return false;
+    expired = true;
+    sequence++;
+    current?.dispose();
+    if (typeof SceneMusic !== "undefined") SceneMusic.leaveScreen();
+    context?.suspend().catch(() => {});
+    for (const node of styleNodes) node.remove();
+    const main = document.createElement("main");
+    main.style.cssText = "max-width:32rem;margin:auto;padding:2rem;text-align:center";
+    main.innerHTML = '<h1 style="font-size:1.4rem">ページを再読み込みしてください</h1>' +
+      '<p>ページを開いてから6時間が経過しました。<br>プレイを続けるには再読み込みが必要です。</p>' +
+      '<button style="font:inherit;font-weight:bold;padding:.75rem 2rem;background:#ffda88;color:#142027;border:0;border-radius:.5rem;cursor:pointer">再読み込み</button>';
+    document.body.style.cssText = "margin:0;display:grid;min-height:100dvh;background:#141c24;color:#f2f3ec;font:1rem/1.8 system-ui";
+    document.body.replaceChildren(main);
+    const button = main.querySelector("button");
+    button.onclick = () => location.reload();
+    button.focus();
+    return true;
+  }
+  function scheduleExpiry() {
+    if (!checkExpiry()) setTimeout(scheduleExpiry, Math.ceil(expiresAt - Date.now()));
+  }
+  scheduleExpiry();
+  for (const event of ["pageshow", "focus", "visibilitychange", "pointerdown", "keydown", "click"]) {
+    window.addEventListener(event, checkExpiry, true);
+  }
 
   function audioContext() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     return context ??= new Audio({latencyHint: "interactive"});
   }
   function unlock() {
+    if (expired) return;
     if (!window.AudioContext && !window.webkitAudioContext) return;
     const output = audioContext();
     if (output.state !== "running") output.resume().catch(() => {});
@@ -93,7 +125,7 @@ const GameApp = (() => {
       },
       requestAnimationFrame(fn) {
         if (signal.aborted) return 0;
-        const id = requestAnimationFrame(time => { frames.delete(id); fn(time); });
+        const id = requestAnimationFrame(time => { frames.delete(id); if (!checkExpiry()) fn(time); });
         frames.add(id);
         return id;
       },
@@ -112,6 +144,7 @@ const GameApp = (() => {
     };
   }
   async function open(url, mode) {
+    if (checkExpiry()) return;
     const ticket = ++sequence, key = route(url), spec = gameRoutes[key];
     let styles;
     try {
@@ -120,7 +153,7 @@ const GameApp = (() => {
       const {view, start} = views.get(key);
       styles = loadStyles(view.styles);
       await styles.ready;
-      if (ticket !== sequence) { styles.nodes.forEach(node => node.remove()); return; }
+      if (checkExpiry() || ticket !== sequence) { styles.nodes.forEach(node => node.remove()); return; }
       if (mode === "push" || mode === "replace") remember(url, mode === "replace");
       current?.dispose();
       SceneMusic.leaveScreen();
@@ -175,6 +208,7 @@ const GameApp = (() => {
     } else open(next, "push");
   });
   window.addEventListener("popstate", () => {
+    if (checkExpiry()) return;
     const next = address();
     if (samePage(next) && next.hash !== current.location.hash) {
       sequence++;
