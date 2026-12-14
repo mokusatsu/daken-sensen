@@ -11,33 +11,46 @@ const GameApp = (() => {
   const expiresAt = performance.timeOrigin + 6 * 60 * 60 * 1000;
   let expired = false;
 
-  function checkExpiry() {
+  function checkExpiry(leaving = false) {
     if (expired) return true;
-    if (Date.now() < expiresAt) return false;
+    if (Date.now() < expiresAt || (!leaving && current?.battleActive)) return false;
     expired = true;
     sequence++;
     current?.dispose();
     if (typeof SceneMusic !== "undefined") SceneMusic.leaveScreen();
     context?.suspend().catch(() => {});
-    for (const node of styleNodes) node.remove();
-    const main = document.createElement("main");
-    main.style.cssText = "max-width:32rem;margin:auto;padding:2rem;text-align:center";
-    main.innerHTML = '<h1 style="font-size:1.4rem">ページを再読み込みしてください</h1>' +
-      '<p>ページを開いてから6時間が経過しました。<br>プレイを続けるには再読み込みが必要です。</p>' +
-      '<button style="font:inherit;font-weight:bold;padding:.75rem 2rem;background:#ffda88;color:#142027;border:0;border-radius:.5rem;cursor:pointer">再読み込み</button>';
-    document.body.style.cssText = "margin:0;display:grid;min-height:100dvh;background:#141c24;color:#f2f3ec;font:1rem/1.8 system-ui";
-    document.body.replaceChildren(main);
-    const button = main.querySelector("button");
-    button.onclick = () => location.reload();
-    button.focus();
+    const dialog = document.createElement("dialog");
+    dialog.id = "reload-dialog";
+    dialog.setAttribute("aria-labelledby", "reload-title");
+    dialog.setAttribute("aria-describedby", "reload-message");
+    dialog.innerHTML = `<style>
+      #reload-dialog { box-sizing:border-box; width:min(420px,calc(100vw - 28px)); padding:24px;
+        margin:auto; border:1px solid #556772; border-radius:13px; background:#202d37; color:#f5f2e7;
+        font:16px/1.65 var(--ui-font,system-ui); box-shadow:0 18px 60px #060c1280; text-align:left }
+      #reload-dialog::backdrop { background:#07121bd6 }
+      #reload-dialog h2 { margin:0; font-size:21px; color:inherit }
+      #reload-dialog p { margin:10px 0 20px; font-size:15px; color:#c1cfd7 }
+      #reload-dialog button { display:block; width:100%; padding:10px; border:0; border-radius:8px;
+        font:inherit; font-weight:700; color:#141c24; background:#ff985d; cursor:pointer }
+      #reload-dialog button:hover { background:#ffb083 }
+    </style>
+    <h2 id="reload-title">再読み込みが必要です</h2>
+    <p id="reload-message">ページを開いてから6時間が経過しました。プレイを続けるには、再読み込みしてください。</p>
+    <button type="button" autofocus>再読み込み</button>`;
+    dialog.addEventListener("cancel", event => event.preventDefault());
+    dialog.querySelector("button").onclick = () => location.reload();
+    document.body.append(dialog);
+    dialog.showModal();
     return true;
   }
   function scheduleExpiry() {
-    if (!checkExpiry()) setTimeout(scheduleExpiry, Math.ceil(expiresAt - Date.now()));
+    const remaining = expiresAt - Date.now();
+    if (remaining > 0) setTimeout(scheduleExpiry, Math.ceil(remaining));
+    else checkExpiry();
   }
   scheduleExpiry();
   for (const event of ["pageshow", "focus", "visibilitychange", "pointerdown", "keydown", "click"]) {
-    window.addEventListener(event, checkExpiry, true);
+    window.addEventListener(event, () => checkExpiry(), true);
   }
 
   function audioContext() {
@@ -111,6 +124,12 @@ const GameApp = (() => {
     });
     return {
       gameBase, location: url, signal, navigation, audioContext, soundBuffers, dispose: () => controller.abort(),
+      battleActive: false,
+      setBattleActive(active) {
+        if (signal.aborted) return false;
+        this.battleActive = active;
+        return !checkExpiry();
+      },
       history: {get state() { return history.state; }, replaceState(state, _, href) {
         if (signal.aborted) return;
         const next = new URL(href, url);
@@ -144,7 +163,7 @@ const GameApp = (() => {
     };
   }
   async function open(url, mode) {
-    if (checkExpiry()) return;
+    if (checkExpiry(true)) return;
     const ticket = ++sequence, key = route(url), spec = gameRoutes[key];
     let styles;
     try {
@@ -153,7 +172,7 @@ const GameApp = (() => {
       const {view, start} = views.get(key);
       styles = loadStyles(view.styles);
       await styles.ready;
-      if (checkExpiry() || ticket !== sequence) { styles.nodes.forEach(node => node.remove()); return; }
+      if (ticket !== sequence || checkExpiry(true)) { styles.nodes.forEach(node => node.remove()); return; }
       if (mode === "push" || mode === "replace") remember(url, mode === "replace");
       current?.dispose();
       SceneMusic.leaveScreen();

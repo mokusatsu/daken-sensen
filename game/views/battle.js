@@ -5820,6 +5820,7 @@ function finishBattleHistory(outcome) {
 }
 
 const leaveBattle = () => finishBattleHistory("abandoned");
+const setBattleActive = active => typeof screenLife === "undefined" || screenLife.setBattleActive(active);
 screenListen(window, "pagehide", leaveBattle);
 if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", leaveBattle);
 
@@ -5933,6 +5934,7 @@ function showResult(won, missionVictory, earned, pending) {
       const finish = () => {
         playResultMusic({musicOnly: true});
         action.focus({preventScroll: true});
+        setBattleActive(false);
       };
       if (earned) {
         const guards = stage.enemies.map(({id}) => id).filter(id => id !== mission.unit);
@@ -5948,6 +5950,7 @@ function showResult(won, missionVictory, earned, pending) {
       paginateBattleReview();
       if (pending) radio.play("joinMark");
       action.focus({preventScroll: true});
+      setBattleActive(false);
     }
   }, introTime);
   playResultMusic(collapse ? {musicOnly: true, scoreFromStart: true} : {});
@@ -6263,6 +6266,7 @@ function campaignEnemyIncome(stage) {
 }
 
 async function restart(opening = false) {
+  if (!setBattleActive(false)) return;
   if (regionEntry && !regionalField) return;
   if (drill && drill.day !== FieldOrders.dayKey()) {
     return GamePlayers.go(session.href("battle.html", session.stageId, {exercise: "daily"}));
@@ -6353,6 +6357,7 @@ async function restart(opening = false) {
   allySlots = stage && !drill ? session.state.slots : ally.ids;
   battleSeed = seed;
   battle = prepared;
+  setBattleActive(true);
   if (typing) {
     const {initialCost, income} = drill ? startExercise() : {
       initialCost: Math.min(25 + 2 * stage.number, session.state.typingPace?.tpm ?? Infinity),
