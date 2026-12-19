@@ -52,7 +52,7 @@ for (const [page, html] of Object.entries(pages)) {
   const document = parse(html).childNodes.find(node => node.tagName === "html");
   const [head, body] = ["head", "body"].map(tag => document.childNodes.find(node => node.tagName === tag));
   const title = serialize(head.childNodes.find(node => node.tagName === "title"));
-  const assets = [], before = [], after = [], styles = [];
+  const assets = [version("game/bgm-picks.js"), version("game/bgm-audio.js")], before = [], after = [], styles = [];
   function compileChildren(parent, deferred = false) {
     parent.childNodes = parent.childNodes.filter(node => {
       if (node.tagName === "template" && attr(node, "id") === "campaign-screen") {

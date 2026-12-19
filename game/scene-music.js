@@ -6,16 +6,21 @@ const SceneMusic = (() => {
   const once = new Set(["chiba-stone", "countdown", "recruit", "evolution"]);
   const dialogs = [];
   let enabled = false, pageAway = false, volume = .6;
-  let background = null, pause = null, current = null, pending = null;
+  let background = null, pause = null, current = null, pending = null, voice = null;
 
   function track(id, country = "japan", clock = null) {
+    const key = ["battle","boss","reserve","countdown"].includes(id) && country !== "japan" ? id + "-" + country : id;
+    const recording = typeof BgmAudio !== "undefined" && BgmAudio.selected(key)?.choice &&
+      (window.AudioContext || window.webkitAudioContext) ? key : null;
+    // 元の音源は短い曲の切り替えと、読み込みに失敗したときの予備に使う。
     const musicId = id === "chiba" ? "japan" : id === "africa" ? "asia" : id;
     const musicCountry = country === "africa" ? "asia" : country;
     const pick = bgmPlan[musicId];
     const regional = typeof pick === "object";
     const name = musicId + (regional && musicCountry !== "japan" && pick[musicCountry] ? "-" + musicCountry : "");
     const letter = regional ? (pick[musicCountry] ?? pick.japan) : pick;
-    return {id, country, url: new URL(name + ".mp3?v=" + letter, folder).href,
+    const original = new URL(name + ".mp3?v=" + letter, folder).href;
+    return {id, country, key, recording, original, url:original,
       loop: !once.has(id), position: 0, ended: false, clock};
   }
   function top() {
@@ -45,8 +50,41 @@ const SceneMusic = (() => {
       } else audio.currentTime = Math.min(seconds, audio.duration);
     }
   }
+  function stopVoice() {
+    if (!voice) return;
+    const {source, gain, began} = voice;
+    current.position = BgmAudio.position(source.buffer, source.context.currentTime - began);
+    source.stop();
+    source.disconnect();
+    gain.disconnect();
+    voice = null;
+  }
+  function playRecording(track) {
+    const context = GameApp.audioContext();
+    const attempt = BgmAudio.load(context, track.recording).then(buffer => {
+      if (pending !== attempt || current !== track || !canPlay()) return;
+      const source = context.createBufferSource(), gain = context.createGain();
+      source.buffer = buffer;
+      source.loop = true;
+      BgmAudio.configure(source);
+      gain.gain.value = .55 * volume;
+      source.connect(gain).connect(context.destination);
+      const now = context.currentTime;
+      source.start(now, track.position);
+      voice = {source, gain, began:now-track.position};
+    }).catch(() => {
+      if (pending !== attempt || current !== track) return;
+      pending = null;
+      track.recording = null;
+      audio.loop = track.loop;
+      audio.src = track.url;
+      play();
+    }).finally(() => { if (pending === attempt) pending = null; });
+    pending = attempt;
+  }
   function play() {
-    if (!canPlay() || !audio.paused || pending) return;
+    if (!canPlay() || voice || !audio.paused || pending) return;
+    if (current.recording) return playRecording(current);
     if (current.clock) seek(current.clock());
     if (current.ended) return;
     const attempt = audio.play();
@@ -59,11 +97,16 @@ const SceneMusic = (() => {
     readDialogs(observer.takeRecords());
     const next = enabled ? top() : null;
     if (next !== current) {
-      if (current && audio.currentSrc === current.url && audio.readyState >= 1) current.position = audio.currentTime;
+      stopVoice();
+      if (current && !current.recording && audio.currentSrc === current.url && audio.readyState >= 1) current.position = audio.currentTime;
       audio.pause();
       pending = null;
       current = next;
-      if (current) {
+      if (current && !current.recording) {
+        if (!current.loop && typeof BgmAudio !== "undefined") {
+          const pick = BgmAudio.selected(current.key);
+          current.url = pick ? new URL("yue2/" + current.key + ".mp3?v=" + pick.version, folder).href : current.original;
+        }
         audio.loop = current.loop;
         audio.src = current.url;
       } else {
@@ -72,14 +115,17 @@ const SceneMusic = (() => {
       }
     }
     if (canPlay()) play();
-    else audio.pause();
+    else {
+      stopVoice();
+      audio.pause();
+    }
   }
   const observer = new MutationObserver(sync);
   observer.observe(document.body, {subtree: true, attributes: true, attributeFilter: ["open"]});
   audio.addEventListener("loadedmetadata", () => {
-    if (current) seek(current.clock ? current.clock() : current.position);
+    if (current && !current.recording) seek(current.clock ? current.clock() : current.position);
   });
-  audio.addEventListener("ended", () => { if (current && audio.ended) current.ended = true; });
+  audio.addEventListener("ended", () => { if (current && !current.recording && audio.ended) current.ended = true; });
   for (const event of ["pointerdown", "keydown", "click"]) {
     document.addEventListener(event, play, {capture: true, passive: true});
   }
@@ -90,6 +136,7 @@ const SceneMusic = (() => {
   function setVolume(value) {
     volume = Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : .6;
     audio.volume = .55 * volume;
+    if (voice) voice.gain.gain.value = .55 * volume;
     sync();
   }
   function setScene(id, country = "japan", paused = false, clock = null) {

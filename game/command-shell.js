@@ -126,7 +126,18 @@ const CommandShell = (() => {
       settings.onSettingsChange?.();
       radio.play("word");
     });
-    openPanel(page === "battle" ? "pause" : "hq", "サウンド設定", row);
+    const controls = [row];
+    if (typeof BgmAudio !== "undefined") {
+      const short = document.createElement("label"), toggle = document.createElement("input");
+      short.className = "short-bgm";
+      short.innerHTML = "<span>短い曲に新しい音源を使う<small>出撃カウント・仲間加入・進化・石の入手・戦線解放・全戦線制圧</small></span>";
+      toggle.type = "checkbox";
+      toggle.checked = BgmAudio.useShort;
+      toggle.onchange = () => BgmAudio.setShort(toggle.checked);
+      short.append(toggle);
+      controls.push(short);
+    }
+    openPanel(page === "battle" ? "pause" : "hq", "サウンド設定", ...controls);
   });
   return {bind, refresh};
 })();

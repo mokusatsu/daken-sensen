@@ -33,7 +33,10 @@ async function journey(browser, entry) {
     AudioBufferSourceNode.prototype.start = function (...args) {
       if (this.context.state === "running") {
         outputContexts.add(this.context);
-        heard.push("effect:" + document.querySelector(".mast")?.dataset.screen);
+        const song = this.loop && Object.entries(gameBgmPicks).find(([,p]) =>
+          Math.abs(this.loopStart - p.start / 48000) < .00004 && Math.abs(this.loopEnd - p.end / 48000) < .00004);
+        if (song) heard.push(song[0] + ".mp3");
+        else heard.push("effect:" + document.querySelector(".mast")?.dataset.screen);
       }
       return start.apply(this, args);
     };

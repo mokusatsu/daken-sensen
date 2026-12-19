@@ -26,6 +26,13 @@ const ResultMusic = (() => {
     return cache.get(key);
   }
   function score(context, key, alternate = false) {
+    const id = key.replace(/-[abc]$/, "");
+    if (!alternate && typeof BgmAudio !== "undefined" && BgmAudio.selected(id)) {
+      return BgmAudio.load(context, id).catch(() => legacyScore(context, key, false));
+    }
+    return legacyScore(context, key, alternate);
+  }
+  function legacyScore(context, key, alternate) {
     return decode(context, key, async () => {
       const folder = alternate ? "../preview/media/bgm/alternates/" : "media/bgm/";
       await script(folder + key + ".js");
@@ -39,7 +46,7 @@ const ResultMusic = (() => {
     });
   }
 
-  // SEはその場で1回鳴らす。続くBGMは独立した音源なので、2周目は曲の頭へ直接戻る。
+  // SEは最初だけ鳴らす。再開時も、曲のイントロと繰り返し区間を区別する。
   function start(context, destination, name, effect, music, options = {}) {
     const fade = options.scoreOnly ? .018 : Math.min(overlap[name], effect.duration);
     const musicAt = options.scoreOnly ? 0 : effect.duration - fade;
@@ -88,9 +95,11 @@ const ResultMusic = (() => {
     const track = voice(music);
     incoming = track.source;
     incoming.loop = options.loop ?? true;
+    const position = seconds => typeof BgmAudio !== "undefined" ? BgmAudio.position(music, seconds) : seconds % music.duration;
+    if (typeof BgmAudio !== "undefined") BgmAudio.configure(incoming);
     track.gain.setValueAtTime(.78 * progress, onset);
     if (progress < 1) track.gain.linearRampToValueAtTime(.78, endFade);
-    incoming.start(onset, phase % music.duration);
+    incoming.start(onset, position(phase));
 
     function stop(seconds = .018) {
       if (!active) return;
@@ -105,8 +114,7 @@ const ResultMusic = (() => {
       setLoop(value) { incoming.loop = value; },
       position() {
         const elapsed = Math.max(offset, context.currentTime - origin);
-        return elapsed >= musicAt + music.duration
-          ? musicAt + (elapsed - musicAt) % music.duration : elapsed;
+        return elapsed >= musicAt ? musicAt + position(elapsed - musicAt) : elapsed;
       },
     };
   }

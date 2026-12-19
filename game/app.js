@@ -235,5 +235,5 @@ const GameApp = (() => {
     } else open(next, "pop");
   });
   queueMicrotask(() => open(address(), "initial"));
-  return {register(key, view, start) { views.set(key, {view, start}); }};
+  return {audioContext, register(key, view, start) { views.set(key, {view, start}); }};
 })();
