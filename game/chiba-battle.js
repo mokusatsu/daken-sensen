@@ -23,10 +23,16 @@ function boostedChibaCard(card) {
   return result;
 }
 
+function supportsChibaEvolution(card, stones) {
+  return CharacterEvolution.stageAt(card.id, card.level) === 2 && stones.includes(chibaModels[card.id - 1].key);
+}
+
+function isChibaCandidate({team, hp, chiba, card}, stones) {
+  return team === 1 && hp > 0 && !chiba && supportsChibaEvolution(card, stones);
+}
 
 function evolveChiba(battle,stones,camera) {
-  const candidates=battle.units.filter(({team,hp,chiba,card})=>team===1 && hp>0 && !chiba &&
-    CharacterEvolution.stageAt(card.id,card.level)===2 && stones.includes(chibaModels[card.id-1].key));
+  const candidates=battle.units.filter(actor => isChibaCandidate(actor, stones));
   if(!candidates.length)return;
   const actor=candidates[Math.floor(Math.random()*candidates.length)];
   const unit=CharacterCatalog.units[actor.card.id-1];
@@ -54,6 +60,7 @@ function evolveChiba(battle,stones,camera) {
   actor.hp=Math.max(1,Math.round(next.hp*actor.hp/actor.card.hp));
   actor.card=next;
   actor.chiba={start:battle.time,...chibaPoses.get(unit.id)};
+  return actor;
 }
 function drawChiba(ctx,actor,time,x,y,scale,pose,frame,poison) {
   const {start,style,before,after,shell,motion}=actor.chiba;

@@ -80,7 +80,7 @@ const gameRoutes = {
       "game/chiba-models.js?v=ac2849539e78",
       "game/chiba-effects.js?v=356ce50ec5bb"
     ],
-    "chunk": "game/views/battle.js?v=c193cfa3e62a"
+    "chunk": "game/views/battle.js?v=0bd3e3bf8d42"
   },
   "game/formation.html": {
     "assets": [

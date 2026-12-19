@@ -254,13 +254,14 @@
         <div class="prompt-block">
           <div class="prompt-title"><span id="typing-reading"></span><h2 id="typing-word"></h2></div>
           <code aria-label="ローマ字入力ガイド"><b id="typed"></b><span id="to-type"><em id="next-key"></em><span id="type-tail"></span></span></code>
-          <div class="typing-status">
-            <p id="type-feedback"></p>
-            <div id="chain" role="meter" aria-label="スーパー攻撃までのノーミス数" aria-valuemin="0" aria-valuemax="3">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
-            </div>
+          <div class="typing-status" id="chain" role="meter" aria-label="ミスなし連続ゲージ" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#ember"/></svg>
+            <span id="chain-gems" aria-hidden="true" hidden>
+              <svg viewBox="0 0 20 20"><use href="#chain-stone"/></svg>
+              <svg viewBox="0 0 20 20"><use href="#chain-stone"/></svg>
+            </span>
           </div>
         </div>
       </div>
@@ -421,7 +422,8 @@
     <ol class="guide-notes">
       <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
       <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
-      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。通常戦では5問連続から毎問、対応する石を持つ第3形態の味方がランダムに1体ずつチバシンカします。</p></li>
+      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>
+      <li><strong>5問連続でチバシンカ</strong><p>通常戦で、対応する石を持つ第3形態の味方を編成すると、炎の右に結晶が2つ現れます。4問目と5問目に1つずつ点灯し、5問目から毎問、出撃中の対象からランダムに1体がチバシンカします。対象が戦場にいない間は結晶が灰色になります。</p></li>
       <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>
     </ol>
   </div>
@@ -483,6 +485,14 @@
     <path fill="var(--body)" d="M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z"/>
     <path fill="var(--core)" d="M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z"/>
     <path fill="var(--spark)" d="M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z"/>
+  </symbol>
+  <symbol id="chain-stone" viewBox="0 0 20 20">
+    <path fill="var(--edge)" d="M8 0h4v2h3v2h2v2h2v7h-2v2h-2v2h-3v2H8v-2H5v-2H3v-2H1V6h2V4h2V2h3z"/>
+    <path fill="var(--shade)" d="M8 2h4v2h3v2h2v6h-2v2h-2v1h-2v2H9v-2H7v-1H5v-2H3V6h2V4h3z"/>
+    <path fill="var(--cut)" d="M10 2h2v2h3v2h2v2h-5v5h-2v4H9v-2H7v-1H5v-2H3V8h5V4h2z"/>
+    <path fill="var(--face)" d="M8 2h2v2h2v2h2v2h-2v4h-1v3H9v-3H8V8H3V6h2V4h3z"/>
+    <path fill="var(--shine)" d="M9 2h2v2H9zM7 4h2v2H7zM5 6h2v2H5zM8 8h4v1H8zM10 9h1v3h-1z"/>
+    <path fill="var(--star)" d="M16 0h1v2h2v1h-2v2h-1V3h-2V2h2zM2 15h1v1h1v1H3v1H2v-1H1v-1h1z"/>
   </symbol>
 </svg>
 <script src="campaign.js?v=9e0fc47a"></script>

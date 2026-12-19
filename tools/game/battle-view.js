@@ -938,6 +938,12 @@ function updateHud() {
   document.body.toggleAttribute("data-key-typing", Boolean(stage && !finished && !paused));
   if (stage) get("reset").hidden = !(paused && !finished);
   if (score) {
+    if (!chainGems.hidden) {
+      // 最後の対象が変身した直後も、演出の冒頭は点灯を保つ。
+      const chibaReady = battle.units.some(actor => isChibaCandidate(actor, session.state.stones) ||
+        (actor.chiba && battle.time - actor.chiba.start < 1.6));
+      chainGems.classList.toggle("waiting", !chibaReady);
+    }
     const ready = canOrder && score.charge === FieldOrders.fullCharge;
     const army = battle.teams[1];
     const orderActive = army.assaultUntil > battle.time;
@@ -1457,9 +1463,6 @@ function fitPromptLabels() {
 
 function fitPromptGuide() {
   fitPromptText(get("to-type").closest("code"), 2);
-  const feedback = get("type-feedback");
-  const lines = Number(getComputedStyle(feedback).getPropertyValue("--prompt-feedback-lines"));
-  fitPromptText(feedback, lines);
 }
 
 function setPrompt([word, reading]) {
@@ -1469,20 +1472,29 @@ function setPrompt([word, reading]) {
   fitPromptLabels();
 }
 
+const chain = get("chain");
+const chainGems = get("chain-gems");
+function configureChain() {
+  const enabled = stage && !mission && !drill &&
+    battle.teams[1].cards.some(card => supportsChibaEvolution(card, session.state.stones));
+  chainGems.hidden = !enabled;
+  chain.setAttribute("aria-valuemax", enabled ? 5 : 3);
+  showChain(score.chain);
+}
+
 function showChain(count) {
-  const chain = get("chain");
-  const lit = Math.min(3, count);
+  const lit = Math.min(chainGems.hidden ? 3 : 5, count);
   chain.setAttribute("aria-valuenow", lit);
-  chain.classList.toggle("ready", lit === 3);
+  chain.setAttribute("aria-valuetext", count + "問連続");
+  chain.classList.toggle("ready", count >= 3);
   chain.querySelectorAll("svg").forEach((icon, i) => icon.classList.toggle("on", i < lit));
 }
 
-function showPrompt(message, fault = false) {
+function showPrompt(fault = false) {
   const guide = typingEngine.guide;
   get("typed").textContent = typingEngine.typedText;
   get("next-key").textContent = guide[0] ?? "";
   get("type-tail").textContent = guide.slice(1);
-  get("type-feedback").textContent = message;
   get("type-console").classList.toggle("fault", fault);
   fitPromptGuide();
   const charge = score.charge;
@@ -1501,31 +1513,27 @@ function receiveLetter(letter) {
   FieldOrders.strike(score, result);
   if (!result.accepted || result.completed) showChain(score.chain);
   if (!result.accepted) {
-    showPrompt("次は「" + result.guide[0] + "」", true);
+    showPrompt(true);
     radio.play("miss");
     return;
   }
   const army = battle.teams[1];
-  const before = army.cost;
-  army.cost = Math.min(battle.settings.costLimit, before + 18);
-  const gain = Math.floor(army.cost - before);
-  let message = gain ? "出撃コスト ＋" + gain : "コスト上限";
+  army.cost = Math.min(battle.settings.costLimit, army.cost + 18);
   let cue = "key";
   if (result.completed) {
     earnSuper(battle, score.chain);
-    if(stage && !mission && !drill && score.chain>=5) evolveChiba(battle,session.state.stones,art.camera);
+    if (stage && !mission && !drill && score.chain >= 5) {
+      const evolved = evolveChiba(battle, session.state.stones, art.camera);
+      if (evolved && !reducedMotion.matches) {
+        chainGems.animate([{filter: "brightness(1.8)", transform: "translateY(-12%)"}, {}], 320);
+      }
+    }
     const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
     setPrompt(promptDeck.next(tpm));
-    message = score.chain ? "ノーミス達成" : "指令完了";
-    cue = "word";
-    if (score.charge > previousCharge) message += "　指揮 ＋" + (score.charge - previousCharge);
-    if (score.charge === FieldOrders.fullCharge && previousCharge < score.charge) {
-      message = "指揮ゲージ満タン";
-      cue = "ready";
-    }
+    cue = score.charge === FieldOrders.fullCharge && previousCharge < score.charge ? "ready" : "word";
   }
   radio.play(cue);
-  showPrompt(message);
+  showPrompt();
   updateHud();
 }
 
@@ -1553,7 +1561,7 @@ function issueOrder(kind) {
   radio.play(kind);
   fieldMessage(message);
   recordEvent(battle, message, 1);
-  showPrompt(message);
+  showPrompt();
   finishCommand();
 }
 for (const kind of ["assault", "supply"]) get(kind).addEventListener("click", () => issueOrder(kind));
@@ -1862,8 +1870,8 @@ async function restart(opening = false) {
   if (typing) {
     promptDeck = FieldOrders.deck(stage, cardsById.get(enemy.ids[0]).role, battleSeed, drill ? 150 : 0);
     setPrompt(promptDeck.first);
-    showChain(0);
-    showPrompt("");
+    configureChain();
+    showPrompt();
     showTouchKeys();
   }
   get("income").textContent = typing ? "タイピングで増加" : "+" + rules.income + " / 秒";
