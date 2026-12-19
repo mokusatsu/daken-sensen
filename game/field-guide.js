@@ -11,9 +11,20 @@
   const formNames = ["第1形態", "第2形態", "第3形態"];
   const shelves = districts.map(([district]) => units.filter(unit => unit.district === district)
     .flatMap(unit => formNames.map((_, stage) => ({unit, stage}))));
-  const perRow = 15;
-  const perShelf = perRow * 2;
+  const volumes = shelves.flat().sort((a, b) => entryNumber(a.unit, a.stage) - entryNumber(b.unit, b.stage));
+  const narrow = matchMedia("(max-width: 650px)");
+  let perRow = narrow.matches ? 6 : 15;
+  let perShelf = perRow * 2;
+  screenListen(narrow, "change", () => {
+    const first = shelfPage * perShelf;
+    perRow = narrow.matches ? 6 : 15;
+    perShelf = perRow * 2;
+    shelfPage = Math.floor(first / perShelf);
+    renderShelf();
+  });
   const renderer = createCharacterSprites();
+  const assignedAttacks = createAssignedAttacks(renderer, .65);
+  let attackTiming;
   const book = get("guide-book");
   const spread = book.querySelector(".spread");
   const leaf = book.querySelector(".book-leaf");
@@ -49,6 +60,7 @@
   }
   function bookSlot({unit, stage}) {
     const slot = element("li", "shelf-slot");
+    slot.value = entryNumber(unit, stage);
     const number = numberOf(unit, stage);
     if (isRegistered({unit, stage})) {
       const name = CharacterEvolution.nameAt(unit, stage);
@@ -79,16 +91,20 @@
     return slot;
   }
 
+  const picker = get("district-picker");
+  function selectDistrict(index) {
+    district = index;
+    shelfPage = 0;
+    renderShelf();
+  }
+  picker.addEventListener("change", () => selectDistrict(picker.selectedIndex));
   const indexButtons = districts.map(([name], index) => {
+    picker.add(new Option(name, index));
     const item = element("li");
     const button = element("button");
     button.type = "button";
     button.append(element("span", null, name), element("small"));
-    button.addEventListener("click", () => {
-      district = index;
-      shelfPage = 0;
-      renderShelf();
-    });
+    button.addEventListener("click", () => selectDistrict(index));
     item.append(button);
     get("guide-districts").append(item);
     return button;
@@ -97,16 +113,21 @@
   function renderShelf() {
     ownedForms = new Map(session.state.members.map(id => [id, stageOf(units[id - 1])]));
     const group = shelves[district];
+    picker.selectedIndex = district;
     const counts = shelves.map(entries => entries.filter(isRegistered).length);
-    get("guide-count").textContent = counts.reduce((sum, count) => sum + count, 0);
     indexButtons.forEach((button, i) => {
       if (i === district) button.setAttribute("aria-current", "true");
       else button.removeAttribute("aria-current");
       button.lastElementChild.textContent = counts[i] + "/" + shelves[i].length;
+      picker.options[i].text = districts[i][0] + "　" + button.lastElementChild.textContent;
     });
     const visible = group.slice(shelfPage * perShelf, (shelfPage + 1) * perShelf);
     const numberLabel = entry => numberOf(entry.unit, entry.stage);
-    get("district-range").textContent = numberLabel(visible[0]) + "–" + numberLabel(visible.at(-1));
+    const consecutive = visible.every(({unit, stage}, i) =>
+      entryNumber(unit, stage) === entryNumber(visible[0].unit, visible[0].stage) + i);
+    get("district-range").textContent = consecutive
+      ? numberLabel(visible[0]) + "–" + numberLabel(visible.at(-1))
+      : "第" + (district + 1) + "地区";
     get("district-name").textContent = districts[district][0];
     get("district-owned").textContent = counts[district] + " / " + group.length + " 冊";
     const rows = [];
@@ -117,8 +138,10 @@
     for (let start = 0; start < visible.length; start += perRow) {
       const entries = visible.slice(start, start + perRow);
       const row = element("ol", "shelf");
+      row.style.setProperty("--books", perRow);
       row.start = entryNumber(entries[0].unit, entries[0].stage);
-      row.setAttribute("aria-label", numberLabel(entries[0]) + " から " + numberLabel(entries.at(-1)));
+      row.setAttribute("aria-label", consecutive ? numberLabel(entries[0]) + " から " + numberLabel(entries.at(-1))
+        : districts[district][0] + (start === 0 ? " 上段" : " 下段"));
       row.append(...entries.map(bookSlot));
       rows.push(row);
     }
@@ -131,41 +154,212 @@
   function normalize(text) {
     return text.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
   }
-  for (const [id, label, options] of [["volume-type", "タイプ", types], ["volume-role", "役割", roles]]) {
-    FilterPicker.bind(get(id), label, Object.entries(options).map(([key, [name]]) => [key, name]), renderIndex);
+  const unitByStone = new Map(units.map(unit => [unit.sourceId ?? unit.id, unit]));
+  const sites = new Map(), fields = [];
+  for (const stage of commandData.stages) {
+    if (stage.country === "chiba") {
+      for (const key of chibaSites[stage.id].stones) sites.set(key, stage);
+    }
+    const entry = regionalBattleFields.find(stage);
+    if (entry) fields.push({stage, entry, fortName: entry.fortName ?? entry.landmark});
+  }
+  const collections = {
+    roster: {label: "仲間", counter: "冊", hint: "図鑑番号・名前・説明", items: volumes},
+    stones: {label: "チバストーン", counter: "個", hint: "石の名前・仲間・入手場所", items: stoneCatalog},
+    maps: {label: "マップ", counter: "面", hint: "番号・地名・戦場名", items: fields},
+    forts: {label: "敵拠点", counter: "件", hint: "番号・地名・建物名", items: fields},
+  };
+  const indexState = Object.fromEntries(Object.keys(collections).map(key =>
+    [key, {first: 0, query: "", country: "", region: ""}]));
+  const search = get("volume-search"), list = get("index-volumes"), options = get("index-options");
+  const country = get("field-country"), region = get("field-region"), filters = get("guide-filters");
+  const indexPanel = get("volume-index");
+  let kind = "roster", matches = [], indexPage = 0, pageSize = 0;
+  const hasStone = stone => session.state.stones.includes(stone.id);
+  const cleared = stage => savedFront(session.state, stage.country).cleared.includes(stage.id);
+  const serial = n => "#" + String(n).padStart(3, "0");
+
+  function updateTotal() {
+    const {items, counter, label} = collections[kind];
+    indexPanel.setAttribute("aria-label", label + "の索引");
+    const test = kind === "roster" ? isRegistered : kind === "stones" ? hasStone : item => cleared(item.stage);
+    get("guide-count").textContent = items.filter(test).length;
+    get("guide-total").textContent = "/ " + items.length + " " + counter;
+  }
+  function setRegions() {
+    const names = fields.filter(({stage}) => !country.value || stage.country === country.value).map(({stage}) => stage.region);
+    region.replaceChildren(new Option("すべて", ""), ...Array.from(new Set(names), name => new Option(name, name)));
+  }
+  function changeFilters() {
+    Object.assign(indexState[kind], {first: 0, query: search.value, country: country.value, region: region.value});
+    renderIndex();
+  }
+  for (const [id, label, values] of [["volume-type", "タイプ", types], ["volume-role", "役割", roles]]) {
+    FilterPicker.bind(get(id), label, Object.entries(values).map(([key, [name]]) => [key, name]), changeFilters);
   }
   for (const [name] of districts) get("volume-district").add(new Option(name, name));
+  for (const key of Object.keys(regionalFieldIndex)) country.add(new Option(campaignLevels[key].name, key));
+  options.addEventListener("change", event => {
+    if (event.target === country) setRegions();
+    changeFilters();
+  });
+  search.addEventListener("input", changeFilters);
+  get("index-filters").addEventListener("submit", event => event.preventDefault());
+  get("filter-open").addEventListener("click", () => {
+    filters.append(options);
+    filters.showModal();
+  });
+  filters.addEventListener("close", () => get("index-filters").append(options));
+  // 絞り込みを折りたたんだ画面でも、タイプと役割を直接選べるようにする。
+  screenListen(window, "keydown", event => {
+    if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+        kind !== "roster" || document.querySelector("dialog:modal") || !get("filter-open").offsetWidth ||
+        document.activeElement.matches("input, textarea, select, [contenteditable]")) return;
+    const id = {t: "volume-type", r: "volume-role"}[event.key.toLowerCase()];
+    if (!id) return;
+    event.preventDefault();
+    get("filter-open").click();
+    get(id).click();
+  });
+
   function renderIndex() {
-    const terms = normalize(get("volume-search").value).trim().split(/\s+/).filter(Boolean);
-    const type = get("volume-type").value, role = get("volume-role").value, area = get("volume-district").value;
-    const rows = [];
-    for (const {unit, stage} of shelves.flat()) {
-      if (!isRegistered({unit, stage}) || type && !unit.type.includes(type) || role && unit.role !== role || area && unit.district !== area) continue;
-      const name = CharacterEvolution.nameAt(unit, stage), number = numberOf(unit, stage);
-      const text = normalize([number, name, unit.district, roles[unit.role][0], ...unit.type.map(code => types[code][0]),
-        stage === 0 ? unit.look : CharacterEvolution.lines[unit.id - 1].looks[stage - 1], CharacterEvolution.flavorAt(unit, stage)].join(" "));
-      if (!terms.every(term => text.includes(term))) continue;
-      const item = element("li"), button = element("button"), thumb = element("canvas");
-      thumb.setAttribute("aria-hidden", "true");
-      paintBookPortrait(thumb, unit.id, stage);
-      button.type = "button"; button.dataset.unit = unit.id; button.dataset.stage = stage;
-      button.setAttribute("aria-haspopup", "dialog");
-      button.append(thumb, element("small", null, number), element("strong", null, name), element("span", null, formNames[stage]));
-      button.addEventListener("click", () => openBook(unit, stage));
-      item.append(button); rows.push(item);
+    const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+    function accept(...parts) {
+      if (!terms.length) return true;
+      const text = normalize(parts.join(" "));
+      return terms.every(term => text.includes(term));
     }
-    get("index-volumes").replaceChildren(...rows);
-    get("volume-found").textContent = rows.length ? rows.length + " 冊" : "条件に合う巻はありません。";
+    matches = [];
+    if (kind === "roster") {
+      const type = get("volume-type").value, role = get("volume-role").value, area = get("volume-district").value;
+      for (const {unit, stage} of volumes) {
+        if (!isRegistered({unit, stage}) || type && !unit.type.includes(type) || role && unit.role !== role || area && unit.district !== area) continue;
+        const name = CharacterEvolution.nameAt(unit, stage), number = numberOf(unit, stage);
+        if (!accept(number, name, unit.district, unit.region, roles[unit.role][0], ...unit.type.map(code => types[code][0]),
+          stage === 0 ? unit.look : CharacterEvolution.lines[unit.id - 1].looks[stage - 1], CharacterEvolution.flavorAt(unit, stage))) continue;
+        matches.push({unit, stage, name, number, caption: formNames[stage]});
+      }
+    } else if (kind === "stones") {
+      const owned = get("stone-owned").value;
+      for (const stone of stoneCatalog) {
+        const found = hasStone(stone), site = sites.get(stone.id), unit = unitByStone.get(stone.id);
+        const number = serial(stone.id);
+        if (owned && found !== (owned === "yes")) continue;
+        if (!accept(number, stone.name, site.name, site.region, ...formNames.map((_, i) => CharacterEvolution.nameAt(unit, i)))) continue;
+        matches.push({stone, site, unit, number, name: stone.name, caption: found ? "入手済み" : "未入手"});
+      }
+    } else {
+      for (const location of fields) {
+        const {stage, entry, fortName} = location;
+        if (country.value && country.value !== stage.country || region.value && region.value !== stage.region) continue;
+        const number = serial(stage.number), locked = !cleared(stage);
+        const name = kind === "maps" ? entry.name : fortName;
+        if (!(locked ? accept(number) : accept(number, stage.name, stage.region, campaignLevels[stage.country].name,
+          entry.name, fortName, entry.landmark))) continue;
+        matches.push({...location, number, locked, name, caption: stage.name});
+      }
+    }
+    const count = [...options.querySelectorAll("button,select")].filter(node => !node.closest("[hidden]") && node.value).length;
+    const locations = kind === "maps" || kind === "forts";
+    const title = locations ? "戦区・地方" : "絞り込み";
+    get("filter-open").textContent = count ? title + " " + count : title;
+    get("filter-area").textContent = locations ? [campaignLevels[country.value]?.name, region.value].filter(Boolean).join("・") : "";
+    get("filters-title").textContent = locations ? "戦区・地方区分" : "絞り込み";
+    get("volume-found").textContent = matches.length + " " + collections[kind].counter;
+    renderIndexPage();
   }
-  function route() {
-    const index = location.hash === "#roster";
-    get("volume-index").hidden = !index;
-    get("library").hidden = index;
-    for (const [id, current] of [["guide-index", index], ["guide-shelf", !index]]) {
-      if (current) get(id).setAttribute("aria-current", "page");
-      else get(id).removeAttribute("aria-current");
+
+  function indexCard(item) {
+    const {unit, stage, number, name, stone, entry} = item;
+    const row = element("li");
+    if (item.locked) {
+      row.className = "unclaimed";
+      row.append(element("small", null, number), element("span", null, "未制圧"));
+      return row;
     }
-    if (index) renderIndex();
+    const button = element("button"), thumb = element("canvas");
+    thumb.setAttribute("aria-hidden", "true");
+    button.type = "button";
+    button.dataset.number = number;
+    button.setAttribute("aria-haspopup", "dialog");
+    if (stone) {
+      thumb.width = thumb.height = 96;
+      ChibaStones.draw(thumb, stone.id, 0, 1.22);
+      button.classList.toggle("unfound", !hasStone(stone));
+      button.addEventListener("click", () => openEntry(item, button));
+    } else if (entry) {
+      GuideFields.thumbnail(thumb, entry, kind === "forts").catch(() => { thumb.classList.add("missing"); });
+      button.addEventListener("click", () => openEntry(item, button));
+    } else {
+      paintBookPortrait(thumb, unit.id, stage);
+      button.dataset.unit = unit.id;
+      button.dataset.stage = stage;
+      button.addEventListener("click", () => openBook(unit, stage));
+    }
+    button.append(thumb, element("small", null, number), element("strong", null, name), element("span", null, item.caption));
+    row.append(button);
+    return row;
+  }
+  function renderIndexPage(resize = false) {
+    if (indexPanel.hidden) return;
+    const grid = getComputedStyle(list);
+    const columns = grid.gridTemplateColumns.split(" ").length;
+    const gap = parseFloat(grid.rowGap);
+    const rows = Math.floor((list.getBoundingClientRect().height + gap) / (parseFloat(grid.gridAutoRows) + gap));
+    const size = columns * Math.max(1, rows);
+    if (resize && size === pageSize) return;
+    const state = indexState[kind];
+    const focused = list.contains(document.activeElement) ? document.activeElement : null;
+    const anchor = opener ?? focused;
+    if (resize && anchor) {
+      const position = matches.findIndex(item => item.number === anchor.dataset.number);
+      if (position >= 0) state.first = position;
+    }
+    pageSize = size;
+    const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+    indexPage = Math.min(pages - 1, Math.floor(state.first / pageSize));
+    get("index-page").textContent = (indexPage + 1) + " / " + pages;
+    get("index-prev").disabled = indexPage === 0;
+    get("index-next").disabled = indexPage + 1 === pages;
+    const start = indexPage * pageSize;
+    list.replaceChildren(...matches.slice(start, start + pageSize).map(indexCard));
+    if (!matches.length) list.append(element("li", "empty-index", "条件に合う項目はありません。"));
+    if (focused) list.querySelector(`[data-number="${focused.dataset.number}"]`)?.focus({preventScroll: true});
+  }
+  for (const [id, step] of [["index-prev", -1], ["index-next", 1]]) get(id).addEventListener("click", () => {
+    indexState[kind].first = (indexPage + step) * pageSize;
+    renderIndexPage();
+  });
+  new ResizeObserver(() => renderIndexPage(true)).observe(list);
+
+  function route() {
+    const hash = location.hash.slice(1);
+    const index = Object.hasOwn(collections, hash);
+    kind = index ? hash : "roster";
+    const allies = kind === "roster";
+    get("main").dataset.kind = kind;
+    get("main").toggleAttribute("data-index", index);
+    indexPanel.hidden = !index;
+    get("library").hidden = index;
+    get("guide-shelf").hidden = get("guide-index").hidden = !allies;
+    if (allies) get("guide-allies").href = index ? "#roster" : "#shelf";
+    for (const link of document.querySelectorAll(".guide-toolbar a")) {
+      if (link.hash === (index ? "#" + kind : "#shelf")) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    updateTotal();
+    if (index) {
+      const state = indexState[kind];
+      search.value = state.query;
+      search.placeholder = collections[kind].hint;
+      get("volume-type").hidden = get("volume-role").hidden = get("volume-district").parentElement.hidden = !allies;
+      get("stone-owned").parentElement.hidden = kind !== "stones";
+      country.parentElement.hidden = region.parentElement.hidden = allies || kind === "stones";
+      country.value = state.country;
+      setRegions();
+      region.value = state.region;
+      renderIndex();
+    }
     if (["#matchups", "#design"].includes(location.hash)) {
       const rolesOpen = location.hash === "#design";
       history.replaceState(history.state, "", location.href.split("#")[0] + "#shelf");
@@ -173,18 +367,159 @@
       TypeGuide.open(rolesOpen);
     }
   }
-  get("index-filters").addEventListener("input", renderIndex);
-  get("index-filters").addEventListener("submit", event => event.preventDefault());
   screenListen(window, "hashchange", async () => {
+    if (filters.open) filters.close();
+    if (zoom.open) closeZoom();
     if (book.open) await returnBook();
-    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+    if (screenLife.signal.aborted) return;
     route();
   });
 
+  const zoom = get("guide-zoom"), paired = get("paired-field"), details = get("guide-details");
+  const plate = book.querySelector(".plate-art"), status = get("field-status");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let itemOpen = null, fieldView = null, frame = -1;
+  function setupSpread(category) {
+    const ally = category === "roster", stone = category === "stones";
+    book.dataset.kind = category;
+    book.classList.remove("unfound", "from-spine");
+    for (const node of book.querySelectorAll(".motion-switch,.entry-facts,.book-abilities,.forms")) node.hidden = !ally;
+    get("book-flavor").hidden = stone;
+    rotateButton.hidden = category === "maps";
+    rotateButton.disabled = category === "forts" && !fieldView;
+    get("book-zoom").hidden = category !== "maps";
+    details.hidden = ally;
+    paired.hidden = ally || stone;
+    canvas.hidden = false;
+    status.hidden = true;
+    book.querySelector(".record").scrollTop = 0;
+  }
+  function facts(rows) {
+    const table = element("dl", "guide-facts");
+    for (const [label, value] of rows) table.append(element("dt", null, label), element("dd", null, value));
+    details.replaceChildren(table);
+  }
+  function showStone({stone, site, unit, number}) {
+    setupSpread("stones");
+    book.classList.toggle("unfound", !hasStone(stone));
+    get("plate-district").textContent = "チバストーン";
+    get("plate-number").textContent = number;
+    get("book-stage").textContent = hasStone(stone) ? "入手済み" : "未入手";
+    get("book-name").textContent = stone.name;
+    canvas.setAttribute("aria-label", stone.name + "の立体モデル");
+    canvas.width = canvas.height = 320;
+    ChibaStones.draw(canvas, stone.id, angle, 1.17);
+    facts([["入手場所", "千葉戦区 ／ " + site.name], ["語源", stone.origin],
+      ["色", [stone.base, stone.accent, stone.clarity].join("・")], ["カット", stone.cut], ["紋章", stone.seal]]);
+    const recruited = session.state.members.includes(unit.id);
+    const forms = element("div", "stone-line");
+    forms.classList.toggle("unrecruited", !recruited);
+    formNames.forEach((_, i) => {
+      const form = element("div"), portrait = element("canvas");
+      paintBookPortrait(portrait, unit.id, i);
+      form.append(portrait, recruited ? CharacterEvolution.nameAt(unit, i) : "？？？");
+      forms.append(form);
+    });
+    details.append(element("h3", null, "対応する仲間"), forms);
+  }
+  function showField(fort) {
+    const {stage, entry, number, fortName} = itemOpen;
+    setupSpread(fort ? "forts" : "maps");
+    const {definition, field} = fieldView ?? {};
+    const name = fort ? fortName : entry.name;
+    get("plate-district").textContent = fort ? "敵拠点" : "マップ";
+    get("plate-number").textContent = number;
+    get("book-stage").textContent = [campaignLevels[stage.country].name, stage.region, stage.name].join(" ／ ");
+    get("book-name").textContent = name;
+    get("book-flavor").textContent = fort ? entry.fortDescription : definition?.description ?? "";
+    canvas.setAttribute("aria-label", name);
+    paired.textContent = fort ? "マップを見る" : "敵拠点を見る";
+    paired.disabled = get("book-zoom").disabled = !field;
+    details.replaceChildren();
+    if (!field) {
+      canvas.hidden = true;
+      status.hidden = false;
+      status.textContent = "読み込み中…";
+      return;
+    }
+    facts(fort ? [["マップ", entry.name]] : [["取材地", definition.site], ["敵拠点", fortName]]);
+    if (fort) fieldView.drawFort(canvas, angle);
+    else GuideFields.panorama(canvas, field, reduced.matches ? null : 0);
+    frame = fort ? elapsed : -1;
+    syncAnimation();
+  }
+  async function openEntry(item, button) {
+    if (document.querySelector("dialog:modal")) return;
+    itemOpen = item;
+    fieldView = selected = clips = null;
+    angle = elapsed = 0;
+    frame = -1;
+    rotating = !reduced.matches;
+    rotateButton.setAttribute("aria-pressed", String(rotating));
+    opener = button;
+    if (item.stone) showStone(item);
+    else showField(kind === "forts");
+    get("cover-title").textContent = item.name;
+    const source = button.querySelector("canvas");
+    const cover = element("canvas");
+    cover.id = "cover-portrait";
+    get("cover-portrait").replaceWith(cover);
+    if (item.stone) {
+      cover.width = source.width;
+      cover.height = source.height;
+      cover.getContext("2d").drawImage(source, 0, 0);
+    } else GuideFields.thumbnail(cover, item.entry, kind === "forts").catch(() => { cover.hidden = true; });
+    book.style.setProperty("--cover", {stones: "#325873", maps: "#24665c", forts: "#804837"}[kind]);
+    revealBook();
+    syncAnimation();
+    if (item.entry) {
+      try {
+        const view = await GuideFields.load(item.entry);
+        if (screenLife.signal.aborted || !book.open || itemOpen !== item) return;
+        fieldView = view;
+        showField(kind === "forts");
+      } catch (error) {
+        if (screenLife.signal.aborted || !book.open || itemOpen !== item) return;
+        console.error(error);
+        status.hidden = false;
+        status.textContent = "読み込めませんでした。もう一度開いてください。";
+      }
+    }
+  }
+  paired.addEventListener("click", () => showField(book.dataset.kind === "maps"));
+  get("book-zoom").addEventListener("click", () => {
+    get("zoom-title").textContent = get("book-name").textContent;
+    zoom.append(canvas);
+    zoom.showModal();
+  });
+  function closeZoom() {
+    plate.prepend(canvas);
+    if (zoom.open) zoom.close();
+  }
+  zoom.addEventListener("close", closeZoom);
+  function restoreOpener() {
+    if (!opener || opener.isConnected) return opener;
+    return opener.dataset.number ? list.querySelector(`button[data-number="${opener.dataset.number}"]`)
+      : volumeButton(opener.dataset.unit, opener.dataset.stage);
+  }
+
   function drawModel() {
-    const frames = clips[motion];
-    const frame = frames[Math.floor(elapsed * renderer.motionFps / 1000) % frames.length];
     const degree = Math.round(angle) % 360;
+    const time = elapsed * renderer.motionFps / 1000;
+    if (motion === "attack") {
+      const subframe = Math.floor(time * 6) % (attackTiming.frames * 6);
+      if (drawnFrame === subframe && drawnAngle === degree) return;
+      const sprite = clips.idle[0];
+      const x = Math.max(58, sprite.frameHalf + 26), y = sprite.floor + 28;
+      canvas.width = x * 2 + 1;
+      canvas.height = y + Math.max(36, sprite.frameHeight - sprite.floor + 12);
+      assignedAttacks.paint(canvas.getContext("2d"), selected, form, degree, x, y, subframe / 6, attackTiming);
+      drawnFrame = subframe;
+      drawnAngle = degree;
+      return;
+    }
+    const frames = clips[motion];
+    const frame = frames[Math.floor(time) % frames.length];
     if (frame !== drawnFrame || degree !== drawnAngle) {
       renderer.drawStack(canvas, frame, degree);
       drawnFrame = frame;
@@ -195,12 +530,26 @@
     const delta = lastTime ? now - lastTime : 0;
     lastTime = now;
     elapsed += delta;
-    if (rotating) angle = (angle + Math.min(delta, 100) * .034) % 360;
-    drawModel();
+    if (selected) {
+      if (rotating) angle = (angle + Math.min(delta, 100) * .034) % 360;
+      drawModel();
+    } else if (itemOpen?.stone || book.dataset.kind === "forts") {
+      if (elapsed - frame >= 33) {
+        angle = (angle + Math.min(elapsed - frame, 100) * .034) % 360;
+        frame = elapsed;
+        if (itemOpen.stone) ChibaStones.draw(canvas, itemOpen.stone.id, angle, 1.17);
+        else fieldView.drawFort(canvas, angle);
+      }
+    } else if (fieldView && frame !== Math.floor(elapsed * .012)) {
+      frame = Math.floor(elapsed * .012);
+      GuideFields.panorama(canvas, fieldView.field, frame / 12);
+    }
     tick = requestAnimationFrame(animate);
   }
   function syncAnimation() {
-    if (book.open && clips && !document.hidden && (rotating || motion !== "idle")) {
+    const moving = clips ? rotating || motion !== "idle" : itemOpen?.stone ? rotating
+      : fieldView && (book.dataset.kind === "forts" ? rotating : fieldView.field.hasMotion && !reduced.matches);
+    if (book.open && !document.hidden && moving) {
       if (!tick) {
         lastTime = 0;
         tick = requestAnimationFrame(animate);
@@ -237,6 +586,8 @@
     });
     if (form !== index) {
       form = index;
+      const keys = renderer.attackCycles[selected.role][1];
+      attackTiming = {frames: keys.length, impactFrames: keys.flatMap((key,i) => key[3] === 1 ? [i] : [])};
       clips = renderer.bakeClips(evolvedModel(selected, index, renderer.spriteFor(selected)));
       drawnFrame = null;
       elapsed = 0;
@@ -264,7 +615,7 @@
     paintBookPortrait(get("jacket-portrait"), unit.id, stage);
   }
   function alignWithShelf() {
-    if (opener && !opener.isConnected) opener = volumeButton(opener.dataset.unit, opener.dataset.stage);
+    opener = restoreOpener();
     opener?.classList.add("in-hand");
     const anchor = opener?.matches(".volume") ? opener : opener?.querySelector("canvas");
     const source = visibleRect(anchor);
@@ -294,17 +645,10 @@
     // 2番目のキーフレームまでは表紙を閉じた角度のまま保つ。
     return animation.effect.getKeyframes()[1].computedOffset * animation.effect.getTiming().duration;
   }
-  function revealBook(unit, stage) {
-    opener?.classList.remove("in-hand");
-    opener = volumeButton(unit.id, stage);
+  function revealBook() {
     returning = null;
     spread.inert = false;
     get("close-book").textContent = get("library").hidden ? "索引に戻る" : "本棚に戻る";
-    const name = CharacterEvolution.nameAt(unit, stage);
-    get("cover-title").textContent = name;
-    paintBookPortrait(get("cover-portrait"), unit.id, stage);
-    book.style.setProperty("--cover", types[unit.type[0]][1]);
-    prepareJacket(unit, stage, name);
     book.showModal();
     alignWithShelf();
     const cover = leaf.getAnimations().find(a => coverAnimations.includes(a.animationName));
@@ -336,6 +680,8 @@
   }
   function openBook(unit, stage) {
     if (document.querySelector("dialog:modal") || !isRegistered({unit, stage})) return;
+    setupSpread("roster");
+    itemOpen = fieldView = null;
     selected = unit;
     form = -1;
     motion = "idle";
@@ -365,7 +711,14 @@
       return type;
     }));
     showForm(stage);
-    revealBook(unit, stage);
+    opener = volumeButton(unit.id, stage);
+    const name = CharacterEvolution.nameAt(unit, stage);
+    get("cover-title").textContent = name;
+    get("cover-portrait").hidden = false;
+    paintBookPortrait(get("cover-portrait"), unit.id, stage);
+    book.style.setProperty("--cover", types[unit.type[0]][1]);
+    prepareJacket(unit, stage, name);
+    revealBook();
     syncAnimation();
   }
   for (const button of motionButtons) button.addEventListener("click", () => {
@@ -384,21 +737,33 @@
   get("close-book").form.addEventListener("submit", returnBook);
   book.addEventListener("cancel", returnBook);
   book.addEventListener("close", () => {
-    if (book.open || !selected) return;
+    if (book.open) return;
     opener?.classList.remove("in-hand");
-    const returnTo = opener && volumeButton(opener.dataset.unit, opener.dataset.stage);
-    (returnTo ?? get(get("library").hidden ? "guide-index" : "guide-shelf")).focus({preventScroll: true});
+    const returnTo = restoreOpener();
+    (returnTo ?? document.querySelector(".guide-tabs [aria-current]")).focus({preventScroll: true});
     opener = null;
     returning = null;
     spread.inert = false;
-    clips = drawnFrame = selected = null;
+    clips = drawnFrame = selected = itemOpen = fieldView = null;
     syncAnimation();
   });
   screenListen(document, "visibilitychange", syncAnimation);
+  screenListen(reduced, "change", () => {
+    if (reduced.matches && itemOpen) {
+      rotating = false;
+      rotateButton.setAttribute("aria-pressed", "false");
+    }
+    syncAnimation();
+  });
 
   function refreshProgress() {
     renderShelf();
     route();
+    if (book.open && itemOpen?.stone) showStone(itemOpen);
+    if (book.open && itemOpen?.entry && !cleared(itemOpen.stage)) {
+      closeZoom();
+      returnBook();
+    }
     if (book.open && selected) {
       if (session.state.members.includes(selected.id)) {
         showForm(Math.min(form, stageOf(selected)));
@@ -422,5 +787,5 @@
   CommandShell.bind(session, {radio, onSettingsChange: refreshProgress});
   renderShelf();
   route();
-  if (requested && Number.isInteger(requestedForm) && requestedForm >= 0 && requestedForm <= 2) openBook(requested, requestedForm);
+  if (kind === "roster" && requested && Number.isInteger(requestedForm) && requestedForm >= 0 && requestedForm <= 2) openBook(requested, requestedForm);
 })();

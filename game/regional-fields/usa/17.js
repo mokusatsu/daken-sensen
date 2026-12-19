@@ -403,6 +403,16 @@
       ["シカゴ市｜南岸のリバーウォークとワッカー・ドライブ","https://www.chicago.gov/city/en/sites/chicagoriverwalk/home/site-history.html"],
     ],
     fortScale:1.86,fort,
+    finishFort(canvas,depth) {
+      // 共通の主線と外装を保ち、アーケードにかかる半透明の影を除く。
+      if (!depth) return;
+      const sprite=canvas.getContext("2d");
+      const pixels=sprite.getImageData(0,0,canvas.width,canvas.height);
+      for (let i=0;i<depth.length;i++) {
+        if (!Number.isFinite(depth[i])) pixels.data[i*4+3]=0;
+      }
+      sprite.putImageData(pixels,0,0);
+    },
     build(art,kit) {
       const field=buildJapanField(art,kit,this);
       let fortFrame;
@@ -411,15 +421,7 @@
           const volume=kit.renderer.sculpt(this.fort.join(";"));
           const canvas=document.createElement("canvas");
           const depth=kit.renderer.drawStack(canvas,volume,art.camera.heading,{depth:true});
-          // 共通の主線と外装を保ち、アーケードにかかる半透明の影を除く。
-          if (depth) {
-            const sprite=canvas.getContext("2d");
-            const pixels=sprite.getImageData(0,0,canvas.width,canvas.height);
-            for (let i=0;i<depth.length;i++) {
-              if (!Number.isFinite(depth[i])) pixels.data[i*4+3]=0;
-            }
-            sprite.putImageData(pixels,0,0);
-          }
+          this.finishFort(canvas,depth);
           fortFrame={canvas,originX:volume.frameHalf,originY:volume.floor};
         }
         const {canvas,originX,originY}=fortFrame;

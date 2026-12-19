@@ -214,6 +214,7 @@
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="battle-result.css?v=41ca11fd">
 <link rel="stylesheet" href="hometown-mission.css">
+<link rel="stylesheet" href="chiba-pickup.css">
 </head>
 <body class="play-page">
 <header class="mast" data-screen="battle"></header>
@@ -303,6 +304,9 @@
       <div class="join-stage" aria-hidden="true">
         <div class="join-orbit"></div><div class="join-beam"></div>
         <div class="join-platform"></div><canvas id="join-actor" width="200" height="145"></canvas>
+    <canvas id="spark" width="420" height="264" aria-hidden="true"></canvas>
+    <canvas id="prize" width="224" height="224" aria-hidden="true"></canvas>
+    <canvas id="watchers" width="560" height="320"></canvas>
         <div class="join-sparks" id="join-sparks"></div>
       </div>
       <div class="join-identity"><div id="join-tags"></div><p id="join-name"></p><p id="join-description"></p></div>
@@ -417,7 +421,7 @@
     <ol class="guide-notes">
       <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>
       <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>
-      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>
+      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。通常戦では5問連続から毎問、対応する石を持つ第3形態の味方がランダムに1体ずつチバシンカします。</p></li>
       <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>
     </ol>
   </div>
@@ -493,11 +497,13 @@
 <script src="hit-sparks.js?v=04c498b7a42a"></script>
 <script src="strategy-text.js"></script><script src="result-pages.js"></script>
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
-<script src="super-attacks.js"></script><script src="media/sfx/super-bank.js"></script>
+<script src="attack-poses.js"></script><script src="attack-assignments.js"></script><script src="attack-renderer.js"></script>
+<script src="particle-stacks.js"></script><script src="super-attacks.js"></script><script src="media/sfx/super-bank.js"></script>
 <script src="fort-collapse.js"></script>
 <script src="regional-fields/index.js"></script><script src="regional-fields/field-terrain.js"></script>
 <script src="regional-fields/landscape.js"></script><script src="regional-fields/regional-battlefield.js"></script>
 <script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
+<script src="chiba-stones.js"></script><script src="chiba-models.js"></script><script src="chiba-effects.js"></script>
 <script src="hometown-evolution.js"></script>
 <script id="typing-rules" type="application/json">%%TYPING_RULES%%</script>
 <script id="typing-engine">
@@ -506,7 +512,7 @@
 <script id="battle-engine">
 %%SIMULATION%%
 </script>
-<template id="campaign-screen" %%ENTRY_MODE%%><script>
+<template id="campaign-screen" %%ENTRY_MODE%%><script src="chiba-pickup.js"></script><script src="chiba-battle.js"></script><script>
 const battleFields = %%BATTLE_FIELDS%%;
 %%BATTLE_REVIEW%%
 %%VIEW%%

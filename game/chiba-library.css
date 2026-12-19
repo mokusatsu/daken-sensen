@@ -1,0 +1,24 @@
+.stage-intel .guard[hidden]{display:none}
+.stage-intel:has(#stone-row){gap:6px;padding-inline:10px}
+.stage-intel:has(#stone-row) .guard{flex:0 1 29%;gap:4px;font-size:11px}
+.stage-intel:has(#stone-row) .portrait{width:32px;height:36px;flex:none}
+.stage-intel:has(#stone-row) #guard-name{white-space:normal;font-size:11px;line-height:1.2}
+.stage-intel:has(#stone-row) .reward{padding-left:6px}
+#stone-row{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));flex:1;min-width:0}
+#stone-row.compact{grid-template-columns:repeat(var(--count),minmax(0,48px)) 1fr}
+#stone-row h3{grid-column:1/-1;width:100%;font-size:11px}
+.stone-icon{display:grid;justify-items:center;position:relative;flex:1;min-width:0;max-width:52px;padding:0;border:none;background:none;box-shadow:none;cursor:pointer;color:#edf5fa}
+.stone-icon canvas{width:100%;max-width:42px;aspect-ratio:1;height:auto;image-rendering:pixelated}
+.stone-icon:not(.found) canvas{filter:grayscale(1);opacity:.62}
+.stone-icon.found:after{content:"✓";position:absolute;top:0;right:0;color:#9ffad6;font:bold 13px monospace;text-shadow:0 1px 3px black}
+.stone-icon:hover canvas{transform:scale(1.12)}
+.stone-library{margin:auto;padding:20px;color:#fff6e8;background:#1d2c36;border:1px solid #577482;border-radius:14px;width:min(660px,94vw);max-height:90dvh;text-align:center}
+.stone-library::backdrop{background:#09141bd9}
+.stone-library>button{float:right}
+.stone-library h2{margin:6px 0 16px;font-size:19px}
+.stone-content>canvas{width:min(180px,26vh);image-rendering:pixelated}
+.stone-content p{color:#98e4cc}
+.stone-forms{display:flex;justify-content:center;margin:16px auto;gap:8px;font-size:14px}
+.stone-forms div{width:31%}
+.stone-forms canvas{display:block;object-fit:contain;width:100%;height:min(120px,19vh);image-rendering:pixelated}
+.stone-forms.unrecruited canvas{filter:brightness(0) drop-shadow(0 0 2px #9bc9daaa)}

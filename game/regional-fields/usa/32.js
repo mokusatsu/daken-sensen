@@ -91,6 +91,18 @@
     const volume=renderer.sculpt(fort.join(";"),1,1,{radius:39,height:52});
     const source=document.createElement("canvas");
     const depth=renderer.drawStack(source,{...volume,pixelColors:palette},heading,{depth:true});
+    const frame=sphereFrames(source,depth,volume,heading,pitch);
+    return (ctx,x,y,scale,seconds) => {
+      const time=seconds===null ? 0 : (seconds%cycle+cycle)%cycle;
+      const canvas=frame(Math.floor(time*frameCount/cycle));
+      const dot=unit*scale;
+      ctx.drawImage(canvas,Math.round(x+offsetX*scale-volume.frameHalf*dot),Math.round(y+offsetY*scale-volume.floor*dot),
+        Math.round(canvas.width*dot),Math.round(canvas.height*dot));
+    };
+  }
+
+  function sphereFrames(source,depth,volume,heading,pitch) {
+    const yaw=heading*Math.PI/180, sin=Math.sin(yaw), cos=Math.cos(yaw);
     const {width,height}=source, {frameHalf,floor}=volume;
     const still=depth && source.getContext("2d").getImageData(0,0,width,height);
     const colors=still ? new Uint32Array(still.data.buffer) : [];
@@ -108,7 +120,7 @@
       leds.push({index:i,wave,shade,progress});
     }
     const frames=new Array(frameCount);
-    function frame(index) {
+    return function frame(index) {
       if(!still) return source;
       if(frames[index]) return frames[index];
       const canvas=index===0 ? source : document.createElement("canvas");
@@ -129,13 +141,6 @@
       ctx.putImageData(image,0,0);
       frames[index]=canvas;
       return canvas;
-    }
-    return (ctx,x,y,scale,seconds) => {
-      const time=seconds===null ? 0 : (seconds%cycle+cycle)%cycle;
-      const canvas=frame(Math.floor(time*frameCount/cycle));
-      const dot=unit*scale;
-      ctx.drawImage(canvas,Math.round(x+offsetX*scale-frameHalf*dot),Math.round(y+offsetY*scale-floor*dot),
-        Math.round(width*dot),Math.round(height*dot));
     };
   }
 
@@ -695,6 +700,9 @@
     site:"ラスベガス、サンズ・アベニュー",landmark:"Sphereの地上玄関 Plaza Entry",
     description:"日没後のラスベガス。Sphereの球面に青緑の光が流れ、地上のガラス戸から広場の舗装、曲線車路の横断、三列の乗降島へと続く。北のサンズ・アベニューに沿ってモノレールの桁が延び、その向こうにウィン・ゴルフ・クラブの芝と砂地が見える。",
     sources,terrain,fort,fortScale:unit,
+    finishFort(canvas,depth,volume,heading,pitch) {
+      sphereFrames(canvas,depth,volume,heading,pitch)(0);
+    },
     build(art,{renderer,model,sceneryFrame}) {
       const ground=terrain.build(renderer,art.camera);
       const frames=nevadaStreetFrames(sceneryFrame);

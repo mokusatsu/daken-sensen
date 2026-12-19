@@ -75,6 +75,7 @@
 }
 #stage-scenery, .stage-heading::before { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage-scenery { z-index: -2; object-fit: cover; object-position: 62% center; }
+[data-country="chiba"] #stage-scenery { object-position: 84% center; }
 #stage-scenery:not([src]) { visibility: hidden; }
 .stage-heading::before { z-index: -1; content: ""; background: linear-gradient(0deg, #111e29f5, #11202bc4 31%, transparent 79%), linear-gradient(90deg, #142532a8, transparent 85%); }
 .stage-caption { width: 100%; padding: clamp(11px, 1.4vw, 22px) var(--inset); }

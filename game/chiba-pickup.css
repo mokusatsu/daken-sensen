@@ -1,0 +1,11 @@
+
+#recruit-reveal:not(.pickup) :is(#spark,#prize,#watchers),
+#recruit-reveal.pickup .join-stage>:not(#spark,#prize,#watchers),
+#recruit-reveal.pickup #join-tags,
+#recruit-reveal.stone-next .join-actions>:not(#join-next){display:none}
+#recruit-reveal.pickup .join-identity{animation:none}
+#recruit-reveal.pickup .join-stage{height:clamp(160px,35vh,345px);max-height:63vw}
+#spark,#prize,#watchers {position:absolute;inset:0;margin:auto;height:100%;max-width:100%}
+#spark {bottom:24%}
+#prize {height:62%;bottom:30%}
+#watchers {width:100%;object-fit:fill}

@@ -1,4 +1,4 @@
-GameApp.register("game/battle.html", {"title":"拠点戦 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"css":"\n  :root {\n    color-scheme: light;\n    --paper: #f7f6f1;\n    --sheet: #fffefa;\n    --ink: #25223a;\n    --muted: #61596e;\n    --rule: #dfd9e7;\n    --purple: #4a36ba;\n    --soft: #ece6ff;\n    --mono: \"Cascadia Mono\", \"Consolas\", monospace;\n    font-family: \"BIZ UDPGothic\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic UI\", \"Meiryo\", sans-serif;\n    color: var(--ink);\n    background: var(--paper);\n  }\n  * { box-sizing: border-box; }\n  body, h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }\n  [hidden] { display: none !important; }\n  button, select { font: inherit; color: inherit; }\n  button:not(:disabled), select:not(:disabled) { cursor: pointer; }\n  caption, label, output { color: inherit; }\n  :focus-visible { outline: 3px solid #7258e2; outline-offset: 3px; }\n  .wrap { max-width: 1430px; margin: 0 auto; padding-inline: clamp(14px, 3.2vw, 46px); }\n  main.wrap { padding-bottom: 30px; }\n  .intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 22px 15px; }\n  h1 { font-size: clamp(31px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.07; font-weight: 800; }\n  .intro p { color: var(--muted); margin-top: 7px; font-size: 13px; }\n  .tools { display: flex; align-items: end; gap: 6px; flex-wrap: wrap; }\n  .tools label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .button, .tools select, .plans select, .custom select {\n    min-height: 38px; border: 1px solid #ddd5e5; border-radius: 8px;\n    padding-inline: 11px; color: var(--ink); background: var(--sheet); font-size: 12px; font-weight: 700;\n  }\n  .button:hover, .tools select:hover { border-color: #ac9ad5; color: var(--purple); }\n  .button:disabled { cursor: default; opacity: .5; }\n  .button.primary { color: #fff; background: var(--purple); border-color: var(--purple); }\n  .button.primary:hover { background: #3b299f; }\n  .button.primary:focus-visible { outline-offset: 2px; }\n  .settings { margin-bottom: 11px; }\n  .plans, .custom-fields { display: flex; align-items: end; gap: 7px 12px; flex-wrap: wrap; }\n  .plans label, .custom label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .plans select { min-width: 116px; }\n  .custom { margin-top: 9px; color: var(--muted); font-size: 12px; }\n  .custom summary { cursor: pointer; font-weight: 700; }\n  .custom-fields { margin-top: 7px; }\n  .custom label { min-width: 0; flex: 1 1 138px; }\n  .custom select { width: 100%; }\n  #custom-error { color: #833c42; margin-top: 5px; }\n  .stage { overflow: hidden; border: 1px solid #4a4560; border-radius: 16px; background: #24253e; }\n  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 19px; background: #29253e; color: #fff6ec; border-bottom: 1px solid #474057; }\n  .side { display: grid; gap: 4px; align-items: start; }\n  .side-head { display: flex; align-items: baseline; gap: 5px 12px; justify-content: space-between; flex-wrap: wrap; }\n  .side h2 { font-size: 14px; font-weight: 800; color: var(--flag); white-space: nowrap; }\n  .side output { font: 700 13px/1.3 var(--mono); color: #fff4ed; white-space: nowrap; }\n  .side progress { width: 100%; height: 7px; border: none; border-radius: 8px; overflow: hidden; appearance: none; color: var(--flag); background: #4a435a; }\n  .side progress::-webkit-progress-bar { background: #4a435a; }\n  .side progress::-webkit-progress-value { background: var(--flag); }\n  .side progress::-moz-progress-bar { background: var(--flag); }\n  .side.enemy { --flag: #ffad8b; }\n  .side.ally { --flag: #b9b6ff; }\n  .enemy-health-track { position: relative; display: grid; align-items: center; }\n  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }\n  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }\n  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }\n  .line-status { display: grid; justify-items: center; gap: 3px; }\n  #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }\n  #phase.engaged { background: #f3d67f; color: #402d3a; }\n  #time { font: 700 13px/1.25 var(--mono); color: #e3dced; }\n  .arena { position: relative; min-width: 0; isolation: isolate; background: #212436; }\n  #field { width: 100%; height: auto; display: block; image-rendering: pixelated; }\n  .caption { display: flex; gap: 7px 13px; flex-wrap: wrap; justify-content: space-between; padding: 8px 15px; align-items: center; background: #2a2741; border-top: 1px solid #4b465b; color: #e4ddeb; font-size: 11px; line-height: 1.45; }\n  .caption span:first-child { color: #fae2a1; font-weight: 700; }\n  .below { margin-top: 10px; }\n  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 13px; padding: 12px; min-width: 0; }\n  .panel h2 { font-size: 16px; font-weight: 800; }\n  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }\n  .deploy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 5px; }\n  .deploy-head .bank { margin-inline-start: auto; }\n  .summon-hint { font-size: 12px; color: var(--muted); }\n  .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }\n  .auto-toggle[aria-pressed=\"true\"] { border-color: #a993da; background: var(--soft); color: var(--purple); }\n  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }\n  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }\n  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;\n    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);\n    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }\n  .auto-strategy button[aria-pressed=\"true\"] { border-color: currentColor; background: var(--soft); color: var(--purple); }\n  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n  .auto-strategy button:disabled { opacity: .65; }\n  .auto-strategy button[aria-pressed=\"true\"]::before { content: \"\"; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;\n    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }\n  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }\n  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }\n  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }\n  .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }\n  .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }\n  .bank span { color: var(--muted); font: 700 11px/1.4 \"Yu Gothic UI\", \"Meiryo\", sans-serif; }\n  .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; }\n  .card { min-width: 0; }\n  .unit-card {\n    display: grid; grid-template-columns: clamp(36px, 4vw, 48px) minmax(0, 1fr); gap: 7px; align-items: center;\n    width: 100%; height: 100%; min-height: 62px; border: 1px solid #e8dfef; border-radius: 8px;\n    background: #fbf8fd; padding: 5px 6px; text-align: left;\n  }\n  button.unit-card:not(:disabled):hover { border-color: #9074c9; background: #f2eafa; }\n  .unit-card.ready { border-color: #9173d1; }\n  .portrait {\n    display: block; width: 100%; aspect-ratio: 1;\n    background: radial-gradient(circle, #7a629a40 1px, transparent 1.25px) center / 11px 11px, var(--tint, #f0eaf7);\n    border-radius: 5px; position: relative;\n  }\n  .portrait canvas { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; image-rendering: pixelated; pointer-events: none; }\n  .card-copy { display: grid; gap: 2px; min-width: 0; }\n  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }\n  .card-name { font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; }\n  .cost { border-radius: 4px; padding: 1px 4px; background: #f4ead9; color: #68491e; font: 700 11px/1.3 var(--mono); }\n  .card-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: #5a4a74; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }\n  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }\n  .card-status { color: var(--muted); font-size: 11px; line-height: 1.3; }\n  .unit-card.ready .card-status { color: #4a36ba; font-weight: 800; }\n  .enemy-deck { margin-top: 8px; }\n  .enemy-deck summary { cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .enemy-deck .deck { margin-top: 6px; }\n  .log { list-style: none; padding: 0; display: grid; gap: 4px; }\n  .log li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px; color: #554e66; font-size: 11px; line-height: 1.4; }\n  .log time { color: var(--muted); font: 700 11px/1.4 var(--mono); }\n  .log .enemy-event span { color: #895043; }\n  .log .ally-event span { color: #4c3897; }\n  .last-hit { min-height: 39px; margin: 0 0 8px; padding: 7px 8px; background: #f6f1fa; color: #4c405d; border-radius: 6px; font-size: 11px; line-height: 1.5; }\n  .last-hit b { color: var(--ink); font-weight: 800; }\n  .role-usage { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 7px; }\n  .role-table { margin-top: 11px; }\n  .table-wrap { overflow: auto; }\n  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; text-align: left; }\n  th, td { padding: 6px; border-bottom: 1px solid #e8e0ed; white-space: nowrap; }\n  th { color: #504366; background: #f4eef9; }\n  .effects { margin-top: 10px; display: flex; align-items: center; gap: 7px 11px; flex-wrap: wrap; padding-block: 8px; }\n  .effects h2 { font-size: 14px; }\n  #impact-buttons { display: flex; flex-wrap: wrap; gap: 4px; }\n  .impact { border: 1px solid #e4dce9; border-radius: 7px; padding: 4px 7px; background: #faf7fc; min-height: 31px; color: #4d4162; font-size: 11px; font-weight: 700; white-space: nowrap; }\n  .impact:hover { border-color: #a894cf; color: var(--purple); }\n  .impact i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--trace); transform: rotate(45deg); border: 1px solid #544363; }\n  .type-console {\n    position: absolute; left: clamp(9px, 2vw, 25px); bottom: clamp(6px, 2vh, 20px); z-index: 1;\n    max-width: calc(100% - 32px); display: grid; gap: 3px; pointer-events: none;\n    color: #fff8ef; text-shadow: 0 1px 3px #151024, -1px 0 #211939, 1px 0 #211939;\n  }\n  .prompt-word { display: flex; align-items: baseline; gap: 8px; font-size: clamp(16px, 2.6vw, 29px); line-height: 1.12; }\n  .prompt-word span { font-size: .6em; }\n  .type-console p { font-size: clamp(11px, 1.35vw, 15px); }\n  .type-console code { font: 800 clamp(23px, 4.7vw, 54px)/1.08 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; }\n  .type-console code b { color: #98ffd0; }\n  .type-console.fault :is(code span, p) { color: #ffd0c1; }\n  .countdown { display: grid; place-items: center; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #1c183c54; }\n  .countdown output { color: #fff4d7; font: 850 clamp(44px, 12vh, 96px)/1 var(--mono); text-shadow: 0 4px 16px #170f35; }\n  .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; }\n  .detail-tabs button[aria-pressed=\"true\"] { background: var(--soft); color: var(--purple); }\n  #battle-details { width: min(900px, calc(100vw - 32px)); }\n  #battle-details .play-dialog-body { padding-block: 12px; gap: 9px; }\n  .guide-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }\n  .guide-notes li { padding-left: 4px; }\n  .guide-notes strong { display: block; margin-bottom: 2px; }\n  .guide-word { padding: 2px 5px; border-radius: 3px; background: var(--soft); color: #3d2c84; font-weight: 800; }\n  @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {\n    main.landscape-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-bottom: 10px; }\n    .intro { padding-block: 8px 0; align-items: center; }\n    .battle-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 11px; }\n    .intro h1 { font-size: clamp(24px, 2.6vw, 34px); }\n    .intro p { margin-top: 0; }\n    .button, .tools select, .plans select, .custom select { min-height: 44px; }\n    .stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }\n    .hud { padding-block: 7px; }\n    .line-status { display: flex; align-items: center; gap: 7px; }\n    .arena { min-height: 0; }\n    #field { height: 100%; object-fit: contain; }\n    .caption { padding-block: 5px; }\n    .below { margin-top: 0; }\n    .below .panel { padding: 7px 10px; }\n    .table-wrap { overflow: visible; }\n    th, td { white-space: normal; padding: 4px; }\n  }\n  @media (max-width: 850px) {\n    .intro { align-items: start; }\n    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n  }\n  @media (max-width: 555px) {\n    .intro { flex-wrap: wrap; padding-block: 14px 11px; }\n    .intro p { font-size: 12px; }\n    .plans { gap: 5px; }\n    .plans label { flex: 1 1 100px; min-width: 0; }\n    .plans select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 11px; }\n    .hud { gap: 7px; padding: 8px 8px; }\n    .side h2 { font-size: 11px; }\n    .side output { font-size: 11px; }\n    .side-head { display: grid; gap: 2px; }\n    .caption { padding-inline: 7px; gap: 4px 7px; }\n    .panel { padding: 8px; }\n    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n"},{"href":"game/front.css?v=fdaafe4010bc"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/recruit.css?v=0669338b1f30"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"},{"href":"game/battle-result.css?v=41ca11fd970d"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"}],"attributes":[{"name":"class","value":"play-page"}],"html":"\n<header class=\"mast\" data-screen=\"battle\"></header>\n\n<main id=\"main\" class=\"wrap landscape-main\">\n  <header class=\"intro\">\n    <div class=\"battle-heading\"><p id=\"battle-subtitle\">10レーン</p><h1 id=\"battle-title\">拠点戦</h1></div>\n    <div class=\"tools\" role=\"group\" aria-label=\"バトルの操作\">\n      <button class=\"button primary\" id=\"pause\" aria-keyshortcuts=\"Space\" data-key-start=\"\" type=\"button\" disabled=\"\">一時停止</button>\n      <label id=\"speed-label\">速度 <select id=\"speed\"><option value=\".5\">0.5×</option><option value=\"1\" selected=\"\">1×</option><option value=\"2\">2×</option><option value=\"4\">4×</option></select></label>\n      <button class=\"button\" id=\"reset\" type=\"button\" disabled=\"\">最初から</button>\n      <button class=\"button\" id=\"show-battle-details\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\">戦況・設定</button>\n      <button class=\"button\" id=\"show-battle-guide\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">操作</button>\n    </div>\n  </header>\n  <section class=\"stage\" aria-label=\"戦場\">\n    <div class=\"hud\">\n      <div class=\"side enemy\">\n        <div class=\"side-head\"><h2>左上の敵拠点<small id=\"reserve-counter\" hidden=\"\"></small></h2><output id=\"enemy-hp\" aria-label=\"敵拠点のHP\"></output></div>\n        <div class=\"enemy-health-track\"><progress id=\"enemy-bar\" aria-label=\"敵拠点の残り体力\" aria-describedby=\"reserve-counter\"></progress><span id=\"reserve-marks\" aria-hidden=\"true\"></span></div>\n      </div>\n      <div class=\"line-status\"><strong id=\"phase\">準備中</strong><time id=\"time\">00:00</time></div>\n      <div class=\"side ally\">\n        <div class=\"side-head\"><h2>右下の味方拠点</h2><output id=\"ally-hp\" aria-label=\"味方拠点のHP\"></output></div>\n        <progress id=\"ally-bar\" aria-label=\"味方拠点の残り体力\"></progress>\n      </div>\n    </div>\n    <figure class=\"arena\">\n      <canvas id=\"field\" width=\"1280\" height=\"535\" aria-label=\"クオータービューの戦場\"></canvas>\n      <div class=\"field-message\" id=\"field-message\" role=\"status\" hidden=\"\"></div>\n      <div class=\"countdown\" id=\"countdown\" hidden=\"\"><output id=\"count-number\" aria-label=\"出撃までの秒数\"></output></div>\n    </figure>\n    <div class=\"caption\"><span id=\"line-caption\">会敵すると全レーンの前線が固定</span><span id=\"army-count\">敵 0体 ／ 味方 0体</span></div>\n    <section class=\"type-console\" id=\"type-console\" aria-label=\"タイピング・号令・出撃戦略\" hidden=\"\">\n      <div class=\"input-module\">\n        <div class=\"transmit-head\"><strong><i aria-hidden=\"true\"></i> 指令入力</strong></div>\n        <div class=\"prompt-block\">\n          <div class=\"prompt-title\"><span id=\"typing-reading\"></span><h2 id=\"typing-word\"></h2></div>\n          <code aria-label=\"ローマ字入力ガイド\"><b id=\"typed\"></b><span id=\"to-type\"><em id=\"next-key\"></em><span id=\"type-tail\"></span></span></code>\n          <div class=\"typing-status\">\n            <p id=\"type-feedback\"></p>\n            <div id=\"chain\" role=\"meter\" aria-label=\"スーパー攻撃までのノーミス数\" aria-valuemin=\"0\" aria-valuemax=\"3\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n            </div>\n          </div>\n        </div>\n      </div>\n      <div class=\"command-block\">\n        <div class=\"command-head\"><strong>指揮ゲージ</strong><span id=\"charge-text\">0 / 6</span></div>\n        <div class=\"charge-meter\" id=\"charge-meter\" role=\"meter\" aria-label=\"指揮ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"6\" aria-valuenow=\"0\"><i></i><i></i><i></i><i></i><i></i><i></i></div>\n        <div class=\"command-directions\">\n          <button class=\"order-action\" id=\"assault\" aria-keyshortcuts=\"ArrowUp\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>\n          <button class=\"order-action\" id=\"supply\" aria-keyshortcuts=\"ArrowDown\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>\n        </div>\n      </div>\n    </section>\n  </section>\n  <section id=\"touch-board\" hidden=\"\" aria-label=\"タッチキーボード\"></section>\n  <div class=\"below\">\n    <section class=\"panel\" aria-labelledby=\"deploy-title\">\n      <div class=\"deploy-head\">\n        <h2 id=\"deploy-title\">味方の出撃</h2>\n        <button class=\"button\" id=\"toggle-keys\" aria-pressed=\"false\" type=\"button\" hidden=\"\">画面キー</button>\n        <button class=\"button auto-toggle\" id=\"auto-summon\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+H\" disabled=\"\">オート召喚 <strong id=\"auto-state\">ON</strong><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+H</kbd></button>\n        <p class=\"bank\"><span>コスト</span> <output id=\"ally-cost\"></output> <span id=\"income\"></span></p>\n        <div class=\"auto-strategy\" id=\"auto-strategy\" role=\"group\" aria-label=\"オート召喚の出撃戦略\">\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"-1\" aria-label=\"低コスト側へ\" aria-keyshortcuts=\"ArrowLeft\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">←</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"low\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+J\" disabled=\"\"><span>低コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+J</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"balanced\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+K\" disabled=\"\"><span>バランス</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+K</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"high\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+L\" disabled=\"\"><span>高コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+L</kbd></button>\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"1\" aria-label=\"高コスト側へ\" aria-keyshortcuts=\"ArrowRight\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">→</kbd></button>\n        </div>\n      </div>\n      <ul class=\"deck\" id=\"ally-deck\"></ul>\n    </section>\n  </div>\n  <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>\n</main>\n<dialog id=\"recruit-reveal\" data-bgm=\"recruit\" aria-labelledby=\"join-title join-name\" aria-describedby=\"join-description\">\n  <div class=\"join-room\">\n    <div class=\"join-rays\" aria-hidden=\"true\"></div>\n    <div class=\"join-frame\">\n      <div class=\"join-mast\"><span id=\"join-origin\"></span><span class=\"join-call\">部隊通信</span></div>\n      <h2 id=\"join-title\">新たな仲間が加入！</h2>\n      <div class=\"join-stage\" aria-hidden=\"true\">\n        <div class=\"join-orbit\"></div><div class=\"join-beam\"></div>\n        <div class=\"join-platform\"></div><canvas id=\"join-actor\" width=\"200\" height=\"145\"></canvas>\n        <div class=\"join-sparks\" id=\"join-sparks\"></div>\n      </div>\n      <div class=\"join-identity\"><div id=\"join-tags\"></div><p id=\"join-name\"></p><p id=\"join-description\"></p></div>\n      <footer class=\"join-actions\">\n        <form method=\"dialog\"><button type=\"submit\" aria-keyshortcuts=\"F\">戦闘結果に戻る</button></form>\n        <a id=\"join-map\" aria-keyshortcuts=\"2\">地図へ</a>\n        <a id=\"join-team\" aria-keyshortcuts=\"3\">この仲間を編成</a>\n        <button type=\"button\" id=\"join-again\" aria-keyshortcuts=\"H\">再挑戦</button>\n        <a id=\"join-next\" aria-keyshortcuts=\"S\"></a>\n      </footer>\n    </div>\n  </div>\n</dialog>\n<dialog class=\"play-dialog\" id=\"outcome\" aria-labelledby=\"winner\" closedby=\"none\">\n  <div class=\"result-intro\" id=\"result-intro\" tabindex=\"-1\" hidden=\"\"></div>\n  <section class=\"mission-result\" id=\"mission-result\" hidden=\"\" aria-labelledby=\"mission-result-title\">\n    <div>\n      <p id=\"mission-result-place\"></p>\n      <h2 id=\"mission-result-title\">レベル上限解放</h2>\n      <p id=\"mission-result-name\"></p>\n      <p id=\"mission-result-level\"></p>\n    </div>\n    <canvas id=\"mission-result-actor\" aria-hidden=\"true\"></canvas>\n  </section>\n  <header class=\"result-hero\">\n    <div class=\"result-sky\" aria-hidden=\"true\"><i class=\"result-wave\"></i></div>\n    <div class=\"result-heading\">\n      <p class=\"result-stage\" id=\"result-stage\"></p>\n      <div class=\"result-verdict\"><span class=\"result-emblem\" aria-hidden=\"true\"></span><h2 id=\"winner\">戦闘結果</h2></div>\n      <p id=\"result-kind\"></p>\n    </div>\n    <ul id=\"result-squad\" aria-label=\"編成した味方キャラ\"></ul>\n  </header>\n  <div class=\"play-dialog-body\" id=\"result-report\" role=\"region\" aria-label=\"今回の戦績\">\n    <div class=\"battle-summary\">\n      <dl class=\"result-metrics battle-metrics\">\n        <div><dt>戦闘時間</dt><dd id=\"result-time\"></dd></div>\n        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id=\"result-deployed\"></dd></div>\n        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id=\"result-defeats\"></dd></div>\n        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id=\"result-damage\"></dd></div>\n      </dl>\n      <nav class=\"review-pages\" aria-label=\"交戦記録のページ\" hidden=\"\">\n        <button type=\"button\" aria-label=\"前の記録\" aria-keyshortcuts=\"A\">‹</button><output aria-live=\"polite\"></output><button type=\"button\" aria-label=\"次の記録\" aria-keyshortcuts=\"D\">›</button>\n      </nav>\n    </div>\n    <div class=\"result-review\">\n      <section class=\"review-good\"><h3 id=\"favorable-title\">有利だったタイプ相性</h3><ul id=\"review-favorable\" aria-labelledby=\"favorable-title\"></ul></section>\n      <section class=\"review-bad\"><h3 id=\"adverse-title\">不利だったタイプ相性</h3><ul id=\"review-adverse\" aria-labelledby=\"adverse-title\"></ul></section>\n      <section class=\"review-pressure\"><h3 id=\"pressure-title\">前列・拠点を攻めた敵の役割</h3><ul id=\"review-pressure\" aria-labelledby=\"pressure-title\"></ul></section>\n    </div>\n    <div class=\"typing-summary\" id=\"typing-result\" hidden=\"\">\n      <dl class=\"result-metrics\" aria-label=\"タイピング成績\">\n        <div><dt>正確率</dt><dd id=\"result-accuracy\"></dd></div>\n        <div><dt>打鍵速度</dt><dd><span id=\"result-kpm\"></span> 打/分</dd></div>\n        <div><dt>最長ノーミス</dt><dd id=\"result-chain\"></dd></div>\n      </dl>\n      <div class=\"typing-awards\">\n        <p>完了 <span id=\"result-words\"></span>　／　発令 <span id=\"result-orders\"></span></p>\n        <p class=\"award-strip\" id=\"result-medals\" aria-label=\"今回の勲章\"></p>\n      </div>\n    </div>\n    <p id=\"result-advice\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <p class=\"result-xp\" id=\"result-reward\" hidden=\"\">獲得経験値 <strong id=\"result-xp\"></strong></p>\n    <button class=\"play-button\" id=\"result-join\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"recruit-reveal\" aria-keyshortcuts=\"S\" hidden=\"\">新しい仲間を迎える</button>\n    <div class=\"result-destinations\" id=\"result-destinations\">\n      <a class=\"play-button\" id=\"result-map\" aria-keyshortcuts=\"2\" href=\"japan-stage-map.html\">地図へ</a>\n      <a class=\"play-button\" id=\"result-team\" aria-keyshortcuts=\"3\" href=\"formation.html\">編成を見直す</a>\n      <button class=\"play-button\" id=\"again\" aria-keyshortcuts=\"H\" type=\"button\">再挑戦</button>\n      <button class=\"play-button\" id=\"mission-stats\" aria-expanded=\"false\" aria-controls=\"result-report\" type=\"button\" hidden=\"\">戦績を見る</button>\n      <button class=\"play-button primary\" id=\"strategy-open\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"strategy-dialog\" aria-keyshortcuts=\"G\" hidden=\"\">攻略のおすすめ</button>\n      <a class=\"play-button primary\" id=\"result-next\" aria-keyshortcuts=\"S\" hidden=\"\">次の県へ</a>\n    </div>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"medal-dialog\" aria-labelledby=\"medal-title\" aria-describedby=\"medal-condition\">\n  <header class=\"play-dialog-head\"><h2 id=\"medal-title\"></h2></header>\n  <div class=\"play-dialog-body\"><p id=\"medal-condition\"></p></div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" type=\"submit\" aria-keyshortcuts=\"F\" autofocus=\"\">閉じる</button>\n  </form>\n</dialog>\n<dialog id=\"mission-evolution\" class=\"mission-evolution\" data-bgm=\"evolution\" aria-labelledby=\"mission-evolution-name\">\n  <div class=\"mission-evolution-stage\">\n    <canvas width=\"960\" height=\"540\" aria-hidden=\"true\"></canvas>\n    <header><p id=\"mission-evolution-place\"></p><p>故郷の特別ミッション</p></header>\n    <div class=\"mission-evolution-caption\" aria-live=\"polite\" aria-atomic=\"true\">\n      <h2 id=\"mission-evolution-name\"></h2><p id=\"mission-evolution-level\"></p>\n    </div>\n  </div>\n  <div class=\"mission-whiteout\" aria-hidden=\"true\"></div>\n  <button class=\"play-button\" type=\"button\" autofocus=\"\">演出をスキップ</button>\n</dialog>\n<dialog class=\"play-dialog\" id=\"strategy-dialog\" aria-labelledby=\"strategy-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"strategy-title\">攻略のおすすめ</h2></header>\n  <div class=\"play-dialog-body\">\n    <div id=\"strategy-types\"></div>\n    <div id=\"strategy-roles\"></div>\n    <div id=\"strategy-pick\"></div>\n    <p id=\"strategy-action\"></p>\n  </div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" aria-keyshortcuts=\"F\" autofocus=\"\">戦闘結果に戻る</button>\n    <a class=\"play-button primary\" id=\"strategy-team\" aria-keyshortcuts=\"3\" hidden=\"\">編成を見直す</a>\n    <button class=\"play-button primary\" id=\"strategy-retry\" type=\"button\" aria-keyshortcuts=\"H\">再挑戦</button>\n  </form>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-guide\" data-bgm=\"briefing\" aria-labelledby=\"battle-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-guide-title\">拠点攻略の指令</h2></header>\n  <div class=\"play-dialog-body\">\n    <ol class=\"guide-notes\">\n      <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>\n      <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>\n      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>\n      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>\n    </ol>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <button class=\"play-button\" id=\"guide-auto\" aria-keyshortcuts=\"A\" type=\"button\">画面キーで始める</button>\n    <button class=\"play-button primary\" id=\"guide-type\" aria-keyshortcuts=\"S\" type=\"button\" autofocus=\"\">タイピングで始める</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-details\" data-bgm=\"pause\" aria-labelledby=\"battle-details-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-details-title\">戦況・設定</h2><form method=\"dialog\"><button class=\"play-button\" type=\"submit\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <div class=\"detail-tabs\" role=\"group\" aria-label=\"表示する項目\">\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-options\" aria-pressed=\"true\">対戦設定</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-log\" aria-pressed=\"false\">戦況</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-effects\" aria-pressed=\"false\">相性演出</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-roles\" aria-pressed=\"false\">能力値</button>\n    </div>\n    <section class=\"panel settings\" id=\"battle-options\" aria-label=\"対戦条件\">\n      <div class=\"plans\">\n        <label id=\"ally-plan-label\">味方の編成<select id=\"ally-plan\" disabled=\"\"></select></label>\n        <label id=\"enemy-plan-label\">敵の編成<select id=\"enemy-plan\" disabled=\"\"></select></label>\n        <label id=\"mode-label\"><span id=\"battle-mode-label\">味方の出撃</span><select id=\"deploy-mode\" disabled=\"\"><option value=\"auto\">自動</option><option value=\"manual\">手動</option></select></label>\n        <label>ゲーム音量 <input id=\"battle-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"60\"></label>\n        <label id=\"guide-position-label\" hidden=\"\">指令の位置 <select id=\"guide-position\"><option value=\"field\">戦場の左下</option><option value=\"side\">右サイドパネル</option></select></label>\n      </div>\n      <button class=\"play-button\" type=\"button\" data-player-switch=\"\" aria-keyshortcuts=\"U\" aria-haspopup=\"dialog\" hidden=\"\">ユーザー切替</button>\n      <details class=\"custom\" id=\"sandbox-custom\">\n        <summary>味方の編成をカスタマイズ</summary>\n        <div class=\"custom-fields\" id=\"custom-fields\"></div>\n        <p id=\"custom-error\" role=\"status\" hidden=\"\"></p>\n      </details>\n      <div class=\"enemy-deck\"><h2 id=\"enemy-deck-label\">敵の編成</h2><ul class=\"deck\" id=\"enemy-deck\"></ul></div>\n    </section>\n    <section class=\"panel\" id=\"battle-log\" aria-labelledby=\"log-title\" hidden=\"\">\n      <div class=\"panel-head\"><h2 id=\"log-title\">戦況</h2><p class=\"bank\"><span>敵コスト</span> <output id=\"enemy-cost\"></output></p></div>\n      <p id=\"last-hit\" class=\"last-hit\">会敵すると最新の一撃がここに表示されます。</p>\n      <p id=\"role-usage\" class=\"role-usage\"></p>\n      <ul class=\"log\" id=\"events\"></ul>\n    </section>\n    <section class=\"panel effects\" id=\"battle-effects\" aria-labelledby=\"effects-title\" hidden=\"\">\n      <h2 id=\"effects-title\">相性エフェクトの見本</h2>\n      <div id=\"impact-buttons\" role=\"group\" aria-label=\"相性ごとのエフェクトを再生\"></div>\n    </section>\n    <section class=\"panel role-table\" id=\"battle-roles\" aria-labelledby=\"battle-roles-title\" hidden=\"\">\n      <h2 id=\"battle-roles-title\">10役割の能力値</h2>\n      <div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"10役割の能力値\">\n        <table>\n          <thead><tr><th scope=\"col\">役割</th><th scope=\"col\">体力</th><th scope=\"col\">威力</th><th scope=\"col\">射程</th><th scope=\"col\">移動速度</th><th scope=\"col\">初撃 / 最短周期</th><th scope=\"col\">出撃費</th><th scope=\"col\">再出撃</th><th scope=\"col\">特徴</th></tr></thead>\n          <tbody id=\"roles\"></tbody>\n        </table>\n      </div>\n    </section>\n  </div>\n</dialog>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n  <symbol id=\"ember\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M9 0h2v2h2v2h1v4h1V6h2v3h1v2h1v5h-2v2h-3v2H6v-2H3v-2H1v-6h2V7h1V5h2v4h1V6h2z\"></path>\n    <path fill=\"var(--base)\" d=\"M10 2h1v2h2v6h2V9h1v2h2v4h-2v2h-3v2H7v-2H4v-2H2v-4h2V9h1v2h3V7h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z\"></path>\n    <path fill=\"var(--spark)\" d=\"M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z\"></path>\n  </symbol>\n</svg>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<script id=\"typing-rules\" type=\"application/json\">{\"schemaVersion\":\"1.0.0\",\"inputRuleVersion\":\"romaji-1.0.0\",\"title\":\"ことば便 ローマ字受理規則\",\"normalization\":{\"input\":\"ascii_lowercase\",\"reading\":\"none\"},\"tables\":{\"basic\":{\"あ\":[\"a\"],\"い\":[\"i\",\"yi\"],\"う\":[\"u\",\"wu\",\"whu\"],\"え\":[\"e\"],\"お\":[\"o\"],\"か\":[\"ka\",\"ca\"],\"き\":[\"ki\"],\"く\":[\"ku\",\"cu\",\"qu\"],\"け\":[\"ke\"],\"こ\":[\"ko\",\"co\"],\"さ\":[\"sa\"],\"し\":[\"si\",\"shi\",\"ci\"],\"す\":[\"su\"],\"せ\":[\"se\",\"ce\"],\"そ\":[\"so\"],\"た\":[\"ta\"],\"ち\":[\"ti\",\"chi\"],\"つ\":[\"tu\",\"tsu\"],\"て\":[\"te\"],\"と\":[\"to\"],\"な\":[\"na\"],\"に\":[\"ni\"],\"ぬ\":[\"nu\"],\"ね\":[\"ne\"],\"の\":[\"no\"],\"は\":[\"ha\"],\"ひ\":[\"hi\"],\"ふ\":[\"hu\",\"fu\"],\"へ\":[\"he\"],\"ほ\":[\"ho\"],\"ま\":[\"ma\"],\"み\":[\"mi\"],\"む\":[\"mu\"],\"め\":[\"me\"],\"も\":[\"mo\"],\"や\":[\"ya\"],\"ゆ\":[\"yu\"],\"よ\":[\"yo\"],\"ら\":[\"ra\"],\"り\":[\"ri\"],\"る\":[\"ru\"],\"れ\":[\"re\"],\"ろ\":[\"ro\"],\"わ\":[\"wa\"],\"を\":[\"wo\"],\"が\":[\"ga\"],\"ぎ\":[\"gi\"],\"ぐ\":[\"gu\"],\"げ\":[\"ge\"],\"ご\":[\"go\"],\"ざ\":[\"za\"],\"じ\":[\"zi\",\"ji\"],\"ず\":[\"zu\"],\"ぜ\":[\"ze\"],\"ぞ\":[\"zo\"],\"だ\":[\"da\"],\"ぢ\":[\"di\"],\"づ\":[\"du\"],\"で\":[\"de\"],\"ど\":[\"do\"],\"ば\":[\"ba\"],\"び\":[\"bi\"],\"ぶ\":[\"bu\"],\"べ\":[\"be\"],\"ぼ\":[\"bo\"],\"ぱ\":[\"pa\"],\"ぴ\":[\"pi\"],\"ぷ\":[\"pu\"],\"ぺ\":[\"pe\"],\"ぽ\":[\"po\"],\"ゔ\":[\"vu\"],\"ー\":[\"-\"],\"ぁ\":[\"xa\",\"la\"],\"ぃ\":[\"xi\",\"li\"],\"ぅ\":[\"xu\",\"lu\"],\"ぇ\":[\"xe\",\"le\"],\"ぉ\":[\"xo\",\"lo\"],\"ゃ\":[\"xya\",\"lya\"],\"ゅ\":[\"xyu\",\"lyu\"],\"ょ\":[\"xyo\",\"lyo\"],\"っ\":[\"xtu\",\"ltu\",\"xtsu\",\"ltsu\"]},\"yoon\":{\"きゃ\":[\"kya\"],\"きゅ\":[\"kyu\"],\"きょ\":[\"kyo\"],\"ぎゃ\":[\"gya\"],\"ぎゅ\":[\"gyu\"],\"ぎょ\":[\"gyo\"],\"にゃ\":[\"nya\"],\"にゅ\":[\"nyu\"],\"にょ\":[\"nyo\"],\"ひゃ\":[\"hya\"],\"ひゅ\":[\"hyu\"],\"ひょ\":[\"hyo\"],\"びゃ\":[\"bya\"],\"びゅ\":[\"byu\"],\"びょ\":[\"byo\"],\"ぴゃ\":[\"pya\"],\"ぴゅ\":[\"pyu\"],\"ぴょ\":[\"pyo\"],\"みゃ\":[\"mya\"],\"みゅ\":[\"myu\"],\"みょ\":[\"myo\"],\"りゃ\":[\"rya\"],\"りゅ\":[\"ryu\"],\"りょ\":[\"ryo\"],\"しゃ\":[\"sya\",\"sha\"],\"しゅ\":[\"syu\",\"shu\"],\"しょ\":[\"syo\",\"sho\"],\"ちゃ\":[\"tya\",\"cya\",\"cha\"],\"ちゅ\":[\"tyu\",\"cyu\",\"chu\"],\"ちょ\":[\"tyo\",\"cyo\",\"cho\"],\"じゃ\":[\"zya\",\"jya\",\"ja\"],\"じゅ\":[\"zyu\",\"jyu\",\"ju\"],\"じょ\":[\"zyo\",\"jyo\",\"jo\"],\"ぢゃ\":[\"dya\"],\"ぢゅ\":[\"dyu\"],\"ぢょ\":[\"dyo\"]},\"foreign\":{\"いぇ\":[\"ye\"],\"うぃ\":[\"wi\"],\"うぇ\":[\"we\"],\"うぉ\":[\"who\"],\"しぇ\":[\"sye\",\"she\"],\"じぇ\":[\"zye\",\"je\",\"jye\"],\"ちぇ\":[\"tye\",\"che\",\"cye\"],\"てぃ\":[\"thi\"],\"てゅ\":[\"thu\"],\"でぃ\":[\"dhi\"],\"でゅ\":[\"dhu\"],\"ふぁ\":[\"fa\"],\"ふぃ\":[\"fi\"],\"ふぇ\":[\"fe\"],\"ふぉ\":[\"fo\"],\"ふゅ\":[\"fyu\"],\"ゔぁ\":[\"va\"],\"ゔぃ\":[\"vi\"],\"ゔぇ\":[\"ve\"],\"ゔぉ\":[\"vo\"],\"ゔゅ\":[\"vyu\"]}},\"nasal\":{\"kana\":\"ん\",\"always\":[\"nn\",\"n'\",\"xn\"],\"contextPrefix\":\"n\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"y\"]},\"sokuon\":{\"kana\":\"っ\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"n\"],\"tPrefixBefore\":[\"chi\",\"cha\",\"chu\",\"cho\",\"che\"],\"tPrefix\":\"t\"},\"composition\":{\"allowSeparateKanaInput\":true,\"preSplitByLongestMatch\":false,\"contextRuleAppliesToFollowingEdge\":true},\"contentRestrictions\":{\"forbiddenReadingChars\":[\"ゐ\",\"ゑ\",\"ゎ\",\"ヵ\",\"ヶ\",\"ゝ\",\"ゞ\",\"々\"],\"forbidConsecutiveSokuon\":true,\"forbidTerminalSokuon\":true,\"relaxedForbiddenChars\":[\"ん\",\"っ\",\"ぁ\",\"ぃ\",\"ぅ\",\"ぇ\",\"ぉ\",\"ゃ\",\"ゅ\",\"ょ\",\"ー\"]},\"tagOrder\":[\"n\",\"sokuon\",\"yoon\",\"long_mark\",\"foreign\"],\"tagDescriptions\":{\"n\":\"読み内の「ん」の出現\",\"sokuon\":\"読み内の「っ」の出現\",\"yoon\":\"tables.yoonにある基本拗音ペアの出現\",\"long_mark\":\"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。\",\"foreign\":\"tables.foreignにある外来音ペアの出現\"},\"canonicalLengthDefinition\":\"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。\",\"guideDefinition\":\"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。\"}</script>\n\n\n<template id=\"campaign-screen\" data-players=\"battle\"></template>\n\n\n\n"}, function* (screenLife) {
+GameApp.register("game/battle.html", {"title":"拠点戦 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"css":"\n  :root {\n    color-scheme: light;\n    --paper: #f7f6f1;\n    --sheet: #fffefa;\n    --ink: #25223a;\n    --muted: #61596e;\n    --rule: #dfd9e7;\n    --purple: #4a36ba;\n    --soft: #ece6ff;\n    --mono: \"Cascadia Mono\", \"Consolas\", monospace;\n    font-family: \"BIZ UDPGothic\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic UI\", \"Meiryo\", sans-serif;\n    color: var(--ink);\n    background: var(--paper);\n  }\n  * { box-sizing: border-box; }\n  body, h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }\n  [hidden] { display: none !important; }\n  button, select { font: inherit; color: inherit; }\n  button:not(:disabled), select:not(:disabled) { cursor: pointer; }\n  caption, label, output { color: inherit; }\n  :focus-visible { outline: 3px solid #7258e2; outline-offset: 3px; }\n  .wrap { max-width: 1430px; margin: 0 auto; padding-inline: clamp(14px, 3.2vw, 46px); }\n  main.wrap { padding-bottom: 30px; }\n  .intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 22px 15px; }\n  h1 { font-size: clamp(31px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.07; font-weight: 800; }\n  .intro p { color: var(--muted); margin-top: 7px; font-size: 13px; }\n  .tools { display: flex; align-items: end; gap: 6px; flex-wrap: wrap; }\n  .tools label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .button, .tools select, .plans select, .custom select {\n    min-height: 38px; border: 1px solid #ddd5e5; border-radius: 8px;\n    padding-inline: 11px; color: var(--ink); background: var(--sheet); font-size: 12px; font-weight: 700;\n  }\n  .button:hover, .tools select:hover { border-color: #ac9ad5; color: var(--purple); }\n  .button:disabled { cursor: default; opacity: .5; }\n  .button.primary { color: #fff; background: var(--purple); border-color: var(--purple); }\n  .button.primary:hover { background: #3b299f; }\n  .button.primary:focus-visible { outline-offset: 2px; }\n  .settings { margin-bottom: 11px; }\n  .plans, .custom-fields { display: flex; align-items: end; gap: 7px 12px; flex-wrap: wrap; }\n  .plans label, .custom label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .plans select { min-width: 116px; }\n  .custom { margin-top: 9px; color: var(--muted); font-size: 12px; }\n  .custom summary { cursor: pointer; font-weight: 700; }\n  .custom-fields { margin-top: 7px; }\n  .custom label { min-width: 0; flex: 1 1 138px; }\n  .custom select { width: 100%; }\n  #custom-error { color: #833c42; margin-top: 5px; }\n  .stage { overflow: hidden; border: 1px solid #4a4560; border-radius: 16px; background: #24253e; }\n  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 19px; background: #29253e; color: #fff6ec; border-bottom: 1px solid #474057; }\n  .side { display: grid; gap: 4px; align-items: start; }\n  .side-head { display: flex; align-items: baseline; gap: 5px 12px; justify-content: space-between; flex-wrap: wrap; }\n  .side h2 { font-size: 14px; font-weight: 800; color: var(--flag); white-space: nowrap; }\n  .side output { font: 700 13px/1.3 var(--mono); color: #fff4ed; white-space: nowrap; }\n  .side progress { width: 100%; height: 7px; border: none; border-radius: 8px; overflow: hidden; appearance: none; color: var(--flag); background: #4a435a; }\n  .side progress::-webkit-progress-bar { background: #4a435a; }\n  .side progress::-webkit-progress-value { background: var(--flag); }\n  .side progress::-moz-progress-bar { background: var(--flag); }\n  .side.enemy { --flag: #ffad8b; }\n  .side.ally { --flag: #b9b6ff; }\n  .enemy-health-track { position: relative; display: grid; align-items: center; }\n  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }\n  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }\n  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }\n  .line-status { display: grid; justify-items: center; gap: 3px; }\n  #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }\n  #phase.engaged { background: #f3d67f; color: #402d3a; }\n  #time { font: 700 13px/1.25 var(--mono); color: #e3dced; }\n  .arena { position: relative; min-width: 0; isolation: isolate; background: #212436; }\n  #field { width: 100%; height: auto; display: block; image-rendering: pixelated; }\n  .caption { display: flex; gap: 7px 13px; flex-wrap: wrap; justify-content: space-between; padding: 8px 15px; align-items: center; background: #2a2741; border-top: 1px solid #4b465b; color: #e4ddeb; font-size: 11px; line-height: 1.45; }\n  .caption span:first-child { color: #fae2a1; font-weight: 700; }\n  .below { margin-top: 10px; }\n  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 13px; padding: 12px; min-width: 0; }\n  .panel h2 { font-size: 16px; font-weight: 800; }\n  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }\n  .deploy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 5px; }\n  .deploy-head .bank { margin-inline-start: auto; }\n  .summon-hint { font-size: 12px; color: var(--muted); }\n  .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }\n  .auto-toggle[aria-pressed=\"true\"] { border-color: #a993da; background: var(--soft); color: var(--purple); }\n  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }\n  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }\n  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;\n    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);\n    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }\n  .auto-strategy button[aria-pressed=\"true\"] { border-color: currentColor; background: var(--soft); color: var(--purple); }\n  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n  .auto-strategy button:disabled { opacity: .65; }\n  .auto-strategy button[aria-pressed=\"true\"]::before { content: \"\"; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;\n    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }\n  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }\n  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }\n  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }\n  .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }\n  .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }\n  .bank span { color: var(--muted); font: 700 11px/1.4 \"Yu Gothic UI\", \"Meiryo\", sans-serif; }\n  .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; }\n  .card { min-width: 0; }\n  .unit-card {\n    display: grid; grid-template-columns: clamp(36px, 4vw, 48px) minmax(0, 1fr); gap: 7px; align-items: center;\n    width: 100%; height: 100%; min-height: 62px; border: 1px solid #e8dfef; border-radius: 8px;\n    background: #fbf8fd; padding: 5px 6px; text-align: left;\n  }\n  button.unit-card:not(:disabled):hover { border-color: #9074c9; background: #f2eafa; }\n  .unit-card.ready { border-color: #9173d1; }\n  .portrait {\n    display: block; width: 100%; aspect-ratio: 1;\n    background: radial-gradient(circle, #7a629a40 1px, transparent 1.25px) center / 11px 11px, var(--tint, #f0eaf7);\n    border-radius: 5px; position: relative;\n  }\n  .portrait canvas { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; image-rendering: pixelated; pointer-events: none; }\n  .card-copy { display: grid; gap: 2px; min-width: 0; }\n  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }\n  .card-name { font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; }\n  .cost { border-radius: 4px; padding: 1px 4px; background: #f4ead9; color: #68491e; font: 700 11px/1.3 var(--mono); }\n  .card-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: #5a4a74; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }\n  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }\n  .card-status { color: var(--muted); font-size: 11px; line-height: 1.3; }\n  .unit-card.ready .card-status { color: #4a36ba; font-weight: 800; }\n  .enemy-deck { margin-top: 8px; }\n  .enemy-deck summary { cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .enemy-deck .deck { margin-top: 6px; }\n  .log { list-style: none; padding: 0; display: grid; gap: 4px; }\n  .log li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px; color: #554e66; font-size: 11px; line-height: 1.4; }\n  .log time { color: var(--muted); font: 700 11px/1.4 var(--mono); }\n  .log .enemy-event span { color: #895043; }\n  .log .ally-event span { color: #4c3897; }\n  .last-hit { min-height: 39px; margin: 0 0 8px; padding: 7px 8px; background: #f6f1fa; color: #4c405d; border-radius: 6px; font-size: 11px; line-height: 1.5; }\n  .last-hit b { color: var(--ink); font-weight: 800; }\n  .role-usage { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 7px; }\n  .role-table { margin-top: 11px; }\n  .table-wrap { overflow: auto; }\n  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; text-align: left; }\n  th, td { padding: 6px; border-bottom: 1px solid #e8e0ed; white-space: nowrap; }\n  th { color: #504366; background: #f4eef9; }\n  .effects { margin-top: 10px; display: flex; align-items: center; gap: 7px 11px; flex-wrap: wrap; padding-block: 8px; }\n  .effects h2 { font-size: 14px; }\n  #impact-buttons { display: flex; flex-wrap: wrap; gap: 4px; }\n  .impact { border: 1px solid #e4dce9; border-radius: 7px; padding: 4px 7px; background: #faf7fc; min-height: 31px; color: #4d4162; font-size: 11px; font-weight: 700; white-space: nowrap; }\n  .impact:hover { border-color: #a894cf; color: var(--purple); }\n  .impact i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--trace); transform: rotate(45deg); border: 1px solid #544363; }\n  .type-console {\n    position: absolute; left: clamp(9px, 2vw, 25px); bottom: clamp(6px, 2vh, 20px); z-index: 1;\n    max-width: calc(100% - 32px); display: grid; gap: 3px; pointer-events: none;\n    color: #fff8ef; text-shadow: 0 1px 3px #151024, -1px 0 #211939, 1px 0 #211939;\n  }\n  .prompt-word { display: flex; align-items: baseline; gap: 8px; font-size: clamp(16px, 2.6vw, 29px); line-height: 1.12; }\n  .prompt-word span { font-size: .6em; }\n  .type-console p { font-size: clamp(11px, 1.35vw, 15px); }\n  .type-console code { font: 800 clamp(23px, 4.7vw, 54px)/1.08 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; }\n  .type-console code b { color: #98ffd0; }\n  .type-console.fault :is(code span, p) { color: #ffd0c1; }\n  .countdown { display: grid; place-items: center; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #1c183c54; }\n  .countdown output { color: #fff4d7; font: 850 clamp(44px, 12vh, 96px)/1 var(--mono); text-shadow: 0 4px 16px #170f35; }\n  .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; }\n  .detail-tabs button[aria-pressed=\"true\"] { background: var(--soft); color: var(--purple); }\n  #battle-details { width: min(900px, calc(100vw - 32px)); }\n  #battle-details .play-dialog-body { padding-block: 12px; gap: 9px; }\n  .guide-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }\n  .guide-notes li { padding-left: 4px; }\n  .guide-notes strong { display: block; margin-bottom: 2px; }\n  .guide-word { padding: 2px 5px; border-radius: 3px; background: var(--soft); color: #3d2c84; font-weight: 800; }\n  @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {\n    main.landscape-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-bottom: 10px; }\n    .intro { padding-block: 8px 0; align-items: center; }\n    .battle-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 11px; }\n    .intro h1 { font-size: clamp(24px, 2.6vw, 34px); }\n    .intro p { margin-top: 0; }\n    .button, .tools select, .plans select, .custom select { min-height: 44px; }\n    .stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }\n    .hud { padding-block: 7px; }\n    .line-status { display: flex; align-items: center; gap: 7px; }\n    .arena { min-height: 0; }\n    #field { height: 100%; object-fit: contain; }\n    .caption { padding-block: 5px; }\n    .below { margin-top: 0; }\n    .below .panel { padding: 7px 10px; }\n    .table-wrap { overflow: visible; }\n    th, td { white-space: normal; padding: 4px; }\n  }\n  @media (max-width: 850px) {\n    .intro { align-items: start; }\n    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n  }\n  @media (max-width: 555px) {\n    .intro { flex-wrap: wrap; padding-block: 14px 11px; }\n    .intro p { font-size: 12px; }\n    .plans { gap: 5px; }\n    .plans label { flex: 1 1 100px; min-width: 0; }\n    .plans select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 11px; }\n    .hud { gap: 7px; padding: 8px 8px; }\n    .side h2 { font-size: 11px; }\n    .side output { font-size: 11px; }\n    .side-head { display: grid; gap: 2px; }\n    .caption { padding-inline: 7px; gap: 4px 7px; }\n    .panel { padding: 8px; }\n    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n"},{"href":"game/front.css?v=fdaafe4010bc"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/recruit.css?v=0669338b1f30"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"},{"href":"game/battle-result.css?v=41ca11fd970d"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/chiba-pickup.css?v=7e5e6612647f"}],"attributes":[{"name":"class","value":"play-page"}],"html":"\n<header class=\"mast\" data-screen=\"battle\"></header>\n\n<main id=\"main\" class=\"wrap landscape-main\">\n  <header class=\"intro\">\n    <div class=\"battle-heading\"><p id=\"battle-subtitle\">10レーン</p><h1 id=\"battle-title\">拠点戦</h1></div>\n    <div class=\"tools\" role=\"group\" aria-label=\"バトルの操作\">\n      <button class=\"button primary\" id=\"pause\" aria-keyshortcuts=\"Space\" data-key-start=\"\" type=\"button\" disabled=\"\">一時停止</button>\n      <label id=\"speed-label\">速度 <select id=\"speed\"><option value=\".5\">0.5×</option><option value=\"1\" selected=\"\">1×</option><option value=\"2\">2×</option><option value=\"4\">4×</option></select></label>\n      <button class=\"button\" id=\"reset\" type=\"button\" disabled=\"\">最初から</button>\n      <button class=\"button\" id=\"show-battle-details\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\">戦況・設定</button>\n      <button class=\"button\" id=\"show-battle-guide\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">操作</button>\n    </div>\n  </header>\n  <section class=\"stage\" aria-label=\"戦場\">\n    <div class=\"hud\">\n      <div class=\"side enemy\">\n        <div class=\"side-head\"><h2>左上の敵拠点<small id=\"reserve-counter\" hidden=\"\"></small></h2><output id=\"enemy-hp\" aria-label=\"敵拠点のHP\"></output></div>\n        <div class=\"enemy-health-track\"><progress id=\"enemy-bar\" aria-label=\"敵拠点の残り体力\" aria-describedby=\"reserve-counter\"></progress><span id=\"reserve-marks\" aria-hidden=\"true\"></span></div>\n      </div>\n      <div class=\"line-status\"><strong id=\"phase\">準備中</strong><time id=\"time\">00:00</time></div>\n      <div class=\"side ally\">\n        <div class=\"side-head\"><h2>右下の味方拠点</h2><output id=\"ally-hp\" aria-label=\"味方拠点のHP\"></output></div>\n        <progress id=\"ally-bar\" aria-label=\"味方拠点の残り体力\"></progress>\n      </div>\n    </div>\n    <figure class=\"arena\">\n      <canvas id=\"field\" width=\"1280\" height=\"535\" aria-label=\"クオータービューの戦場\"></canvas>\n      <div class=\"field-message\" id=\"field-message\" role=\"status\" hidden=\"\"></div>\n      <div class=\"countdown\" id=\"countdown\" hidden=\"\"><output id=\"count-number\" aria-label=\"出撃までの秒数\"></output></div>\n    </figure>\n    <div class=\"caption\"><span id=\"line-caption\">会敵すると全レーンの前線が固定</span><span id=\"army-count\">敵 0体 ／ 味方 0体</span></div>\n    <section class=\"type-console\" id=\"type-console\" aria-label=\"タイピング・号令・出撃戦略\" hidden=\"\">\n      <div class=\"input-module\">\n        <div class=\"transmit-head\"><strong><i aria-hidden=\"true\"></i> 指令入力</strong></div>\n        <div class=\"prompt-block\">\n          <div class=\"prompt-title\"><span id=\"typing-reading\"></span><h2 id=\"typing-word\"></h2></div>\n          <code aria-label=\"ローマ字入力ガイド\"><b id=\"typed\"></b><span id=\"to-type\"><em id=\"next-key\"></em><span id=\"type-tail\"></span></span></code>\n          <div class=\"typing-status\">\n            <p id=\"type-feedback\"></p>\n            <div id=\"chain\" role=\"meter\" aria-label=\"スーパー攻撃までのノーミス数\" aria-valuemin=\"0\" aria-valuemax=\"3\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n            </div>\n          </div>\n        </div>\n      </div>\n      <div class=\"command-block\">\n        <div class=\"command-head\"><strong>指揮ゲージ</strong><span id=\"charge-text\">0 / 6</span></div>\n        <div class=\"charge-meter\" id=\"charge-meter\" role=\"meter\" aria-label=\"指揮ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"6\" aria-valuenow=\"0\"><i></i><i></i><i></i><i></i><i></i><i></i></div>\n        <div class=\"command-directions\">\n          <button class=\"order-action\" id=\"assault\" aria-keyshortcuts=\"ArrowUp\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>\n          <button class=\"order-action\" id=\"supply\" aria-keyshortcuts=\"ArrowDown\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>\n        </div>\n      </div>\n    </section>\n  </section>\n  <section id=\"touch-board\" hidden=\"\" aria-label=\"タッチキーボード\"></section>\n  <div class=\"below\">\n    <section class=\"panel\" aria-labelledby=\"deploy-title\">\n      <div class=\"deploy-head\">\n        <h2 id=\"deploy-title\">味方の出撃</h2>\n        <button class=\"button\" id=\"toggle-keys\" aria-pressed=\"false\" type=\"button\" hidden=\"\">画面キー</button>\n        <button class=\"button auto-toggle\" id=\"auto-summon\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+H\" disabled=\"\">オート召喚 <strong id=\"auto-state\">ON</strong><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+H</kbd></button>\n        <p class=\"bank\"><span>コスト</span> <output id=\"ally-cost\"></output> <span id=\"income\"></span></p>\n        <div class=\"auto-strategy\" id=\"auto-strategy\" role=\"group\" aria-label=\"オート召喚の出撃戦略\">\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"-1\" aria-label=\"低コスト側へ\" aria-keyshortcuts=\"ArrowLeft\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">←</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"low\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+J\" disabled=\"\"><span>低コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+J</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"balanced\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+K\" disabled=\"\"><span>バランス</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+K</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"high\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+L\" disabled=\"\"><span>高コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+L</kbd></button>\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"1\" aria-label=\"高コスト側へ\" aria-keyshortcuts=\"ArrowRight\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">→</kbd></button>\n        </div>\n      </div>\n      <ul class=\"deck\" id=\"ally-deck\"></ul>\n    </section>\n  </div>\n  <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>\n</main>\n<dialog id=\"recruit-reveal\" data-bgm=\"recruit\" aria-labelledby=\"join-title join-name\" aria-describedby=\"join-description\">\n  <div class=\"join-room\">\n    <div class=\"join-rays\" aria-hidden=\"true\"></div>\n    <div class=\"join-frame\">\n      <div class=\"join-mast\"><span id=\"join-origin\"></span><span class=\"join-call\">部隊通信</span></div>\n      <h2 id=\"join-title\">新たな仲間が加入！</h2>\n      <div class=\"join-stage\" aria-hidden=\"true\">\n        <div class=\"join-orbit\"></div><div class=\"join-beam\"></div>\n        <div class=\"join-platform\"></div><canvas id=\"join-actor\" width=\"200\" height=\"145\"></canvas>\n    <canvas id=\"spark\" width=\"420\" height=\"264\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"prize\" width=\"224\" height=\"224\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"watchers\" width=\"560\" height=\"320\"></canvas>\n        <div class=\"join-sparks\" id=\"join-sparks\"></div>\n      </div>\n      <div class=\"join-identity\"><div id=\"join-tags\"></div><p id=\"join-name\"></p><p id=\"join-description\"></p></div>\n      <footer class=\"join-actions\">\n        <form method=\"dialog\"><button type=\"submit\" aria-keyshortcuts=\"F\">戦闘結果に戻る</button></form>\n        <a id=\"join-map\" aria-keyshortcuts=\"2\">地図へ</a>\n        <a id=\"join-team\" aria-keyshortcuts=\"3\">この仲間を編成</a>\n        <button type=\"button\" id=\"join-again\" aria-keyshortcuts=\"H\">再挑戦</button>\n        <a id=\"join-next\" aria-keyshortcuts=\"S\"></a>\n      </footer>\n    </div>\n  </div>\n</dialog>\n<dialog class=\"play-dialog\" id=\"outcome\" aria-labelledby=\"winner\" closedby=\"none\">\n  <div class=\"result-intro\" id=\"result-intro\" tabindex=\"-1\" hidden=\"\"></div>\n  <section class=\"mission-result\" id=\"mission-result\" hidden=\"\" aria-labelledby=\"mission-result-title\">\n    <div>\n      <p id=\"mission-result-place\"></p>\n      <h2 id=\"mission-result-title\">レベル上限解放</h2>\n      <p id=\"mission-result-name\"></p>\n      <p id=\"mission-result-level\"></p>\n    </div>\n    <canvas id=\"mission-result-actor\" aria-hidden=\"true\"></canvas>\n  </section>\n  <header class=\"result-hero\">\n    <div class=\"result-sky\" aria-hidden=\"true\"><i class=\"result-wave\"></i></div>\n    <div class=\"result-heading\">\n      <p class=\"result-stage\" id=\"result-stage\"></p>\n      <div class=\"result-verdict\"><span class=\"result-emblem\" aria-hidden=\"true\"></span><h2 id=\"winner\">戦闘結果</h2></div>\n      <p id=\"result-kind\"></p>\n    </div>\n    <ul id=\"result-squad\" aria-label=\"編成した味方キャラ\"></ul>\n  </header>\n  <div class=\"play-dialog-body\" id=\"result-report\" role=\"region\" aria-label=\"今回の戦績\">\n    <div class=\"battle-summary\">\n      <dl class=\"result-metrics battle-metrics\">\n        <div><dt>戦闘時間</dt><dd id=\"result-time\"></dd></div>\n        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id=\"result-deployed\"></dd></div>\n        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id=\"result-defeats\"></dd></div>\n        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id=\"result-damage\"></dd></div>\n      </dl>\n      <nav class=\"review-pages\" aria-label=\"交戦記録のページ\" hidden=\"\">\n        <button type=\"button\" aria-label=\"前の記録\" aria-keyshortcuts=\"A\">‹</button><output aria-live=\"polite\"></output><button type=\"button\" aria-label=\"次の記録\" aria-keyshortcuts=\"D\">›</button>\n      </nav>\n    </div>\n    <div class=\"result-review\">\n      <section class=\"review-good\"><h3 id=\"favorable-title\">有利だったタイプ相性</h3><ul id=\"review-favorable\" aria-labelledby=\"favorable-title\"></ul></section>\n      <section class=\"review-bad\"><h3 id=\"adverse-title\">不利だったタイプ相性</h3><ul id=\"review-adverse\" aria-labelledby=\"adverse-title\"></ul></section>\n      <section class=\"review-pressure\"><h3 id=\"pressure-title\">前列・拠点を攻めた敵の役割</h3><ul id=\"review-pressure\" aria-labelledby=\"pressure-title\"></ul></section>\n    </div>\n    <div class=\"typing-summary\" id=\"typing-result\" hidden=\"\">\n      <dl class=\"result-metrics\" aria-label=\"タイピング成績\">\n        <div><dt>正確率</dt><dd id=\"result-accuracy\"></dd></div>\n        <div><dt>打鍵速度</dt><dd><span id=\"result-kpm\"></span> 打/分</dd></div>\n        <div><dt>最長ノーミス</dt><dd id=\"result-chain\"></dd></div>\n      </dl>\n      <div class=\"typing-awards\">\n        <p>完了 <span id=\"result-words\"></span>　／　発令 <span id=\"result-orders\"></span></p>\n        <p class=\"award-strip\" id=\"result-medals\" aria-label=\"今回の勲章\"></p>\n      </div>\n    </div>\n    <p id=\"result-advice\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <p class=\"result-xp\" id=\"result-reward\" hidden=\"\">獲得経験値 <strong id=\"result-xp\"></strong></p>\n    <button class=\"play-button\" id=\"result-join\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"recruit-reveal\" aria-keyshortcuts=\"S\" hidden=\"\">新しい仲間を迎える</button>\n    <div class=\"result-destinations\" id=\"result-destinations\">\n      <a class=\"play-button\" id=\"result-map\" aria-keyshortcuts=\"2\" href=\"japan-stage-map.html\">地図へ</a>\n      <a class=\"play-button\" id=\"result-team\" aria-keyshortcuts=\"3\" href=\"formation.html\">編成を見直す</a>\n      <button class=\"play-button\" id=\"again\" aria-keyshortcuts=\"H\" type=\"button\">再挑戦</button>\n      <button class=\"play-button\" id=\"mission-stats\" aria-expanded=\"false\" aria-controls=\"result-report\" type=\"button\" hidden=\"\">戦績を見る</button>\n      <button class=\"play-button primary\" id=\"strategy-open\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"strategy-dialog\" aria-keyshortcuts=\"G\" hidden=\"\">攻略のおすすめ</button>\n      <a class=\"play-button primary\" id=\"result-next\" aria-keyshortcuts=\"S\" hidden=\"\">次の県へ</a>\n    </div>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"medal-dialog\" aria-labelledby=\"medal-title\" aria-describedby=\"medal-condition\">\n  <header class=\"play-dialog-head\"><h2 id=\"medal-title\"></h2></header>\n  <div class=\"play-dialog-body\"><p id=\"medal-condition\"></p></div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" type=\"submit\" aria-keyshortcuts=\"F\" autofocus=\"\">閉じる</button>\n  </form>\n</dialog>\n<dialog id=\"mission-evolution\" class=\"mission-evolution\" data-bgm=\"evolution\" aria-labelledby=\"mission-evolution-name\">\n  <div class=\"mission-evolution-stage\">\n    <canvas width=\"960\" height=\"540\" aria-hidden=\"true\"></canvas>\n    <header><p id=\"mission-evolution-place\"></p><p>故郷の特別ミッション</p></header>\n    <div class=\"mission-evolution-caption\" aria-live=\"polite\" aria-atomic=\"true\">\n      <h2 id=\"mission-evolution-name\"></h2><p id=\"mission-evolution-level\"></p>\n    </div>\n  </div>\n  <div class=\"mission-whiteout\" aria-hidden=\"true\"></div>\n  <button class=\"play-button\" type=\"button\" autofocus=\"\">演出をスキップ</button>\n</dialog>\n<dialog class=\"play-dialog\" id=\"strategy-dialog\" aria-labelledby=\"strategy-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"strategy-title\">攻略のおすすめ</h2></header>\n  <div class=\"play-dialog-body\">\n    <div id=\"strategy-types\"></div>\n    <div id=\"strategy-roles\"></div>\n    <div id=\"strategy-pick\"></div>\n    <p id=\"strategy-action\"></p>\n  </div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" aria-keyshortcuts=\"F\" autofocus=\"\">戦闘結果に戻る</button>\n    <a class=\"play-button primary\" id=\"strategy-team\" aria-keyshortcuts=\"3\" hidden=\"\">編成を見直す</a>\n    <button class=\"play-button primary\" id=\"strategy-retry\" type=\"button\" aria-keyshortcuts=\"H\">再挑戦</button>\n  </form>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-guide\" data-bgm=\"briefing\" aria-labelledby=\"battle-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-guide-title\">拠点攻略の指令</h2></header>\n  <div class=\"play-dialog-body\">\n    <ol class=\"guide-notes\">\n      <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>\n      <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>\n      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。通常戦では5問連続から毎問、対応する石を持つ第3形態の味方がランダムに1体ずつチバシンカします。</p></li>\n      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>\n    </ol>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <button class=\"play-button\" id=\"guide-auto\" aria-keyshortcuts=\"A\" type=\"button\">画面キーで始める</button>\n    <button class=\"play-button primary\" id=\"guide-type\" aria-keyshortcuts=\"S\" type=\"button\" autofocus=\"\">タイピングで始める</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-details\" data-bgm=\"pause\" aria-labelledby=\"battle-details-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-details-title\">戦況・設定</h2><form method=\"dialog\"><button class=\"play-button\" type=\"submit\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <div class=\"detail-tabs\" role=\"group\" aria-label=\"表示する項目\">\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-options\" aria-pressed=\"true\">対戦設定</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-log\" aria-pressed=\"false\">戦況</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-effects\" aria-pressed=\"false\">相性演出</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-roles\" aria-pressed=\"false\">能力値</button>\n    </div>\n    <section class=\"panel settings\" id=\"battle-options\" aria-label=\"対戦条件\">\n      <div class=\"plans\">\n        <label id=\"ally-plan-label\">味方の編成<select id=\"ally-plan\" disabled=\"\"></select></label>\n        <label id=\"enemy-plan-label\">敵の編成<select id=\"enemy-plan\" disabled=\"\"></select></label>\n        <label id=\"mode-label\"><span id=\"battle-mode-label\">味方の出撃</span><select id=\"deploy-mode\" disabled=\"\"><option value=\"auto\">自動</option><option value=\"manual\">手動</option></select></label>\n        <label>ゲーム音量 <input id=\"battle-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"60\"></label>\n        <label id=\"guide-position-label\" hidden=\"\">指令の位置 <select id=\"guide-position\"><option value=\"field\">戦場の左下</option><option value=\"side\">右サイドパネル</option></select></label>\n      </div>\n      <button class=\"play-button\" type=\"button\" data-player-switch=\"\" aria-keyshortcuts=\"U\" aria-haspopup=\"dialog\" hidden=\"\">ユーザー切替</button>\n      <details class=\"custom\" id=\"sandbox-custom\">\n        <summary>味方の編成をカスタマイズ</summary>\n        <div class=\"custom-fields\" id=\"custom-fields\"></div>\n        <p id=\"custom-error\" role=\"status\" hidden=\"\"></p>\n      </details>\n      <div class=\"enemy-deck\"><h2 id=\"enemy-deck-label\">敵の編成</h2><ul class=\"deck\" id=\"enemy-deck\"></ul></div>\n    </section>\n    <section class=\"panel\" id=\"battle-log\" aria-labelledby=\"log-title\" hidden=\"\">\n      <div class=\"panel-head\"><h2 id=\"log-title\">戦況</h2><p class=\"bank\"><span>敵コスト</span> <output id=\"enemy-cost\"></output></p></div>\n      <p id=\"last-hit\" class=\"last-hit\">会敵すると最新の一撃がここに表示されます。</p>\n      <p id=\"role-usage\" class=\"role-usage\"></p>\n      <ul class=\"log\" id=\"events\"></ul>\n    </section>\n    <section class=\"panel effects\" id=\"battle-effects\" aria-labelledby=\"effects-title\" hidden=\"\">\n      <h2 id=\"effects-title\">相性エフェクトの見本</h2>\n      <div id=\"impact-buttons\" role=\"group\" aria-label=\"相性ごとのエフェクトを再生\"></div>\n    </section>\n    <section class=\"panel role-table\" id=\"battle-roles\" aria-labelledby=\"battle-roles-title\" hidden=\"\">\n      <h2 id=\"battle-roles-title\">10役割の能力値</h2>\n      <div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"10役割の能力値\">\n        <table>\n          <thead><tr><th scope=\"col\">役割</th><th scope=\"col\">体力</th><th scope=\"col\">威力</th><th scope=\"col\">射程</th><th scope=\"col\">移動速度</th><th scope=\"col\">初撃 / 最短周期</th><th scope=\"col\">出撃費</th><th scope=\"col\">再出撃</th><th scope=\"col\">特徴</th></tr></thead>\n          <tbody id=\"roles\"></tbody>\n        </table>\n      </div>\n    </section>\n  </div>\n</dialog>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n  <symbol id=\"ember\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M9 0h2v2h2v2h1v4h1V6h2v3h1v2h1v5h-2v2h-3v2H6v-2H3v-2H1v-6h2V7h1V5h2v4h1V6h2z\"></path>\n    <path fill=\"var(--base)\" d=\"M10 2h1v2h2v6h2V9h1v2h2v4h-2v2h-3v2H7v-2H4v-2H2v-4h2V9h1v2h3V7h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z\"></path>\n    <path fill=\"var(--spark)\" d=\"M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z\"></path>\n  </symbol>\n</svg>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<script id=\"typing-rules\" type=\"application/json\">{\"schemaVersion\":\"1.0.0\",\"inputRuleVersion\":\"romaji-1.0.0\",\"title\":\"ことば便 ローマ字受理規則\",\"normalization\":{\"input\":\"ascii_lowercase\",\"reading\":\"none\"},\"tables\":{\"basic\":{\"あ\":[\"a\"],\"い\":[\"i\",\"yi\"],\"う\":[\"u\",\"wu\",\"whu\"],\"え\":[\"e\"],\"お\":[\"o\"],\"か\":[\"ka\",\"ca\"],\"き\":[\"ki\"],\"く\":[\"ku\",\"cu\",\"qu\"],\"け\":[\"ke\"],\"こ\":[\"ko\",\"co\"],\"さ\":[\"sa\"],\"し\":[\"si\",\"shi\",\"ci\"],\"す\":[\"su\"],\"せ\":[\"se\",\"ce\"],\"そ\":[\"so\"],\"た\":[\"ta\"],\"ち\":[\"ti\",\"chi\"],\"つ\":[\"tu\",\"tsu\"],\"て\":[\"te\"],\"と\":[\"to\"],\"な\":[\"na\"],\"に\":[\"ni\"],\"ぬ\":[\"nu\"],\"ね\":[\"ne\"],\"の\":[\"no\"],\"は\":[\"ha\"],\"ひ\":[\"hi\"],\"ふ\":[\"hu\",\"fu\"],\"へ\":[\"he\"],\"ほ\":[\"ho\"],\"ま\":[\"ma\"],\"み\":[\"mi\"],\"む\":[\"mu\"],\"め\":[\"me\"],\"も\":[\"mo\"],\"や\":[\"ya\"],\"ゆ\":[\"yu\"],\"よ\":[\"yo\"],\"ら\":[\"ra\"],\"り\":[\"ri\"],\"る\":[\"ru\"],\"れ\":[\"re\"],\"ろ\":[\"ro\"],\"わ\":[\"wa\"],\"を\":[\"wo\"],\"が\":[\"ga\"],\"ぎ\":[\"gi\"],\"ぐ\":[\"gu\"],\"げ\":[\"ge\"],\"ご\":[\"go\"],\"ざ\":[\"za\"],\"じ\":[\"zi\",\"ji\"],\"ず\":[\"zu\"],\"ぜ\":[\"ze\"],\"ぞ\":[\"zo\"],\"だ\":[\"da\"],\"ぢ\":[\"di\"],\"づ\":[\"du\"],\"で\":[\"de\"],\"ど\":[\"do\"],\"ば\":[\"ba\"],\"び\":[\"bi\"],\"ぶ\":[\"bu\"],\"べ\":[\"be\"],\"ぼ\":[\"bo\"],\"ぱ\":[\"pa\"],\"ぴ\":[\"pi\"],\"ぷ\":[\"pu\"],\"ぺ\":[\"pe\"],\"ぽ\":[\"po\"],\"ゔ\":[\"vu\"],\"ー\":[\"-\"],\"ぁ\":[\"xa\",\"la\"],\"ぃ\":[\"xi\",\"li\"],\"ぅ\":[\"xu\",\"lu\"],\"ぇ\":[\"xe\",\"le\"],\"ぉ\":[\"xo\",\"lo\"],\"ゃ\":[\"xya\",\"lya\"],\"ゅ\":[\"xyu\",\"lyu\"],\"ょ\":[\"xyo\",\"lyo\"],\"っ\":[\"xtu\",\"ltu\",\"xtsu\",\"ltsu\"]},\"yoon\":{\"きゃ\":[\"kya\"],\"きゅ\":[\"kyu\"],\"きょ\":[\"kyo\"],\"ぎゃ\":[\"gya\"],\"ぎゅ\":[\"gyu\"],\"ぎょ\":[\"gyo\"],\"にゃ\":[\"nya\"],\"にゅ\":[\"nyu\"],\"にょ\":[\"nyo\"],\"ひゃ\":[\"hya\"],\"ひゅ\":[\"hyu\"],\"ひょ\":[\"hyo\"],\"びゃ\":[\"bya\"],\"びゅ\":[\"byu\"],\"びょ\":[\"byo\"],\"ぴゃ\":[\"pya\"],\"ぴゅ\":[\"pyu\"],\"ぴょ\":[\"pyo\"],\"みゃ\":[\"mya\"],\"みゅ\":[\"myu\"],\"みょ\":[\"myo\"],\"りゃ\":[\"rya\"],\"りゅ\":[\"ryu\"],\"りょ\":[\"ryo\"],\"しゃ\":[\"sya\",\"sha\"],\"しゅ\":[\"syu\",\"shu\"],\"しょ\":[\"syo\",\"sho\"],\"ちゃ\":[\"tya\",\"cya\",\"cha\"],\"ちゅ\":[\"tyu\",\"cyu\",\"chu\"],\"ちょ\":[\"tyo\",\"cyo\",\"cho\"],\"じゃ\":[\"zya\",\"jya\",\"ja\"],\"じゅ\":[\"zyu\",\"jyu\",\"ju\"],\"じょ\":[\"zyo\",\"jyo\",\"jo\"],\"ぢゃ\":[\"dya\"],\"ぢゅ\":[\"dyu\"],\"ぢょ\":[\"dyo\"]},\"foreign\":{\"いぇ\":[\"ye\"],\"うぃ\":[\"wi\"],\"うぇ\":[\"we\"],\"うぉ\":[\"who\"],\"しぇ\":[\"sye\",\"she\"],\"じぇ\":[\"zye\",\"je\",\"jye\"],\"ちぇ\":[\"tye\",\"che\",\"cye\"],\"てぃ\":[\"thi\"],\"てゅ\":[\"thu\"],\"でぃ\":[\"dhi\"],\"でゅ\":[\"dhu\"],\"ふぁ\":[\"fa\"],\"ふぃ\":[\"fi\"],\"ふぇ\":[\"fe\"],\"ふぉ\":[\"fo\"],\"ふゅ\":[\"fyu\"],\"ゔぁ\":[\"va\"],\"ゔぃ\":[\"vi\"],\"ゔぇ\":[\"ve\"],\"ゔぉ\":[\"vo\"],\"ゔゅ\":[\"vyu\"]}},\"nasal\":{\"kana\":\"ん\",\"always\":[\"nn\",\"n'\",\"xn\"],\"contextPrefix\":\"n\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"y\"]},\"sokuon\":{\"kana\":\"っ\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"n\"],\"tPrefixBefore\":[\"chi\",\"cha\",\"chu\",\"cho\",\"che\"],\"tPrefix\":\"t\"},\"composition\":{\"allowSeparateKanaInput\":true,\"preSplitByLongestMatch\":false,\"contextRuleAppliesToFollowingEdge\":true},\"contentRestrictions\":{\"forbiddenReadingChars\":[\"ゐ\",\"ゑ\",\"ゎ\",\"ヵ\",\"ヶ\",\"ゝ\",\"ゞ\",\"々\"],\"forbidConsecutiveSokuon\":true,\"forbidTerminalSokuon\":true,\"relaxedForbiddenChars\":[\"ん\",\"っ\",\"ぁ\",\"ぃ\",\"ぅ\",\"ぇ\",\"ぉ\",\"ゃ\",\"ゅ\",\"ょ\",\"ー\"]},\"tagOrder\":[\"n\",\"sokuon\",\"yoon\",\"long_mark\",\"foreign\"],\"tagDescriptions\":{\"n\":\"読み内の「ん」の出現\",\"sokuon\":\"読み内の「っ」の出現\",\"yoon\":\"tables.yoonにある基本拗音ペアの出現\",\"long_mark\":\"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。\",\"foreign\":\"tables.foreignにある外来音ペアの出現\"},\"canonicalLengthDefinition\":\"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。\",\"guideDefinition\":\"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。\"}</script>\n\n\n<template id=\"campaign-screen\" data-players=\"battle\"></template>\n\n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -8,6 +8,8 @@ const campaignLevels = {
   usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
   eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
   asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
+  africa: {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6, allyCap: 130},
+  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100, allyCap: 160},
 };
 const campaignCountries = Object.keys(campaignLevels);
 const maxCampaignExperience = 1e9;
@@ -29,6 +31,7 @@ function activeCountry(progress) {
   return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
 }
 function frontUnlocked(progress, country) {
+  if (country === "chiba") return !!progress?.cleared?.includes(12);
   return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
 }
 
@@ -38,13 +41,16 @@ const bossWavesByArea = {
   usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
   eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
   asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
+  africa: {7: 1, 23: 2, 32: 2, 46: 3, 51: 3, 55: 4},
 };
 
 function bossWaveCount(stage) {
+  if (stage?.country === "chiba") return stage.boss ? 4 : 2;
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
 function stageVictoryXp(stage) {
+  if (stage.country === "chiba") return stage.xp;
   const waves = bossWaveCount(stage);
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
@@ -131,7 +137,128 @@ function campaignFront(progress) {
   const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
-  return {country, stages, nextBase};
+  return {country, stages, nextBase:country==='chiba'?{...nextBase,averageEnemyLevel:chibaLevel(nextBase.id,progress.stones)}:nextBase};
+}
+
+// アフリカでは直近の門番による編成を基本に、共通の弱点を成立させる。
+// 以下は門番以外の4体を調整する拠点。先頭の門番は拠点の加入キャラを使う。
+const africaEnemySupportOverrides = {
+  1: [1, 3, 23, 198],
+  3: [202, 201, 3, 191],
+  6: [205, 204, 203, 201],
+  7: [206, 204, 203, 201],
+  8: [206, 205, 204, 203],
+  9: [208, 207, 205, 204],
+  10: [209, 208, 206, 202],
+  11: [210, 209, 207, 204],
+  12: [211, 210, 209, 203],
+  13: [212, 211, 210, 207],
+  14: [213, 212, 211, 206],
+  15: [214, 213, 212, 206],
+  17: [216, 215, 214, 210],
+  23: [222, 221, 220, 209],
+  28: [227, 226, 225, 211],
+  34: [233, 232, 231, 219],
+  36: [235, 234, 233, 224],
+  38: [237, 235, 234, 218],
+  39: [238, 237, 236, 207],
+  43: [241, 240, 239, 208],
+  44: [242, 241, 240, 205],
+  45: [244, 243, 242, 230],
+  46: [245, 244, 243, 230],
+  47: [246, 244, 243, 242],
+  48: [247, 246, 244, 235],
+  49: [248, 247, 245, 243],
+  52: [251, 250, 249, 241],
+  53: [252, 251, 249, 245],
+  54: [253, 252, 250, 232],
+  55: [254, 253, 251, 242],
+};
+
+// enemies は本編ID、stones は図鑑の系統番号。配置はセーブ間・再読込後も共通。
+// enemies は本編のキャラID、stones は全形態で共有する石の図鑑ID。
+const chibaSites = {
+  1: {enemies: [1, 33, 236, 54, 18], stones: [1, 3, 23]},
+  2: {enemies: [3, 164, 232, 28, 160], stones: [54, 70]},
+  3: {enemies: [256, 110, 115, 251, 122], stones: [16, 29, 126, 237, 241, 283]},
+  4: {enemies: [257, 107, 226, 148, 246], stones: [76, 105, 147, 198, 270, 293]},
+  5: {enemies: [258, 219, 227, 66, 56], stones: [25, 45, 71, 213, 227, 238]},
+  6: {enemies: [259, 237, 258, 61, 21], stones: [12, 36, 56, 69, 202, 218]},
+  7: {enemies: [260, 192, 65, 12, 29], stones: [80, 88, 187, 232, 233, 254]},
+  8: {enemies: [261, 27, 131, 96, 200], stones: [28, 66, 158, 275, 277, 286]},
+  9: {enemies: [262, 13, 129, 201, 4], stones: [95, 96, 101, 183, 209, 252]},
+  10: {enemies: [263, 241, 172, 196, 190], stones: [161, 173, 199, 222, 244, 245]},
+  11: {enemies: [264, 220, 111, 121, 60], stones: [74, 118, 123, 215, 264, 291]},
+  12: {enemies: [265, 91, 42, 89, 185], stones: [124, 127, 201, 235, 281, 297]},
+  13: {enemies: [19, 31, 212, 109, 3], stones: [31, 150, 208, 211, 242, 298]},
+  14: {enemies: [266, 225, 171, 102, 175], stones: [10, 26, 32, 51, 174, 273]},
+  15: {enemies: [267, 262, 250, 189, 204], stones: [65, 136, 155, 189, 256, 287]},
+  16: {enemies: [97, 223, 152, 117, 161], stones: [119, 125, 170, 191, 259, 276]},
+  17: {enemies: [268, 181, 252, 243, 71], stones: [110, 120, 151, 169, 226, 243]},
+  18: {enemies: [36, 178, 39, 130, 266], stones: [52, 67, 97, 140, 149, 268]},
+  19: {enemies: [269, 93, 235, 193, 149], stones: [2, 5, 113, 153, 197, 212]},
+  20: {enemies: [270, 19, 11, 63, 2], stones: [152, 167, 181, 185, 194, 228]},
+  21: {enemies: [271, 249, 133, 68, 44], stones: [35, 48, 82, 108, 274, 288]},
+  22: {enemies: [272, 64, 233, 202, 8], stones: [92, 93, 103, 112, 141, 162]},
+  23: {enemies: [125, 127, 166, 205, 209], stones: [21, 73, 115, 164, 219, 263]},
+  24: {enemies: [273, 156, 20, 14, 23], stones: [63, 117, 166, 203, 260, 261]},
+  25: {enemies: [274, 43, 211, 32, 271], stones: [130, 171, 176, 190, 196, 258]},
+  26: {enemies: [275, 50, 159, 24, 105], stones: [131, 144, 145, 179, 285, 295]},
+  27: {enemies: [276, 229, 155, 48, 118], stones: [14, 34, 146, 177, 239, 292]},
+  28: {enemies: [277, 82, 46, 144, 37], stones: [100, 157, 165, 206, 246, 269]},
+  29: {enemies: [55, 73, 114, 257, 135], stones: [18, 24, 43, 111, 207, 278]},
+  30: {enemies: [278, 176, 173, 179, 253], stones: [78, 84, 87, 134, 172, 250]},
+  31: {enemies: [279, 84, 247, 113, 197], stones: [8, 30, 40, 188, 224, 229]},
+  32: {enemies: [280, 16, 87, 244, 158], stones: [13, 81, 137, 163, 225, 251]},
+  33: {enemies: [281, 267, 279, 214, 70], stones: [77, 116, 122, 247, 266, 267]},
+  34: {enemies: [282, 55, 187, 217, 215], stones: [20, 91, 182, 184, 200, 271]},
+  35: {enemies: [283, 34, 41, 263, 207], stones: [42, 59, 107, 135, 186, 240]},
+  36: {enemies: [284, 136, 177, 119, 183], stones: [49, 89, 104, 230, 257, 284]},
+  37: {enemies: [285, 146, 282, 53, 218], stones: [27, 83, 129, 195, 217, 253]},
+  38: {enemies: [286, 195, 141, 106, 213], stones: [143, 193, 205, 220, 299]},
+  39: {enemies: [287, 222, 15, 230, 284], stones: [22, 62, 114, 139, 231]},
+  40: {enemies: [288, 132, 137, 285, 147], stones: [17, 41, 90, 128, 255]},
+  41: {enemies: [289, 76, 280, 170, 83], stones: [6, 44, 236, 265, 289]},
+  42: {enemies: [290, 153, 151, 45, 260], stones: [19, 58, 94, 214, 300]},
+  43: {enemies: [291, 242, 78, 57, 199], stones: [64, 98, 249, 290, 296]},
+  44: {enemies: [292, 139, 59, 94, 1], stones: [46, 160, 204, 221, 248]},
+  45: {enemies: [293, 74, 92, 277, 99], stones: [39, 61, 121, 156, 272]},
+  46: {enemies: [294, 98, 286, 289, 9], stones: [15, 75, 106, 142, 280]},
+  47: {enemies: [295, 174, 216, 182, 255], stones: [72, 86, 102, 133, 138]},
+  48: {enemies: [296, 77, 67, 145, 206], stones: [7, 37, 109, 178, 223]},
+  49: {enemies: [297, 245, 183, 234, 108], stones: [38, 132, 180, 192, 262]},
+  50: {enemies: [298, 124, 221, 188, 143], stones: [55, 57, 68, 168, 234]},
+  51: {enemies: [51, 165, 36, 35, 86], stones: [33, 85, 148, 154, 175]},
+  52: {enemies: [299, 296, 75, 198, 51], stones: [11, 47, 50, 53, 99]},
+  53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
+  54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
+};
+function chibaLevel(id, stones = []) {
+  return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
+}
+function campaignEncounter(stage, progress) {
+  if (stage.country !== "chiba") return stage;
+  const level = chibaLevel(stage.id, progress?.stones);
+  return {...stage, averageEnemyLevel: level, enemies: stage.enemies.map(enemy => ({...enemy, level}))};
+}
+function earnChibaStone(progress, id, random = Math.random) {
+  const pool = chibaSites[id].stones.filter(key => !progress.stones.includes(key));
+  if (!pool.length) return null;
+  const key = pool[Math.floor(random() * pool.length)];
+  progress.stones.push(key);
+  return key;
+}
+function validateEnemyLineup(ids, stageName) {
+  const catalog = typeof module === "undefined" ? CharacterCatalog : require("./character-catalog.js");
+  const enemies = ids.map(id => catalog.units[id - 1]);
+  if (ids.length !== 5 || new Set(ids).size !== 5 || enemies.some(unit => !unit)) {
+    throw new Error(stageName + "の敵編成は異なる5体で指定してください");
+  }
+  const hasConsistentWeakness = catalog.typeCodes.some(attack => {
+    const factors = enemies.map(unit => catalog.multiplier(attack, unit.type));
+    return factors.every(factor => factor >= 1) && factors.filter(factor => factor >= 2).length >= 3;
+  });
+  if (!hasConsistentWeakness) throw new Error(stageName + "の敵編成に共通の弱点がありません");
 }
 
 function campaignStages({prefectures, areas = prefectures, regions, gates, starters}, country = "japan") {
@@ -144,20 +271,26 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
   return stages.map((stage, index) => {
     const number = index + 1 + campaignLevels[country].offset;
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
-    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
-    const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
+    const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies : supports ? [stage.recruit, ...supports] : standardIds;
+    if (country === "africa" || country === "chiba") validateEnemyLineup(ids, stage.name);
+    if (country === "chiba" && stage.id <= 2) stage.recruit = null;
+    const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
     const extra = total % ids.length;
     return {
       ...stage, country, number, frontNumber: index + 1, averageEnemyLevel: total / ids.length,
-      xp: 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
+      xp: country === "chiba" ? (stage.id <= 2 ? 3000 : 7000)
+        : 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
       enemies: ids.map((id, slot) => ({id, level: base + (slot < extra ? 1 : 0)})),
     };
   });
 }
 
 function stageAvailable(stages, id, cleared) {
+  if (stages[0]?.country === "chiba") return !!chibaSites[id] && (id <= 2 || (cleared.includes(1) && cleared.includes(2)));
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
 }
@@ -237,7 +370,8 @@ function openCampaign(starters = []) {
   function parse(saved) {
     try {
       if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
-      const members = [...new Set([...starters, ...list(saved.members, 200)])];
+      const maxUnitId = Math.max(...commandData.roster.map(unit => unit.id));
+      const members = [...new Set([...starters, ...list(saved.members, maxUnitId)])];
       const assigned = new Set();
       const slots = Array.from({length: 5}, (_, index) => {
         const id = saved.slots?.[index];
@@ -247,11 +381,11 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
-        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
+        seen: list(saved.seen, maxUnitId), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
         levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
           .map(id => [id, saved.levels[id]])),
         mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
@@ -273,7 +407,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
+    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -308,7 +442,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays};
+if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -322,6 +456,7 @@ function screenListen(target, event, callback, options) {
 
 const LevelGrowth = (() => {
   const curveId = "micro31_0.44";
+  const maxLevel = 160;
   const curve = {
     hp: {
       h0: 14.40338798,
@@ -371,13 +506,13 @@ const LevelGrowth = (() => {
       return h * q.reduce((z, x, i) => z + weights[i] * (inv(m - h * x) + inv(m + h * x)), 0);
     }
     const xs = [...new Set([
-      ...Array.from({length: 197}, (_, i) => 1 + 0.5 * i),
+      ...Array.from({length: 2 * maxLevel - 1}, (_, i) => 1 + 0.5 * i),
       ...steps.flatMap(([c, w]) => [c - w, c + w]),
     ])].sort((a, b) => a - b);
     const acc = [0];
     for (let j = 1; j < xs.length; j++) acc.push(acc[j - 1] + integral(xs[j - 1], xs[j]));
     return level => {
-      const x = Math.min(99, Math.max(1, level));
+      const x = Math.min(maxLevel, Math.max(1, level));
       let a = 0;
       let b = xs.length - 1;
       while (a < b) {
@@ -391,7 +526,7 @@ const LevelGrowth = (() => {
 
   const hp = convexNoWaveGrowth(curve.hp);
   const power = convexNoWaveGrowth(curve.power);
-  const table = Object.freeze(Array.from({length: 99}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
+  const table = Object.freeze(Array.from({length: maxLevel}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
 
   function normalizeMode(mode) {
     return mode === "legacy" ? "legacy" : "curve";
@@ -403,7 +538,7 @@ const LevelGrowth = (() => {
       const ratio = (safe + 9) / 10;
       return {hp: ratio, power: ratio};
     }
-    return table[Math.min(99, safe) - 1];
+    return table[Math.min(maxLevel, safe) - 1];
   }
 
   function statAtLevel(base, level, stat = "hp", mode = "curve") {
@@ -542,6 +677,332 @@ const FieldOrders = (() => {
 
   // 各拠点20題。土地ごとの題材は一つの拠点で一度だけ使う。
   const localPrompts = {
+    chiba: {
+      1: `
+        千葉市/ちばし 幕張メッセ/まくはりめっせ 稲毛海岸/いなげかいがん 加曽利貝塚/かそりかいづか 亥鼻城/いのはなじょう
+        千葉神社/ちばじんじゃ 検見川神社/けみがわじんじゃ 昭和の森/しょうわのもり 泉自然公園/いずみしぜんこうえん 青葉の森/あおばのもり
+        海浜幕張/かいひんまくはり 花見川/はなみがわ 蘇我駅/そがえき 土気城跡/とけじょうあと 大賀ハスが咲く綿打池/おおがはすがさくわたうちいけ
+        空を走る懸垂型モノレール/そらをはしるけんすいがたものれーる いなげの浜に広がる白い砂/いなげのはまにひろがるしろいすな ポートタワーが照らす湾岸夜景/ぽーとたわーがてらすわんがんやけい 東京湾へ注ぐ都川のほとり/とうきょうわんへそそぐみやこがわのほとり 千葉常胤ゆかりの城下と千葉寺/ちばつねたねゆかりのじょうかとせんようじ
+      `,
+      2: `
+        市原市/いちはらし チバニアン/ちばにあん 小湊鉄道/こみなとてつどう 里山トロッコ/さとやまとろっこ 高滝湖/たかたきこ
+        梅ヶ瀬渓谷/うめがせけいこく 姉崎神社/あねさきじんじゃ 五井駅/ごいえき 八幡宿/やわたじゅく 鶴舞公園/つるまいこうえん
+        ちはら台/ちはらだい 上総牛久/かずさうしく 月崎駅/つきざきえき 市原ぞうの国/いちはらぞうのくに 田淵に露出する地磁気逆転地層/たぶちにろしゅつするちじきぎゃくてんちそう
+        菜の花畑を走る赤い気動車/なのはなばたけをはしるあかいきどうしゃ 大福山から見渡す緑の房総/だいふくやまからみわたすみどりのぼうそう 養老川が刻む紅葉の渓谷/ようろうがわがきざむこうようのけいこく 大久保駅の銀杏が色づく秋/おおくぼえきのいちょうがいろづくあき 上総国分寺跡に響く古の風/かずさこくぶんじあとにひびくいにしえのかぜ
+      `,
+      3: `
+        浦安市/うらやすし 舞浜/まいはま 新浦安/しんうらやす 境川/さかいがわ 清瀧神社/せいりゅうじんじゃ
+        豊受神社/とようけじんじゃ 猫実/ねこざね 当代島/とうだいじま 明海/あけみ 高洲海浜公園/たかすかいひんこうえん
+        焼きあさり/やきあさり べか舟/べかぶね 焼きはまぐり/やきはまぐり 鉄鋼通り/てっこうどおり 漁師町の面影残す堀江の路地/りょうしまちのおもかげのこすほりえのろじ
+        ヤシ並木が続く日の出の海辺/やしなみきがつづくひのでのうみべ 神輿が練り歩く浦安三社祭/みこしがねりあるくうらやすさんじゃまつり あさりの佃煮が香る元町/あさりのつくだにがかおるもとまち 旧江戸川河口の富士見の堤/きゅうえどがわかこうのふじみのつつみ 宇田川家住宅が語る漁村の記憶/うだがわけじゅうたくがかたるぎょそんのきおく
+      `,
+      4: `
+        市川市/いちかわし 本八幡/もとやわた 行徳/ぎょうとく 国府台/こうのだい 真間の手児奈/ままのてこな
+        葛飾八幡宮/かつしかはちまんぐう 中山法華経寺/なかやまほけきょうじ 里見公園/さとみこうえん 弘法寺/ぐほうじ じゅん菜池緑地/じゅんさいいけりょくち
+        行徳神輿/ぎょうとくみこし 大町梨街道/おおまちなしがいどう 妙典/みょうでん 原木中山/ばらきなかやま 千本公孫樹がそびえる八幡の境内/せんぼんいちょうがそびえるやわたのけいだい
+        ハゼ釣りの小舟浮かぶ放水路/はぜづりのこぶねうかぶほうすいろ 野鳥の楽園を守る行徳の湿地/やちょうのらくえんをまもるぎょうとくのしっち アイリンクタウンから望む富士山/あいりんくたうんからのぞむふじさん 永井荷風も歩いた八幡の藪知らず/ながいかふうもあるいたやわたのやぶしらず 伏姫桜が枝を広げる真間山/ふせひめざくらがえだをひろげるままさん
+      `,
+      5: `
+        習志野市/ならしのし 津田沼/つだぬま 谷津干潟/やつひがた 谷津バラ園/やつばらえん 京成大久保/けいせいおおくぼ
+        実籾本郷公園/みもみほんごうこうえん 菊田神社/きくたじんじゃ 茜浜緑地/あかねはまりょくち 香澄公園/かすみこうえん 鷺沼城跡/さぎぬまじょうあと
+        実籾駅/みもみえき 袖ケ浦団地/そでがうらだんち 新習志野駅/しんならしのえき 大原神社/おおはらじんじゃ 渡り鳥が集う谷津の湿原/わたりどりがつどうやつのしつげん
+        色とりどりの薔薇が咲く庭園/いろとりどりのばらがさくていえん 日本のソーセージ製法伝来の地/にほんのそーせーじせいほうでんらいのち 明治の騎兵連隊ゆかりの練兵場/めいじのきへいれんたいゆかりのれんぺいじょう 吹奏楽が響き合う音楽のまち/すいそうがくがひびきあうおんがくのまち 茜浜から眺める湾岸の夕映え/あかねはまからながめるわんがんのゆうばえ
+      `,
+      6: `
+        八千代市/やちよし 八千代台/やちよだい 勝田台/かつただい 京成バラ園/けいせいばらえん 八千代緑が丘/やちよみどりがおか
+        道の駅やちよ/みちのえきやちよ 米本城跡/よなもとじょうあと 源右衛門鍋/げんえもんなべ 大和田/おおわだ ゆりのき台/ゆりのきだい
+        正覚院/しょうかくいん 村上駅/むらかみえき 桑納川/かんのうがわ 新川の桜/しんかわのさくら 日本初の公団団地八千代台/にほんはつのこうだんだんちやちよだい
+        新川の両岸を染める千本桜/しんかわのりょうがんをそめるせんぼんざくら 彼岸花が群生する村上の緑地/ひがんばながぐんせいするむらかみのりょくち 高津比咩神社の古式ゆかしき祭礼/たかつひめじんじゃのこしきゆかしきさいれい 印旛放水路にかかる阿宗橋の夕景/いんばほうすいろにかかるあそうばしのゆうけい 島田の獅子舞が豊穣を祈る秋/しまだのししまいがほうじょうをいのるあき
+      `,
+      7: `
+        鎌ケ谷市/かまがやし 新鎌ケ谷/しんかまがや 鎌ケ谷大仏/かまがやだいぶつ 初富/はつとみ 北初富/きたはつとみ
+        くぬぎ山/くぬぎやま 貝柄山公園/かいがらやまこうえん 道野辺八幡宮/みちのべはちまんぐう 右京塚神社/うきょうづかじんじゃ 中沢/なかざわ
+        佐津間/さつま 大津川/おおつがわ 市制記念公園/しせいきねんこうえん 鎌ケ谷スタジアム/かまがやすたじあむ 四つの路線が交わる交通の要衝/よっつのろせんがまじわるこうつうのようしょう
+        江戸の小金牧に残る野馬土手/えどのこがねまきにのこるのまどて 白い梨の花が揺れる北総台地/しろいなしのはながゆれるほくそうだいち 若き選手たちが汗を流す球場/わかきせんしゅたちがあせをながすきゅうじょう 台座に鎮座する青銅の大仏/だいざにちんざするせいどうのだいぶつ 幸水や豊水が実る秋の直売所/こうすいやほうすいがみのるあきのちょくばいじょ
+      `,
+      8: `
+        松戸市/まつどし 戸定邸/とじょうてい 矢切の渡し/やぎりのわたし 本土寺/ほんどじ 東漸寺/とうぜんじ
+        萬満寺/まんまんじ 新松戸/しんまつど 北小金/きたこがね 馬橋/まばし 小金城跡/こがねじょうあと
+        矢切ねぎ/やぎりねぎ 野菊の墓/のぎくのはか 常盤平/ときわだいら 八柱駅/やばしらえき 二十一世紀の森と広場の芝生/にじゅういっせいきのもりとひろばのしばふ
+        徳川昭武が暮らした戸定の丘/とくがわあきたけがくらしたとじょうのおか あじさいが境内を彩る本土寺/あじさいがけいだいをいろどるほんどじ 木造の手漕ぎ舟で渡る江戸川/もくぞうのてこぎぶねでわたるえどがわ 旅人が行き交った小金宿の並木/たびびとがいきかったこがねしゅくのなみき 河津桜が春を告げる坂川沿い/かわづざくらがはるをつげるさかがわぞい
+      `,
+      9: `
+        流山市/ながれやまし 流山本町/ながれやまほんちょう 白みりん/しろみりん 利根運河/とねうんが おおたかの森/おおたかのもり
+        南流山/みなみながれやま 初石/はついし 江戸川台/えどがわだい 赤城神社/あかぎじんじゃ 一茶双樹記念館/いっさそうじゅきねんかん
+        運河駅/うんがえき 市野谷の森/いちのやのもり 平和台駅/へいわだいえき 諏訪神社/すわじんじゃ 江戸川と利根川を結んだ明治の運河/えどがわととねがわをむすんだめいじのうんが
+        切り絵行灯が白壁蔵を照らす夜/きりえあんどんがしらかべぐらをてらすよる 小林一茶が通った俳諧の記念館/こばやしいっさがかよったはいかいのきねんかん 新選組の近藤勇が陣を敷いた跡/しんせんぐみのこんどういさみがじんをしいたあと 大しめ縄が掛かる赤城の拝殿/おおしめなわがかかるあかぎのはいでん 甘い本みりんを育んだ水運の街/あまいほんみりんをはぐくんだすいうんのまち
+      `,
+      10: `
+        野田市/のだし 関宿水閘門/せきやどすいこうもん 櫻木神社/さくらぎじんじゃ 愛宕神社/あたごじんじゃ 梅郷/うめさと
+        川間/かわま 七光台/ななこうだい 愛宕駅/あたごえき 野田市駅/のだしえき こうのとりの里/こうのとりのさと
+        野田のつく舞/のだのつくまい 醤油煎餅/しょうゆせんべい 黒酢米/くろずまい 関宿藩/せきやどはん レンガの醤油蔵が並ぶ醸造の街/れんがのしょうゆぐらがならぶじょうぞうのまち
+        大河の分岐点に立つ関宿城跡/たいがのぶんきてんにたつせきやどじょうあと 清水の杜に佇む古刹金乗院/しみずのもりにたたずむこさつこんじょういん 鈴木貫太郎の生涯を伝える館/すずきかんたろうのしょうがいをつたえるやかた 川沿いの肥沃な畑で実る枝豆/かわぞいのひよくなはたけでみのるえだまめ 高い柱の上で舞う伝統の雨乞い/たかいはしらのうえでまうでんとうのあまごい
+      `,
+      11: `
+        柏市/かしわし 柏の葉公園/かしわのはこうえん 布施弁天/ふせべんてん 増尾城址/ますおじょうし 北柏/きたかしわ
+        豊四季/とよしき 高柳/たかやなぎ 逆井/さかさい 沼南/しょうなん 柏まつり/かしわまつり
+        こんぶくろ池/こんぶくろいけ 手賀の丘公園/てがのおかこうえん 日立台/ひたちだい 大堀川/おおほりがわ 風車と花畑が迎えるあけぼの山/ふうしゃとはなばたけがむかえるあけぼのやま
+        サッカーの熱気が満ちる日立台の夜/さっかーのねっきがみちるひたちだいのよる 高台に建つ関東三弁天の古刹/たかだいにたつかんとうさんべんてんのこさつ みずみずしい白い小かぶの産地/みずみずしいしろいこかぶのさんち 長屋門が残る花野井の吉田家/ながやもんがのこるはなのいのよしだけ 大堀川沿いの桜並木を歩く春/おおほりがわぞいのさくらなみきをあるくはる
+      `,
+      12: `
+        我孫子市/あびこし 手賀沼公園/てがぬまこうえん 手賀大橋/てがおおはし 鳥の博物館/とりのはくぶつかん 旧村川別荘/きゅうむらかわべっそう
+        天王台/てんのうだい 湖北/こほく 布佐/ふさ 新木/あらき 竹内神社/たけうちじんじゃ
+        柴崎神社/しばさきじんじゃ 水の館/みずのやかた 唐揚げそば/からあげそば 東我孫子/ひがしあびこ 志賀直哉が暮らした手賀沼のほとり/しがなおやがくらしたてがぬまのほとり
+        湖面に大輪が咲く手賀沼花火/こめんにたいりんがさくてがぬまはなび 楚人冠と文豪が集った文学館/そじんかんとぶんごうがつどったぶんがくかん コブハクチョウが泳ぐ沼の遊歩道/こぶはくちょうがおよぐぬまのゆうほどう 野鳥研究を担う山階研究所/やちょうけんきゅうをになうやましなけんきゅうじょ 嘉納治五郎が愛した高台の三樹荘/かのうじごろうがあいしたたかだいのさんじゅそう
+      `,
+      13: `
+        船橋市/ふなばしし 西船橋/にしふなばし 二宮神社/にのみやじんじゃ 船橋大神宮/ふなばしだいじんぐう 中山競馬場/なかやまけいばじょう
+        アンデルセン公園/あんでるせんこうえん 北習志野/きたならしの 薬円台/やくえんだい 二和向台/ふたわむこうだい 行田公園/ぎょうだこうえん
+        高根木戸/たかねきど 御滝不動尊/おたきふどうそん ばか面おどり/ばかめんおどり ほんびのす貝/ほんびのすがい 干潟の生き物が息づく三番瀬の海/ひがたのいきものがいきづくさんばんぜのうみ
+        意富比神社の境内に残る灯明台/おおひじんじゃのけいだいにのこるとうみょうだい 十三の橋が架かる海老川の桜/じゅうさんのはしがかかるえびがわのさくら 西船が誇る特産の小松菜/にしふながほこるとくさんのこまつな 円形道路が往時を語る行田/えんけいどうろがおうじをかたるぎょうだ 縄文の暮らしを伝える飛ノ台/じょうもんのくらしをつたえるとびのだい
+      `,
+      14: `
+        白井市/しろいし 西白井/にししろい 白井駅/しろいえき 木下街道/きおろしかいどう 鮮魚街道/なまかいどう
+        宗像神社/むなかたじんじゃ 鳥見神社/とりみじんじゃ 神々廻/ししば 延命寺/えんめいじ 白井木戸公園/しろいきどこうえん
+        神崎川/かんざきがわ 二重川/ふたえがわ 滝田家住宅/たきたけじゅうたく 清戸の泉/きよどのいずみ 北総の果樹園を彩る白い梨/ほくそうのかじゅえんをいろどるしろいなし
+        利根川の魚を江戸へ運んだ古道/とねがわのさかなをえどへはこんだこどう 文化会館のドームで眺める星空/ぶんかかいかんのどーむでながめるほしぞら 今井の桜並木が谷津田を飾る春/いまいのさくらなみきがやつだをかざるはる 粘りの強い自然薯が実る平塚/ねばりのつよいじねんじょがみのるひらつか 七次川沿いに広がる憩いの森/ななつぎがわぞいにひろがるいこいのもり
+      `,
+      15: `
+        印西市/いんざいし 千葉ニュータウン/ちばにゅーたうん 印西牧の原/いんざいまきのはら 印旛日本医大/いんばにほんいだい 木下駅/きおろしえき
+        小林駅/こばやしえき 松虫寺/まつむしでら 結縁寺/けつえんじ 牧の原公園/まきのはらこうえん 泉倉寺/せんぞうじ
+        草深の森/そうふけのもり 木下貝層/きおろしかいそう 木下せんべい/きおろしせんべい 手賀川/てががわ 樹齢三百年の吉高の大桜/じゅれいさんびゃくねんのよしたかのおおざくら
+        冬に白鳥が飛来する本埜の里/ふゆにはくちょうがひらいするもとののさと 利根舟運で栄えた木下河岸/とねしゅううんでさかえたきおろしがし 松虫姫の伝説が残る薬師堂/まつむしひめのでんせつがのこるやくしどう 四季の花が咲く北総花の丘/しきのはながさくほくそうはなのおか 印旛沼のほとりに佇むナウマン象/いんばぬまのほとりにたたずむなうまんぞう
+      `,
+      16: `
+        栄町/さかえまち 房総のむら/ぼうそうのむら 龍角寺/りゅうかくじ 岩屋古墳/いわやこふん 浅間山古墳/せんげんやまこふん
+        安食駅/あじきえき ドラムの里/どらむのさと 将監川/しょうげんがわ 長門川/ながとがわ 印旛水門/いんばすいもん
+        大鷲神社/おおわしじんじゃ どらまめ/どらまめ 矢口/やぐち 安食卜杭/あじきぼっくい 江戸の商家が並ぶ房総の体験村/えどのしょうかがならぶぼうそうのたいけんむら
+        雨乞い龍が伝わる白鳳の古寺/あまごいりゅうがつたわるはくほうのこじ 利根川ゆうゆう公園の広い青空/とねがわゆうゆうこうえんのひろいあおぞら 龍角寺古墳群の巨大な方墳/りゅうかくじこふんぐんのきょだいなほうふん 黒豆アイスクリームと大粒黒大豆/くろまめあいすくりーむとおおつぶくろだいず 安食の渡し跡に吹く川の爽風/あじきのわたしあとにふくかわのそうふう
+      `,
+      17: `
+        四街道市/よつかいどうし 四街道駅/よつかいどうえき 物井駅/ものいえき 鹿放ケ丘/ろっぽうがおか 和良比/わらび
+        皇産霊神社/みむすびじんじゃ 福星寺/ふくしょうじ 吉岡/よしおか 栗山ハス田/くりやまはすだ たろやまの郷/たろやまのさと
+        もねの里/もねのさと 亀崎/かめざき 鹿渡/しかわたし 和良比はだか祭り/わらびはだかまつり 四つの街道が交わる道標の街/よっつのかいどうがまじわるどうひょうのまち
+        泥田で豊穣を祈る勇壮な祭り/どろたでほうじょうをいのるゆうそうなまつり 砲兵学校の歴史を伝えるガス灯/ほうへいがっこうのれきしをつたえるがすとう 枝垂れ桜が揺れる福星寺の境内/しだれざくらがゆれるふくしょうじのけいだい 物井の里山を包む秋の夕暮れ/ものいのさとやまをつつむあきのゆうぐれ 赤土が甘みを育むさつまいも/あかつちがあまみをはぐくむさつまいも
+      `,
+      18: `
+        佐倉市/さくらし 佐倉城址公園/さくらじょうしこうえん 武家屋敷通り/ぶけやしきどおり ひよどり坂/ひよどりざか ふるさと広場/ふるさとひろば
+        志津/しづ 京成臼井/けいせいうすい ユーカリが丘/ゆーかりがおか 臼井城跡/うすいじょうあと 旧堀田邸/きゅうほったてい
+        順天堂記念館/じゅんてんどうきねんかん 麻賀多神社/まかたじんじゃ 佐倉茶/さくらちゃ 草ぶえの丘/くさぶえのおか オランダ風車と春のチューリップ/おらんだふうしゃとはるのちゅーりっぷ
+        竹林が武家屋敷へ続く坂道/ちくりんがぶけやしきへつづくさかみち 佐藤泰然が蘭方医学を説いた塾跡/さとうたいぜんがらんぽういがくをといたじゅくあと 国立歴史民俗博物館/こくりつれきしみんぞくはくぶつかん バラ園の甘い香りが漂う丘の庭園/ばらえんのあまいかおりがただようおかのていえん 鹿島川が印旛沼へ注ぐ夕暮れ/かしまがわがいんばぬまへそそぐゆうぐれ
+      `,
+      19: `
+        酒々井町/しすいまち 酒々井の井戸/しすいのいど 本佐倉城/もとさくらじょう 南酒々井/みなみしすい 酒々井宿/しすいじゅく
+        飯沼本家/いいぬまほんけ 甲子の地酒/きのえねのじざけ 上岩橋/かみいわはし 飯積/いいづみ 墨の里/すみのさと
+        円福院/えんぷくいん 東光寺/とうこうじ 旧佐倉道/きゅうさくらどう しすい下宿/しすいしもじゅく 千葉氏最後の居城の本佐倉城跡/ちばしさいごのきょじょうのもとさくらじょうあと
+        孝子伝説が息づくさけのいの碑/こうしでんせつがいきづくさけのいのひ 土塁と空堀が残る城山/どるいとからぼりがのこるしろやま 成田街道の宿場で栄えた町並み/なりたかいどうのしゅくばでさかえたまちなみ 大型アウトレットで賑わう週末/おおがたあうとれっとでにぎわうしゅうまつ 湧水に恵まれた印旛の田園風景/ゆうすいにめぐまれたいんばのでんえんふうけい
+      `,
+      20: `
+        八街市/やちまたし 落花生ぼっち/らっかせいぼっち ピーナッツバター/ぴーなっつばたー おおまさり/おおまさり 千葉半立/ちばはんだち
+        やちぼこり/やちぼこり 榎戸駅/えのきどえき 小谷流/こやる 八街駅/やちまたえき 八街神社/やちまたじんじゃ
+        八街にんじん/やちまたにんじん 八街生姜/やちまたしょうが 交進/こうしん 住野/すみの 畑に並ぶ円錐形のぼっち/はたけにならぶえんすいけいのぼっち
+        春一番が砂を巻き上げるやちぼこり/はるいちばんがすなをまきあげるやちぼこり 炒りたてが香るピーナッツペースト/いりたてがかおるぴーなっつぺーすと ほくほくした大粒のゆで落花生/ほくほくしたおおつぶのゆでらっかせい 愛犬と芝生を駆ける小谷流の里/あいけんとしばふをかけるこやるのさと 開墾の歴史を伝える赤土の畑/かいこんのれきしをつたえるあかつちのはたけ
+      `,
+      21: `
+        富里市/とみさとし 富里スイカ/とみさとすいか スイカロードレース/すいかろーどれーす 末廣農場/すえひろのうじょう 七栄/ななえ
+        日吉台/ひよしだい 根木名/ねきな 駒形/こまがた 高松/たかまつ 根木名の獅子舞/ねきなのししまい
+        すいか模様/すいかもよう 御料牧場/ごりょうぼくじょう 十倉/とくら 久能/くのう 給水所で味わうスイカロードレース/きゅうすいじょであじわうすいかろーどれーす
+        しま模様のガスタンクが立つ丘/しまもようのがすたんくがたつおか 明治の農業史を伝える末廣農場/めいじののうぎょうしをつたえるすえひろのうじょう しゃりっと甘い赤い果肉の富里すいか/しゃりっとあまいあかいかにくのとみさとすいか 赤土が育む甘い野菜の畑/あかつちがはぐくむあまいやさいのはたけ 皇室ゆかりの牧場と緑の並木/こうしつゆかりのぼくじょうとみどりのなみき
+      `,
+      22: `
+        成田市/なりたし 新勝寺/しんしょうじ 成田山/なりたさん 成田空港/なりたくうこう 三里塚/さんりづか
+        宗吾霊堂/そうごれいどう さくらの山/さくらのやま 成田祇園祭/なりたぎおんさい 鉄砲漬/てっぽうづけ 栗蒸し羊羹/くりむしようかん
+        公津の杜/こうづのもり 下総松崎/しもうさまんざき 滑河観音/なめがわかんのん 坂田ヶ池/さかたがいけ うなぎの香りが誘う表参道/うなぎのかおりがさそうおもてさんどう
+        桜並木の上を飛行機が飛ぶ公園/さくらなみきのうえをひこうきがとぶこうえん 朱塗りの三重塔がそびえる新勝寺/しゅぬりのさんじゅうのとうがそびえるしんしょうじ 山車と屋台が駆ける祇園祭/だしとやたいがかけるぎおんさい 青唐辛子を白瓜に詰めた鉄砲漬/あおとうがらしをしろうりにつめたてっぽうづけ 義民佐倉惣五郎を祀る宗吾霊堂/ぎみんさくらそうごろうをまつるそうごれいどう
+      `,
+      23: `
+        神崎町/こうざきまち 発酵の里/はっこうのさと なんじゃもんじゃの木/なんじゃもんじゃのき 神崎神社/こうざきじんじゃ 下総神崎駅/しもうさこうざきえき
+        鍋店/なべだな 寺田本家/てらだほんけ 発酵まつり/はっこうまつり 神崎大橋/こうざきおおはし 大浦沼/おおうらぬま
+        米麹/こめこうじ 自然酒/しぜんしゅ 蔵付き菌/くらつききん 甘酒づくり/あまざけづくり 古い酒蔵が並ぶこうざきの道/ふるいさかぐらがならぶこうざきのみち
+        大きなクスノキが覆う古社の境内/おおきなくすのきがおおうこしゃのけいだい 水戸光圀が名付けたなんじゃもんじゃ/みとみつくにがなづけたなんじゃもんじゃ 天然の乳酸菌で醸す自然酒/てんねんのにゅうさんきんでかもすしぜんしゅ 春の蔵開きで地酒を味わう通り/はるのくらびらきでじざけをあじわうとおり 味噌や醤油の蔵が並ぶ川沿い/みそやしょうゆのくらがならぶかわぞい
+      `,
+      24: `
+        香取市/かとりし 香取神宮/かとりじんぐう 忠敬橋/ただたかばし 佐原の大祭/さわらのたいさい 佐原の山車/さわらのだし
+        樋橋/とよはし 小野川/おのがわ あやめパーク/あやめぱーく 十二橋めぐり/じゅうにきょうめぐり 小見川/おみがわ
+        黒部川/くろべがわ 府馬の大クス/ふまのおおくす 観福寺/かんぷくじ 要石/かなめいし 大杉の参道が続く香取神宮/おおすぎのさんどうがつづくかとりじんぐう
+        小野川の蔵造りと樋橋のしぶき/おのがわのくらづくりととよはしのしぶき 伊能忠敬の測量と旧宅/いのうただたかのそくりょうときゅうたく 山車と囃子が小江戸に響く秋の大祭/だしとはやしがこえどにひびくあきのたいさい さっぱ舟で水路を巡る水郷の風景/さっぱぶねですいろをめぐるすいごうのふうけい 栗源の芋と山倉の鮭祭り/くりもとのいもとやまくらのさけまつり
+      `,
+      25: `
+        多古町/たこまち 多古米/たこまい あじさい公園/あじさいこうえん 栗山川/くりやまがわ 日本寺/にちほんじ
+        中村檀林/なかむらだんりん しいかご舞/しいかごまい 多古祇園祭/たこぎおんさい やまと芋/やまといも さっぱ舟遊覧/さっぱぶねゆうらん
+        飯笹/いいざさ 染井/そめい 妙光寺/みょうこうじ 多古藩陣屋/たこはんじんや 水田が育む甘みの多古米/すいでんがはぐくむあまみのたこまい
+        一万株のあじさいが咲く川の遊歩道/いちまんかぶのあじさいがさくかわのゆうほどう 柱の上で猿の面が舞うしいかご舞/はしらのうえでさるのめんがまうしいかごまい 光悦の扁額が伝わる日本寺/こうえつのへんがくがつたわるにちほんじ 強い粘りと風味が自慢のやまと芋/つよいねばりとふうみがじまんのやまといも 米俵を担ぐあじさいの行列/こめだわらをかつぐあじさいのぎょうれつ
+      `,
+      26: `
+        東庄町/とうのしょうまち 東大社/とうたいしゃ 笹川/ささがわ 夏目の堰/なつめのせき 雲井岬/くもいみさき
+        下総橘/しもうさたちばな 舟戸/ふなと ヤマトシジミ/やまとしじみ 天保水滸伝/てんぽうすいこでん 笹川繁蔵/ささがわしげぞう
+        諏訪大神/すわだいじん アイベリー/あいべりー 東の匠/とうのたくみ 石出/いしで 白鳥が羽を休める夏目の堰/はくちょうがはねをやすめるなつめのせき
+        天保水滸伝が息づく笹川/てんぽうすいこでんがいきづくささがわ ツツジが咲く雲井岬の丘/つつじがさくくもいみさきのおか 利根川の汽水域で育つヤマトシジミ/とねがわのきすいいきでそだつやまとしじみ 大神幸祭を伝える東大社/だいじんこうさいをつたえるとうたいしゃ 相撲で賑わう諏訪大神の祭り/すもうでにぎわうすわだいじんのまつり
+      `,
+      27: `
+        匝瑳市/そうさし 八日市場/ようかいちば 飯高寺/はんこうじ 飯高檀林跡/いいだかだんりんあと 匝瑳の植木/そうさのうえき
+        植木の里/うえきのさと 老尾神社/おいおじんじゃ 八重垣神社/やえがきじんじゃ 飯倉駅/いいぐらえき 野手浜/のではま
+        堀川浜/ほりかわはま 天神山公園/てんじんやまこうえん イヌマキ/いぬまき 吉崎浜/よしざきはま 大杉が囲む古刹の飯高檀林/おおすぎがかこむこさつのいいだかだんりん
+        猫が迎える松山庭園美術館/ねこがむかえるまつやまていえんびじゅつかん 美しく刈り込んだイヌマキの並木/うつくしくかりこんだいぬまきのなみき おはやしが響く八重垣の祇園祭/おはやしがひびくやえがきのぎおんさい 古刹の講堂が佇む飯高寺/こさつのこうどうがたたずむはんこうじ 潮風が心地よい野手浜海岸/しおかぜがここちよいのではまかいがん
+      `,
+      28: `
+        旭市/あさひし 飯岡刑部岬/いいおかぎょうぶみさき 飯岡灯台/いいおかとうだい 矢指ヶ浦/やさしがうら 椿海/つばきのうみ
+        干潟八万石/ひがたはちまんごく 大原幽学/おおはらゆうがく 干潟駅/ひがたえき 旭駅/あさひえき 玉崎神社/たまさきじんじゃ
+        龍福寺/りゅうふくじ 袋公園/ふくろこうえん 飯岡メロン/いいおかめろん 岩井の滝不動/いわいのたきふどう 太平洋を望む飯岡刑部岬/たいへいようをのぞむいいおかぎょうぶみさき
+        湖を干拓した干潟八万石/みずうみをかんたくしたひがたはちまんごく 協同組合を築いた大原幽学/きょうどうくみあいをきずいたおおはらゆうがく 砂像が浜に並ぶ夏の飯岡海岸/さぞうがはまにならぶなつのいいおかかいがん 断崖の西端から望む夕焼け/だんがいのせいたんからのぞむゆうやけ 甘い果汁が自慢の貴味メロン/あまいかじゅうがじまんのたかみめろん
+      `,
+      29: `
+        銚子市/ちょうしし 犬吠埼/いぬぼうさき 銚子電鉄/ちょうしでんてつ ぬれ煎餅/ぬれせんべい 外川駅/とかわえき
+        君ヶ浜/きみがはま 長崎鼻/ながさきはな 銚子ポートタワー/ちょうしぽーとたわー 飯沼観音/いいぬまかんのん 猿田神社/さるだじんじゃ
+        海鹿島/あしかじま 笠上黒生/かさがみくろはえ 銚子つりきんめ/ちょうしつりきんめ 銚子大橋/ちょうしおおはし 岩場に荒波が砕ける犬吠埼/いわばにあらなみがくだけるいぬぼうさき
+        キャベツ畑を抜けて走るローカル線/きゃべつばたけをぬけてはしるろーかるせん 醤油だれが染みたぬれ煎餅/しょうゆだれがしみたぬれせんべい 水平線が丸く見える丘の展望館/すいへいせんがまるくみえるおかのてんぼうかん 海食崖が続く君ヶ浜の道/かいしょくがいがつづくきみがはまのみち 木桶で仕込む港町の醤油蔵/きおけでしこむみなとまちのしょうゆぐら
+      `,
+      30: `
+        芝山町/しばやままち 芝山仁王尊/しばやまにおうそん はにわ道/はにわみち 芝山千代田駅/しばやまちよだえき 殿塚古墳/とのづかこふん
+        姫塚古墳/ひめづかこふん はにわ祭/はにわまつり 風和里しばやま/ふわりしばやま 観音教寺/かんのんきょうじ 芝山鉄道/しばやまてつどう
+        高谷川/たかやがわ 境宮神社/さかいみやじんじゃ 菱田/ひしだ 木彫の仁王像/きぼりのにおうぞう 埴輪の像が並ぶはにわ道/はにわのぞうがならぶはにわみち
+        火事泥棒除けを祈願する観音教寺/かじどろぼうよけをきがんするかんのんきょうじ 飛行機が目の前の航空博物館/ひこうきがめのまえのこうくうはくぶつかん 殿塚と姫塚が並ぶ古墳の杜/とのづかとひめづかがならぶこふんのもり 古代人が練り歩くはにわ祭/こだいじんがねりあるくはにわまつり 日本一短い路線の連絡鉄道/にほんいちみじかいろせんのれんらくてつどう
+      `,
+      31: `
+        横芝光町/よこしばひかりまち 坂田城跡/さかたじょうあと 虫生/むしょう 鬼来迎/きらいごう 広済寺/こうさいじ
+        屋形海岸/やかたかいがん 木戸浜/きどはま 横芝駅/よこしばえき 坂田池公園/さかたいけこうえん 篠本/ささもと
+        鳥喰/とりはみ 上堺/かみさかい ひかりねぎ/ひかりねぎ 栗山川河口/くりやまがわかこう 白梅が咲き誇る坂田城の梅林/はくばいがさきほこるさかたじょうのばいりん
+        地獄と極楽を舞う鬼来迎/じごくとごくらくをまうきらいごう 空堀が残る中世の坂田城跡/からぼりがのこるちゅうせいのさかたじょうあと 広済寺に伝わる古典仏教劇/こうさいじにつたわるこてんぶっきょうげき 松原の先に広がる屋形海岸/まつばらのさきにひろがるやかたかいがん 水辺を歩くふれあい坂田池/みずべをあるくふれあいさかたいけ
+      `,
+      32: `
+        山武市/さんむし 成東/なるとう 成東のいちご/なるとうのいちご 蓮沼公園/はすぬまこうえん 本須賀海岸/もとすかかいがん
+        殿下海岸/でんかかいがん 日向駅/ひゅうがえき 松尾駅/まつおえき 浪切不動院/なみきりふどういん 食虫植物/しょくちゅうしょくぶつ
+        伊藤左千夫/いとうさちお 山武杉/さんぶすぎ 長光寺/ちょうこうじ 鳴浜/なるはま いちご狩りの農園が並ぶ通り/いちごがりののうえんがならぶとおり
+        潮風と遊ぶ蓮沼海浜公園/しおかぜとあそぶはすぬまかいひんこうえん 懸崖造りが映える浪切不動院/けんがいづくりがはえるなみきりふどういん 伊藤左千夫が暮らした生家/いとうさちおがくらしたせいか 食虫植物が守られる湿地/しょくちゅうしょくぶつがまもられるしっち まっすぐ伸びる木肌の美しい山武杉/まっすぐのびるきはだのうつくしいさんぶすぎ
+      `,
+      33: `
+        東金市/とうがねし 八鶴湖/はっかくこ 日吉神社/ひよしじんじゃ 雄蛇ヶ池/おじゃがいけ 東金御殿跡/とうがねごてんあと
+        御成街道/おなりかいどう ときがね湖/ときがねこ 求名駅/ぐみょうえき 福俵/ふくたわら 東金駅/とうがねえき
+        山王台公園/さんのうだいこうえん 最福寺/さいふくじ 本漸寺/ほんぜんじ 東金ぶどう郷/とうがねぶどうきょう 桜が水面に映える八鶴湖/さくらがみなもにはえるはっかくこ
+        杉並木の参道が続く日吉神社/すぎなみきのさんどうがつづくひよしじんじゃ 家康の鷹狩りが伝わる御成街道/いえやすのたかがりがつたわるおなりかいどう 森に囲まれた水辺の雄蛇ヶ池/もりにかこまれたみずべのおじゃがいけ 平野と海を望む山王台公園/へいやとうみをのぞむさんのうだいこうえん 植木と旬の野菜が集まるみのりの郷/うえきとしゅんのやさいがあつまるみのりのさと
+      `,
+      34: `
+        九十九里町/くじゅうくりまち 片貝漁港/かたかいぎょこう 片貝海岸/かたかいかいがん 作田川/さくだがわ いわしの郷/いわしのさと
+        海の駅九十九里/うみのえきくじゅうくり いわし資料館/いわししりょうかん 焼きハマグリ/やきはまぐり ごま漬け/ごまづけ ながらみ/ながらみ
+        不動堂海岸/ふどうどうかいがん 真亀/まがめ 豊海/とようみ 細草/ほそくさ 青いポストが迎える海の駅/あおいぽすとがむかえるうみのえき
+        イワシが揚がる活気の片貝漁港/いわしがあがるかっきのかたかいぎょこう 伊能忠敬の生誕地記念公園/いのうただたかのせいたんちきねんこうえん 網で香ばしく焼く大粒ハマグリ/あみでこうばしくやくおおつぶはまぐり 酢とごまでイワシを締めた郷土の味/すとごまでいわしをしめたきょうどのあじ 作田川の河口に広がる砂浜/さくだがわのかこうにひろがるすなはま
+      `,
+      35: `
+        大網白里市/おおあみしらさとし 白里の海/しらさとのうみ 白里海岸/しらさとかいがん 小中池/こなかいけ 季美の森/きみのもり
+        永田/ながた 大網駅/おおあみえき 宮谷檀林/みやざくだんりん 本国寺/ほんこくじ ながた自然公園/ながたしぜんこうえん
+        増穂/ますほ 瑞穂/みずほ 四天木/してんぎ 南玉/みなみだま 初日の出を拝む白里海岸/はつひのでをおがむしらさとかいがん
+        森を駆ける長いローラー滑り台/もりをかけるながいろーらーすべりだい 古刹の学問所だった宮谷檀林/こさつのがくもんじょだったみやざくだんりん 緑の丘に広がる季美の森/みどりのおかにひろがるきみのもり 二路線が交わる交通の大網駅/にろせんがまじわるこうつうのおおあみえき ホタルが棲む里山の自然公園/ほたるがすむさとやまのしぜんこうえん
+      `,
+      36: `
+        白子町/しらこまち 白子温泉/しらこおんせん 白子玉ねぎ/しらこたまねぎ テニスの町/てにすのまち 中里海岸/なかざとかいがん
+        古所/ふるところ 剃金/そりがね 南白亀川/なばきがわ 白子神社/しらこじんじゃ 黄金の湯/おうごんのゆ
+        しらこ桜/しらこざくら ガーベラ団地/がーべらだんち 牛込/うしごめ 幸治/こうじ コートが並ぶ合宿とテニスの町/こーとがならぶがっしゅくとてにすのまち
+        みずみずしい甘みの新玉ねぎ/みずみずしいあまみのしんたまねぎ ヨウ素を含む塩化物泉の黄金の湯/ようそをふくむえんかぶつせんのおうごんのゆ 早咲きの並木が続くしらこ桜/はやざきのなみきがつづくしらこざくら 色とりどりの花が咲くガーベラの里/いろとりどりのはながさくがーべらのさと 波乗り道路沿いの中里海岸/なみのりどうろぞいのなかざとかいがん
+      `,
+      37: `
+        長生村/ちょうせいむら 一松海岸/ひとつまつかいがん 尼ヶ台総合公園/あまがだいそうごうこうえん ながいきトマト/ながいきとまと 八積駅/やつみえき
+        七井土/なないど 一松神社/ひとつまつじんじゃ お的神事/おまとしんじ 信友/のぶとも 岩沼の獅子舞/いわぬまのししまい
+        旬の里かねだ/しゅんのさとかねだ ながいきそば/ながいきそば 地引網/じびきあみ 太陽の里/たいようのさと 神主が弓を射る正月のお的式/かんぬしがゆみをいるしょうがつのおまとしき
+        県内で唯一村にある八積駅/けんないでゆいいつむらにあるやつみえき 赤く実るながいきトマトの温室/あかくみのるながいきとまとのおんしつ 梯子の上で舞う岩沼の獅子/はしごのうえでまういわぬまのしし 潮風に揺れる尼ヶ台の芝生/しおかぜにゆれるあまがだいのしばふ 早春の浜辺に上がるながらみ貝/そうしゅんのはまべにあがるながらみがい
+      `,
+      38: `
+        一宮町/いちのみやまち 玉前神社/たまさきじんじゃ 釣ヶ崎海岸/つりがさきかいがん 上総一ノ宮駅/かずさいちのみやえき 東浪見/とらみ
+        志田下/しだした はだしの道/はだしのみち 上総十二社祭り/かずさじゅうにしゃまつり 一宮いちご/いちのみやいちご 一の鳥居/いちのとりい
+        波乗り/なみのり 一宮館/いちのみやかん 神楽殿/かぐらでん 御来光の道/ごらいこうのみち 軍荼利山植物群落/ぐんだりさんしょくぶつぐんらく
+        黒漆塗りが荘厳な玉前神社/くろうるしぬりがそうごんなたまさきじんじゃ 釣ヶ崎海岸に押し寄せる大波/つりがさきかいがんにおしよせるおおなみ 真夏の浜を駆ける神輿の行列/まなつのはまをかけるみこしのぎょうれつ サーファーが集う志田下の海/さーふぁーがつどうしだしたのうみ 太陽が昇る真東に立つ大鳥居/たいようがのぼるまひがしにたつおおとりい
+      `,
+      39: `
+        睦沢町/むつざわまち 妙楽寺/みょうらくじ 道の駅むつざわ/みちのえきむつざわ つどいの郷/つどいのさと つどいの湯/つどいのゆ
+        ほたるの里/ほたるのさと カリカリ梅/かりかりうめ シクラメン/しくらめん 上之郷/かみのごう 瑞沢川/みずさわがわ
+        むつざわ米/むつざわまい オリーブの丘/おりーぶのおか 川島/かわしま 大日如来坐像/だいにちにょらいざぞう 豊かな水を湛える女ヶ堰/ゆたかなみずをたたえるおながせき
+        平安仏を祀る古刹の妙楽寺/へいあんぶつをまつるこさつのみょうらくじ 初夏の川辺に舞う無数のほたる/しょかのかわべにまうむすうのほたる 温泉と直売所が並ぶつどいの郷/おんせんとちょくばいじょがならぶつどいのさと 肉厚で歯ごたえのあるカリカリ梅/にくあつではごたえのあるかりかりうめ 冬に赤い花を咲かせるシクラメン/ふゆにあかいはなをさかせるしくらめん
+      `,
+      40: `
+        長柄町/ながらまち 長柄ダム/ながらだむ 市津湖/しづこ 生命の森/せいめいのもり 秋元牧場/あきもとぼくじょう
+        道の駅ながら/みちのえきながら あいがも米/あいがもまい 長生き味噌/ながいきみそ 舞茸/まいたけ 長柄横穴群/ながらよこあなぐん
+        眼蔵寺/がんぞうじ 胎蔵寺/たいぞうじ 権現森/ごんげんもり 自然薯/じねんじょ そばや味噌を味わう太陽ファーム/そばやみそをあじわうたいようふぁーむ
+        満開の桜が水面に映る市津湖/まんかいのさくらがみなもにうつるしづこ 古墳の墓が並ぶ長柄横穴群/こふんのはかがならぶながらよこあなぐん 牧草地でのんびり過ごす馬の群れ/ぼくそうちでのんびりすごすうまのむれ 房総の湧水で育つあいがも米/ぼうそうのゆうすいでそだつあいがもまい 豊かな森に広がる滞在リゾート/ゆたかなもりにひろがるたいざいりぞーと
+      `,
+      41: `
+        長南町/ちょうなんまち 笠森観音/かさもりかんのん 熊野の清水/ゆやのしみず 野見金公園/のみがねこうえん 長福寿寺/ちょうふくじゅじ
+        芝原人形/しばはらにんぎょう 四方懸造/しほうかけづくり 吉ゾウくん/きちぞうくん ミハラシテラス/みはらしてらす 長南レンコン/ちょうなんれんこん
+        笠森の森/かさもりのもり 庁南城跡/ちょうなんじょうあと 弘法の霊泉/こうぼうのれいせん 子授けの楠/こさずけのくす 岩の上にそびえる四方懸造の堂/いわのうえにそびえるしほうかけづくりのどう
+        名水百選に選ばれた熊野の清水/めいすいひゃくせんにえらばれたゆやのしみず 野見金山から望む田園風景/のみがねやまからのぞむでんえんふうけい 素朴な彩りの芝原人形/そぼくないろどりのしばはらにんぎょう 黄金の象が福を招く長福寿寺/おうごんのぞうがふくをまねくちょうふくじゅじ 木々に守られた天然記念物の森/きぎにまもられたてんねんきねんぶつのもり
+      `,
+      42: `
+        大多喜町/おおたきまち 大多喜城/おおたきじょう いすみ鉄道/いすみてつどう 粟又の滝/あわまたのたき 麻綿原高原/まめんばらこうげん
+        本多忠勝/ほんだただかつ 城見ヶ丘駅/しろみがおかえき 上総中野駅/かずさなかのえき 西畑駅/にしはたえき 老川/おいかわ
+        妙法生寺/みょうほうしょうじ たけのこ掘り/たけのこほり いのしし鍋/いのししなべ 商い資料館/あきないしりょうかん 本多忠勝が守った城下町/ほんだただかつがまもったじょうかまち
+        菜の花畑を走るいすみ鉄道/なのはなばたけをはしるいすみてつどう 初夏の谷に紫陽花が咲く麻綿原/しょかのたににあじさいがさくまめんばら 滑らかな岩肌を落ちる粟又の滝/なめらかないわはだをおちるあわまたのたき 古い商家が並ぶ房総の小江戸/ふるいしょうかがならぶぼうそうのこえど 春を告げる里山の白子たけのこ/はるをつげるさとやまのしらこたけのこ
+      `,
+      43: `
+        いすみ市/いすみし 大原漁港/おおはらぎょこう 太東埼灯台/たいとうさきとうだい 行元寺/ぎょうがんじ 大原はだか祭り/おおはらはだかまつり
+        万木城跡/まんぎじょうあと 国吉駅/くによしえき 太東海岸/たいとうかいがん 夷隅川/いすみがわ 波の伊八/なみのいはち
+        ポッポの丘/ぽっぽのおか いすみ米/いすみまい たこめし/たこめし 雀島/すずめじま 断崖に立つ白い太東埼灯台/だんがいにたつしろいたいとうさきとうだい
+        大原漁港で水揚げされる伊勢えび/おおはらぎょこうでみずあげされるいせえび 欄間に彫られた波の伊八の彫刻/らんまにほられたなみのいはちのちょうこく 勇壮な神輿が海へ入る秋の祭り/ゆうそうなみこしがうみへいるあきのまつり 引退車両が並ぶ丘の鉄道広場/いんたいしゃりょうがならぶおかのてつどうひろば 粘土質の田が育む自慢のいすみ米/ねんどしつのたがはぐくむじまんのいすみまい
+      `,
+      44: `
+        御宿町/おんじゅくまち 月の沙漠記念像/つきのさばくきねんぞう メキシコ記念塔/めきしこきねんとう 御宿海岸/おんじゅくかいがん 岩和田/いわわだ
+        ドンロドリゴ/どんろどりご つるし雛/つるしびな 大波月海岸/おおはづきかいがん 網代湾/あじろわん 最明寺/さいみょうじ
+        春日神社/かすがじんじゃ 海女漁/あまりょう ラクダの像/らくだのぞう 童謡の碑/どうようのひ サンフランシスコ号/さんふらんしすこごう
+        砂浜に佇む二頭のラクダ像/すなはまにたたずむにとうのらくだぞう 遭難した異国の船員を海女が救う/そうなんしたいこくのせんいんをあまがすくう 日墨の絆を伝える記念塔/にちぼくのきずなをつたえるきねんとう 早春の町並みに並ぶつるし雛/そうしゅんのまちなみにならぶつるしびな 青い波が寄せる網代湾の砂浜/あおいなみがよせるあじろわんのすなはま
+      `,
+      45: `
+        勝浦市/かつうらし 勝浦朝市/かつうらあさいち 海中公園/かいちゅうこうえん 遠見岬神社/とみさきじんじゃ 鵜原理想郷/うばらりそうきょう
+        おせんころがし/おせんころがし 守谷海岸/もりやかいがん 官軍塚/かんぐんづか 八幡岬/はちまんみさき 墨名/とな
+        興津/おきつ 部原/へばら 松部港/まつべこう 渡島/わたしま 石段を彩るかつうらビッグひな祭り/いしだんをいろどるかつうらびっぐひなまつり
+        ラー油が効いたご当地タンタンメン/らーゆがきいたごとうちたんたんめん 四百年続く早朝の露店市/よんひゃくねんつづくそうちょうのろてんいち リアス式海岸が続く鵜原理想郷/りあすしきかいがんがつづくうばらりそうきょう 海中の窓から覗く魚の群れ/かいちゅうのまどからのぞくさかなのむれ 赤い鳥居が立つ守谷海岸の渡島/あかいとりいがたつもりやかいがんのわたしま
+      `,
+      46: `
+        茂原市/もばらし 茂原七夕まつり/もばらたなばたまつり 藻原寺/そうげんじ 橘樹神社/たちばなじんじゃ 鷲山寺/じゅせんじ
+        弁天湖/べんてんこ 本納駅/ほんのうえき 本納ねぎ/ほんのうねぎ あじさい屋敷/あじさいやしき 服部農園/はっとりのうえん
+        豊田川/とよだがわ 鶴枝/つるえ 黒戸/くろと 天拝園/てんぱいえん 吹き流しが揺れる七夕祭り/ふきながしがゆれるたなばたまつり
+        弁天湖のほとりに咲く満開の桜/べんてんこのほとりにさくまんかいのさくら 町の名の由来となった古刹藻原寺/まちのなのゆらいとなったこさつそうげんじ 一万株の紫陽花が斜面を染める/いちまんかぶのあじさいがしゃめんをそめる 豚バラ肉がのるもばらラーメン/ぶたばらにくがのるもばららーめん 弟橘媛ゆかりの橘樹神社/おとたちばなひめゆかりのたちばなじんじゃ
+      `,
+      47: `
+        袖ケ浦市/そでがうらし 東京ドイツ村/とうきょうどいつむら 袖ケ浦海浜公園/そでがうらかいひんこうえん 百目木公園/どうめきこうえん 長浦/ながうら
+        奈良輪/ならわ 蔵波台/くらなみだい 飽富神社/あきとみじんじゃ 横田駅/よこたえき ガリバー砦/がりばーとりで
+        小櫃川/おびつがわ 万葉の里/まんようのさと 平川/ひらかわ 坂戸神社/さかどじんじゃ 冬の丘を彩る大イルミネーション/ふゆのおかをいろどるだいいるみねーしょん
+        海越しに富士を望む展望塔/うみごしにふじをのぞむてんぼうとう 牛乳スープが香るホワイトガウラーメン/ぎゅうにゅうすーぷがかおるほわいとがうらーめん 初夏に咲く池畔の花菖蒲/しょかにさくちはんのはなしょうぶ 小櫃川沿いに広がる緑の芝生/おびつがわぞいにひろがるみどりのしばふ 観覧車が回る花と緑の丘/かんらんしゃがまわるはなとみどりのおか
+      `,
+      48: `
+        木更津市/きさらづし 中の島大橋/なかのしまおおはし 海ほたる/うみほたる 證誠寺/しょうじょうじ 狸囃子/たぬきばやし
+        金田海岸/かねだかいがん 太田山公園/おおだやまこうえん きみさらずタワー/きみさらずたわー 八剱八幡神社/やつるぎはちまんじんじゃ 鳥居崎/とりいざき
+        盤洲干潟/ばんずひがた 潮干狩り/しおひがり あさりご飯/あさりごはん 矢那/やな 港と島を結ぶ赤い歩道橋/みなととしまをむすぶあかいほどうきょう
+        童謡の舞台で知られる證誠寺の庭/どうようのぶたいでしられるしょうじょうじのにわ 東京湾を結ぶ橋と海底トンネル/とうきょうわんをむすぶはしとかいていとんねる 春の干潟で楽しむ潮干狩り/はるのひがたでたのしむしおひがり 太田山の頂に建つきみさらずタワー/おおだやまのいただきにたつきみさらずたわー 干潟に野鳥が集まる盤洲の自然/ひがたにやちょうがあつまるばんずのしぜん
+      `,
+      49: `
+        君津市/きみつし 濃溝の滝/のうみぞのたき 亀岩の洞窟/かめいわのどうくつ 久留里城/くるりじょう 久留里の名水/くるりのめいすい
+        鹿野山/かのうざん 九十九谷/くじゅうくたに 神野寺/じんやじ 亀山湖/かめやまこ 三島湖/みしまこ
+        片倉ダム/かたくらだむ 小糸川/こいとがわ 小糸在来/こいとざいらい カラーの花/からーのはな 洞窟の岩間から光が差し込む/どうくつのいわまからひかりがさしこむ
+        城下町の井戸から湧く生きた水/じょうかまちのいどからわくいきたみず 朝霧の雲海が広がる九十九谷/あさぎりのうんかいがひろがるくじゅうくたに 紅葉が湖面を染める亀山湖/こうようがこめんをそめるかめやまこ 香り高い大粒枝豆の小糸在来/かおりたかいおおつぶえだまめのこいとざいらい 真っ白な花を咲かせる名産のカラー/まっしろなはなをさかせるめいさんのからー
+      `,
+      50: `
+        富津市/ふっつし 富津岬/ふっつみさき 東京湾観音/とうきょうわんかんのん マザー牧場/まざーぼくじょう 竹岡式ラーメン/たけおかしきらーめん
+        はかりめ丼/はかりめどん 金谷港/かなやこう 大貫海岸/おおぬきかいがん 上総湊/かずさみなと 大坪山/おおつぼやま
+        飯野陣屋跡/いいのじんやあと 内裏塚古墳/だいりづかこふん 青柳/あおやぎ 展望塔/てんぼうとう 五葉松を象った白い展望塔/ごようまつをかたどったしろいてんぼうとう
+        大坪山から海を見守る観音像/おおつぼやまからうみをみまもるかんのんぞう 濃い醤油だれと刻み玉ねぎの一杯/こいしょうゆだれときざみたまねぎのいっぱい 菜の花畑や羊に会える牧場/なのはなばたけやひつじにあえるぼくじょう 地元の穴子を味わうはかりめ丼/じもとのあなごをあじわうはかりめどん 細長い砂州が海へ伸びる岬/ほそながいさすがうみへのびるみさき
+      `,
+      51: `
+        鋸南町/きょなんまち 日本寺の大仏/にほんじのだいぶつ 保田小学校/ほたしょうがっこう 水仙ロード/すいせんろーど 菱川師宣記念館/ひしかわもろのぶきねんかん
+        佐久間ダム/さくまだむ 保田妙本寺/ほたみょうほんじ 頼朝桜/よりともざくら 勝山漁港/かつやまぎょこう 大六海岸/だいろくかいがん
+        浮島/うきしま 見返り美人図/みかえりびじんず 龍島海岸/りゅうしまかいがん 岩井袋/いわいぶくろ 廃校が蘇った保田小学校/はいこうがよみがえったほたしょうがっこう
+        真冬に甘く香る水仙の群生地/まふゆにあまくかおるすいせんのぐんせいち 浮世絵の祖と称される師宣の故郷/うきよえのそとしょうされるもろのぶのこきょう 日本最大級を誇る石の大仏/にほんさいだいきゅうをほこるいしのだいぶつ 頼朝ゆかりの早咲きの桜/よりともゆかりのはやざきのさくら 湖畔の歩道を春の花が囲むダム/こはんのほどうをはるのはながかこむだむ
+      `,
+      52: `
+        鴨川市/かもがわし 鴨川シーワールド/かもがわしーわーるど 大山千枚田/おおやませんまいだ 誕生寺/たんじょうじ 鯛の浦/たいのうら
+        仁右衛門島/にえもんじま 清澄寺/せいちょうじ おらが丼/おらがどん 菜な畑ロード/ななばたけろーど 前原海岸/まえばらかいがん
+        太海/ふとみ 小湊/こみなと 魚見塚展望台/うおみづかてんぼうだい 長狭米/ながさまい 大迫力のシャチが跳ねる水族館/だいはくりょくのしゃちがはねるすいぞくかん
+        棚田百選に輝く大山千枚田/たなだひゃくせんにかがやくおおやませんまいだ 手漕ぎの渡し舟で渡る仁右衛門島/てこぎのわたしぶねでわたるにえもんじま 遊覧船の周りに真鯛が群れる海/ゆうらんせんのまわりにまだいがむれるうみ 黄色い絨毯が広がる菜な畑ロード/きいろいじゅうたんがひろがるななばたけろーど 日蓮聖人の生誕地に建つ誕生寺/にちれんしょうにんのせいたんちにたつたんじょうじ
+      `,
+      53: `
+        南房総市/みなみぼうそうし 野島埼灯台/のじまさきとうだい 道の駅とみうら/みちのえきとみうら 房州びわ/ぼうしゅうびわ 大房岬/たいぶさみさき
+        白浜/しらはま 千倉/ちくら 白間津のお花畑/しらまづのおはなばたけ 岡本桟橋/おかもとさんばし ローズマリー公園/ろーずまりーこうえん
+        岩井海岸/いわいかいがん 高家神社/たかべじんじゃ 花嫁街道/はなよめかいどう 枇杷倶楽部/びわくらぶ 半島の最南端に立つ白い灯台/はんとうのさいなんたんにたつしろいとうだい
+        真冬に花が咲く白間津の畑/まふゆにはながさくしらまづのはたけ 木の桟橋が海へ伸びる原岡海岸/きのさんばしがうみへのびるはらおかかいがん 料理の神を祀る高家神社/りょうりのかみをまつるたかべじんじゃ 大粒でみずみずしい甘さの房州びわ/おおつぶでみずみずしいあまさのぼうしゅうびわ 夕暮れの富士を望む大房岬/ゆうぐれのふじをのぞむたいぶさみさき
+      `,
+      54: `
+        館山市/たてやまし 館山城/たてやまじょう 沖ノ島/おきのしま 洲埼灯台/すのさきとうだい 城山公園/しろやまこうえん
+        安房神社/あわじんじゃ 崖観音/がけかんのん 那古寺/なごじ 鏡ヶ浦/かがみがうら 北条海岸/ほうじょうかいがん
+        ポピーの里/ぽぴーのさと 南総里見八犬伝/なんそうさとみはっけんでん 赤山地下壕跡/あかやまちかごうあと 見物海岸/けんぶつかいがん 砂州で陸とつながる豊かな沖ノ島/さすでりくとつながるゆたかなおきのしま
+        海の難所を照らす洲埼灯台/うみのなんしょをてらすすのさきとうだい 船形の断崖に建つ朱色の御堂/ふなかたのだんがいにたつしゅいろのみどう 春風に色とりどりのポピーが揺れる/はるかぜにいろとりどりのぽぴーがゆれる 八犬伝ゆかりの里見氏の居城跡/はっけんでんゆかりのさとみしのきょじょうあと 穏やかな波に富士を映す鏡ヶ浦/おだやかななみにふじをうつすかがみがうら
+      `,
+    },
     japan: {
       1: `
         北海道/ほっかいどう 異国情緒の坂道が続く函館/いこくじょうちょのさかみちがつづくはこだて 星形の堀を巡らす五稜郭/ほしがたのほりをめぐらすごりょうかく 紅葉が日本一早い大雪山/こうようがにほんいちはやいだいせつざん 石狩鍋/いしかりなべ
@@ -1678,6 +2139,338 @@ const FieldOrders = (() => {
         地下宮殿を守る数千体の兵馬俑/ちかきゅうでんをまもるすうせんたいのへいばよう 朱色の宮殿がそびえる紫禁城/しゅいろのきゅうでんがそびえるしきんじょう 水墨画のように霞む桂林の山々/すいぼくがのようにかすむけいりんのやまやま 白黒のジャイアントパンダが暮らす竹林/しろくろのじゃいあんとぱんだがくらすちくりん 砂漠の崖に刻まれた莫高窟/さばくのがけにきざまれたばっこうくつ
       `,
     },
+    africa: {
+      1: `
+        エジプト/えじぷと カイロ/かいろ ギザ/ぎざ ルクソール/るくそーる アスワン/あすわん
+        ナイル川/ないるがわ ピラミッド/ぴらみっど スフィンクス/すふぃんくす 王家の谷/おうけのたに パピルス/ぱぴるす
+        コシャリ/こしゃり ファラオ/ふぁらお カルナック神殿/かるなっくしんでん スエズ運河/すえずうんが ギザの砂漠にそびえる三大ピラミッド/ぎざのさばくにそびえるさんだいぴらみっど
+        ナイルを滑る白い三角帆船ファルーカ/ないるをすべるしろいさんかくはんせんふぁるーか 岩山をくり抜いたアブシンベル神殿/いわやまをくりぬいたあぶしんべるしんでん ツタンカーメンの黄金のマスク/つたんかーめんのおうごんのますく 豆と麺をトマトで絡めたコシャリ/まめとめんをとまとでからめたこしゃり ヒエログリフを刻む古代の石柱/ひえろぐりふをきざむこだいのせきちゅう
+      `,
+      2: `
+        アルジェリア/あるじぇりあ アルジェ/あるじぇ オラン/おらん コンスタンティーヌ/こんすたんてぃーぬ サハラ砂漠/さはらさばく
+        アトラス山脈/あとらすさんみゃく ガルダイア/がるだいあ ティパサ/てぃぱさ カスバ/かすば ライ音楽/らいおんがく
+        タマンラセット/たまんらせっと ジェミラ遺跡/じぇみらいせき ティムガッド/てぃむがっど ケスラ/けすら 古代の岩絵が残るタッシリナジェール/こだいのいわえがのこるたっしりなじぇーる
+        白い階段が続くアルジェのカスバ/しろいかいだんがつづくあるじぇのかすば 深い峡谷をまたぐシディムシド橋/ふかいきょうこくをまたぐしでぃむしどばし ムザブの谷に建つ日干しレンガの家/むざぶのたににたつひぼしれんがのいえ 黄金の大砂丘が連なるグランエルグ/おうごんのだいさきゅうがつらなるぐらんえるぐ 港オランに響く情熱のライ音楽/みなとおらんにひびくじょうねつのらいおんがく
+      `,
+      3: `
+        リビア/りびあ トリポリ/とりぽり ベンガジ/べんがじ ミスラタ/みすらた ガダミス/がだみす
+        サブラタ/さぶらた キュレネ/きゅれね レプティスマグナ/れぷてぃすまぐな ウバリ砂漠/うばりさばく バズィーン/ばずぃーん
+        シャクシュカ/しゃくしゅか ナツメヤシ/なつめやし シドラ湾/しどらわん ガート/がーと 砂漠の真珠と呼ばれる白いガダミス/さばくのしんじゅとよばれるしろいがだみす
+        海に並ぶレプティスマグナの列柱/うみにならぶれぷてぃすまぐなのれっちゅう 砂丘の谷間に青く澄むウバリの塩湖/さきゅうのたにまにあおくすむうばりのえんこ 赤い砂岩に壁画が残るアカクス/あかいさがんにへきががのこるあかくす 海辺に立つサブラタの古代劇場/うみべにたつさぶらたのこだいげきじょう 緑の丘に神殿跡が眠るキュレネ/みどりのおかにしんでんあとがねむるきゅれね
+      `,
+      4: `
+        西サハラ/にしさはら エルアイウン/えるあいうん ダフラ/だふら スマラ/すまら ブジュドゥール/ぶじゅどぅーる
+        ダフラ湾/だふらわん リオデオロ/りおでおろ ハイマ/はいま メルハファ/めるはふぁ アタイ/あたい
+        ワジ/わじ ブジュドゥール灯台/ぶじゅどぅーるとうだい ラクダ乳/らくだにゅう サハラウィ/さはらうぃ 海と砂丘が溶け合うダフラの半島/うみとさきゅうがとけあうだふらのはんとう
+        強風を受けて帆が舞うラグーンの海面/きょうふうをうけてほがまうらぐーんのかいめん 天幕ハイマで泡立てて注ぐ甘い茶/てんまくはいまであわだててそそぐあまいちゃ 鮮やかな布メルハファが揺れる街/あざやかなぬのめるはふぁがゆれるまち 乾いた川筋サギエトエルハムラの街/かわいたかわすじさぎえとえるはむらのまち 満天の星の下で歌う遊牧民の詩/まんてんのほしのしたでうたうゆうぼくみんのし
+      `,
+      5: `
+        スーダン/すーだん ハルツーム/はるつーむ オムドゥルマン/おむどぅるまん ポートスーダン/ぽーとすーだん 白ナイル/しろないる
+        青ナイル/あおないる メロエ/めろえ ヌビア遺跡/ぬびあいせき ゲベルバルカル/げべるばるかる カルマ遺跡/かるまいせき
+        カッサラ/かっさら カルカデ/かるかで キスラ/きすら ドンゴラ/どんごら 白ナイルと青ナイルが出会う合流点/しろないるとあおないるがであうごうりゅうてん
+        赤い砂丘に並ぶメロエのピラミッド/あかいさきゅうにならぶめろえのぴらみっど 聖山ゲベルバルカルの麓の神殿/せいざんげべるばるかるのふもとのしんでん 泥レンガの巨塔がそびえる古代カルマ/どろれんがのきょとうがそびえるこだいかるま 夕暮れの墓地に響くスーフィの祈りの舞/ゆうぐれのぼちにひびくすーふぃのいのりのまい サンガネーブ環礁の透明な海と灯台/さんがねーぶかんしょうのとうめいなうみととうだい
+      `,
+      6: `
+        チュニジア/ちゅにじあ チュニス/ちゅにす カルタゴ/かるたご スース/すーす シディブサイド/しでぃぶさいど
+        ケロアン/けろあん マトマタ/まとまた ジェルバ島/じぇるばとう ドゥッガ遺跡/どぅっがいせき ブリック/ぶりっく
+        ハリッサ/はりっさ トズール/とずーる エルジェム/えるじぇむ シェシア帽/しぇしあぼう 白壁と青い扉の街シディブサイド/しろかべとあおいとびらのまちしでぃぶさいど
+        古代の石造りエルジェム円形闘技場/こだいのいしづくりえるじぇむえんけいとうぎじょう 地面を丸く掘ったマトマタの地下住居/じめんをまるくほったまとまたのちかじゅうきょ 半熟卵を包んで揚げるブリック/はんじゅくたまごをつつんであげるぶりっく 港湾都市カルタゴの古代遺跡と海/こうわんとしかるたごのこだいいせきとうみ 聖都ケロアンの大モスクと日時計/せいとけろあんのだいもすくとひどけい
+      `,
+      7: `
+        モロッコ/もろっこ ラバト/らばと マラケシュ/まらけしゅ フェズ/ふぇず カサブランカ/かさぶらんか
+        シェフシャウエン/しぇふしゃうえん エッサウィラ/えっさうぃら トドラ渓谷/とどらけいこく アイットベンハッドゥ/あいっとべんはっどぅ タジン鍋/たじんなべ
+        クスクス/くすくす ミントティー/みんとてぃー バブーシュ/ばぶーしゅ アルガンオイル/あるがんおいる 青い壁の路地が続く山あいのシャウエン/あおいかべのろじがつづくやまあいのしゃうえん
+        日干しレンガの要塞村アイットベンハッドゥ/ひぼしれんがのようさいむらあいっとべんはっどぅ 円錐の蓋で蒸し上げるタジン鍋/えんすいのふたでむしあげるたじんなべ 屋台が賑わうジャマエルフナ広場/やたいがにぎわうじゃまえるふなひろば 染料の桶が並ぶフェズの革なめし場/せんりょうのおけがならぶふぇずのかわなめしば モザイクタイルが輝くゼリージュの噴水/もざいくたいるがかがやくぜりーじゅのふんすい
+      `,
+      8: `
+        ベナン/べなん ポルトノボ/ぽるとのぼ コトヌー/ことぬー アボメイ/あぼめい ウィダー/うぃだー
+        ガンヴィエ/がんゔぃえ ギニア湾/ぎにあわん タタソンバ/たたそんば ペンジャリ公園/ぺんじゃりこうえん ゾンゴの滝/ぞんごのたき
+        アミウォ/あみうぉ ワガシ/わがし ゲレデ仮面/げれでかめん ノクエ湖/のくえこ 竹の高床が湖に並ぶガンヴィエ/たけのたかゆかがみずうみにならぶがんゔぃえ
+        浮き彫りが残るアボメイの王宮壁/うきぼりがのこるあぼめいのおうきゅうかべ 大西洋へ続くウィダーの帰らざる門/たいせいようへつづくうぃだーのかえらざるもん 泥の塔が連なる家のタタソンバ/どろのとうがつらなるいえのたたそんば 赤いトマトで練り上げるアミウォ/あかいとまとでねりあげるあみうぉ 木彫の面を付けて舞うゲレデ祭り/もくちょうのめんをつけてまうげれでまつり
+      `,
+      9: `
+        ブルキナファソ/ぶるきなふぁそ ワガドゥグー/わがどぅぐー ボボディウラッソ/ぼぼでぃうらっそ バンフォラ/ばんふぉら ロロペニ遺跡/ろろぺにいせき
+        ティエベレ/てぃえべれ シンドゥの奇岩/しんどぅのきがん カルフィゲラの滝/かるふぃげらのたき シアバター/しあばたー バラフォン/ばらふぉん
+        ファソダンファニ/ふぁそだんふぁに テングルラ湖/てんぐるらこ ボボの大モスク/ぼぼのだいもすく ラオンゴ彫刻/らおんごちょうこく 幾何学の壁画が飾るティエベレ村/きかがくのへきががかざるてぃえべれむら
+        ひょうたんが響く木琴バラフォン/ひょうたんがひびくもっきんばらふぉん 木の梁が突き出る泥のグランモスク/きのはりがつきでるどろのぐらんもすく 砂岩の塔がそびえるシンドゥの奇岩/さがんのとうがそびえるしんどぅのきがん 映画祭が開かれる都ワガドゥグー/えいがさいがひらかれるみやこわがどぅぐー シアの実から搾る森の恵みシアバター/しあのみからしぼるもりのめぐみしあばたー
+      `,
+      10: `
+        コートジボワール/こーとじぼわーる ヤムスクロ/やむすくろ アビジャン/あびじゃん グランバッサム/ぐらんばっさむ コルホゴ/こるほご
+        ブアケ/ぶあけ タイ国立公園/たいこくりつこうえん コモエ公園/こもえこうえん カカオ/かかお バウレの仮面/ばうれのかめん
+        アチェケ/あちぇけ アロコ/あろこ ケジュヌ/けじゅぬ ザウリ舞踊/ざうりぶよう 森に実る世界一のカカオ豆/もりにみのるせかいいちのかかおまめ
+        平和の聖母大聖堂が立つヤムスクロ/へいわのせいぼだいせいどうがたつやむすくろ 古い洋館が残るグランバッサム/ふるいようかんがのこるぐらんばっさむ 摩天楼がラグーンに映える商都アビジャン/まてんろうがらぐーんにはえるしょうとあびじゃん 動物を描く泥染めのコルホゴ布/どうぶつをえがくどろぞめのこるほごぬの キャッサバを蒸して作るアチェケ/きゃっさばをむしてつくるあちぇけ
+      `,
+      11: `
+        カーボベルデ/かーぼべるで プライア/ぷらいあ ミンデロ/みんでろ シダーデヴェーリャ/しだーでゔぇーりゃ フォゴ島/ふぉごとう
+        サル島/さるとう ボアビスタ島/ぼあびすたとう サントアンタン島/さんとあんたんとう サンヴィセンテ島/さんゔぃせんてとう カチューパ/かちゅーぱ
+        モルナ/もるな グロゲ/ぐろげ ペドラデルーメ/ぺどらでるーめ ピコドフォゴ/ぴこどふぉご ミンデロの夜に響く哀愁のモルナ/みんでろのよるにひびくあいしゅうのもるな
+        火口に白い塩が輝くペドラデルーメ/かこうにしろいしおがかがやくぺどらでるーめ 黒い溶岩の斜面に実るフォゴの葡萄/くろいようがんのしゃめんにみのるふぉごのぶどう 豆とトウモロコシを煮込むカチューパ/まめととうもろこしをにこむかちゅーぱ 石畳が残る古都シダーデヴェーリャ/いしだたみがのこることしだーでゔぇーりゃ 険しい山と緑が続くサントアンタン/けわしいやまとみどりがつづくさんとあんたん
+      `,
+      12: `
+        ガーナ/がーな アクラ/あくら クマシ/くまし ケープコースト/けーぷこーすと エルミナ城/えるみなじょう
+        ヴォルタ湖/ゔぉるたこ ケンテ織/けんており バンクー/ばんくー ワチェ/わちぇ レッドレッド/れっどれっど
+        カクム国立公園/かくむこくりつこうえん アディンクラ/あでぃんくら ララバンガ/ららばんが タマレ/たまれ 極彩色の糸で織る伝統のケンテ織/ごくさいしきのいとでおるでんとうのけんており
+        波打ち際に建つ白亜のエルミナ城/なみうちぎわにたつはくあのえるみなじょう 雨林の樹冠を渡るカクムの吊り橋/うりんのじゅかんをわたるかくむのつりばし 白い泥壁が際立つララバンガモスク/しろいどろかべがきわだつららばんがもすく 広大な水をたたえるヴォルタ湖/こうだいなみずをたたえるゔぉるたこ 焼き魚と味わう発酵生地バンクー/やきざかなとあじわうはっこうきじばんくー
+      `,
+      13: `
+        ギニア/ぎにあ コナクリ/こなくり カンカン/かんかん キンディア/きんでぃあ ンゼレコレ/んぜれこれ
+        フータジャロン/ふーたじゃろん ニンバ山/にんばさん ロス諸島/ろすしょとう ジャンベ/じゃんべ フォニオ/ふぉにお
+        キッシ石像/きっしせきぞう ソソバラ/そそばら レピ/れぴ ラベ/らべ 大河の源流を抱くフータジャロン/たいがのげんりゅうをだくふーたじゃろん
+        雲霧林の尾根が連なるニンバ山/うんむりんのおねがつらなるにんばさん ヤギ皮が力強く響く太鼓ジャンベ/やぎかわがちからづよくひびくたいこじゃんべ 聖なる木琴ソソバラを伝える村/せいなるもっきんそそばらをつたえるむら 藍染めの布レピが並ぶ高地の市場/あいぞめのぬのれぴがならぶこうちのいちば ヤシの島々が浮かぶ港都コナクリ/やしのしまじまがうかぶこうとこなくり
+      `,
+      14: `
+        ガンビア/がんびあ バンジュール/ばんじゅーる セレクンダ/せれくんだ バカウ/ばかう ガンビア川/がんびあがわ
+        クンタキンテ島/くんたきんてとう ワスの列石/わすのれっせき コラ/こら ドモダ/どもだ ベナチン/べなちん
+        ヤッサ/やっさ タンジ漁村/たんじぎょそん アルブレダ/あるぶれだ カチュカリー/かちゅかりー 大西洋へ蛇行して注ぐガンビア川/たいせいようへだこうしてそそぐがんびあがわ
+        二十一弦が川辺に響くコラの演奏/にじゅういちげんがかわべにひびくこらのえんそう 香ばしいピーナッツの旨みが溶けるドモダ/こうばしいぴーなっつのうまみがとけるどもだ 歴史を今に伝えるクンタキンテ島/れきしをいまにつたえるくんたきんてとう 巨石が輪を描くワスの環状列石/きょせきがわをえがくわすのかんじょうれっせき 木造漁船が戻るタンジの夕暮れ/もくぞうぎょせんがもどるたんじのゆうぐれ
+      `,
+      15: `
+        ギニアビサウ/ぎにあびさう ビサウ/びさう ビジャゴ諸島/びじゃごしょとう バファタ/ばふぁた カシェウ/かしぇう
+        ボラマ/ぼらま オランゴ島/おらんごとう ブバケ島/ぶばけとう ジェバ川/じぇばがわ カシューナッツ/かしゅーなっつ
+        カジュワイン/かじゅわいん カルドデマンカラ/かるどでまんから カンタニェス森/かんたにぇすもり ゴンベ/ごんべ 聖なる島々が連なるビジャゴ諸島/せいなるしまじまがつらなるびじゃごしょとう
+        塩水の干潟をカバが泳ぐオランゴ島/えんすいのひがたをかばがおよぐおらんごとう 甘い果実も実るカシューナッツの林/あまいかじつもみのるかしゅーなっつのはやし マングローブの入り江に佇む古都ボラマ/まんぐろーぶのいりえにたたずむことぼらま ヤシの葉が潮風に揺れるブバケの浜/やしのはがしおかぜにゆれるぶばけのはま ヤシ油で魚を煮込む港のシチュー/やしゆでさかなをにこむみなとのしちゅー
+      `,
+      16: `
+        リベリア/りべりあ モンロビア/もんろびあ ブキャナン/ぶきゃなん ロバーツポート/ろばーつぽーと ハーパー/はーぱー
+        プロビデンス島/ぷろびでんすとう サポ国立公園/さぽこくりつこうえん ピソー湖/ぴそーこ セントポール川/せんとぽーるがわ パームバター/ぱーむばたー
+        リベリカ種/りべりかしゅ カッサバの葉/かっさばのは ダン族の仮面/だんぞくのかめん メズラード岬/めずらーどみさき 外洋の大きな波が寄せるロバーツポート/がいようのおおきななみがよせるろばーつぽーと
+        建国の歴史を刻むプロビデンス島/けんこくのれきしをきざむぷろびでんすとう 原生林が広がるサポ国立公園/げんせいりんがひろがるさぽこくりつこうえん ヤシの実を煮込む濃厚パームバター/やしのみをにこむのうこうぱーむばたー 森で育つ香り高いリベリカ珈琲/もりでそだつかおりたかいりべりかこーひー 汽水湖のほとりに漁村が並ぶピソー湖/きすいこのほとりにぎょそんがならぶぴそーこ
+      `,
+      17: `
+        マリ/まり バマコ/ばまこ トンブクトゥ/とんぶくとぅ ジェンネ/じぇんね ガオの古都/がおのこと
+        モプティ/もぷてぃ セグー/せぐー ドゴン族の仮面/どごんぞくのかめん アスキアの墓/あすきあのはか ボゴラン/ぼごらん
+        ンゴニ/んごに チゲ/ちげ サヘル/さへる タウデニの岩塩/たうでにのがんえん 毎年塗り替えるジェンネの泥モスク/まいとしぬりかえるじぇんねのどろもすく
+        断崖に村が連なるバンディアガラ/だんがいにむらがつらなるばんでぃあがら 砂漠に栄えた学都トンブクトゥ/さばくにさかえたがくととんぶくとぅ ニジェール川が作る内陸デルタ/にじぇーるがわがつくるないりくでるた 泥で幾何学模様を染めるボゴラン/どろできかがくもようをそめるぼごらん ラクダの隊商が運ぶサハラの岩塩/らくだのたいしょうがはこぶさはらのがんえん
+      `,
+      18: `
+        モーリタニア/もーりたにあ ヌアクショット/ぬあくしょっと アタール/あたーる シンゲッティ/しんげってぃ ウアダン/うあだん
+        ヌアディブ/ぬあでぃぶ ティシット/てぃしっと リシャット構造/りしゃっとこうぞう バンダルガン/ばんだるがん アドラール高原/あどらーるこうげん
+        ズエラット/ずえらっと メシュイ/めしゅい ズリグ/ずりぐ サハラの目/さはらのめ 大地に浮かぶ巨大なリシャット構造/だいちにうかぶきょだいなりしゃっとこうぞう
+        砂に埋もれゆく古都シンゲッティの写本庫/すなにうもれゆくことしんげってぃのしゃほんこ 鉄鉱石を積む砂漠の長い列車/てっこうせきをつむさばくのながいれっしゃ 干潟に渡り鳥が集うバンダルガン/ひがたにわたりどりがつどうばんだるがん 赤い谷間にヤシが茂るアドラール/あかいたにまにやしがしげるあどらーる 彩りの木造船が出るヌアクショット/いろどりのもくぞうせんがでるぬあくしょっと
+      `,
+      19: `
+        ニジェール/にじぇーる ニアメ/にあめ アガデス/あがです ザンデール/ざんでーる マラディ/まらでぃ
+        ニジェール川/にじぇーるがわ アイール山地/あいーるさんち テネレ砂漠/てねれさばく キリシ/きりし ダンブ/だんぶ
+        トウジンビエ/とうじんびえ アガデス十字/あがですじゅうじ ゲレウォル祭/げれうぉるさい 青いターバン/あおいたーばん 塩を運ぶビルマのラクダ隊商/しおをはこぶびるまのらくだたいしょう
+        大河に小舟ピローグが浮かぶ夕暮れ/たいがにこぶねぴろーぐがうかぶゆうぐれ 奇岩と岩絵が眠る自然保護区/きがんといわえがねむるしぜんほごく 泥塗りの尖塔が立つ古いモスク/どろぬりのせんとうがたつふるいもすく モリンガの葉と穀物を蒸した料理/もりんがのはとこくもつをむしたりょうり キリンが木立を歩むクルエの丘/きりんがこだちをあゆむくるえのおか
+      `,
+      20: `
+        セネガル/せねがる ダカール/だかーる ゴレ島/ごれとう バオバブ/ばおばぶ ラックローズ/らっくろーず
+        チェブジェン/ちぇぶじぇん サンルイ/さんるい ヤッサプレ/やっさぷれ マフェ/まふぇ アタヤ/あたや
+        サバール太鼓/さばーるたいこ テランガの心/てらんがのこころ ジュッジ鳥類保護区/じゅっじちょうるいほごく サルームデルタ/さるーむでるた 桃色に輝く大西洋の塩湖/ももいろにかがやくたいせいようのえんこ
+        貝殻が道を覆うファディウト島/かいがらがみちをおおうふぁでぃうととう 古い洋館が並ぶサンルイの街/ふるいようかんがならぶさんるいのまち 魚と野菜を炊き込んだ紅いご飯/さかなとやさいをたきこんだあかいごはん 三杯の緑茶を注ぐアタヤの宴/さんばいのりょくちゃをそそぐあたやのうたげ 巨木の枝が夕空に映える草原/きょぼくのえだがゆうぞらにはえるそうげん
+      `,
+      21: `
+        シエラレオネ/しえられおね フリータウン/ふりーたうん ケネマ/けねま マケニ/まけに バンス島/ばんすとう
+        ティーワイ島/てぃーわいとう ロマ山地/ろまさんち ビントゥマニ山/びんとぅまにさん コットンツリー/こっとんつりー ガラ染め/がらぞめ
+        プラサス/ぷらさす クレインクレイン/くれいんくれいん 木琴バランジェ/もっきんばらんじぇ ダイヤモンド鉱山/だいやもんどこうざん 緑の峰が迫る獅子の港町/みどりのみねがせまるししのみなとまち
+        大河に浮かぶ野生のティーワイ島/たいがにうかぶやせいのてぃーわいとう 森の類人猿を守るタクガマ保護区/もりのるいじんえんをまもるたくがまほごく 藍で鮮やかに布を染めるガラ絞り/あいであざやかにぬのをそめるがらしぼり ヤシ油でキャッサバ葉を煮込む味/やしあぶらできゃっさばはをにこむあじ 白い砂浜が続く半島の青い入江/しろいすなはまがつづくはんとうのあおいいりえ
+      `,
+      22: `
+        トーゴ/とーご ロメ/ろめ カラ/から ソコデ/そこで パリメ/ぱりめ
+        アタクパメ/あたくぱめ クタマク/くたまく タキエンタ/たきえんた アグ山/あぐさん トーゴ湖/とーごこ
+        モノ川/ものがわ ナナベンズ/ななべんず エヴァラ祭り/えゔぁらまつり ヤシの実スープ/やしのみすーぷ 泥の塔型住居が並ぶクタマク/どろのとうがたじゅうきょがならぶくたまく
+        色鮮やかな布が集まるロメの大市場/いろあざやかなぬのがあつまるろめのおおいちば 山間の畑で香り立つ珈琲の木/やまあいのはたけでかおりたつこーひーのき ココヤシが揺れるトゴヴィルの岸辺/ここやしがゆれるとごゔぃるのきしべ 伝統の相撲エヴァラで沸く夏のカラ/でんとうのすもうえゔぁらでわくなつのから 森の岩肌を落ちるウォメの滝/もりのいわはだをおちるうぉめのたき
+      `,
+      23: `
+        ナイジェリア/ないじぇりあ アブジャ/あぶじゃ ラゴス/らごす カノ/かの イバダン/いばだん
+        ズマラロック/ずまらろっく ヨルバ文化/よるばぶんか ジョロフライス/じょろふらいす スヤ/すや エグシスープ/えぐしすーぷ
+        ノリウッド/のりうっど アフロビート/あふろびーと ベニン青銅器/べにんせいどうき アディレ染め/あでぃれぞめ 森の彫像が並ぶオスンの聖林/もりのちょうぞうがならぶおすんのせいりん
+        古都カノで馬隊が駆ける祝祭/ことかのでばたいがかけるしゅくさい スパイス香る炭火焼き屋台のスヤ/すぱいすかおるすみびやきやたいのすや 鼓を脇に言葉を伝える太鼓/つづみをわきにことばをつたえるたいこ 活気が溢れる水上の都市ラゴス/かっきがあふれるすいじょうのとしらごす ノク文化が遺した素焼きの彫像/のくぶんかがのこしたすやきのちょうぞう
+      `,
+      24: `
+        アンゴラ/あんごら ルアンダ/るあんだ ベンゲラ/べんげら ルバンゴ/るばんご ウアンボ/うあんぼ
+        ムバザコンゴ/むばざこんご カランドゥラの滝/からんどぅらのたき クワンザ川/くわんざがわ フンジ/ふんじ モアンバ/もあんば
+        ムフェテ/むふぇて センバ/せんば キゾンバ/きぞんば サンミゲル要塞/さんみげるようさい 霧が舞う壮大なカランドゥラの滝/きりがまうそうだいなからんどぅらのたき
+        断崖の九十九折が続くセラダレバ/だんがいのつづらおりがつづくせらだれば 赤褐色の大岩がそびえる奇岩群/せきかっしょくのおおいわがそびえるきがんぐん ヤシ油で鶏肉を煮込むモアンバ/やしあぶらでとりにくをにこむもあんば 三日月の湾に沿うヤシ並木の海辺/みかづきのわんにそうやしなみきのうみべ 高原の端から千メートルの絶壁/こうげんのはしからせんめーとるのぜっぺき
+      `,
+      25: `
+        中央アフリカ共和国/ちゅうおうあふりかきょうわこく バンギ/ばんぎ ブアール/ぶあーる ベルベラティ/べるべらてぃ バンバリ/ばんばり
+        ウバンギ川/うばんぎがわ ボアリの滝/ぼありのたき ザンガンドキ/ざんがんどき ゴゾ/ごぞ マボンケ/まぼんけ
+        ココの葉煮込み/ここのはにこみ クンディ竪琴/くんでぃたてごと ブアールの巨石/ぶあーるのきょせき アカの多声合唱/あかのたせいがっしょう 森の湿地ザンガバイに集う森の象/もりのしっちざんがばいにつどうもりのぞう
+        川魚を葉で包んで蒸し焼きにする/かわざかなをはでつつんでむしやきにする 蝶の羽を並べて描くバンギの細工/ちょうのはねをならべてえがくばんぎのさいく 段差を水煙で覆うボアリの滝/だんさをみずけむりでおおうぼありのたき 森の民アカが響かせる多声合唱/もりのたみあかがひびかせるたせいがっしょう 大河の流れに浮かぶ丸木舟/たいがのながれにうかぶまるきぶね
+      `,
+      26: `
+        カメルーン/かめるーん ヤウンデ/やうんで ドゥアラ/どぅあら ガルア/がるあ バフーサム/ばふーさむ
+        リンベ/りんべ カメルーン山/かめるーんさん ジャー動物保護区/じゃーどうぶつほごく ロベの滝/ろべのたき ンドレ/んどれ
+        プーレディジェ/ぷーれでぃじぇ コキ豆蒸し/こきまめむし マコッサ/まこっさ バムン文字/ばむんもじ 大西洋へ直接落ちるロベの滝/たいせいようへちょくせつおちるろべのたき
+        雲を貫く活火山のカメルーン山/くもをつらぬくかっかざんのかめるーんさん 青菜とピーナッツで煮込むンドレ/あおなとぴーなっつでにこむんどれ 揚げバナナと鶏肉のプーレディジェ/あげばななととりにくのぷーれでぃじぇ 火山岩の尖塔が連なるルムシキ/かざんがんのせんとうがつらなるるむしき フンバン王宮に伝わる木彫り細工/ふんばんおうきゅうにつたわるきぼりざいく
+      `,
+      27: `
+        コンゴ共和国/こんごきょうわこく ブラザビル/ぶらざびる ポワントノワール/ぽわんとのわーる ドリシー/どりしー コンゴ川/こんごがわ
+        ウェッソ/うぇっそ サプール文化/さぷーるぶんか ディオス渓谷/でぃおすけいこく サカサカ/さかさか チクワンゲ/ちくわんげ
+        魚のリボケ/さかなのりぼけ サンタアンナ聖堂/さんたあんなせいどう ヌアバレンドキ/ぬあばれんどき マレボプール/まれぼぷーる 極彩色のスーツを纏うサプール紳士/ごくさいしょくのすーつをまとうさぷーるしんし
+        緑の屋根が映えるサンタアンナ聖堂/みどりのやねがはえるさんたあんなせいどう 対岸に隣国の都を望む大河/たいがんにりんごくのみやこをのぞむたいが 赤土の断崖が続くディオス渓谷/あかつちのだんがいがつづくでぃおすけいこく キャッサバの葉を潰して煮るサカサカ/きゃっさばのはをつぶしてにるさかさか オザラ国立公園に暮らす森の象/おざらこくりつこうえんにくらすもりのぞう
+      `,
+      28: `
+        ガボン/がぼん リーブルビル/りーぶるびる ポールジャンティ/ぽーるじゃんてぃ ランバレネ/らんばれね フランスヴィル/ふらんすゔぃる
+        オゴウェ川/おごうぇがわ ロペ国立公園/ろぺこくりつこうえん ロアンゴ海岸/ろあんごかいがん マングローブ/まんぐろーぶ ニャンブウェ/にゃんぶうぇ
+        アトゥンガ/あとぅんが プヌの白い仮面/ぷぬのしろいかめん ムビグ石彫/むびぐせきちょう コンゴウの滝/こんごうのたき 白い砂浜を象が歩くロアンゴの海辺/しろいすなはまをぞうがあるくろあんごのうみべ
+        森と草原が交わるロペの景観/もりとそうげんがまじわるろぺのけいかん ヤシの実のソースで煮込むニャンブウェ/やしのみのそーすでにこむにゃんぶうぇ 大河のほとりに建つシュバイツァー病院/たいがのほとりにたつしゅばいつぁーびょういん 泥地に支柱根を張る海岸林/どろちにしちゅうこんをはるかいがんりん イヴィンドの森に響くコンゴウの滝/いゔぃんどのもりにひびくこんごうのたき
+      `,
+      29: `
+        赤道ギニア/せきどうぎにあ マラボ/まらぼ バタ/ばた ビオコ島/びおことう アンノボン島/あんのぼんとう
+        バシレ山/ばしれさん リオムニ/りおむに モカ高原/もかこうげん モンテアレン/もんてあれん ウレカの滝/うれかのたき
+        ペペスープ/ぺぺすーぷ ヤム芋料理/やむいもりょうり カカオ農園/かかおのうえん 聖イサベル聖堂/せいいさべるせいどう 火口に霧が漂うバシレ山/かこうにきりがただようばしれさん
+        ウミガメが産卵に訪れるウレカの浜/うみがめがさんらんにおとずれるうれかのはま 港町バタから見るギニア湾/みなとまちばたからみるぎにあわん 火山島に古い聖堂が建つ都/かざんとうにふるいせいどうがたつみやこ 唐辛子を効かせて煮込むペペスープ/とうがらしをきかせてにこむぺぺすーぷ 深いモンテアレンの森に響く鳥の声/ふかいもんてあれんのもりにひびくとりのこえ
+      `,
+      30: `
+        サントメ・プリンシペ/さんとめぷりんしぺ サントメ島/さんとめとう プリンシペ島/ぷりんしぺとう サントアントニオ/さんとあんとにお ロラス島/ろらすとう
+        オボ国立公園/おぼこくりつこうえん ピコカングランデ/ぴこかんぐらんで サントメ山/さんとめさん ロサ農園/ろさのうえん 赤道記念碑/せきどうきねんひ
+        チルリ劇/ちるりげき カルル/かるる パンノキ/ぱんのき カカオの香り/かかおのかおり 空を突く岩峰ピコカングランデ/そらをつくがんぽうぴこかんぐらんで
+        赤道線が横切る小さなロラス島/せきどうせんがよこぎるちいさなろらすとう 洋館が森に残る緑のロサ農園/ようかんがもりにのこるみどりのろさのうえん ヤシの木が湾を囲むバナナビーチ/やしのきがわんをかこむばななびーち 香草と魚を煮込んだ島のカルル/こうそうとさかなをにこんだしまのかるる 仮面と音楽で物語を舞う劇/かめんとおんがくでものがたりをまうげき
+      `,
+      31: `
+        チャド/ちゃど ンジャメナ/んじゃめな ムンドゥ/むんどぅ サール/さーる アベシェ/あべしぇ
+        チャド湖/ちゃどこ シャリ川/しゃりがわ エネディ山地/えねでぃさんち ティベスティ山地/てぃべすてぃさんち エミクーシ山/えみくーしさん
+        ウニアンガ湖群/うにあんがこぐん ザクマ国立公園/ざくまこくりつこうえん ダルバ/だるば カルカンジ/かるかんじ 砂漠に青い水面が輝くウニアンガ湖/さばくにあおいすいめんがかがやくうにあんがこ
+        砂岩のアーチがそびえるエネディ山地/さがんのあーちがそびえるえねでぃさんち サハラ最高峰を擁するティベスティ/さはらさいこうほうをようするてぃべすてぃ 湖面を静かに進む葦舟カダイ/こめんをしずかにすすむあしぶねかだい 乾季の水場に象が集うザクマ草原/かんきのみずばにぞうがつどうざくまそうげん 紅いハイビスカスの花を煮出した茶/あかいはいびすかすのはなをにだしたちゃ
+      `,
+      32: `
+        コンゴ民主共和国/こんごみんしゅきょうわこく キンシャサ/きんしゃさ ルブンバシ/るぶんばし キサンガニ/きさんがに ゴマ/ごま
+        イトゥリの森/いとぅりのもり カフジビエガ/かふじびえが ニーラゴンゴ山/にーらごんごさん キブ湖/きぶこ ボノボ/ぼのぼ
+        オカピ/おかぴ ポンドゥ/ぽんどぅ スークース/すーくーす クバの布/くばのぬの ヴィルンガ国立公園/ゔぃるんがこくりつこうえん
+        火口で溶岩が燃えるニーラゴンゴ山/かこうでようがんがもえるにーらごんごさん 密林の木漏れ日に佇む珍獣オカピ/みつりんのこもれびにたたずむちんじゅうおかぴ ギターの調べが響くコンゴのルンバ/ぎたーのしらべがひびくこんごのるんば 東部高地の霧深い森に棲むゴリラ/とうぶこうちのきりぶかいもりにすむごりら 大河の岸に広がる活気のキンシャサ/たいがのきしにひろがるかっきのきんしゃさ
+      `,
+      33: `
+        ブルンジ/ぶるんじ ギテガ/ぎてが ブジュンブラ/ぶじゅんぶら ンゴジ/んごじ ルモンゲ/るもんげ
+        ブルンジの太鼓/ぶるんじのたいこ キビラの森/きびらのもり ルシジ湿地/るしじしっち カレラの滝/かれらのたき ムケケ/むけけ
+        マハラゲ/まはらげ ボコボコ/ぼこぼこ イナンガ琴/いなんがごと ギショラ太鼓堂/ぎしょらたいこどう タンガニーカ湖の北岸/たんがにーかこのほくがん
+        大太鼓を頭上に掲げて踊る儀式/おおだいこをずじょうにかかげておどるぎしき 名物魚ムケケの香ばしい網焼き/めいぶつざかなむけけのこうばしいあみやき 霧の丘に広がる茶畑と珈琲/きりのおかにひろがるちゃばたけとこーひー 白い飛沫を上げて落ちるカレラの滝/しろいしぶきをあげておちるかれらのたき ナイル最南端の源流が湧く麓/ないるさいなんたんのげんりゅうがわくふもと
+      `,
+      34: `
+        ジブチ/じぶち ジブチ市/じぶちし タジュラ/たじゅら オボック/おぼっく アリサビエ/ありさびえ
+        アッサル湖/あっさるこ アベ湖/あべこ ムーシャ島/むーしゃとう ダイ森林公園/だいしんりんこうえん アルドゥコバ火山/あるどぅこばかざん
+        スクデフカリス/すくでふかりす ラホーフ/らほーふ 塩の結晶/しおのけっしょう 白い壁の町/しろいかべのまち 低い大地に白い塩が輝くアッサル湖/ひくいだいちにしろいしおがかがやくあっさるこ
+        奇岩の煙突が並ぶ幻想的なアベ湖/きがんのえんとつがならぶげんそうてきなあべこ 紅海とアデン湾を結ぶ海峡の船/こうかいとあでんわんをむすぶかいきょうのふね 羊肉と米を炊くスクデフカリス/ようにくとこめをたくすくでふかりす 砂漠の海辺に白い壁が映えるタジュラ/さばくのうみべにしろいかべがはえるたじゅら 珊瑚礁が透き通るムーシャ島の海/さんごしょうがすきとおるむーしゃとうのうみ
+      `,
+      35: `
+        エリトリア/えりとりあ アスマラ/あすまら マッサワ/まっさわ ケレン/けれん アッサブ/あっさぶ
+        ダハラク諸島/だはらくしょとう コハイト遺跡/こはいといせき アドゥリス遺跡/あどぅりすいせき ジグニ/じぐに シロ豆シチュー/しろまめしちゅー
+        キチャフィトフィト/きちゃふぃとふぃと クラル竪琴/くらるたてごと シネマインペロ/しねまいんぺろ 紅海の真珠漁/こうかいのしんじゅりょう 近代建築が並ぶ高原の都/きんだいけんちくがならぶこうげんのみやこ
+        崖を蒸気機関車が下る山岳線/がけをじょうききかんしゃがくだるさんがくせん 紅海に浮かぶサンゴ礁のダハラク/こうかいにうかぶさんごしょうのだはらく 赤い香辛料で牛肉を煮込むジグニ/あかいこうしんりょうでぎゅうにくをにこむじぐに 港町マッサワの石造りアーチ/みなとまちまっさわのいしづくりあーち 素焼きの壺で豆を煎る伝統の珈琲/すやきのつぼでまめをいるでんとうのこーひー
+      `,
+      36: `
+        ケニア/けにあ ナイロビ/ないろび モンバサ/もんばさ キスム/きすむ マサイマラ/まさいまら
+        アンボセリ/あんぼせり ナクル湖/なくるこ ラム島/らむとう ケニア山/けにあさん フォートジーザス/ふぉーとじーざす
+        ニャマチョマ/にゃまちょま スクマウィキ/すくまうぃき マンダジ/まんだじ サファリ/さふぁり 桃色のフラミンゴが群れるナクル湖/ももいろのふらみんごがむれるなくるこ
+        雪峰を背景に象が歩くアンボセリ/せっぽうをはいけいにぞうがあるくあんぼせり 石畳の路地をロバが歩くラム島/いしだたみのろじをろばがあるくらむとう 炭火で香ばしく焼くニャマチョマ/すみびでこうばしくやくにゃまちょま 大地溝帯の断崖を一望する高台/だいちこうたいのだんがいをいちぼうするたかだい 赤い格子柄とマサイのビーズ細工/あかいこうしがらとまさいのびーずざいく
+      `,
+      37: `
+        モザンビーク/もざんびーく マプト/まぷと ベイラ/べいら ペンバ/ぺんば ナンプラ/なんぷら
+        モザンビーク島/もざんびーくとう バザルト諸島/ばざるとしょとう ゴロンゴーザ/ごろんごーざ ピリピリチキン/ぴりぴりちきん マタパ/またぱ
+        イニャンバネ/いにゃんばね マリンバのティンビラ/まりんばのてぃんびら マコンデ彫刻/まこんでちょうこく カプラナ布/かぷらなぬの 石の要塞が残るモザンビーク島/いしのようさいがのこるもざんびーくとう
+        珊瑚と砂丘のバザルト諸島/さんごとさきゅうのばざるとしょとう 唐辛子だれで焼くピリピリ鶏/とうがらしだれでやくぴりぴりどり 椰子と落花生で葉を煮込むマタパ/やしとらっかせいではをにこむまたぱ チョピ族が木琴で奏でるティンビラ/ちょぴぞくがもっきんでかなでるてぃんびら 緑の丸屋根が映えるマプト駅/みどりのまるやねがはえるまぷとえき
+      `,
+      38: `
+        マラウイ/まらうい リロングウェ/りろんぐうぇ ブランタイヤ/ぶらんたいや ムズズ/むずず マラウイ湖/まらういこ
+        ゾンバ高原/ぞんばこうげん ムランジェ山/むらんじぇさん ニイカ高原/にいかこうげん リコマ島/りこまとう シレ川/しれがわ
+        チョンゴニの岩絵/ちょんごにのいわえ チャンボ/ちゃんぼ コンドレ/こんどれ チテンジ/ちてんじ リウォンデ国立公園の象とカバ/りうぉんでこくりつこうえんのぞうとかば
+        極彩色のシクリッドが泳ぐ淡水湖/ごくさいしょくのしくりっどがおよぐたんすいこ 茶葉が山肌を覆うムランジェの茶園/ちゃばがやまはだをおおうむらんじぇのちゃえん 丸木舟で朝漁に出る湖畔の漁師/まるきぶねであさりょうにでるこはんのりょうし 木彫りの椅子に刻む伝統の文様/きぼりのいすにきざむでんとうのもんよう 石の駒を並べて遊ぶバオの木盤/いしのこまをならべてあそぶばおのもくばん
+      `,
+      39: `
+        ルワンダ/るわんだ キガリ/きがり ムサンゼ/むさんぜ ギセニ/ぎせに ブタレ/ぶたれ
+        キヴ湖/きゔこ ニュングウェの森/にゅんぐうぇのもり アカゲラ保護区/あかげらほごく イミゴンゴ/いみごんご イントレ/いんとれ
+        アガセケ/あがせけ イビヒンバ/いびひんば ミズズ/みずず ブロシェット/ぶろしぇっと ヴォルカン国立公園の霧の山林/ゔぉるかんこくりつこうえんのきりのさんりん
+        森の樹冠を渡るニュングウェの吊り橋/もりのじゅかんをわたるにゅんぐうぇのつりばし 白と黒の幾何学模様イミゴンゴ絵画/しろとくろのきかがくもよういみごんごかいが 平和の祈りを込めて編むアガセケ籠/へいわのいのりをこめてあむあがせけかご 麻の飾り冠が揺れるイントレ舞踊/あさのかざりかんむりがゆれるいんとれぶよう 千の丘の斜面を覆う緑の茶畑/せんのおかのしゃめんをおおうみどりのちゃばたけ
+      `,
+      40: `
+        南スーダン/みなみすーだん ジュバ/じゅば マラカル/まらかる トリト/とりと レンク/れんく
+        スッド湿地/すっどしっち 白ナイル川/しろないるがわ イマトング山地/いまとんぐさんち ボマ国立公園/ぼまこくりつこうえん ニミュレ保護区/にみゅれほごく
+        キシラ/きしら アシーダ/あしーだ コムボ/こむぼ ワル/わる スッド湿地に佇むハシビロコウ/すっどしっちにたたずむはしびろこう
+        白耳コーブが駆けるボマの草原/しろみみこーぶがかけるぼまのそうげん バンディンギロを横切る野生の大移動/ばんでぃんぎろをよこぎるやせいのだいいどう 大きな角の牛を飼うディンカ族/おおきなつののうしをかうでぃんかぞく モロコシを薄く焼いた主食のキシラ/もろこしをうすくやいたしゅしょくのきしら オクラとピーナッツを煮込むコムボ料理/おくらとぴーなっつをにこむこむぼりょうり
+      `,
+      41: `
+        ソマリア/そまりあ モガディシュ/もがでぃしゅ ハルゲイサ/はるげいさ ベルベラ/べるべら ボサソ/ぼさそ
+        キスマヨ/きすまよ アフリカの角/あふりかのつの ラースゲール/らーすげーる シェベリ川/しぇべりがわ 乳香/にゅうこう
+        没薬/もつやく バリース/ばりーす アンジェーロ/あんじぇーろ マカウィス/まかうぃす ラースゲールの岩窟に残る壁画/らーすげーるのがんくつにのこるへきが
+        インド洋の風が吹くリドの浜辺/いんどようのかぜがふくりどのはまべ 素焼きの香炉ダブカドで焚く甘い乳香/すやきのこうろだぶかどでたくあまいにゅうこう カルダモンが香る朝のごちそうアンジェーロ/かるだもんがかおるあさのごちそうあんじぇーろ ジュバ川の恵みを受ける南部の農園/じゅばがわのめぐみをうけるなんぶののうえん 白亜の旧市街が続く海辺の街/はくあのきゅうしがいがつづくうみべのまち
+      `,
+      42: `
+        タンザニア/たんざにあ ドドマ/どどま ダルエスサラーム/だるえすさらーむ アルーシャ/あるーしゃ キリマンジャロ/きりまんじゃろ
+        セレンゲティ/せれんげてぃ ザンジバル/ざんじばる ンゴロンゴロ/んごろんごろ ペンバ島/ぺんばとう キルワキシワニ/きるわきしわに
+        ウガリ/うがり ティンガティンガ/てぃんがてぃんが カンガ/かんが タンガニーカ湖/たんがにーかこ 白い雪を戴く高峰キリマンジャロ/しろいゆきをいただくこうほうきりまんじゃろ
+        ンゴロンゴロに広がる火口原/んごろんごろにひろがるかこうげん セレンゲティを駆ける野生の群れ/せれんげてぃをかけるやせいのむれ ザンジバルのストーンタウンの彫刻扉/ざんじばるのすとーんたうんのちょうこくとびら 格言を染め抜いた鮮やかな布カンガ/かくげんをそめぬいたあざやかなぬのかんが 原色で動物を描くティンガティンガ画/げんしょくでどうぶつをえがくてぃんがてぃんがが
+      `,
+      43: `
+        ウガンダ/うがんだ カンパラ/かんぱら エンテベ/えんてべ ジンジャ/じんじゃ ブウィンディの森/ぶうぃんでぃのもり
+        ルウェンゾリ山地/るうぇんぞりさんち マウンテンゴリラ/まうんてんごりら エルゴン山/えるごんさん キバレの森/きばれのもり カスビの王墓/かすびのおうぼ
+        ロレックス/ろれっくす マトケ/まとけ ルウォンボ/るうぉんぼ バーククロス/ばーくくろす 薄焼きチャパティで卵を巻くロレックス/うすやきちゃぱてぃでたまごをまくろれっくす
+        雲霧林に棲むマウンテンゴリラの家族/うんむりんにすむまうんてんごりらのかぞく 氷河を戴くルウェンゾリ山地/ひょうがをいただくるうぇんぞりさんち 激流が岩間を落ちるマーチソンフォールズ/げきりゅうがいわまをおちるまーちそんふぉーるず 樹皮を叩いて作る伝統のバーククロス/じゅひをたたいてつくるでんとうのばーくくろす 七つの丘に開けた緑のカンパラ/ななつのおかにひらけたみどりのかんぱら
+      `,
+      44: `
+        ザンビア/ざんびあ ルサカ/るさか リビングストン/りびんぐすとん ンドラ/んどら キトウェ/きとうぇ
+        ザンベジ川/ざんべじがわ モシオアトゥニャ/もしおあとぅにゃ サウスルアングワ/さうするあんぐわ カリバ湖/かりばこ カランボの滝/からんぼのたき
+        バングウェウル湿地/ばんぐうぇうるしっち シマ/しま チカンダ/ちかんだ イフィサシ/いふぃさし 雷鳴の煙と呼ばれるモシオアトゥニャ/らいめいのけむりとよばれるもしおあとぅにゃ
+        カフエ国立公園の広い草原と川/かふえこくりつこうえんのひろいそうげんとかわ 歩いて野生を観察するサウスルアングワ/あるいてやせいをかんさつするさうするあんぐわ 赤い銅鉱山が連なるコッパーベルト/あかいどうこうざんがつらなるこっぱーべると クオンボカの祝祭で王が乗る儀式舟/くおんぼかのしゅくさいでおうがのるぎしきぶね 白いトウモロコシを練ったシマ/しろいとうもろこしをねったしま
+      `,
+      45: `
+        ジンバブエ/じんばぶえ ハラレ/はられ ブラワヨ/ぶらわよ ムタレ/むたれ グレートジンバブエ/ぐれーとじんばぶえ
+        マトポス丘陵/まとぽすきゅうりょう ワンゲ保護区/わんげほごく マナプールズ/まなぷーるず カミ遺跡群/かみいせきぐん ニャンガ山地/にゃんがさんち
+        ムビラ/むびら サザ/さざ ショナ彫刻/しょなちょうこく ソープストーン/そーぷすとーん 虹が懸かるビクトリアフォールズ/にじがかかるびくとりあふぉーるず
+        漆喰なしで石を積んだグレートジンバブエ/しっくいなしでいしをつんだぐれーとじんばぶえ 丸い巨岩が重なるマトポス丘陵/まるいきょがんがかさなるまとぽすきゅうりょう 鉄の鍵盤を弾く伝統楽器ムビラ/てつのけんばんをはじくでんとうがっきむびら 紫のジャカランダが咲くハラレ/むらさきのじゃからんだがさくはられ 蛇紋岩を彫り上げるショナ彫刻/じゃもんがんをほりあげるしょなちょうこく
+      `,
+      46: `
+        エチオピア/えちおぴあ アディスアベバ/あでぃすあべば ラリベラ/らりべら アクスム/あくすむ ゴンダール/ごんだーる
+        ハラール/はらーる シミエン山地/しみえんさんち ダナキル砂漠/だなきるさばく タナ湖/たなこ テフ/てふ
+        インジェラ/いんじぇら ドロワット/どろわっと ジャベナ/じゃべな ティムカット/てぃむかっと エチオピアコーヒーのセレモニー/えちおぴあこーひーのせれもにー
+        岩を掘り下げて造るラリベラの聖堂/いわをほりさげてつくるらりべらのせいどう ダナキル砂漠の硫黄が彩る温泉/だなきるさばくのいおうがいろどるおんせん 酸味のある薄焼きインジェラとドロワット/さんみのあるうすやきいんじぇらとどろわっと 断崖の草原に棲むシミエン山地のヒヒ/だんがいのそうげんにすむしみえんさんちのひひ 古代王国アクスムに立つ巨大な石碑/こだいおうこくあくすむにたつきょだいなせきひ
+      `,
+      47: `
+        ボツワナ/ぼつわな ハボローネ/はぼろーね マウン/まうん カサネ/かさね フランシスタウン/ふらんしすたうん
+        オカバンゴデルタ/おかばんごでるた カラハリ砂漠/からはりさばく モレミ保護区/もれみほごく ツォディロ/つぉでぃろ クボ島/くぼとう
+        モコロ/もころ セスワ/せすわ オラパ/おらぱ セロウェ/せろうぇ マクガディクガディ塩湖/まくがでぃくがでぃえんこ
+        チョベ国立公園の水辺に集う象/ちょべこくりつこうえんのみずべにつどうぞう オカバンゴの湿原を行く丸木舟/おかばんごのしつげんをいくまるきぶね 砂漠の民が岩に描いたツォディロ/さばくのたみがいわにえがいたつぉでぃろ 牛肉をほぐして塩で煮るセスワ/ぎゅうにくをほぐしてしおでにるせすわ 白く輝く乾季の塩の大地/しろくかがやくかんきのしおのだいち
+      `,
+      48: `
+        レソト/れそと マセル/ませる セモンコン/せもんこん レリベ/れりべ マロティ山脈/まろてぃさんみゃく
+        サニ峠/さにとうげ カツェダム/かつぇだむ タバボシウ/たばぼしう アフリスキー/あふりすきー モコロトロ/もころとろ
+        モヘア織り/もへあおり バソトポニー/ばそとぽにー パパ/ぱぱ モロホ/もろほ 深い渓谷へ落ちるマレツニャーネの滝/ふかいけいこくへおちるまれつにゃーねのたき
+        円錐の麦わら帽子モコロトロの伝統/えんすいのむぎわらぼうしもころとろのでんとう 鮮やかな毛布を羽織るバソトの人々/あざやかなもうふをはおるばそとのひとびと 雲海へ続く急峻なサニ峠の道/うんかいへつづくきゅうしゅんなさにとうげのみち 王国建国の聖地タバボシウの台地/おうこくけんこくのせいちたばぼしうのだいち 山岳地帯で育まれるモヘア織り/さんがくちたいではぐくまれるもへあおり
+      `,
+      49: `
+        ナミビア/なみびあ ウィントフック/うぃんとふっく スワコプムント/すわこぷむんと ウォルビスベイ/うぉるびすべい リューデリッツ/りゅーでりっつ
+        ナミブ砂漠/なみぶさばく デッドフレイ/でっどふれい エトーシャ塩湖/えとーしゃえんこ ソススフレイ/そすすふれい カプリビ回廊/かぷりびかいろう
+        ケープクロス/けーぷくろす ウェルウィッチア/うぇるうぃっちあ ビルトング/びるとんぐ カパナ/かぱな アフリカ最大級のフィッシュリバー渓谷/あふりかさいだいきゅうのふぃっしゅりばーけいこく
+        白い塩田に枯れ木が立つデッドフレイ/しろいえんでんにかれきがたつでっどふれい 難破船が眠る霧のスケルトンコースト/なんぱせんがねむるきりのすけるとんこーすと 朝日を受けて赤く染まるナミブの砂丘/あさひをうけてあかくそまるなみぶのさきゅう 砂漠で二千年生きるウェルウィッチア/さばくでにせんねんいきるうぇるうぃっちあ 砂に埋もれた街コールマンスコップ/すなにうもれたまちこーるまんすこっぷ
+      `,
+      50: `
+        エスワティニ/えすわてぃに ムババーネ/むばばーね ロバンバ/ろばんば マンジニ/まんじに シベベロック/しべべろっく
+        マロロチャ保護区/まろろちゃほごく ムリルワネ保護区/むりるわねほごく フラネ王立公園/ふらねおうりつこうえん ルボンボ山地/るぼんぼさんち リードダンス/りーどだんす
+        インクワラ/いんくわら スワジプリント/すわじぷりんと エマシ/えまし シシュワラ/ししゅわら 巨大な一枚岩がそびえるシベベロック/きょだいないちまいいわがそびえるしべべろっく
+        色鮮やかなろうそくのスワジキャンドル/いろあざやかなろうそくのすわじきゃんどる 廃瓶から生まれ変わるンウェンヤのガラス/はいびんからうまれかわるんうぇんやのがらす 伝統衣装で舞うリードダンス/でんとういしょうでまうりーどだんす 緑の谷間に広がるエズルウィニ/みどりのたにまにひろがるえずるうぃに 伝統住居が並ぶマンテンガ文化村/でんとうじゅうきょがならぶまんてんがぶんかむら
+      `,
+      51: `
+        南アフリカ/みなみあふりか ケープタウン/けーぷたうん ヨハネスブルグ/よはねすぶるぐ プレトリア/ぷれとりあ ダーバン/だーばん
+        喜望峰/きぼうほう テーブルマウンテン/てーぶるまうんてん ロベン島/ろべんとう ボカープ/ぼかーぷ ステレンボッシュ/すてれんぼっしゅ
+        ボボティー/ぼぼてぃー ルイボスティー/るいぼすてぃー バニーチャウ/ばにーちゃう ブライ/ぶらい クルーガー国立公園の野生動物/くるーがーこくりつこうえんのやせいどうぶつ
+        テーブルマウンテンを覆う白い雲の帯/てーぶるまうんてんをおおうしろいくものおび 色鮮やかな家が並ぶボカープの坂/いろあざやかないえがならぶぼかーぷのさか ボルダーズビーチで暮らすケープペンギン/ぼるだーずびーちでくらすけーぷぺんぎん 二つの海流が出会う喜望峰の断崖/ふたつのかいりゅうがであうきぼうほうのだんがい スパイスが香る焼き料理ボボティー/すぱいすがかおるやきりょうりぼぼてぃー
+      `,
+      52: `
+        コモロ/こもろ モロニ/もろに ムツァムドゥ/むつぁむどぅ フォンボニ/ふぉんぼに グランドコモロ島/ぐらんどこもろとう
+        アンジュアン島/あんじゅあんとう モヘリ島/もへりとう カルタラ山/かるたらさん イランイラン/いらんいらん クローブ/くろーぶ
+        シーラカンス/しーらかんす マタバ/またば ランガ/らんが シロマニ/しろまに 活火山カルタラ山の巨大な火口/かっかざんかるたらさんのきょだいなかこう
+        甘い香りの花を摘むイランイランの島/あまいかおりのはなをつむいらんいらんのしま 生きた化石シーラカンスが棲む深い海/いきたかせきしーらかんすがすむふかいうみ 白壁のモスクが並ぶモロニの海辺/しらかべのもすくがならぶもろにのうみべ モヘリ海洋公園の珊瑚礁の海/もへりかいようこうえんのさんごしょうのうみ 赤白の格子柄が映える布シロマニ/あかしろのこうしがらがはえるぬのしろまに
+      `,
+      53: `
+        モーリシャス/もーりしゃす ポートルイス/ぽーとるいす キュールピップ/きゅーるぴっぷ マヘブール/まへぶーる シャマレル/しゃまれる
+        グランバッサン/ぐらんばっさん イルオセルフ/いるおせるふ ルモルヌブラバン/るもるぬぶらばん ダルプリ/だるぷり ゲートーピマン/げーとーぴまん
+        アルミューダ/あるみゅーだ ルガイユ/るがいゆ セガダンス/せがだんす ロチェスター滝/ろちぇすたーたき 七色の大地が丘に広がるシャマレル/なないろのだいちがおかにひろがるしゃまれる
+        オオオニバスが池を覆うパンプルムース/おおおにばすがいけをおおうぱんぷるむーす 海底の滝に見える珊瑚の砂棚/かいていのたきにみえるさんごのすなだな 豆粉の薄焼きでカレーを包むダルプリ/まめこのうすやきでかれーをつつむだるぷり 太鼓に合わせて踊る伝統のセガ/たいこにあわせておどるでんとうのせが 消えた巨鳥ドードーの博物館/きえたきょちょうどーどーのはくぶつかん
+      `,
+      54: `
+        セーシェル/せーしぇる ビクトリア/びくとりあ マヘ島/まへとう プララン島/ぷららんとう ラディーグ島/らでぃーぐとう
+        アルダブラ環礁/あるだぶらかんしょう ココドメール/ここどめーる カリゾル/かりぞる ラードブ/らーどぶ ムティア/むてぃあ
+        タカマカ/たかまか バニラティー/ばにらてぃー シャークチャツネ/しゃーくちゃつね シルエット島/しるえっととう 双子のヤシの実が実るヴァレドメの森/ふたごのやしのみがみのるゔぁれどめのもり
+        巨大な花崗岩が囲むラディーグ島/きょだいなかこうがんがかこむらでぃーぐとう 長寿のアルダブラゾウガメが歩く環礁/ちょうじゅのあるだぶらぞうがめがあるくかんしょう 焚き火を囲んで踊るクレオールのムティア/たきびをかこんでおどるくれおーるのむてぃあ 銀の時計台が立つ首都ビクトリア/ぎんのとけいだいがたつしゅとびくとりあ 花崗岩の巨石が並ぶ白い砂浜/かこうがんのきょせきがならぶしろいすなはま
+      `,
+      55: `
+        マダガスカル/まだがすかる アンタナナリボ/あんたななりぼ トアマシナ/とあましな アンツィラベ/あんつぃらべ ムロンダヴァ/むろんだゔぁ
+        ノシベ島/のしべとう サントマリー島/さんとまりーとう ツィンギ/つぃんぎ アンダシベ/あんだしべ ワオキツネザル/わおきつねざる
+        ラフィア/らふぃあ ラヴィトト/らゔぃとと ロマザヴァ/ろまざゔぁ イサロ保護区/いさろほごく ムロンダヴァのバオバブ並木/むろんだゔぁのばおばぶなみき
+        石灰岩の針峰が立つツィンギ/せっかいがんのしんぽうがたつつぃんぎ 縞模様の尾を立てるワオキツネザル/しまもようのおをたてるわおきつねざる ヤシの繊維ラフィアで編む伝統の籠/やしのせんいらふぃあであむでんとうのかご 丘の上から街を見守る王宮ロヴァ/おかのうえからまちをみまもるおうきゅうろゔぁ キャッサバの葉を豚肉と煮込むラヴィトト/きゃっさばのはをぶたにくとにこむらゔぃとと
+      `,
+    },
   };
 
   const commonLists = new Map();
@@ -2155,7 +2948,7 @@ const CommandShell = (() => {
   const base = home ? "game/" : "";
   const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
   const get = id => document.getElementById(id);
-  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "仲間図鑑", battle: "拠点戦"};
+  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
   const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
   mast.innerHTML = `<div class="shell mast-inner">
     <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
@@ -2177,7 +2970,7 @@ const CommandShell = (() => {
     mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
   }
   if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
-    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name + "戦線"}</b><small id="${key}-progress"></small></a>`).join("")}
   </nav></div>`);
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
@@ -2213,11 +3006,12 @@ const CommandShell = (() => {
       const destIndex = campaignCountries.indexOf(dest);
       if (dest === country) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
-      const locked = destIndex > activeFrontIndex;
-      link.hidden = destIndex > activeFrontIndex + 1;
+      const locked = !frontUnlocked(profile, dest);
+      link.hidden = locked && destIndex > activeFrontIndex + 1;
       const previous = campaignCountries[destIndex - 1];
-      get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
-        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
+      get(dest + "-progress").textContent = locked ? (dest==="chiba"?"千葉県攻略で解放":campaignLevels[previous].name + "制圧で解放")
+        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count +
+          (dest === "chiba" ? "　石 " + profile.stones.length + "/300" : "");
       if (locked) {
         link.removeAttribute("href");
         link.setAttribute("aria-disabled", "true");
@@ -4369,6 +5163,211 @@ const GamePlayers = (() => {
 if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById("campaign-screen"));
 
 yield GamePlayers;
+"use strict";
+function showChibaPickup(stone,place,volume,ready){
+  const dialog=document.getElementById("recruit-reveal");
+  const gem=dialog.querySelector("#prize"),name=dialog.querySelector(".join-identity");
+  const ctx=dialog.querySelector("#spark").getContext("2d");
+  const audience=dialog.querySelector("#watchers"),renderer=createCharacterSprites(.55);
+  const audio=new Audio("media/sfx/chiba-crystal.wav");
+  audio.volume=volume*.4;
+  let frame;
+  const tau=2*Math.PI;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const glow=ctx.createRadialGradient(0,0,12,0,0,144);
+  glow.addColorStop(0,"#fff6cc");
+  glow.addColorStop(.48,"#ffbc6166");
+  glow.addColorStop(1,"#ffb85b00");
+  function lights(time,turns) {
+    ctx.clearRect(0,0,420,264);
+    ctx.save();
+    ctx.translate(210,132);
+    const flash=Math.exp(-Math.abs(time-1.25)*7);
+    ctx.globalAlpha=.44+.56*flash;
+    ctx.fillStyle=glow;
+    ctx.fillRect(-145,-145,290,290);
+    for(let i=0;i<32;i++) {
+      const a=i*tau/32+time*.08;
+      const length=114+Math.sin(i*13)*26+flash*66;
+      ctx.save();
+      ctx.rotate(a);
+      ctx.globalAlpha=.08+flash*.42;
+      ctx.fillStyle=i%2?"#ffc465":"#fff6ce";
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,-2-i%4);ctx.lineTo(length,2+i%4);ctx.fill();
+      ctx.restore();
+    }
+    const spread=1-(1-clamp((time-1.25)/.85))**3;
+    for(let i=0;i<29;i++) {
+      const a=i*2.4+turns*.78;
+      const r=32+i%8*10+spread*(35+i%6*10);
+      const x=Math.cos(a)*r*1.23,y=Math.sin(a)*r*.84;
+      const s=1+1.5*(1+Math.sin(time*7+i*2))+flash*4;
+      ctx.globalAlpha=clamp(time*4)*clamp(.4+s*.11);
+      ctx.fillStyle=i%3?"#ffdb8b":"#fcffff";
+      ctx.fillRect(Math.round(x-s),Math.round(y),Math.ceil(s*2),2);
+      ctx.fillRect(Math.round(x),Math.round(y-s),2,Math.ceil(s*2));
+    }
+    ctx.restore();
+  }
+  // 手前・左・右から石を見上げる姿を一度だけ描き、跳躍中も向きを保つ。
+  function watcher(model,index) {
+    const c=document.createElement("canvas");
+    renderer.drawStack(c,renderer.spriteFor(model),[180,-118,118][index],{surface:true});
+    const pixels=c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+    let l=c.width,r=0,top=c.height,bottom=0;
+    for(let i=3;i<pixels.length;i+=4) if(pixels[i]){
+      const x=(i>>2)%c.width,y=Math.floor((i>>2)/c.width);
+      l=Math.min(l,x); r=Math.max(r,x); top=Math.min(top,y); bottom=Math.max(bottom,y);
+    }
+    return {c,l,top,w:r-l+1,h:bottom-top+1};
+  }
+  function cheer(time) {
+    const w=audience.clientWidth,h=audience.clientHeight;
+    if(!w||!h) return;
+    if(audience.width!==2*w||audience.height!==2*h) {
+      audience.width=2*w; audience.height=2*h;
+    }
+    const g=audience.getContext("2d");
+    g.setTransform(2,0,0,2,0,0);
+    g.imageSmoothingEnabled=false;
+    g.clearRect(0,0,w,h);
+    const beat=60/126;
+    for(const i of [1,2,0]) {
+      const beats=Math.max(0,time-1.25-i*.055)/beat;
+      const phase=clamp((beats%1)/.86);
+      const {c,l,top,w:sw,h:sh}=actors[i];
+      const x=w*[.5,.175,.825][i],floor=h*[.985,.80,.80][i];
+      const fit=Math.min(w*[.21,.265,.29][i]/sw,h*[.29,.405,.46][i]/sh);
+      const jump=4*phase*(1-phase)*(Math.floor(beats)%2===0?1:.73);
+      const y=floor-jump*h*(i===0?.085:.195);
+      g.fillStyle="#0c232b66";
+      g.beginPath();g.ellipse(x,floor,w*.078*(1-.28*jump),h*.025,0,0,tau);g.fill();
+      g.drawImage(c,l,top,sw,sh,Math.round(x-sw*fit/2),Math.round(y-sh*fit),Math.round(sw*fit),Math.round(sh*fit));
+    }
+  }
+  const unit=CharacterCatalog.units.find(u=>(u.sourceId??u.id)===stone.id);
+  const base=renderer.spriteFor(unit);
+  const actors=[unit,evolvedModel(unit,1,base),evolvedModel(unit,2,base)].map(watcher);
+  dialog.querySelector("#join-origin").textContent=place+"　制圧報酬";
+  dialog.querySelector("#join-name").textContent=stone.name;
+  dialog.querySelector("#join-description").textContent=stone.names[0]+"のチバストーン";
+  showResultWeather(dialog.querySelector(".join-room"),true);
+  dialog.addEventListener("close",function stop(){
+    if(dialog.open)return;
+    dialog.removeEventListener("close",stop);
+    cancelAnimationFrame(frame);
+    audio.pause();
+  });
+  dialog.showModal();
+  function play(){
+    const start=performance.now();
+    let stopped=false;
+    function tick(now) {
+      if(!dialog.open || !dialog.isConnected) return;
+      const t=Math.max(0,(now-start)/1000);
+      if(t>=1.55 && ready){ready();ready=null;}
+      cheer(t);
+      frame=requestAnimationFrame(tick);
+      if(t>=3.2 && stopped) return;
+      // 4回転して入手音のアクセントで正面に止める。
+      const turns=4*(1-(1-clamp(t/1.25))**2.5);
+      const burst=Math.exp(-Math.abs(t-1.25)*10);
+      lights(t,turns);
+      if(!stopped) {
+        ChibaStones.draw(gem,stone.id,t>=1.25?0:turns*360,1.08);
+        stopped=t>=1.25;
+        if(stopped) audio?.play().catch(()=>{});
+      }
+      gem.style.transform="scale(" + (.24+.76*(1-(1-clamp(t/.58))**3)+burst*.15) + ")";
+      gem.style.filter="brightness("+(1+burst*1.65)+") drop-shadow(0 5px 10px #0c1b2977)";
+      name.style.opacity=clamp((t-1.2)/.2);
+      name.style.transform="translateY("+12*(1-clamp((t-1.2)/.28))+"px)";
+    }
+    tick(start);
+  }
+  play();
+}
+
+;
+"use strict";
+// 出撃した個体ごとに変身し、同じ系統の描画フレームを共有する。
+const chibaPoses=new Map();
+const chibaFactors = {
+  m: {hp:1.20, power:1.50, range:1,    speed:1.15, recovery:.90},
+  w: {hp:1.70, power:1.15, range:1,    speed:1,    recovery:.95},
+  r: {hp:1.20, power:1.35, range:1,    speed:1.35, recovery:.90},
+  s: {hp:1.25, power:1.40, range:1.05, speed:1.10, recovery:.70},
+  l: {hp:1.15, power:1.55, range:1.20, speed:1,    recovery:.95},
+  a: {hp:1.25, power:1.40, range:1.12, speed:1.05, recovery:.88},
+  b: {hp:1.50, power:1.45, range:1.05, speed:1.05, recovery:.95},
+  h: {hp:1.20, power:1.65, range:1.08, speed:1,    recovery:.92},
+  c: {hp:1.30, power:1.20, range:1.18, speed:1.10, recovery:.80},
+  u: {hp:1.35, power:1.45, range:1.10, speed:1.10, recovery:.92},
+};
+
+function boostedChibaCard(card) {
+  const result = {...card};
+  if (card.superType) result.type = [...card.superType];
+  for (const [key, factor] of Object.entries(chibaFactors[card.role])) {
+    result[key] = key === "recovery" ? Number((card[key] * factor).toFixed(3)) : Math.round(card[key] * factor);
+  }
+  return result;
+}
+
+
+function evolveChiba(battle,stones,camera) {
+  const candidates=battle.units.filter(({team,hp,chiba,card})=>team===1 && hp>0 && !chiba &&
+    CharacterEvolution.stageAt(card.id,card.level)===2 && stones.includes(chibaModels[card.id-1].key));
+  if(!candidates.length)return;
+  const actor=candidates[Math.floor(Math.random()*candidates.length)];
+  const unit=CharacterCatalog.units[actor.card.id-1];
+  const {style,type}=chibaModels[unit.id-1];
+  if(!chibaPoses.has(unit.id)){
+    const renderer=createCharacterSprites(camera.pitch), heading=(camera.heading+180)%360;
+    const clips=renderer.bakeClips(chibaModel(unit,renderer));
+    function render(sprite){
+      const canvas=document.createElement("canvas");
+      renderer.drawStack(canvas,sprite,heading);
+      return {canvas,x:sprite.frameHalf,y:sprite.floor,ghost:style==="mist"?ChibaEffects.ghostFrames(sprite,heading):null};
+    }
+    const before=render(renderer.spriteFor(evolvedModel(unit,2,renderer.spriteFor(unit))));
+    const after=render(clips.idle[0]);
+    const shell=ChibaEffects.fitShell([before,after]);
+    const frames=new Map([[clips.idle[0],after]]);
+    function motion(pose,frame){
+      const sprite=clips.attack[pose.attack.indexOf(frame)]??clips.walk[pose.walk.indexOf(frame)]??clips.idle[0];
+      if(!frames.has(sprite))frames.set(sprite,render(sprite));
+      return frames.get(sprite);
+    }
+    chibaPoses.set(unit.id,{before,after,shell,motion,style});
+  }
+  const next=boostedChibaCard({...actor.card,superType:type});
+  actor.hp=Math.max(1,Math.round(next.hp*actor.hp/actor.card.hp));
+  actor.card=next;
+  actor.chiba={start:battle.time,...chibaPoses.get(unit.id)};
+}
+function drawChiba(ctx,actor,time,x,y,scale,pose,frame,poison) {
+  const {start,style,before,after,shell,motion}=actor.chiba;
+  const {duration,burstAt}=ChibaEffects.styles[style]??SuperShell.styles[style];
+  const t=(time-start)/duration;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  if(t<1){
+    const phase=SuperShell.phaseProgress(style,t,burstAt);
+    const current=phase<.62?before:after;
+    ChibaEffects.drawActor(ctx,style,t,phase,current,current.ghost,shell);
+    if(SuperShell.styles[style])SuperShell.nearRays(ctx,style,t,0,-shell.lift,shell.scale);
+  }else if(frame[6] instanceof HTMLCanvasElement){
+    packed(ctx,frame,0,0,1,poison);
+  }else{
+    const current=motion(pose,frame);
+    ctx.drawImage(current.canvas,-current.x,-current.y);
+  }
+  ctx.restore();
+}
+
+;
 
 const battleFields = regionalBattleFields;
 "use strict";
@@ -4583,6 +5582,7 @@ function renderResultSquad() {
 "use strict";
 
 const art = battleArt;
+const assignedAttacks = createAssignedAttacks(createCharacterSprites(art.camera.pitch), art.camera.pitch);
 const get = id => document.getElementById(id);
 const field = get("field");
 const worldContext = field.getContext("2d");
@@ -4638,7 +5638,7 @@ function missionTrainingLink(open = false) {
 const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習", boss: false,
   enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : missionRequested
   ? mission && {...campaignStage, averageEnemyLevel: mission.level, enemies: campaignStage.enemies.map(({id}) => ({id, level: mission.level}))}
-  : campaignStage;
+  : campaignStage && campaignEncounter(campaignStage,session.state);
 const fieldPreview = Boolean(get("demo-navigation"));
 const regionEntry = battleFields.find(stage, !session && fieldPreview && battleParams.get("field"));
 let regionalField = null;
@@ -4927,10 +5927,13 @@ function paintDefaultBackdrop(ctx) {
   drawBanners(ctx);
 }
 
-function packed(ctx, frame, x, y, scale = 1) {
+function packed(ctx, frame, x, y, scale = 1, poison) {
   const [sx, sy, w, h, ox, oy, atlasId] = frame;
-  ctx.drawImage(atlases.get(atlasId), sx, sy, w, h, Math.round(x - ox * scale), Math.round(y - oy * scale),
-    Math.round(w * scale), Math.round(h * scale));
+  const sheet = atlasId instanceof HTMLCanvasElement ? atlasId : atlases.get(atlasId);
+  const dx = Math.round(x - ox * scale), dy = Math.round(y - oy * scale);
+  const width = Math.round(w * scale), height = Math.round(h * scale);
+  ctx.drawImage(sheet, sx, sy, w, h, dx, dy, width, height);
+  if (poison) ParticleStacks.coat(ctx, sheet, frame, dx, dy, width, height, poison.time, poison.hits);
 }
 
 function plaque(ctx, text, x, y, fill, ink) {
@@ -4967,7 +5970,7 @@ function drawFront(ctx, reserveOffset) {
   plaque(ctx, "会敵ライン", x, y - 34, "#382c47", "#ffe4a0");
 }
 
-function drawActor(ctx, actor, x, y, collapseTime) {
+function drawActor(ctx, actor, x, y, collapseTime, poison) {
   const {card, hp, u, recoil, attack, team} = actor;
   const pose = card.poses[team];
   const scale = (compact.matches ? 1.19 : .99) + .22 * u / 1000;
@@ -4980,11 +5983,13 @@ function drawActor(ctx, actor, x, y, collapseTime) {
   const firing = cast && cast.released && !recoil;
   const attackTime = attack ? (attack.pausedAt ?? battle.time) - attack.start : 0;
   const siege = collapse?.attackers.get(actor.id);
-  const siegeFrame = siege && Math.floor(((siege.offset + collapseTime) % siege.cycle) * art.fps);
-  const frame = collapse ? (siege ? pose.attack[siegeFrame] ?? pose.idle : pose.idle)
-    : firing ? pose.attack[Math.max(0, Math.floor((castTime - cast.move.charge) * art.fps)) % pose.attack.length]
-    : attack ? pose.attack[clamp(Math.floor(attackTime * art.fps), 0, pose.attack.length - 1)]
-    : actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
+  const actionTime = collapse ? (siege ? ((siege.offset + collapseTime) % siege.cycle) * art.fps : -1)
+    : firing ? Math.max(0, (castTime - cast.move.charge) * art.fps) % card.frames
+    : attack ? attackTime * art.fps : -1;
+  const frame = actionTime >= 0 && actionTime < card.frames
+    ? assignedAttacks.frame(card, actor.chiba ? 3 : CharacterEvolution.stageAt(card.id,card.level),
+        (art.camera.heading + team * 180) % 360, actionTime)
+    : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   ctx.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
   ctx.strokeStyle = flags[team];
   ctx.lineWidth = 1.4;
@@ -5002,21 +6007,22 @@ function drawActor(ctx, actor, x, y, collapseTime) {
     pathLine(ctx, [x - 9, y + 5], [x, y + 8], "#82fae4", 2);
     pathLine(ctx, [x, y + 8], [x + 9, y + 5], "#82fae4", 2);
   }
-  if (cast && !cast.released) {
+  if (actor.chiba) drawChiba(ctx,actor,battle.time,x,y-lift,scale,pose,frame,poison);
+  else if (cast && !cast.released) {
     const crouch = reducedMotion.matches ? 0 : Math.sin(Math.PI * castTime / cast.move.charge) ** 2;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1 + crouch * .16, 1 - crouch * .19);
-    packed(ctx, frame, 0, 0, scale);
+    packed(ctx, frame, 0, 0, scale, poison);
     ctx.restore();
   } else if (recoil) {
     ctx.save();
     ctx.translate(x, y - lift);
     ctx.rotate(kick * rules.directions[team] * -.24);
-    packed(ctx, frame, 0, 0, scale);
+    packed(ctx, frame, 0, 0, scale, poison);
     ctx.restore();
   } else {
-    packed(ctx, frame, x, y, scale);
+    packed(ctx, frame, x, y, scale, poison);
   }
   if (hp < card.hp || attack || atLine(battle, actor)) {
     const width = 23 * scale;
@@ -5079,7 +6085,7 @@ function startFortCollapse(now, team) {
   return {team, start: now, effect: createFortCollapse(art, team, battleSeed),
     attackers: new Map(attackers.map(actor => [actor.id, {
       offset: actor.attack ? Math.max(0, battle.time - actor.attack.start) : (actor.id % 4) * .13,
-      cycle: actor.card.poses[actor.team].attack.length / art.fps + .20,
+      cycle: actor.card.frames / art.fps + .20,
     }]))};
 }
 
@@ -5154,12 +6160,15 @@ function render(now) {
       const target = cast.target.unit ? position(cast.target.unit)
         : actorOrder.find(item => item.team === cast.target.baseTeam);
       const state = {time: battle.time - cast.start, caster: position(cast.actor), target};
+      if (cast.move.type === "P" && target.actor && state.time >= cast.move.hits[0]) {
+        target.poison = {time: state.time, hits: cast.move.hits};
+      }
       cast.move.draw(ctx, state, true);
       layers.push({move: cast.move, state});
     }
   }
   for (const item of actorOrder) {
-    if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime);
+    if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime, item.poison);
     else {
       const scale = (item.team === 0 ? 1.40 : 1.65) * (compact.matches ? 1.13 : 1);
       const regional = regionalField && item.team === 0;
@@ -5426,7 +6435,7 @@ function updateBattleMusic() {
   let id = "battle";
   if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
-  else if (battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
+  else if (stage.boss && battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
   SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
 }
 
@@ -5608,6 +6617,36 @@ function showExerciseScore(won, stats) {
 }
 
 let joinFrame = 0;
+let pendingStone=null, pendingMember=false;
+function receiveStone() {
+  if(reveal.open)reveal.close();
+  radio.stop("scene");
+  pendingMember=false;
+  reveal.dataset.bgm="chiba-stone";
+  reveal.classList.remove("stone-next");
+  reveal.classList.add("pickup");
+  reveal.style.setProperty("--type-glow","#ffc26b");
+  get("join-title").textContent="チバストーンを入手！";
+  get("join-map").href=get("result-map").href;
+  get("join-team").href=get("result-team").href;
+  get("join-team").textContent="編成・育成";
+  get("join-next").href=get("result-next").href;
+  get("join-next").textContent=get("result-next").textContent;
+  const actions=reveal.querySelector(".join-actions");
+  actions.inert=true;
+  showChibaPickup(stoneCatalog[pendingStone-1],stage.name,session.state.volume??.6,()=>{
+    actions.inert=false;
+    setRecruitPending(false);
+    get("result-join").textContent="チバストーンをもう一度見る";
+    get("join-next").focus({preventScroll:true});
+  });
+}
+get("join-next").addEventListener("click",event=>{
+  if(!reveal.classList.contains("stone-next"))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  receiveStone();
+},true);
 function showRecruit(card) {
   const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   get("join-origin").textContent = stage.name + "　制圧報酬";
@@ -5628,6 +6667,11 @@ function showRecruit(card) {
   get("join-next").href = get("result-next").href;
   get("join-next").textContent = get("result-next").textContent;
   get("join-next").setAttribute("aria-keyshortcuts", get("result-next").getAttribute("aria-keyshortcuts"));
+  if(pendingStone){
+    reveal.classList.add("stone-next");
+    get("join-next").textContent="チバストーンを受け取る";
+    get("join-next").setAttribute("aria-keyshortcuts","S");
+  }
   const actions = reveal.querySelector(".join-actions");
   actions.inert = true;
   const sparks = get("join-sparks");
@@ -5659,14 +6703,14 @@ function showRecruit(card) {
     const arriving = t < arrival;
     const showingMove = t >= arrival && t < end;
     const frame = arriving ? pose.walk[Math.floor(t * art.fps) % pose.walk.length]
-      : showingMove ? pose.attack[Math.min(pose.attack.length - 1, Math.floor((t - arrival) * art.fps))] : card.portrait;
+      : showingMove ? assignedAttacks.frame(card, 0, art.camera.heading, (t - arrival) * art.fps) : card.portrait;
     const progress = Math.min(1, t / arrival);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
     ctx.filter = t < .40 ? "brightness(.32)" : t < .78 ? "brightness(1.22)" : "none";
     packed(ctx, frame, 100 - 63 * (1 - progress) ** 2, 123 - Math.sin(progress * Math.PI) * 8, scale);
     if (t >= end && actions.inert) {
-      setRecruitPending(false);
+      if(!pendingStone)setRecruitPending(false);
       actions.inert = false;
       get("join-next").focus({preventScroll: true});
     }
@@ -5684,12 +6728,13 @@ function guardResultKeys(event) {
 }
 screenListen(window, "keydown", guardResultKeys, true);
 screenListen(window, "keyup", guardResultKeys, true);
-get("result-join").addEventListener("click", () => showRecruit(cardsById.get(stage.recruit)));
+get("result-join").addEventListener("click", () => pendingStone && !pendingMember ? receiveStone() : showRecruit(cardsById.get(stage.recruit)));
 get("join-again").addEventListener("click", retryBattle);
 reveal.addEventListener("cancel", event => {
-  if (reveal.querySelector(".join-actions").inert) event.preventDefault();
+  if (reveal.classList.contains("stone-next") || reveal.querySelector(".join-actions").inert) event.preventDefault();
 });
 reveal.addEventListener("close", () => {
+  if(reveal.open)return;
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
   if (outcome.open && resultShown && !loading) {
@@ -5735,23 +6780,31 @@ function recordCampaignBattle(won, stats) {
   const first = !front.cleared.includes(stage.id);
   get("result-kind").textContent = first ? "初回攻略" : "再攻略";
   if (first) front.cleared.push(stage.id);
-  if (first && !progress.members.includes(stage.recruit)) {
+  if (first && stage.recruit && !progress.members.includes(stage.recruit)) {
+    pendingMember=true;
     progress.members.push(stage.recruit);
     get("result-join").hidden = false;
   }
-  let next = frontStages[stage.frontNumber];
+  if(stage.country==="chiba"){
+    pendingStone=earnChibaStone(progress,stage.id);
+    if(pendingStone)get("result-join").hidden=false;
+    if(first && stage.id<=2 && front.cleared.includes(1) && front.cleared.includes(2))
+      get("result-advice").textContent="千葉戦線の全拠点に出撃できるようになりました。";
+  }
+  if(first && stage.country==="japan" && stage.id===12)get("result-advice").textContent="千葉戦線が解放されました。千葉市と市原市へ出撃できます。";
+  let next = stage.country==="chiba" ? frontStages.find(s=>!front.cleared.includes(s.id) && stageAvailable(frontStages,s.id,front.cleared)) : frontStages[stage.frontNumber];
   get("result-next").hidden = false;
-  if (front.cleared.length === frontStages.length && (first || !next)) {
+  if (front.cleared.length === frontStages.length && (first || (!next && stage.country!=="chiba"))) {
     outcome.classList.add("final-clear");
-    const following = campaignCountries[campaignCountries.indexOf(session.country) + 1];
+    const following = campaignCountries.find(country=>!clearedFront(progress,country));
     if (following) {
       get("result-kind").textContent = campaignLevels[session.country].name + "戦線・全拠点制圧";
       get("result-advice").textContent = campaignLevels[following].name + "戦線へ進めます。味方のレベル上限はLv." + allyLevelCap(progress) + "です。";
       const destinations = art.stages.filter(entry => entry.country === following);
       next = destinations.find(entry => !savedFront(progress, following).cleared.includes(entry.id)) ?? destinations.at(-1);
     } else {
-      get("result-kind").textContent = "全188拠点制圧";
-      get("result-advice").textContent = "全4戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
+      get("result-kind").textContent = "全" + art.stages.length + "拠点制圧";
+      get("result-advice").textContent = "全" + campaignCountries.length + "戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
   return next;
@@ -5762,7 +6815,7 @@ function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
 function playResultMusic(options = {}) {
   const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
-  const id = drill ? "drill-score" : frontClear ? (session.country === "asia" ? "finale" : "unlock") : name;
+  const id = drill ? "drill-score" : frontClear ? (campaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, ...options});
 }
 
@@ -5789,7 +6842,7 @@ function showMissionVictory(earned) {
 }
 
 function estimatesTypingPace() {
-  return Boolean(drill || (stage && stage === campaignStage)) && GamePlayers.active !== "victory-demo";
+  return Boolean(drill || (stage && !mission && campaignStage)) && GamePlayers.active !== "victory-demo";
 }
 
 function saveBattleHistory(entry) {
@@ -5908,6 +6961,7 @@ function prepareResult() {
   if (!missionVictory) renderResultSquad();
   const pending = !get("result-join").hidden;
   setRecruitPending(pending);
+  if(pendingStone&&!pendingMember)get("result-join").textContent="チバストーンを受け取る";
   return () => showResult(won, missionVictory, earned, pending);
 }
 
@@ -5940,7 +6994,7 @@ function showResult(won, missionVictory, earned, pending) {
         const guards = stage.enemies.map(({id}) => id).filter(id => id !== mission.unit);
         for (const neighbour of frontStages) {
           if (guards.length >= 3) break;
-          if (neighbour.region === stage.region && neighbour.recruit !== mission.unit && !guards.includes(neighbour.recruit)) guards.push(neighbour.recruit);
+          if (neighbour.recruit && neighbour.region === stage.region && neighbour.recruit !== mission.unit && !guards.includes(neighbour.recruit)) guards.push(neighbour.recruit);
         }
         playHometownEvolution(get("mission-evolution"), mission, missionScenery, guards, radio, finish);
       } else finish();
@@ -6040,6 +7094,7 @@ function receiveLetter(letter) {
   let cue = "key";
   if (result.completed) {
     earnSuper(battle, score.chain);
+    if(stage && !mission && !drill && score.chain>=5) evolveChiba(battle,session.state.stones,art.camera);
     const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
     setPrompt(promptDeck.next(tpm));
     message = score.chain ? "ノーミス達成" : "指令完了";
@@ -6262,6 +7317,8 @@ function campaignEnemyIncome(stage) {
   if (stage.country === "usa") return 14 + 0.5 * (stage.frontNumber - 1);
   if (stage.country === "eu") return 38.5 + 0.25 * (stage.frontNumber - 1);
   if (stage.country === "asia") return 49.5 + 0.25 * (stage.frontNumber - 1);
+  if (stage.country === "chiba") return stage.averageEnemyLevel * .56;
+  if (stage.country === "africa") return 61 + 0.25 * (stage.frontNumber - 1);
   return Math.min(14, 9 + stage.number);
 }
 
@@ -6323,7 +7380,9 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && !mission && stage.frontNumber === frontStages.length) scores.push(session.country === "asia" ? "finale" : "unlock");
+  if (campaignStage && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
+    scores.push(campaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
+  }
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
   if (stage?.recruit) sheets.add(stage.recruit);
@@ -6547,9 +7606,9 @@ if (stage) {
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
     : mission ? "故郷の特別ミッション　／　敵全員 Lv." + mission.level + (reserveCount ? "　増援" + reserveCount + "回" : "")
-    : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
+    : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? (stage.boss ? "　地方ボス・増援" : "　増援") + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
-  if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
+  if (reserveCount) get("battle-guide-title").textContent = (stage.boss ? "地方ボス戦　" : "") + "HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
   showTouchKeys();
   get("show-battle-guide").hidden = false;
   campaignLinks();

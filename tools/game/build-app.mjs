@@ -8,9 +8,11 @@ import {buildRegionalFieldIndex} from "./build-regional-fields.cjs";
 import {markup} from "../stage-map/build.cjs";
 import eu from "../stage-map/eu.json" with {type: "json"};
 import asia from "../stage-map/asia.json" with {type: "json"};
+import africa from "../stage-map/africa.json" with {type: "json"};
+import chiba from "../stage-map/chiba.json" with {type: "json"};
 import originalMaps from "../stage-map/maps.json" with {type: "json"};
 
-const configs = {...originalMaps, eu, asia};
+const configs = {...originalMaps, eu, asia, africa, chiba};
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
 const check = process.argv.includes("--check");
@@ -41,7 +43,7 @@ for (const country of Object.keys(configs)) {
     read("tools/stage-map/map.template.html"), JSON.parse(read("tools/stage-map/" + country + "-assets.json")));
 }
 
-const local = new Set(["orders.js", "campaign.js", "level-growth.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
+const local = new Set(["chiba-formation.js","chiba-library.js","orders.js", "campaign.js", "level-growth.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
   "type-guide.js", "filter-picker.js", "result-pages.js", "evolution-scene.js", "hometown-evolution.js", "books.js"]);
 const attr = (node, key) => node.attrs.find(entry => entry.name === key)?.value;
 const manifest = {}, titles = {};

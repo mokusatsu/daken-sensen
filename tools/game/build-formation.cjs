@@ -10,7 +10,7 @@ async function build() {
     readCampaignRoster(),
     readFile(resolve(__dirname, "formation.template.html"), "utf8"),
   ]);
-  assert.equal(rewards.length, 188);
+  assert.equal(rewards.length + starters.length, units.length);
   assert.equal(new Set([...starters, ...rewards.map(reward => reward.id)]).size, starters.length + rewards.length);
 
   const places = new Map(rewards.map(reward => [reward.id, reward.place]));
@@ -24,7 +24,7 @@ async function build() {
   });
   const data = {starters, cards, experience: 420};
   await writeFile(resolve(game, "formation-data.js"), "const formationData = " + inlineJson(data) + ";\n");
-  await writeScreen("formation", template);
+  if (!process.argv.includes("--main-only")) await writeScreen("formation", template);
   console.log("部隊編成", data.cards.length, "系統");
 }
 

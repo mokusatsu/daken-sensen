@@ -15,6 +15,9 @@ async function main() {
     readFile(resolve(__dirname, "battle-view.js"), "utf8"),
   ]);
   const pagesOnly = process.argv.includes("--pages-only");
+  const newUnitsOnly = process.argv.includes("--new-units-only");
+  assert(!(pagesOnly && newUnitsOnly));
+  const previous = newUnitsOnly ? require("../../game/battle-art.js") : null;
   const data = pagesOnly ? require("../../game/battle-art.js") : await withPreviewPage("battle", async page => {
     await page.addScriptTag({path: resolve(game, "character-catalog.js")});
     await page.addScriptTag({path: resolve(game, "character-sprites.js")});
@@ -22,7 +25,7 @@ async function main() {
     await page.addScriptTag({path: resolve(game, "character-evolution.js")});
     await page.addScriptTag({path: resolve(game, "evolution-bodies.js")});
     await page.addScriptTag({path: resolve(game, "evolution-models.js")});
-    return page.evaluate(({starters, stages, camera}) => {
+    return page.evaluate(({starters, stages, camera, existingIds}) => {
       const {units, roles, types, typeCodes, multiplier} = CharacterCatalog;
       const {drawStack, sculpt, spriteFor, bakeClips, attackCycles, motionFps} = createCharacterSprites(camera.pitch);
       const headingFor = team => (camera.heading + team * 180) % 360;
@@ -80,7 +83,7 @@ async function main() {
           frontPortrait: pack(spriteFor(unit), 0),
         };
       }
-      const cards = units.map(unit => {
+      const cards = units.filter(unit => !existingIds.includes(unit.id)).map(unit => {
         const [roleName, ratings] = roles[unit.role];
         const profile = attackCycles[unit.role][1];
         startAtlas(unit.id);
@@ -107,13 +110,10 @@ async function main() {
         Object.fromEntries(typeCodes.map(defender => [defender, multiplier(code, [defender])]))]));
       return {opening, presets, cards, forts, names, matchups, camera, stages, fps: motionFps, atlases};
     }, {
-      camera, starters, stages,
+      camera, starters, stages, existingIds: previous?.cards.map(card => card.id) ?? [],
     });
   });
   assert.deepEqual(data.opening.map(army => army.length), [5, 5]);
-  assert.equal(new Set(data.cards.map(card => card.role)).size, 10);
-  assert(data.cards.every(card => card.poses.every(pose => pose.walk.length === 6 &&
-    pose.attack.length === card.frames) && card.frames <= 24 && card.impactFrames.length));
   if (!pagesOnly) {
     await mkdir(resolve(game, "media/evolution/battle"), {recursive: true});
     for (const card of data.cards) {
@@ -124,11 +124,19 @@ async function main() {
       }
     }
   }
+  if (previous) {
+    data.cards = previous.cards.concat(data.cards);
+    data.atlases = {...previous.atlases, ...data.atlases};
+  }
+  assert.equal(data.cards.length, require("../../game/character-catalog.js").units.length);
+  assert.equal(new Set(data.cards.map(card => card.role)).size, 10);
+  assert(data.cards.every(card => card.poses.every(pose => pose.walk.length === 6 &&
+    pose.attack.length === card.frames) && card.frames <= 24 && card.impactFrames.length));
   data.stages = stages;
   const {lanes,laneSpacing,forts,homes}=require("../battle-engine.cjs").rules;
   data.fieldLayout={lanes,laneSpacing,forts,homes};
   await writeFile(resolve(game, "battle-art.js"), "const battleArt = " + inlineJson(data) + ";\nif (typeof module !== 'undefined') module.exports = battleArt;\n");
-  await writeScreen("battle", template, {
+  if (!process.argv.includes("--main-only")) await writeScreen("battle", template, {
     SIMULATION: engine.trimEnd(), BATTLE_REVIEW: review.trimEnd(), VIEW: view.trimEnd(),
     TYPING_ENGINE: typingEngine.trimEnd(), TYPING_RULES: inlineJson(JSON.parse(typingRules)),
   });

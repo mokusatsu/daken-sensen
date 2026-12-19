@@ -5,7 +5,7 @@ const {join} = require("node:path");
 const {createContext,runInContext} = require("node:vm");
 const japanMap = require("../stage-map/japan-assets.json");
 const usaMap = require("../stage-map/usa-assets.json");
-const {names: usaPlaces} = require("../stage-map/maps.json").usa;
+const euMap = require("../stage-map/eu-assets.json");
 const {camera,fieldLayout} = require("../../game/battle-art.js");
 const dir = join(__dirname,"../../game/regional-fields");
 
@@ -75,24 +75,54 @@ function buildRegionalFieldIndex(write = writeFileSync) {
     assert.equal(approved.id,id,file+" の修正後の拠点番号");
     assert.equal(approved.key,key,file+" の修正後のキー");
     checkMetadata(approved,file);
-    japan.push({country:"japan",id,key,prefecture,name:approved.name,region:region.name,
+    japan.push({country:"japan",id,key,prefecture,name:approved.name,landmark:approved.landmark,region:region.name,
       version:hash(source,...dependencies,revisedSource)});
   }
-  const usa=[];
-  for (const region of usaMap.regions) for (const id of region.ids) {
-    const file="usa/"+id;
-    field=null;
-    const source=run(file);
-    assert.equal(field.country,"usa",file+" の戦区");
-    assert.equal(field.id,id,file+" の拠点番号");
-    checkMetadata(field,file);
-    assert.ok(field.terrain && field.fort.length && (field.props?.length || typeof field.build==="function"),file+" の造形");
-    usa.push({country:"usa",id,place:field.place ?? usaPlaces[id],name:field.name,version:hash(source)});
+  function overseas(country, map) {
+    const places=new Map(map.areas.map(area=>[area.id,area.name]));
+    const entries=[];
+    for (const region of map.regions) for (const id of region.ids) {
+      const file=country+"/"+id;
+      field=null;
+      const source=run(file);
+      assert.equal(field.country,country,file+" の戦区");
+      assert.equal(field.id,id,file+" の拠点番号");
+      checkMetadata(field,file);
+      assert.ok(field.terrain && field.fort.length && (field.props?.length || typeof field.build==="function"),file+" の造形");
+      assert.ok(places.has(id),file+" の地名");
+      entries.push({country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(source)});
+      places.delete(id);
+    }
+    assert.equal(places.size,0,country+" の戦場が不足しています");
+    return entries;
   }
+  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap)};
   assert.equal(new Set(japan.map(entry=>entry.id)).size,47);
-  assert.equal(new Set(usa.map(entry=>entry.id)).size,50);
-  write(join(dir,"index.js"),"const regionalFieldIndex = "+JSON.stringify({japan,usa},null,2)+";\n"+
+  assert.equal(index.usa.length,50);
+  assert.equal(index.eu.length,45);
+  const versions = Object.fromEntries(Object.entries(index).map(([country, entries]) => [country, hash(JSON.stringify(entries))]));
+  addFortDescriptions(index);
+  write(join(dir,"index.js"),"const regionalFieldIndex = "+JSON.stringify(index,null,2)+";\n"+
+    "const regionalFieldVersions = "+JSON.stringify(versions)+";\n"+
     "const japanFieldIndex = regionalFieldIndex.japan;\n");
+}
+
+function addFortDescriptions(index) {
+  const fields = new Map(Object.values(index).flat().map(entry => [entry.country+"/"+entry.id, entry]));
+  const guide = readFileSync(join(__dirname,"fort-guide.md"),"utf8");
+  for (const line of guide.split(/\r?\n/)) {
+    const [,country,id,landmark,fortName,description,sources] = line.split("|").map(value => value.trim());
+    if (!/^\d+$/.test(id)) continue;
+    const key = country+"/"+id;
+    const entry = fields.get(key);
+    assert.ok(entry,key+" は本編未収録または案内文が重複しています");
+    assert.equal(landmark,entry.landmark,key+" の建物名");
+    assert.ok(description && sources?.includes("https://"),key+" の案内文と参考資料");
+    if (fortName) entry.fortName = fortName;
+    entry.fortDescription = description;
+    fields.delete(key);
+  }
+  assert.equal(fields.size,0,"敵拠点の案内文がありません "+Array.from(fields.keys()).join(", "));
 }
 
 function checkMetadata(field, file) {

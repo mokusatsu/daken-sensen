@@ -22,27 +22,26 @@ async function readCampaignRoster() {
   return {
     starters: maps[0].assets.starters.map(guard => guard.id),
     stages,
-    rewards: stages.map(({recruit: id, name: place}) => ({id, place})),
+    rewards: stages.filter(stage=>stage.recruit).map(({recruit: id, name: place}) => ({id, place})),
   };
 }
 
 async function withPreviewPage(name, run, args = process.argv.slice(2)) {
-  const {values} = parseArgs({args, options: {playwright: {type: "string"}, browser: {type: "string"}}});
+  const {values} = parseArgs({args: args.filter(arg => !["--new-units-only", "--main-only"].includes(arg)),
+    options: {playwright: {type: "string"}, browser: {type: "string"}}});
   const playwright = values.playwright ? resolve(values.playwright) : require.resolve("playwright", {
     paths: [resolve(root, ".codex-temp/stage-map-runtime"), __dirname],
   });
   const executablePath = values.browser ? resolve(values.browser) : undefined;
   const {chromium} = require(playwright);
-  const work = resolve(root, ".codex-temp/preview");
+  const work = resolve(root, ".codex-temp/preview", name);
   await mkdir(work, {recursive: true});
   process.chdir(work);
-  const context = await chromium.launchPersistentContext(resolve(work, name + "-profile"), {
-    executablePath, artifactsDir: work, headless: true, offline: true,
-  });
+  const browser = await chromium.launch({executablePath, artifactsDir: work, headless: true});
   try {
-    return await run(context.pages()[0]);
+    return await run(await browser.newPage({offline: true}));
   } finally {
-    await context.close();
+    await browser.close();
   }
 }
 
@@ -61,6 +60,11 @@ async function writeScreen(name, template, fields = {}) {
     <a id="nav-home" href="../preview/index.html">デモ一覧</a><a id="nav-map" href="../preview/battle-demo.html">模擬戦</a>
     <a id="nav-team" href="../preview/formation-demo.html">編成の試用</a><a id="nav-roster" href="../preview/character-roster-evolution.html">進化図鑑</a>
   </template>`;
+  if (name === "battle" && existsSync(resolve(preview, "chiba-victory.js"))) {
+    fieldDemos.push("chiba-victory.js");
+    if (hasFieldDemos) fields = {...fields, VIEW: fields.VIEW.replace("  await restart(true);",
+      "  await restart(true);\n  if (chibaVictory) chibaVictory.finish();")};
+  }
   await writeFile(resolve(preview, name + "-demo.html"), renderTemplate(template, {...fields, ENTRY_BASE: '<base href="../game/">',
       ENTRY_MODE: 'data-players="demo" data-former-game="../game/' + name + '.html"',
       DEMO_ACTION: '<a id="try-battle" aria-keyshortcuts=";">この編成で試す</a>',

@@ -5,6 +5,8 @@ const campaignLevels = {
   usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
   eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
   asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
+  africa: {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6, allyCap: 130},
+  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100, allyCap: 160},
 };
 const campaignCountries = Object.keys(campaignLevels);
 const maxCampaignExperience = 1e9;
@@ -26,6 +28,7 @@ function activeCountry(progress) {
   return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
 }
 function frontUnlocked(progress, country) {
+  if (country === "chiba") return !!progress?.cleared?.includes(12);
   return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
 }
 
@@ -35,13 +38,16 @@ const bossWavesByArea = {
   usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
   eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
   asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
+  africa: {7: 1, 23: 2, 32: 2, 46: 3, 51: 3, 55: 4},
 };
 
 function bossWaveCount(stage) {
+  if (stage?.country === "chiba") return stage.boss ? 4 : 2;
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
 function stageVictoryXp(stage) {
+  if (stage.country === "chiba") return stage.xp;
   const waves = bossWaveCount(stage);
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
@@ -128,7 +134,128 @@ function campaignFront(progress) {
   const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
-  return {country, stages, nextBase};
+  return {country, stages, nextBase:country==='chiba'?{...nextBase,averageEnemyLevel:chibaLevel(nextBase.id,progress.stones)}:nextBase};
+}
+
+// アフリカでは直近の門番による編成を基本に、共通の弱点を成立させる。
+// 以下は門番以外の4体を調整する拠点。先頭の門番は拠点の加入キャラを使う。
+const africaEnemySupportOverrides = {
+  1: [1, 3, 23, 198],
+  3: [202, 201, 3, 191],
+  6: [205, 204, 203, 201],
+  7: [206, 204, 203, 201],
+  8: [206, 205, 204, 203],
+  9: [208, 207, 205, 204],
+  10: [209, 208, 206, 202],
+  11: [210, 209, 207, 204],
+  12: [211, 210, 209, 203],
+  13: [212, 211, 210, 207],
+  14: [213, 212, 211, 206],
+  15: [214, 213, 212, 206],
+  17: [216, 215, 214, 210],
+  23: [222, 221, 220, 209],
+  28: [227, 226, 225, 211],
+  34: [233, 232, 231, 219],
+  36: [235, 234, 233, 224],
+  38: [237, 235, 234, 218],
+  39: [238, 237, 236, 207],
+  43: [241, 240, 239, 208],
+  44: [242, 241, 240, 205],
+  45: [244, 243, 242, 230],
+  46: [245, 244, 243, 230],
+  47: [246, 244, 243, 242],
+  48: [247, 246, 244, 235],
+  49: [248, 247, 245, 243],
+  52: [251, 250, 249, 241],
+  53: [252, 251, 249, 245],
+  54: [253, 252, 250, 232],
+  55: [254, 253, 251, 242],
+};
+
+// enemies は本編ID、stones は図鑑の系統番号。配置はセーブ間・再読込後も共通。
+// enemies は本編のキャラID、stones は全形態で共有する石の図鑑ID。
+const chibaSites = {
+  1: {enemies: [1, 33, 236, 54, 18], stones: [1, 3, 23]},
+  2: {enemies: [3, 164, 232, 28, 160], stones: [54, 70]},
+  3: {enemies: [256, 110, 115, 251, 122], stones: [16, 29, 126, 237, 241, 283]},
+  4: {enemies: [257, 107, 226, 148, 246], stones: [76, 105, 147, 198, 270, 293]},
+  5: {enemies: [258, 219, 227, 66, 56], stones: [25, 45, 71, 213, 227, 238]},
+  6: {enemies: [259, 237, 258, 61, 21], stones: [12, 36, 56, 69, 202, 218]},
+  7: {enemies: [260, 192, 65, 12, 29], stones: [80, 88, 187, 232, 233, 254]},
+  8: {enemies: [261, 27, 131, 96, 200], stones: [28, 66, 158, 275, 277, 286]},
+  9: {enemies: [262, 13, 129, 201, 4], stones: [95, 96, 101, 183, 209, 252]},
+  10: {enemies: [263, 241, 172, 196, 190], stones: [161, 173, 199, 222, 244, 245]},
+  11: {enemies: [264, 220, 111, 121, 60], stones: [74, 118, 123, 215, 264, 291]},
+  12: {enemies: [265, 91, 42, 89, 185], stones: [124, 127, 201, 235, 281, 297]},
+  13: {enemies: [19, 31, 212, 109, 3], stones: [31, 150, 208, 211, 242, 298]},
+  14: {enemies: [266, 225, 171, 102, 175], stones: [10, 26, 32, 51, 174, 273]},
+  15: {enemies: [267, 262, 250, 189, 204], stones: [65, 136, 155, 189, 256, 287]},
+  16: {enemies: [97, 223, 152, 117, 161], stones: [119, 125, 170, 191, 259, 276]},
+  17: {enemies: [268, 181, 252, 243, 71], stones: [110, 120, 151, 169, 226, 243]},
+  18: {enemies: [36, 178, 39, 130, 266], stones: [52, 67, 97, 140, 149, 268]},
+  19: {enemies: [269, 93, 235, 193, 149], stones: [2, 5, 113, 153, 197, 212]},
+  20: {enemies: [270, 19, 11, 63, 2], stones: [152, 167, 181, 185, 194, 228]},
+  21: {enemies: [271, 249, 133, 68, 44], stones: [35, 48, 82, 108, 274, 288]},
+  22: {enemies: [272, 64, 233, 202, 8], stones: [92, 93, 103, 112, 141, 162]},
+  23: {enemies: [125, 127, 166, 205, 209], stones: [21, 73, 115, 164, 219, 263]},
+  24: {enemies: [273, 156, 20, 14, 23], stones: [63, 117, 166, 203, 260, 261]},
+  25: {enemies: [274, 43, 211, 32, 271], stones: [130, 171, 176, 190, 196, 258]},
+  26: {enemies: [275, 50, 159, 24, 105], stones: [131, 144, 145, 179, 285, 295]},
+  27: {enemies: [276, 229, 155, 48, 118], stones: [14, 34, 146, 177, 239, 292]},
+  28: {enemies: [277, 82, 46, 144, 37], stones: [100, 157, 165, 206, 246, 269]},
+  29: {enemies: [55, 73, 114, 257, 135], stones: [18, 24, 43, 111, 207, 278]},
+  30: {enemies: [278, 176, 173, 179, 253], stones: [78, 84, 87, 134, 172, 250]},
+  31: {enemies: [279, 84, 247, 113, 197], stones: [8, 30, 40, 188, 224, 229]},
+  32: {enemies: [280, 16, 87, 244, 158], stones: [13, 81, 137, 163, 225, 251]},
+  33: {enemies: [281, 267, 279, 214, 70], stones: [77, 116, 122, 247, 266, 267]},
+  34: {enemies: [282, 55, 187, 217, 215], stones: [20, 91, 182, 184, 200, 271]},
+  35: {enemies: [283, 34, 41, 263, 207], stones: [42, 59, 107, 135, 186, 240]},
+  36: {enemies: [284, 136, 177, 119, 183], stones: [49, 89, 104, 230, 257, 284]},
+  37: {enemies: [285, 146, 282, 53, 218], stones: [27, 83, 129, 195, 217, 253]},
+  38: {enemies: [286, 195, 141, 106, 213], stones: [143, 193, 205, 220, 299]},
+  39: {enemies: [287, 222, 15, 230, 284], stones: [22, 62, 114, 139, 231]},
+  40: {enemies: [288, 132, 137, 285, 147], stones: [17, 41, 90, 128, 255]},
+  41: {enemies: [289, 76, 280, 170, 83], stones: [6, 44, 236, 265, 289]},
+  42: {enemies: [290, 153, 151, 45, 260], stones: [19, 58, 94, 214, 300]},
+  43: {enemies: [291, 242, 78, 57, 199], stones: [64, 98, 249, 290, 296]},
+  44: {enemies: [292, 139, 59, 94, 1], stones: [46, 160, 204, 221, 248]},
+  45: {enemies: [293, 74, 92, 277, 99], stones: [39, 61, 121, 156, 272]},
+  46: {enemies: [294, 98, 286, 289, 9], stones: [15, 75, 106, 142, 280]},
+  47: {enemies: [295, 174, 216, 182, 255], stones: [72, 86, 102, 133, 138]},
+  48: {enemies: [296, 77, 67, 145, 206], stones: [7, 37, 109, 178, 223]},
+  49: {enemies: [297, 245, 183, 234, 108], stones: [38, 132, 180, 192, 262]},
+  50: {enemies: [298, 124, 221, 188, 143], stones: [55, 57, 68, 168, 234]},
+  51: {enemies: [51, 165, 36, 35, 86], stones: [33, 85, 148, 154, 175]},
+  52: {enemies: [299, 296, 75, 198, 51], stones: [11, 47, 50, 53, 99]},
+  53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
+  54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
+};
+function chibaLevel(id, stones = []) {
+  return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
+}
+function campaignEncounter(stage, progress) {
+  if (stage.country !== "chiba") return stage;
+  const level = chibaLevel(stage.id, progress?.stones);
+  return {...stage, averageEnemyLevel: level, enemies: stage.enemies.map(enemy => ({...enemy, level}))};
+}
+function earnChibaStone(progress, id, random = Math.random) {
+  const pool = chibaSites[id].stones.filter(key => !progress.stones.includes(key));
+  if (!pool.length) return null;
+  const key = pool[Math.floor(random() * pool.length)];
+  progress.stones.push(key);
+  return key;
+}
+function validateEnemyLineup(ids, stageName) {
+  const catalog = typeof module === "undefined" ? CharacterCatalog : require("./character-catalog.js");
+  const enemies = ids.map(id => catalog.units[id - 1]);
+  if (ids.length !== 5 || new Set(ids).size !== 5 || enemies.some(unit => !unit)) {
+    throw new Error(stageName + "の敵編成は異なる5体で指定してください");
+  }
+  const hasConsistentWeakness = catalog.typeCodes.some(attack => {
+    const factors = enemies.map(unit => catalog.multiplier(attack, unit.type));
+    return factors.every(factor => factor >= 1) && factors.filter(factor => factor >= 2).length >= 3;
+  });
+  if (!hasConsistentWeakness) throw new Error(stageName + "の敵編成に共通の弱点がありません");
 }
 
 function campaignStages({prefectures, areas = prefectures, regions, gates, starters}, country = "japan") {
@@ -141,20 +268,26 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
   return stages.map((stage, index) => {
     const number = index + 1 + campaignLevels[country].offset;
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
-    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
-    const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
+    const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies : supports ? [stage.recruit, ...supports] : standardIds;
+    if (country === "africa" || country === "chiba") validateEnemyLineup(ids, stage.name);
+    if (country === "chiba" && stage.id <= 2) stage.recruit = null;
+    const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
     const extra = total % ids.length;
     return {
       ...stage, country, number, frontNumber: index + 1, averageEnemyLevel: total / ids.length,
-      xp: 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
+      xp: country === "chiba" ? (stage.id <= 2 ? 3000 : 7000)
+        : 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
       enemies: ids.map((id, slot) => ({id, level: base + (slot < extra ? 1 : 0)})),
     };
   });
 }
 
 function stageAvailable(stages, id, cleared) {
+  if (stages[0]?.country === "chiba") return !!chibaSites[id] && (id <= 2 || (cleared.includes(1) && cleared.includes(2)));
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
 }
@@ -234,7 +367,8 @@ function openCampaign(starters = []) {
   function parse(saved) {
     try {
       if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
-      const members = [...new Set([...starters, ...list(saved.members, 200)])];
+      const maxUnitId = Math.max(...commandData.roster.map(unit => unit.id));
+      const members = [...new Set([...starters, ...list(saved.members, maxUnitId)])];
       const assigned = new Set();
       const slots = Array.from({length: 5}, (_, index) => {
         const id = saved.slots?.[index];
@@ -244,11 +378,11 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
-        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
+        seen: list(saved.seen, maxUnitId), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
         levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
           .map(id => [id, saved.levels[id]])),
         mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
@@ -270,7 +404,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
+    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -305,7 +439,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays};
+if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {

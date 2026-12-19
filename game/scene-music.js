@@ -3,16 +3,18 @@
 const SceneMusic = (() => {
   const folder = new URL("media/bgm/", document.currentScript.src);
   const audio = new Audio();
-  const once = new Set(["countdown", "recruit", "evolution"]);
+  const once = new Set(["chiba-stone", "countdown", "recruit", "evolution"]);
   const dialogs = [];
   let enabled = false, pageAway = false, volume = .6;
   let background = null, pause = null, current = null, pending = null;
 
   function track(id, country = "japan", clock = null) {
-    const pick = bgmPlan[id];
+    const musicId = id === "chiba" ? "japan" : id === "africa" ? "asia" : id;
+    const musicCountry = country === "africa" ? "asia" : country;
+    const pick = bgmPlan[musicId];
     const regional = typeof pick === "object";
-    const name = id + (regional && country !== "japan" && pick[country] ? "-" + country : "");
-    const letter = regional ? (pick[country] ?? pick.japan) : pick;
+    const name = musicId + (regional && musicCountry !== "japan" && pick[musicCountry] ? "-" + musicCountry : "");
+    const letter = regional ? (pick[musicCountry] ?? pick.japan) : pick;
     return {id, country, url: new URL(name + ".mp3?v=" + letter, folder).href,
       loop: !once.has(id), position: 0, ended: false, clock};
   }

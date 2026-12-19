@@ -73,7 +73,7 @@
             <option value="legacy">従来方式（線形 +10%/Lv）</option>
           </select>
         </div>
-        <p class="debug-help" id="debug-growth-help">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.99 で 10.8倍）になります。</p>
+        <p class="debug-help" id="debug-growth-help">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.160 で 16.9倍）になります。</p>
         <div class="debug-actions"><button class="debug-button primary" type="submit">補正方式を保存</button></div>
         <p class="debug-feedback" id="debug-growth-status" role="status"></p>
       </form>
@@ -179,14 +179,19 @@
       session.sync();
       const target = showAvailability();
       let added = 0, recruits = 0;
+      const japanGate = commandData.stages.find(s=>s.country==="japan" && s.id===12);
       for (const entry of commandData.stages) {
-        if (entry.number >= target.number) break;
+        if (target.country === "chiba") {
+          const required = entry.country === "japan" ? entry.frontNumber <= japanGate.frontNumber
+            : entry.country === "chiba" && target.id>2 && entry.id<=2;
+          if (!required) continue;
+        } else if (entry.number >= target.number) break;
         const {cleared} = savedFront(state, entry.country);
         if (!cleared.includes(entry.id)) {
           cleared.push(entry.id);
           added++;
         }
-        if (!state.members.includes(entry.recruit)) {
+        if (entry.recruit && !state.members.includes(entry.recruit)) {
           state.members.push(entry.recruit);
           recruits++;
         }

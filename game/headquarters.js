@@ -62,7 +62,7 @@ node("target-landmark").textContent = targetField?.name ?? nextBase.landmark;
 node("target-scenery").src = "game/media/" + nextBase.image;
 if (conquered) {
   node("title").textContent = "全戦線制圧";
-  document.querySelector(".objective").textContent = "全188拠点を制圧。各戦線に再出撃して、残る勲章を獲得できます。";
+  document.querySelector(".objective").textContent = "全" + commandData.stages.length + "拠点を制圧。各戦線に再出撃して、残る勲章を獲得できます。";
   node("launch").firstChild.data = "最終拠点に再戦 ";
 }
 if (!profile.slots.some(Boolean)) node("launch").firstChild.data = "出撃部隊を編成 ";

@@ -1,5 +1,5 @@
 function bake(page, input) {
-  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations, preserveAnchors}) => {
+  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations, preserveAnchors, guardIds, preview}) => {
     const {units, roles, types} = CharacterCatalog;
     const {spriteFor, drawStack} = createCharacterSprites();
     let seed = seedNumber;
@@ -14,18 +14,27 @@ function bake(page, input) {
       }
       return array;
     }
-    const reserved = new Set([...starterIds, ...excludedIds]);
-    const candidates = units.filter(unit => !reserved.has(unit.id));
-    const singles = shuffle(candidates.filter(unit => unit.type.length === 1));
-    const doubles = shuffle(candidates.filter(unit => unit.type.length === 2));
+    function randomGates() {
+      const reserved = new Set([...starterIds, ...excludedIds]);
+      const candidates = units.filter(unit => !reserved.has(unit.id));
+      const singles = shuffle(candidates.filter(unit => unit.type.length === 1));
+      const doubles = shuffle(candidates.filter(unit => unit.type.length === 2));
+      const normalStages = regions.flatMap(region => region.ids.slice(0, -1));
+      const earlyStages = normalStages.slice(0, Math.min(18, singles.length));
+      const singleGates = new Set([...earlyStages,
+        ...shuffle(normalStages.slice(earlyStages.length)).slice(0, singles.length - earlyStages.length)]);
+      return regions.flatMap(region => region.ids.map((id, index) => ({
+        id, unit: (index < region.ids.length - 1 && singleGates.has(id) ? singles : doubles).pop(),
+      })));
+    }
     const starters = starterIds.map(id => units.find(unit => unit.id === id));
-    const normalStages = regions.flatMap(region => region.ids.slice(0, -1));
-    const earlyStages = normalStages.slice(0, Math.min(18, singles.length));
-    const singleGates = new Set([...earlyStages,
-      ...shuffle(normalStages.slice(earlyStages.length)).slice(0, singles.length - earlyStages.length)]);
-    const gates = regions.flatMap(region => region.ids.map((id, index) => ({
-      id, unit: (index < region.ids.length - 1 && singleGates.has(id) ? singles : doubles).pop(),
-    })));
+    const gates = guardIds ? regions.flatMap(region => region.ids.map(id => {
+      const guardId = guardIds[id];
+      const unit = preview ? (AfricaForms.entries.get(guardId) ?? SeriesB.get(guardId))?.unit
+        : units.find(unit => (unit.sourceId ?? unit.id) === guardId);
+      if (!unit) throw new Error("門番のキャラクターが見つかりません " + id + " / " + guardId);
+      return {id, unit};
+    })) : randomGates();
     const frame = document.createElement("canvas");
     const atlas = document.createElement("canvas");
     const cell = 96;

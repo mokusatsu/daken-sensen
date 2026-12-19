@@ -1,4 +1,4 @@
-GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=57482307cda7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <button id=\"roster-sort\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-keyshortcuts=\"O\" title=\"並び順を切り替える\">図鑑順</button>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"roster-size\" role=\"group\" aria-label=\"手持ちキャラの表示サイズ\">\n        <button id=\"roster-larger\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を拡大\" aria-keyshortcuts=\"Plus\" disabled=\"\"><kbd>+</kbd></button>\n        <output id=\"roster-size-label\" aria-live=\"polite\">標準</output>\n        <button id=\"roster-smaller\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を縮小\" aria-keyshortcuts=\"-\"><kbd>-</kbd></button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\" data-size=\"normal\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\" aria-controls=\"mission-party\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog mission-party\" id=\"mission-party\" aria-labelledby=\"mission-party-title\" aria-describedby=\"mission-party-question\">\n  <header class=\"play-dialog-head\"><h2 id=\"mission-party-title\">出撃部隊の入れ替え</h2></header>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-party-question\"></p>\n    <ol class=\"slots\" id=\"mission-slots\" aria-label=\"出撃枠\" data-key-start=\"\"></ol>\n    <div class=\"slots mission-reserve\">\n      <div class=\"mission-reserve-note\" role=\"status\">\n        <h3 id=\"mission-reserve-title\"></h3>\n        <p id=\"mission-swap-note\"></p>\n      </div>\n    </div>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">キャンセル</button></form>\n    <button class=\"button primary\" id=\"mission-party-sortie\" type=\"button\" aria-keyshortcuts=\"S\" disabled=\"\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
+GameApp.register("game/formation.html", {"title":"部隊編成 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"href":"game/command-shell.css?v=216b89046235"},{"href":"game/evolution-scene.css?v=634575bb9ad6"},{"href":"game/formation.css?v=57482307cda7"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/type-guide.css?v=fbdc3b01038d"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"},{"href":"game/chiba-formation.css?v=00372f64e52d"}],"attributes":[{"name":"class","value":"play-page formation-page"}],"html":"\n<header class=\"mast\" data-screen=\"formation\"></header>\n\n<main id=\"main\" class=\"shell formation landscape-main\" aria-labelledby=\"screen-label\">\n  <section class=\"team\" aria-labelledby=\"team-title\">\n    <div class=\"section-head\">\n      <h2 id=\"team-title\">出撃部隊</h2>\n      <div class=\"team-actions\"><output class=\"count\" id=\"team-count\" aria-label=\"編成数\"></output><button id=\"sortie-guide-open\" class=\"button\" type=\"button\" aria-haspopup=\"dialog\" disabled=\"\">出撃ガイド</button><button id=\"formation-matchups\" class=\"button\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></div>\n    </div>\n    <ol class=\"slots\" id=\"slots\" data-key-start=\"\"></ol>\n  </section>\n  <section class=\"roster\" aria-labelledby=\"roster-title\">\n    <div class=\"section-head\">\n      <div class=\"roster-title\"><h2 id=\"roster-title\">手持ちキャラ</h2><span class=\"count\" id=\"roster-count\"></span></div>\n      <button id=\"roster-sort\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-keyshortcuts=\"O\" title=\"並び順を切り替える\">図鑑順</button>\n      <div class=\"roster-filters\">\n        <button id=\"filter-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"filter-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n      </div>\n      <div class=\"roster-size\" role=\"group\" aria-label=\"手持ちキャラの表示サイズ\">\n        <button id=\"roster-larger\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を拡大\" aria-keyshortcuts=\"Plus\" disabled=\"\"><kbd>+</kbd></button>\n        <output id=\"roster-size-label\" aria-live=\"polite\">標準</output>\n        <button id=\"roster-smaller\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"キャラの枠を縮小\" aria-keyshortcuts=\"-\"><kbd>-</kbd></button>\n      </div>\n      <div class=\"pagination\" role=\"group\" aria-label=\"手持ちキャラのページ切り替え\">\n        <button id=\"previous-page\" aria-keyshortcuts=\"A\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"前のページ\">前へ</button>\n        <output id=\"roster-page\" class=\"count\" aria-label=\"ページ番号\"></output>\n        <button id=\"next-page\" aria-keyshortcuts=\"D\" class=\"button\" type=\"button\" aria-controls=\"cards\" aria-label=\"次のページ\">次へ</button>\n      </div>\n    </div>\n    <ul class=\"cards\" id=\"cards\" data-size=\"normal\"></ul>\n    <p id=\"roster-empty\" hidden=\"\">条件に合う手持ちキャラはいません。</p>\n  </section>\n  <section class=\"selection\" aria-label=\"育成と編成の操作\">\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\" id=\"inspect-source\"></span>\n        <strong id=\"inspect-character\"></strong>\n      </div>\n      <button class=\"button\" id=\"open-training\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" aria-describedby=\"inspect-source inspect-character\">情報・育成</button>\n    </div>\n    <div class=\"selection-group\">\n      <div>\n        <span class=\"selection-label\">編成候補</span>\n        <strong id=\"selected-character\"></strong>\n        <p id=\"status\" role=\"status\"></p>\n      </div>\n      <div class=\"selection-actions\">\n        <button class=\"button\" id=\"unassign\" aria-keyshortcuts=\"G\" type=\"button\" aria-label=\"選んだ出撃枠から外す\">枠から外す</button>\n        <button class=\"button primary\" id=\"assign\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"selected-character\">編成する</button>\n      </div>\n    </div>\n  </section>\n<dialog class=\"play-dialog sortie-guide\" id=\"sortie-guide\" data-bgm=\"briefing\" aria-labelledby=\"sortie-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"sortie-guide-title\">出撃ガイド</h2><form method=\"dialog\"><button class=\"button\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <section><h3 id=\"sortie-enemy-title\"></h3><ul id=\"sortie-enemies\"></ul></section>\n    <section><h3>有利なタイプ</h3><p id=\"sortie-types\"></p></section>\n    <section><h3>おすすめの役割</h3><p id=\"sortie-roles\"></p></section>\n    <section><h3>前のバトルでおすすめされた仲間</h3><p id=\"sortie-pick\"></p></section>\n  </div>\n</dialog>\n<dialog class=\"detail\" id=\"character-detail\" data-bgm=\"training\" aria-labelledby=\"detail-title character-name\">\n  <div class=\"section-head\">\n    <h2 id=\"detail-title\">情報・育成</h2>\n    <span class=\"dialog-xp\" id=\"training-xp\"></span>\n    <form method=\"dialog\"><button class=\"button\" type=\"submit\" autofocus=\"\">閉じる</button></form>\n  </div>\n  <div class=\"detail-body\">\n    <div>\n      <div class=\"art detail-art\" id=\"portrait\" tabindex=\"0\" data-key-arrows=\"\" role=\"group\" aria-label=\"キャラの回転プレビュー\">\n        <canvas id=\"detail-stone\" width=\"192\" height=\"192\" hidden=\"\" tabindex=\"0\" data-key-arrows=\"\"></canvas>\n        <canvas id=\"detail-canvas\" width=\"1\" height=\"1\" aria-hidden=\"true\"></canvas>\n        <canvas id=\"detail-effect\" hidden=\"\" aria-hidden=\"true\" style=\"padding:0\"></canvas>\n      </div>\n      <div class=\"rotation-tools\" role=\"group\" aria-label=\"キャラの回転\">\n        <button class=\"button\" id=\"rotate-left\" aria-keyshortcuts=\"A\" type=\"button\">左回転</button>\n        <button class=\"button\" id=\"auto-rotate\" aria-keyshortcuts=\"G\" type=\"button\" aria-pressed=\"true\">自動回転</button>\n        <button class=\"button\" id=\"rotate-right\" aria-keyshortcuts=\"D\" type=\"button\">右回転</button>\n      </div>\n    </div>\n    <div class=\"detail-info\">\n      <h3 class=\"detail-title\" id=\"character-name\"></h3>\n      <p class=\"detail-role\"><span id=\"character-role\"></span> ／ <a id=\"training-evolution\" aria-keyshortcuts=\"4\" href=\"field-guide.html\">仲間図鑑</a> ／ <button type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button></p>\n      <div class=\"types\" id=\"character-types\"></div>\n      <p class=\"flavor\" id=\"flavor\"></p>\n      <dl class=\"stats\">\n        <div><dt>体力</dt><dd><span id=\"hp\"></span><span class=\"next\" id=\"next-hp\"></span></dd></div>\n        <div><dt>基礎威力</dt><dd><span id=\"power\"></span><span class=\"next\" id=\"next-power\"></span></dd></div>\n        <div><dt>出撃コスト</dt><dd id=\"deploy-cost\"></dd></div>\n      </dl>\n      <div class=\"upgrade\">\n        <div><p class=\"level-path\"><span id=\"level-path\"></span><small id=\"level-cap\"></small></p><p class=\"cost-note\" id=\"cost-note\"></p></div>\n        <button class=\"button primary\" id=\"upgrade\" aria-keyshortcuts=\"S\" type=\"button\" aria-describedby=\"cost-note\">レベルアップ</button>\n        <button class=\"button primary\" id=\"open-mission\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"mission-confirm\" aria-describedby=\"cost-note\" hidden=\"\">特別ミッションへ出撃</button>\n      </div>\n      <section class=\"upgrade stone-info\" id=\"stone-info\" hidden=\"\" aria-label=\"チバストーン\">\n        <div><div class=\"stone-title\"><strong id=\"stone-name\"></strong><span id=\"stone-status\"></span></div>\n          <p>入手場所　千葉戦区 ／ <span id=\"stone-place\"></span></p></div>\n        <button type=\"button\" class=\"button primary\" id=\"take-stone\">チバストーンを入手</button>\n        <button type=\"button\" class=\"button\" id=\"switch-form\" hidden=\"\"></button>\n      </section>\n      <p class=\"status\" id=\"training-status\" role=\"status\"></p>\n    </div>\n  </div>\n</dialog>\n</main>\n<dialog class=\"play-dialog mission-confirm\" id=\"mission-confirm\" data-bgm=\"briefing\" aria-labelledby=\"mission-confirm-title\">\n  <div class=\"mission-briefing\">\n    <header><p id=\"mission-origin\"></p><h2 id=\"mission-confirm-title\">故郷の特別ミッション</h2></header>\n    <canvas id=\"mission-actor\" aria-hidden=\"true\"></canvas>\n  </div>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-instruction\"></p>\n    <p id=\"mission-reward\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">やめる</button></form>\n    <button class=\"button primary\" id=\"mission-sortie\" type=\"button\" aria-keyshortcuts=\"S\" aria-controls=\"mission-party\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog mission-party\" id=\"mission-party\" aria-labelledby=\"mission-party-title\" aria-describedby=\"mission-party-question\">\n  <header class=\"play-dialog-head\"><h2 id=\"mission-party-title\">出撃部隊の入れ替え</h2></header>\n  <div class=\"play-dialog-body\">\n    <p id=\"mission-party-question\"></p>\n    <ol class=\"slots\" id=\"mission-slots\" aria-label=\"出撃枠\" data-key-start=\"\"></ol>\n    <div class=\"slots mission-reserve\">\n      <div class=\"mission-reserve-note\" role=\"status\">\n        <h3 id=\"mission-reserve-title\"></h3>\n        <p id=\"mission-swap-note\"></p>\n      </div>\n    </div>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <form method=\"dialog\"><button class=\"button\" autofocus=\"\">キャンセル</button></form>\n    <button class=\"button primary\" id=\"mission-party-sortie\" type=\"button\" aria-keyshortcuts=\"S\" disabled=\"\">出撃する</button>\n  </footer>\n</dialog>\n<dialog class=\"evolution-scene\" id=\"evolution-scene\" data-bgm=\"evolution\" aria-labelledby=\"evolution-title\" aria-describedby=\"evolution-caption\">\n  <div class=\"evolution-stage\">\n    <div class=\"evolution-medallion\"><span>進化</span><span class=\"evolution-level\"></span></div>\n    <div class=\"evolution-art\" aria-hidden=\"true\">\n      <div class=\"evolution-rays\"></div><div class=\"evolution-aura\"></div><div class=\"evolution-orbit\"></div>\n      <canvas class=\"evolution-before\"></canvas><canvas class=\"evolution-after\"></canvas>\n    </div>\n    <div class=\"evolution-copy\">\n      <div aria-live=\"polite\" aria-atomic=\"true\">\n        <h2 class=\"evolution-name\" id=\"evolution-title\"></h2>\n        <p class=\"evolution-caption\" id=\"evolution-caption\"></p>\n      </div>\n      <button class=\"evolution-action\" type=\"button\" autofocus=\"\"></button>\n    </div>\n  </div>\n</dialog>\n<noscript><p class=\"wrap\">部隊編成の操作にはJavaScriptが必要です。</p></noscript>\n\n\n\n\n\n\n\n\n\n\n\n\n\n<template id=\"campaign-screen\" data-players=\"formation\"></template>\n\n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -8,6 +8,8 @@ const campaignLevels = {
   usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
   eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
   asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
+  africa: {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6, allyCap: 130},
+  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100, allyCap: 160},
 };
 const campaignCountries = Object.keys(campaignLevels);
 const maxCampaignExperience = 1e9;
@@ -29,6 +31,7 @@ function activeCountry(progress) {
   return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
 }
 function frontUnlocked(progress, country) {
+  if (country === "chiba") return !!progress?.cleared?.includes(12);
   return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
 }
 
@@ -38,13 +41,16 @@ const bossWavesByArea = {
   usa: {42: 1, 38: 2, 48: 2, 53: 3, 2: 2, 15: 4},
   eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
   asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
+  africa: {7: 1, 23: 2, 32: 2, 46: 3, 51: 3, 55: 4},
 };
 
 function bossWaveCount(stage) {
+  if (stage?.country === "chiba") return stage.boss ? 4 : 2;
   return stage?.boss ? bossWavesByArea[stage.country]?.[stage.id] ?? 1 : 0;
 }
 
 function stageVictoryXp(stage) {
+  if (stage.country === "chiba") return stage.xp;
   const waves = bossWaveCount(stage);
   return waves ? Math.round(stage.xp * waves * 0.75) : stage.xp;
 }
@@ -131,7 +137,128 @@ function campaignFront(progress) {
   const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
-  return {country, stages, nextBase};
+  return {country, stages, nextBase:country==='chiba'?{...nextBase,averageEnemyLevel:chibaLevel(nextBase.id,progress.stones)}:nextBase};
+}
+
+// アフリカでは直近の門番による編成を基本に、共通の弱点を成立させる。
+// 以下は門番以外の4体を調整する拠点。先頭の門番は拠点の加入キャラを使う。
+const africaEnemySupportOverrides = {
+  1: [1, 3, 23, 198],
+  3: [202, 201, 3, 191],
+  6: [205, 204, 203, 201],
+  7: [206, 204, 203, 201],
+  8: [206, 205, 204, 203],
+  9: [208, 207, 205, 204],
+  10: [209, 208, 206, 202],
+  11: [210, 209, 207, 204],
+  12: [211, 210, 209, 203],
+  13: [212, 211, 210, 207],
+  14: [213, 212, 211, 206],
+  15: [214, 213, 212, 206],
+  17: [216, 215, 214, 210],
+  23: [222, 221, 220, 209],
+  28: [227, 226, 225, 211],
+  34: [233, 232, 231, 219],
+  36: [235, 234, 233, 224],
+  38: [237, 235, 234, 218],
+  39: [238, 237, 236, 207],
+  43: [241, 240, 239, 208],
+  44: [242, 241, 240, 205],
+  45: [244, 243, 242, 230],
+  46: [245, 244, 243, 230],
+  47: [246, 244, 243, 242],
+  48: [247, 246, 244, 235],
+  49: [248, 247, 245, 243],
+  52: [251, 250, 249, 241],
+  53: [252, 251, 249, 245],
+  54: [253, 252, 250, 232],
+  55: [254, 253, 251, 242],
+};
+
+// enemies は本編ID、stones は図鑑の系統番号。配置はセーブ間・再読込後も共通。
+// enemies は本編のキャラID、stones は全形態で共有する石の図鑑ID。
+const chibaSites = {
+  1: {enemies: [1, 33, 236, 54, 18], stones: [1, 3, 23]},
+  2: {enemies: [3, 164, 232, 28, 160], stones: [54, 70]},
+  3: {enemies: [256, 110, 115, 251, 122], stones: [16, 29, 126, 237, 241, 283]},
+  4: {enemies: [257, 107, 226, 148, 246], stones: [76, 105, 147, 198, 270, 293]},
+  5: {enemies: [258, 219, 227, 66, 56], stones: [25, 45, 71, 213, 227, 238]},
+  6: {enemies: [259, 237, 258, 61, 21], stones: [12, 36, 56, 69, 202, 218]},
+  7: {enemies: [260, 192, 65, 12, 29], stones: [80, 88, 187, 232, 233, 254]},
+  8: {enemies: [261, 27, 131, 96, 200], stones: [28, 66, 158, 275, 277, 286]},
+  9: {enemies: [262, 13, 129, 201, 4], stones: [95, 96, 101, 183, 209, 252]},
+  10: {enemies: [263, 241, 172, 196, 190], stones: [161, 173, 199, 222, 244, 245]},
+  11: {enemies: [264, 220, 111, 121, 60], stones: [74, 118, 123, 215, 264, 291]},
+  12: {enemies: [265, 91, 42, 89, 185], stones: [124, 127, 201, 235, 281, 297]},
+  13: {enemies: [19, 31, 212, 109, 3], stones: [31, 150, 208, 211, 242, 298]},
+  14: {enemies: [266, 225, 171, 102, 175], stones: [10, 26, 32, 51, 174, 273]},
+  15: {enemies: [267, 262, 250, 189, 204], stones: [65, 136, 155, 189, 256, 287]},
+  16: {enemies: [97, 223, 152, 117, 161], stones: [119, 125, 170, 191, 259, 276]},
+  17: {enemies: [268, 181, 252, 243, 71], stones: [110, 120, 151, 169, 226, 243]},
+  18: {enemies: [36, 178, 39, 130, 266], stones: [52, 67, 97, 140, 149, 268]},
+  19: {enemies: [269, 93, 235, 193, 149], stones: [2, 5, 113, 153, 197, 212]},
+  20: {enemies: [270, 19, 11, 63, 2], stones: [152, 167, 181, 185, 194, 228]},
+  21: {enemies: [271, 249, 133, 68, 44], stones: [35, 48, 82, 108, 274, 288]},
+  22: {enemies: [272, 64, 233, 202, 8], stones: [92, 93, 103, 112, 141, 162]},
+  23: {enemies: [125, 127, 166, 205, 209], stones: [21, 73, 115, 164, 219, 263]},
+  24: {enemies: [273, 156, 20, 14, 23], stones: [63, 117, 166, 203, 260, 261]},
+  25: {enemies: [274, 43, 211, 32, 271], stones: [130, 171, 176, 190, 196, 258]},
+  26: {enemies: [275, 50, 159, 24, 105], stones: [131, 144, 145, 179, 285, 295]},
+  27: {enemies: [276, 229, 155, 48, 118], stones: [14, 34, 146, 177, 239, 292]},
+  28: {enemies: [277, 82, 46, 144, 37], stones: [100, 157, 165, 206, 246, 269]},
+  29: {enemies: [55, 73, 114, 257, 135], stones: [18, 24, 43, 111, 207, 278]},
+  30: {enemies: [278, 176, 173, 179, 253], stones: [78, 84, 87, 134, 172, 250]},
+  31: {enemies: [279, 84, 247, 113, 197], stones: [8, 30, 40, 188, 224, 229]},
+  32: {enemies: [280, 16, 87, 244, 158], stones: [13, 81, 137, 163, 225, 251]},
+  33: {enemies: [281, 267, 279, 214, 70], stones: [77, 116, 122, 247, 266, 267]},
+  34: {enemies: [282, 55, 187, 217, 215], stones: [20, 91, 182, 184, 200, 271]},
+  35: {enemies: [283, 34, 41, 263, 207], stones: [42, 59, 107, 135, 186, 240]},
+  36: {enemies: [284, 136, 177, 119, 183], stones: [49, 89, 104, 230, 257, 284]},
+  37: {enemies: [285, 146, 282, 53, 218], stones: [27, 83, 129, 195, 217, 253]},
+  38: {enemies: [286, 195, 141, 106, 213], stones: [143, 193, 205, 220, 299]},
+  39: {enemies: [287, 222, 15, 230, 284], stones: [22, 62, 114, 139, 231]},
+  40: {enemies: [288, 132, 137, 285, 147], stones: [17, 41, 90, 128, 255]},
+  41: {enemies: [289, 76, 280, 170, 83], stones: [6, 44, 236, 265, 289]},
+  42: {enemies: [290, 153, 151, 45, 260], stones: [19, 58, 94, 214, 300]},
+  43: {enemies: [291, 242, 78, 57, 199], stones: [64, 98, 249, 290, 296]},
+  44: {enemies: [292, 139, 59, 94, 1], stones: [46, 160, 204, 221, 248]},
+  45: {enemies: [293, 74, 92, 277, 99], stones: [39, 61, 121, 156, 272]},
+  46: {enemies: [294, 98, 286, 289, 9], stones: [15, 75, 106, 142, 280]},
+  47: {enemies: [295, 174, 216, 182, 255], stones: [72, 86, 102, 133, 138]},
+  48: {enemies: [296, 77, 67, 145, 206], stones: [7, 37, 109, 178, 223]},
+  49: {enemies: [297, 245, 183, 234, 108], stones: [38, 132, 180, 192, 262]},
+  50: {enemies: [298, 124, 221, 188, 143], stones: [55, 57, 68, 168, 234]},
+  51: {enemies: [51, 165, 36, 35, 86], stones: [33, 85, 148, 154, 175]},
+  52: {enemies: [299, 296, 75, 198, 51], stones: [11, 47, 50, 53, 99]},
+  53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
+  54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
+};
+function chibaLevel(id, stones = []) {
+  return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
+}
+function campaignEncounter(stage, progress) {
+  if (stage.country !== "chiba") return stage;
+  const level = chibaLevel(stage.id, progress?.stones);
+  return {...stage, averageEnemyLevel: level, enemies: stage.enemies.map(enemy => ({...enemy, level}))};
+}
+function earnChibaStone(progress, id, random = Math.random) {
+  const pool = chibaSites[id].stones.filter(key => !progress.stones.includes(key));
+  if (!pool.length) return null;
+  const key = pool[Math.floor(random() * pool.length)];
+  progress.stones.push(key);
+  return key;
+}
+function validateEnemyLineup(ids, stageName) {
+  const catalog = typeof module === "undefined" ? CharacterCatalog : require("./character-catalog.js");
+  const enemies = ids.map(id => catalog.units[id - 1]);
+  if (ids.length !== 5 || new Set(ids).size !== 5 || enemies.some(unit => !unit)) {
+    throw new Error(stageName + "の敵編成は異なる5体で指定してください");
+  }
+  const hasConsistentWeakness = catalog.typeCodes.some(attack => {
+    const factors = enemies.map(unit => catalog.multiplier(attack, unit.type));
+    return factors.every(factor => factor >= 1) && factors.filter(factor => factor >= 2).length >= 3;
+  });
+  if (!hasConsistentWeakness) throw new Error(stageName + "の敵編成に共通の弱点がありません");
 }
 
 function campaignStages({prefectures, areas = prefectures, regions, gates, starters}, country = "japan") {
@@ -144,20 +271,26 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
   return stages.map((stage, index) => {
     const number = index + 1 + campaignLevels[country].offset;
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
-    const ids = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
-    const target = firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
+    const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
+    const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies : supports ? [stage.recruit, ...supports] : standardIds;
+    if (country === "africa" || country === "chiba") validateEnemyLineup(ids, stage.name);
+    if (country === "chiba" && stage.id <= 2) stage.recruit = null;
+    const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
     const extra = total % ids.length;
     return {
       ...stage, country, number, frontNumber: index + 1, averageEnemyLevel: total / ids.length,
-      xp: 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
+      xp: country === "chiba" ? (stage.id <= 2 ? 3000 : 7000)
+        : 220 + (number - 1) * 30 + (stage.boss ? 90 : 0),
       enemies: ids.map((id, slot) => ({id, level: base + (slot < extra ? 1 : 0)})),
     };
   });
 }
 
 function stageAvailable(stages, id, cleared) {
+  if (stages[0]?.country === "chiba") return !!chibaSites[id] && (id <= 2 || (cleared.includes(1) && cleared.includes(2)));
   const index = stages.findIndex(stage => stage.id === id);
   return index === 0 || index > 0 && (cleared.includes(id) || cleared.includes(stages[index - 1].id));
 }
@@ -237,7 +370,8 @@ function openCampaign(starters = []) {
   function parse(saved) {
     try {
       if (!saved || !Number.isSafeInteger(saved.revision) || saved.revision < 0) return null;
-      const members = [...new Set([...starters, ...list(saved.members, 200)])];
+      const maxUnitId = Math.max(...commandData.roster.map(unit => unit.id));
+      const members = [...new Set([...starters, ...list(saved.members, maxUnitId)])];
       const assigned = new Set();
       const slots = Array.from({length: 5}, (_, index) => {
         const id = saved.slots?.[index];
@@ -247,11 +381,11 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
-        seen: list(saved.seen, 200), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
+        seen: list(saved.seen, maxUnitId), experience: positive(saved.experience, maxCampaignExperience) ? saved.experience : 0,
         levels: Object.fromEntries(members.filter(id => positive(saved.levels?.[id], 999))
           .map(id => [id, saved.levels[id]])),
         mapGuide: saved.mapGuide === true, battleGuide: saved.battleGuide === true,
@@ -273,7 +407,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [],
+    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -308,7 +442,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays};
+if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -322,6 +456,7 @@ function screenListen(target, event, callback, options) {
 
 const LevelGrowth = (() => {
   const curveId = "micro31_0.44";
+  const maxLevel = 160;
   const curve = {
     hp: {
       h0: 14.40338798,
@@ -371,13 +506,13 @@ const LevelGrowth = (() => {
       return h * q.reduce((z, x, i) => z + weights[i] * (inv(m - h * x) + inv(m + h * x)), 0);
     }
     const xs = [...new Set([
-      ...Array.from({length: 197}, (_, i) => 1 + 0.5 * i),
+      ...Array.from({length: 2 * maxLevel - 1}, (_, i) => 1 + 0.5 * i),
       ...steps.flatMap(([c, w]) => [c - w, c + w]),
     ])].sort((a, b) => a - b);
     const acc = [0];
     for (let j = 1; j < xs.length; j++) acc.push(acc[j - 1] + integral(xs[j - 1], xs[j]));
     return level => {
-      const x = Math.min(99, Math.max(1, level));
+      const x = Math.min(maxLevel, Math.max(1, level));
       let a = 0;
       let b = xs.length - 1;
       while (a < b) {
@@ -391,7 +526,7 @@ const LevelGrowth = (() => {
 
   const hp = convexNoWaveGrowth(curve.hp);
   const power = convexNoWaveGrowth(curve.power);
-  const table = Object.freeze(Array.from({length: 99}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
+  const table = Object.freeze(Array.from({length: maxLevel}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
 
   function normalizeMode(mode) {
     return mode === "legacy" ? "legacy" : "curve";
@@ -403,7 +538,7 @@ const LevelGrowth = (() => {
       const ratio = (safe + 9) / 10;
       return {hp: ratio, power: ratio};
     }
-    return table[Math.min(99, safe) - 1];
+    return table[Math.min(maxLevel, safe) - 1];
   }
 
   function statAtLevel(base, level, stat = "hp", mode = "curve") {
@@ -745,7 +880,7 @@ const CommandShell = (() => {
   const base = home ? "game/" : "";
   const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
   const get = id => document.getElementById(id);
-  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "仲間図鑑", battle: "拠点戦"};
+  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
   const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
   mast.innerHTML = `<div class="shell mast-inner">
     <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
@@ -767,7 +902,7 @@ const CommandShell = (() => {
     mast.querySelector(".wordmark").setAttribute("aria-label", "打鍵戦線 デモ一覧");
   }
   if (home || page === "map") mast.insertAdjacentHTML("afterend", `<div class="shell command-fronts"><nav class="fronts" aria-label="戦線マップ">
-    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name}戦線</b><small id="${key}-progress"></small></a>`).join("")}
+    ${campaignCountries.map(key => `<a id="front-${key}" data-map-country="${key}" hidden><b>${campaignLevels[key].name + "戦線"}</b><small id="${key}-progress"></small></a>`).join("")}
   </nav></div>`);
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
@@ -803,11 +938,12 @@ const CommandShell = (() => {
       const destIndex = campaignCountries.indexOf(dest);
       if (dest === country) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
-      const locked = destIndex > activeFrontIndex;
-      link.hidden = destIndex > activeFrontIndex + 1;
+      const locked = !frontUnlocked(profile, dest);
+      link.hidden = locked && destIndex > activeFrontIndex + 1;
       const previous = campaignCountries[destIndex - 1];
-      get(dest + "-progress").textContent = locked ? campaignLevels[previous].name + "制圧で解放"
-        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count;
+      get(dest + "-progress").textContent = locked ? (dest==="chiba"?"千葉県攻略で解放":campaignLevels[previous].name + "制圧で解放")
+        : savedFront(profile, dest).cleared.length + " / " + campaignLevels[dest].count +
+          (dest === "chiba" ? "　石 " + profile.stones.length + "/300" : "");
       if (locked) {
         link.removeAttribute("href");
         link.setAttribute("aria-disabled", "true");
@@ -1075,6 +1211,220 @@ function createEvolutionScene(dialog, renderer, radio) {
     dialog.showModal();
     radio.present("evolve");
   };
+}
+
+;
+"use strict";
+function setupChibaFormation(session,refreshDetail) {
+  const get = id => document.getElementById(id);
+  const forCard = card => stoneCatalog[chibaModels[card.id-1].key-1];
+  const unitsByStone = new Map(CharacterCatalog.units.map(unit=>[unit.sourceId??unit.id,unit]));
+  const places = new Map();
+  for(const site of commandData.stages.filter(s=>s.country==="chiba"))
+    for(const key of chibaSites[site.id].stones) places.set(key,site);
+  const label = (stone,owned) => stone.name+"・"+(owned?"入手済み":"未入手");
+  function badge(box,card,stage,stones) {
+    let icon = box.querySelector(".stone-badge");
+    if(stage!==2) {
+      box.querySelector(".badge-halo")?.remove();
+      icon?.remove();
+      return;
+    }
+    const stone=forCard(card),owned=stones.includes(stone.id);
+    if(!icon) {
+      icon=document.createElement("canvas");
+      icon.className="stone-badge";
+      icon.width=icon.height=96;
+      icon.setAttribute("role","img");
+      box.append(icon);
+      createHalo(icon,"badge-halo");
+    }
+    if(icon.dataset.stone!==stone.name) {
+      icon.dataset.stone=stone.name;
+      ChibaStones.draw(icon,stone.id,0,1.29);
+      paintHalo(icon,box.querySelector(".badge-halo"));
+    }
+    icon.classList.toggle("unfound",!owned);
+    icon.setAttribute("aria-label",label(stone,owned));
+    icon.title=label(stone,owned);
+  }
+  const gem=get("detail-stone"), info=get("stone-info");
+  // 石と同じ中心で周囲に半幅の余白を取る。マスクは半解像度で十分。
+  function createHalo(source,className) {
+    const layer=document.createElement("canvas");
+    layer.className=className;
+    layer.width=layer.height=source.width;
+    layer.setAttribute("aria-hidden","true");
+    source.before(layer);
+    return layer;
+  }
+  const halo=createHalo(gem,"detail-halo");
+  halo.id="stone-halo";
+  halo.hidden=true;
+  const offsets=Array.from({length:16},(_,i)=>{
+    const a=i*Math.PI/8;
+    return [Math.round(8*Math.cos(a)),Math.round(8*Math.sin(a))];
+  });
+  function paintHalo(source,layer) {
+    const mask=layer.getContext("2d"), scale=layer.width/192;
+    mask.setTransform(scale,0,0,scale,0,0);
+    mask.clearRect(0,0,192,192);
+    // 投影後の不透明部分を全方向に広げる。紋章や反射の色は使わない。
+    mask.drawImage(source,48,48,96,96);
+    for(const [x,y] of offsets) mask.drawImage(source,48+x,48+y,96,96);
+    mask.globalCompositeOperation="source-in";
+    mask.fillStyle="#192a35";
+    mask.fillRect(0,0,192,192);
+    mask.globalCompositeOperation="source-over";
+  }
+  let current=null, angle=0, last=0, resume=0;
+  const switchForm=get("switch-form");
+  let transformed=false;
+  function superSprite(renderer) {
+    // 本編と追加系統の番号が異なるため、対応する石の図鑑番号を使う。
+    const id=current.id;
+    return renderer.spriteFor(chibaModel(unitsByStone.get(id),renderer));
+  }
+  const portrait=get("detail-canvas"), effect=get("detail-effect");
+  let animation=0;
+  function stopEffect() {
+    cancelAnimationFrame(animation);
+    animation=0;
+    effect.hidden=true;
+    portrait.style.visibility="";
+    switchForm.disabled=false;
+    gem.setAttribute("aria-disabled",String(switchForm.hidden));
+  }
+  function toggleForm() {
+    if(!current||switchForm.hidden||animation) return;
+    if(transformed) {
+      transformed=false;
+      refreshDetail();
+      return;
+    }
+    const style=chibaModels[unitsByStone.get(current.id).id-1].style;
+    const {duration,burstAt}=ChibaEffects.styles[style]??SuperShell.styles[style];
+    const {renderer,sprite,degree}=api.getPose();
+    const frames=[sprite,superSprite(renderer)].map(model=>{
+      const canvas=document.createElement("canvas");
+      renderer.drawStack(canvas,model,degree);
+      const ghost=style==="mist"?ChibaEffects.ghostFrames(model,degree):null;
+      return {canvas,x:model.frameHalf,y:model.floor,ghost};
+    });
+    const shell=ChibaEffects.fitShell(frames);
+    const ctx=effect.getContext("2d");
+    const padding=parseFloat(getComputedStyle(portrait).paddingTop);
+    switchForm.disabled=true;
+    gem.setAttribute("aria-disabled","true");
+    let start;
+    function tick(now) {
+      if(!get("character-detail").open || !effect.isConnected) return stopEffect();
+      start??=now;
+      const t=(now-start)/(duration*1000);
+      if(t>=1) {
+        stopEffect();
+        transformed=true;
+        refreshDetail();
+        return;
+      }
+      const phase=SuperShell.phaseProgress(style,t,burstAt);
+      const frame=frames[Number(phase>=.62)];
+      const {canvas,x,y,ghost}=frame;
+      const w=portrait.clientWidth,h=portrait.clientHeight;
+      if(effect.width!==w || effect.height!==h) {
+        effect.width=w;
+        effect.height=h;
+        ctx.imageSmoothingEnabled=false;
+      }
+      // 両端は通常の表示位置に合わせ、変身中は球と周回光の余白を確保する。
+      const fit=Math.min((w-2*padding)/canvas.width,(h-2*padding)/canvas.height);
+      const zoom=Math.min(w,h)*.33/(SuperShell.radius*shell.scale);
+      const u=Math.min(1,phase/.23,(1-phase)/.2);
+      const blend=u*u*(3-2*u);
+      const scale=fit+(zoom-fit)*blend;
+      const cx=w/2+(x-canvas.width/2)*fit*(1-blend);
+      const floor=h/2+(y-canvas.height/2)*fit*(1-blend)+shell.lift*zoom*blend;
+      ctx.clearRect(0,0,w,h);
+      ctx.save();
+      ctx.translate(cx,floor);
+      ctx.scale(scale,scale);
+      ChibaEffects.drawActor(ctx,style,t,phase,frame,ghost,shell);
+      ctx.restore();
+      if(SuperShell.styles[style]) SuperShell.nearRays(ctx,style,t,cx,floor-shell.lift*scale,scale*shell.scale);
+      effect.hidden=false;
+      portrait.style.visibility="hidden";
+      animation=requestAnimationFrame(tick);
+    }
+    animation=requestAnimationFrame(tick);
+  }
+  switchForm.onclick=toggleForm;
+  gem.setAttribute("role","button");
+  gem.onclick=toggleForm;
+  gem.onpointerdown=e=>e.stopPropagation();
+  function paint() {
+    if(!current) return;
+    ChibaStones.draw(gem,current.id,angle,1.17);
+    paintHalo(gem,halo);
+  }
+  function close() {
+    stopEffect();
+    current=null;
+    transformed=false;
+    last=resume=0;
+    info.hidden=gem.hidden=halo.hidden=true;
+  }
+  function detail(card,stage,stones) {
+    if(stage!==2) return close();
+    const stone=forCard(card),owned=stones.includes(stone.id);
+    if(current!==stone||!owned) {
+      stopEffect();
+      transformed=false;
+    }
+    if(current!==stone||info.classList.contains("obtained")!==owned) {
+      angle=0;
+      if(current===stone) resume=performance.now()+1200;
+      current=stone;
+      paint();
+    }
+    info.hidden=gem.hidden=halo.hidden=false;
+    info.classList.toggle("obtained",owned);
+    gem.classList.toggle("unfound",!owned);
+    switchForm.hidden=!owned;
+    switchForm.textContent=transformed?"第3形態に戻す":"チバシンカを見る";
+    gem.title=owned?switchForm.textContent:label(stone,false);
+    gem.tabIndex=owned?0:-1;
+    gem.setAttribute("aria-disabled",String(!owned||!!animation));
+    gem.setAttribute("aria-pressed",String(transformed));
+    gem.setAttribute("aria-label",label(stone,owned)+(owned?"。"+gem.title:""));
+    get("stone-name").textContent=stone.name;
+    get("stone-status").textContent=owned?"入手済み":"未入手";
+    get("stone-place").textContent=places.get(stone.id).name;
+    const site=places.get(stone.id);
+    const unlocked=frontUnlocked(session.state,"chiba");
+    const available=stageAvailable([site],site.id,session.state.chiba.cleared);
+    const take=get("take-stone");
+    take.disabled=!unlocked;
+    take.textContent=!unlocked?"千葉県攻略で解放":available?"チバストーンを入手":"千葉市・市原市の攻略へ";
+    take.onclick=()=>GamePlayers.go(session.href("chiba-stage-map.html",available?site.id:session.state.chiba.cleared.includes(1)?2:1,{country:"chiba"}));
+    get("take-stone").hidden=owned;
+    return transformed;
+  }
+  function rotate(now) {
+    if(!current||now<resume||now-last<32) return;
+    angle=(angle+Math.min(now-last,60)*.038)%360;
+    last=now;
+    paint();
+  }
+  gem.onkeydown=e=>{
+    if(e.key==="Enter"||e.key===" ") {
+      e.preventDefault();
+      e.stopPropagation();
+      if(!e.repeat) toggleForm();
+      return;
+    }
+  };
+  const api={forCard,badge,detail,close,rotate,superSprite,get playing(){return !!animation}};
+  return api;
 }
 
 ;
@@ -1621,6 +1971,8 @@ let trainingSprite = null;
 let trainingStage = -1;
 let heading = 334;
 let paintedHeading = -1;
+const gems=session?setupChibaFormation(session,()=>renderTraining(trainingCard)):null;
+if(gems) gems.getPose=()=>({renderer,sprite:trainingSprite,degree:paintedHeading});
 let animation = 0;
 let lastTick = 0;
 let resumeAt = 0;
@@ -1750,6 +2102,7 @@ function artBox(className) {
 
 function showPortrait(box, card) {
   const stage = card ? currentStage(card) : 0;
+  gems?.badge(box,card,stage,session.state.stones);
   const id = card ? card.id + "-" + stage : "";
   if (box.dataset.portraitId === id) return;
   box.dataset.portraitId = id;
@@ -1769,6 +2122,7 @@ function showPortrait(box, card) {
 }
 
 function drawHeading(value) {
+  if(gems?.playing)return;
   heading = (value % 360 + 360) % 360;
   const degree = Math.round(heading) % 360;
   if (trainingSprite && paintedHeading !== degree) {
@@ -1778,6 +2132,7 @@ function drawHeading(value) {
 }
 
 function spinFrame(now) {
+  gems?.rotate(now);
   if (lastTick && now >= resumeAt) drawHeading(heading + Math.min(now - lastTick, 50) * .028);
   lastTick = now;
   animation = requestAnimationFrame(spinFrame);
@@ -2019,16 +2374,18 @@ function renderTraining(card) {
   get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
   turntable.style.setProperty("--tint", card.types[0][2]);
   const stage = currentStage(card);
+  const transformed = gems?.detail(card,stage,session.state.stones);
   const line = CharacterEvolution.lines[card.id - 1];
   get("character-name").textContent = CharacterEvolution.nameAt(card, stage);
   get("character-role").textContent = card.role + (card.source ? " ／ " + card.source + "で加入" : data.starters.includes(card.id) ? " ／ 初期メンバー" : "");
   get("training-evolution").href = session ? session.href("field-guide.html", session.stageId, {unit: card.id})
     : document.body.dataset.demoGuide + "?unit=" + card.id;
-  get("training-evolution").textContent = (stage === 2 ? "最終形態" : "次の進化 Lv." + line.levels[stage]) + " ／ 図鑑";
-  if (trainingStage !== stage) {
+  get("training-evolution").textContent = (transformed ? "チバシンカ" : stage === 2 ? "最終形態" : "次の進化 Lv." + line.levels[stage]) + " ／ 図鑑";
+  const shownStage = transformed ? 3 : stage;
+  if (trainingStage !== shownStage) {
     const base = CharacterCatalog.units[card.id - 1];
-    trainingSprite = renderer.spriteFor(evolvedModel(base, stage, renderer.spriteFor(base)));
-    trainingStage = stage;
+    trainingSprite = transformed ? gems.superSprite(renderer) : renderer.spriteFor(evolvedModel(base, stage, renderer.spriteFor(base)));
+    trainingStage = shownStage;
     paintedHeading = -1;
     drawHeading(heading);
   }
@@ -2329,6 +2686,7 @@ training.addEventListener("close", () => {
   drag = null;
   trainingCard = null;
   trainingStage = -1;
+  gems?.close();
   trainingSprite = null;
   turntable.classList.remove("dragging");
   syncSpin();

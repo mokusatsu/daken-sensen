@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="type-guide.css?v=fbdc3b01">
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
+<link rel="stylesheet" href="chiba-formation.css">
 </head>
 <body class="play-page formation-page" %%DEMO_LINKS%%>
 <header class="mast" data-screen="formation"></header>
@@ -87,7 +88,9 @@
   <div class="detail-body">
     <div>
       <div class="art detail-art" id="portrait" tabindex="0" data-key-arrows role="group" aria-label="キャラの回転プレビュー">
+        <canvas id="detail-stone" width="192" height="192" hidden tabindex="0" data-key-arrows></canvas>
         <canvas id="detail-canvas" width="1" height="1" aria-hidden="true"></canvas>
+        <canvas id="detail-effect" hidden aria-hidden="true" style="padding:0"></canvas>
       </div>
       <div class="rotation-tools" role="group" aria-label="キャラの回転">
         <button class="button" id="rotate-left" aria-keyshortcuts="A" type="button">左回転</button>
@@ -110,6 +113,12 @@
         <button class="button primary" id="upgrade" aria-keyshortcuts="S" type="button" aria-describedby="cost-note">レベルアップ</button>
         <button class="button primary" id="open-mission" aria-keyshortcuts="S" type="button" aria-haspopup="dialog" aria-controls="mission-confirm" aria-describedby="cost-note" hidden>特別ミッションへ出撃</button>
       </div>
+      <section class="upgrade stone-info" id="stone-info" hidden aria-label="チバストーン">
+        <div><div class="stone-title"><strong id="stone-name"></strong><span id="stone-status"></span></div>
+          <p>入手場所　千葉戦区 ／ <span id="stone-place"></span></p></div>
+        <button type="button" class="button primary" id="take-stone">チバストーンを入手</button>
+        <button type="button" class="button" id="switch-form" hidden></button>
+      </section>
       <p class="status" id="training-status" role="status"></p>
     </div>
   </div>
@@ -174,6 +183,7 @@
 <script src="type-guide.js?v=e96432bf"></script>
 <script src="character-evolution.js"></script><script src="media/evolution/portrait-bounds.js?v=7de68eb8"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
 <script src="evolution-scene.js"></script>
+<script src="chiba-stones.js"></script><script src="chiba-models.js"></script><script src="chiba-effects.js"></script><script src="chiba-formation.js"></script>
 <script src="formation-data.js"></script><script src="strategy-text.js"></script>
 <template id="campaign-screen" %%ENTRY_MODE%%><script>
 "use strict";
@@ -210,6 +220,8 @@ let trainingSprite = null;
 let trainingStage = -1;
 let heading = 334;
 let paintedHeading = -1;
+const gems=session?setupChibaFormation(session,()=>renderTraining(trainingCard)):null;
+if(gems) gems.getPose=()=>({renderer,sprite:trainingSprite,degree:paintedHeading});
 let animation = 0;
 let lastTick = 0;
 let resumeAt = 0;
@@ -339,6 +351,7 @@ function artBox(className) {
 
 function showPortrait(box, card) {
   const stage = card ? currentStage(card) : 0;
+  gems?.badge(box,card,stage,session.state.stones);
   const id = card ? card.id + "-" + stage : "";
   if (box.dataset.portraitId === id) return;
   box.dataset.portraitId = id;
@@ -358,6 +371,7 @@ function showPortrait(box, card) {
 }
 
 function drawHeading(value) {
+  if(gems?.playing)return;
   heading = (value % 360 + 360) % 360;
   const degree = Math.round(heading) % 360;
   if (trainingSprite && paintedHeading !== degree) {
@@ -367,6 +381,7 @@ function drawHeading(value) {
 }
 
 function spinFrame(now) {
+  gems?.rotate(now);
   if (lastTick && now >= resumeAt) drawHeading(heading + Math.min(now - lastTick, 50) * .028);
   lastTick = now;
   animation = requestAnimationFrame(spinFrame);
@@ -608,16 +623,18 @@ function renderTraining(card) {
   get("training-xp").textContent = "所持 " + number.format(state.experience) + " XP";
   turntable.style.setProperty("--tint", card.types[0][2]);
   const stage = currentStage(card);
+  const transformed = gems?.detail(card,stage,session.state.stones);
   const line = CharacterEvolution.lines[card.id - 1];
   get("character-name").textContent = CharacterEvolution.nameAt(card, stage);
   get("character-role").textContent = card.role + (card.source ? " ／ " + card.source + "で加入" : data.starters.includes(card.id) ? " ／ 初期メンバー" : "");
   get("training-evolution").href = session ? session.href("field-guide.html", session.stageId, {unit: card.id})
     : document.body.dataset.demoGuide + "?unit=" + card.id;
-  get("training-evolution").textContent = (stage === 2 ? "最終形態" : "次の進化 Lv." + line.levels[stage]) + " ／ 図鑑";
-  if (trainingStage !== stage) {
+  get("training-evolution").textContent = (transformed ? "チバシンカ" : stage === 2 ? "最終形態" : "次の進化 Lv." + line.levels[stage]) + " ／ 図鑑";
+  const shownStage = transformed ? 3 : stage;
+  if (trainingStage !== shownStage) {
     const base = CharacterCatalog.units[card.id - 1];
-    trainingSprite = renderer.spriteFor(evolvedModel(base, stage, renderer.spriteFor(base)));
-    trainingStage = stage;
+    trainingSprite = transformed ? gems.superSprite(renderer) : renderer.spriteFor(evolvedModel(base, stage, renderer.spriteFor(base)));
+    trainingStage = shownStage;
     paintedHeading = -1;
     drawHeading(heading);
   }
@@ -918,6 +935,7 @@ training.addEventListener("close", () => {
   drag = null;
   trainingCard = null;
   trainingStage = -1;
+  gems?.close();
   trainingSprite = null;
   turntable.classList.remove("dragging");
   syncSpin();

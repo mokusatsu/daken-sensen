@@ -18,7 +18,7 @@ from zlib import crc32
 import numpy as np
 
 sys.dont_write_bytecode = True
-from bgm_scores import PICKS, SCENES, MAP_DEMOS, REGIONAL_SCORES
+from bgm_scores import PICKS, SCENES, MAP_DEMOS, REGIONAL_SCORES, PREVIEW_SCENES, PREVIEW_MAP_DEMOS
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "preview/media/bgm"
@@ -27,6 +27,7 @@ PPQ = 480
 
 # General MIDI のプログラム番号（0始まり）
 VOICES = {
+    "surf": (27, "クリーンギター"),
     "sitar": (104, "シタール"), "dulcimer": (15, "ダルシマー"),
     "piano": (0, "ピアノ"), "rhodes": (4, "エレピ"), "clav": (7, "クラビネット"),
     "celesta": (8, "チェレスタ"), "vibes": (11, "ビブラフォン"), "marimba": (12, "マリンバ"),
@@ -42,7 +43,8 @@ VOICES = {
     "sax": (66, "テナーサックス"), "oboe": (68, "オーボエ"), "bassoon": (70, "ファゴット"),
     "clarinet": (71, "クラリネット"), "flute": (73, "フルート"), "shaku": (77, "尺八"),
     "square": (80, "矩形波リード"), "banjo": (105, "バンジョー"),
-    "shamisen": (106, "三味線"), "koto": (107, "箏"), "fiddle": (110, "フィドル"),
+    "shamisen": (106, "三味線"), "koto": (107, "箏"), "kalimba": (108, "カリンバ"),
+    "fiddle": (110, "フィドル"), "agogo": (113, "アゴゴ"),
 }
 SCALES = {
     "major": (0, 2, 4, 5, 7, 9, 11), "minor": (0, 2, 3, 5, 7, 8, 10),
@@ -50,10 +52,12 @@ SCALES = {
     "lydian": (0, 2, 4, 6, 7, 9, 11), "phrygian": (0, 1, 3, 5, 7, 8, 10),
 }
 BASS = {
+    "dashi": "pizz", "breaker": "pickbass", "strata": "cello",
     "haze": "cello", "chamber": "cello", "anthem": "cello", "call": "pickbass",
     "march": "upright", "parade": "pickbass", "waltz": "upright", "folk": "upright", "swing": "upright",
     "matsuri": "pizz", "gallop": "pickbass", "drive": "pickbass",
     "ostinato": "synthbass", "pocket": "fingerbass",
+    "highlife": "fingerbass", "sahel": "upright", "mbira": "fingerbass", "drumcall": "upright",
 }
 
 
@@ -143,18 +147,18 @@ def arrange(scene, song):
         root = int(roots[idx].rstrip("!"))
         full = bar >= len(roots) or not scene.loop
         lift = (idx >= 4) + full
-        final = not scene.loop and bar == total_bars - 1 and feel != "call"
+        final = not scene.loop and bar == total_bars - 1 and feel not in ("call", "drumcall")
         harmony = [scale_note(tonic, scale, root + k) for k in (0, 2, 4)]
         if roots[idx].endswith("!"):
             harmony[1] = harmony[0] + 4
             harmony[2] = harmony[0] + 7
-        if feel in ("swing", "pocket", "haze") and not final:
+        if feel in ("swing", "pocket", "haze", "highlife") and not final:
             harmony.append(scale_note(tonic, scale, root + 6))
         chord = voicing(harmony, previous)
         previous = chord
         bass = in_register(harmony[0], 34 if feel == "drive" else 36)
         # 6/8は2拍、7/8は2+2+3、5/4の増援曲は3+3+2+2で刻む。
-        pulses = {"6/8": [0, 3], "7/8": [0, 2, 4], "5/4": [0, 3, 6, 8]}.get(
+        pulses = {"6/8": [0, 3], "7/8": [0, 2, 4], "12/8": [0, 3, 6, 9], "5/4": [0, 3, 6, 8]}.get(
             song.meter, list(range(0, width, 2)))
 
         def block(pos, length, strength, pitches=None, spread=.014):
@@ -164,10 +168,17 @@ def arrange(scene, song):
         for pos, length, degree, alter in melody[idx]:
             pitch = scale_note(tonic, scale, degree) + alter
             strong = pos in pulses
-            note(0, pos, length * (.95 if length > 1 else .85), pitch,
-                 83 + 4 * lift + 6 * strong - (3 if feel == "haze" else 0))
+            velocity = 83 + 4 * lift + 6 * strong - (3 if feel == "haze" else 0)
+            if feel == "breaker" and lead == "surf" and length >= 3:
+                for step in range(length * 2):
+                    note(0, pos + step * .5, .42, pitch, velocity - (step % 2)*14)
+            elif feel == "dashi" and lead == "flute" and length >= 2 and strong and idx % 2 == 0:
+                note(0, pos, .16, scale_note(tonic, scale, degree + 1), velocity - 10)
+                note(0, pos + .17, length * .95 - .17, pitch, velocity)
+            else:
+                note(0, pos, length * (.95 if length > 1 else .85), pitch, velocity)
             # 後半では長い音に別の楽器が応え、短いフレーズには余白を残す。
-            if (full or idx % 4 == 3) and length >= 3 and feel != "call":
+            if (full or idx % 4 == 3) and length >= 3 and feel not in ("call", "drumcall"):
                 reply = min(chord, key=lambda n: abs(n - (pitch - 5)))
                 note(1, pos + .65, length - .82, reply, 69 + lift * 3)
             elif full and idx in (4, 6) and pos in pulses:
@@ -177,11 +188,61 @@ def arrange(scene, song):
             block(0, width - .16, 70, spread=.055)
             note(3, 0, width - .24, bass, 77)
             continue
-        if feel == "call":
+        if feel in ("call", "drumcall"):
             for p in pulses:
                 block(p, .47 + p * .10, 68 + p * 3, spread=.016)
                 note(3, p, .72, bass + (12 if p == 4 else 0), 83)
-                note(9, p, .32, 45 if lead == "shamisen" else 37, 64 + 4 * p)
+                drum = (64 if p == 0 else 63 if p == 2 else 62) if feel == "drumcall" else (45 if lead == "shamisen" else 37)
+                note(9, p, .32, drum, 64 + 4 * p)
+                if feel == "drumcall":
+                    note(9, p + .5, .18, 67 if p < 4 else 68, 52 + 4 * p)
+                    if p == pulses[-1]:
+                        note(1, p + .08, 1.1, harmony[0] + 12, 66)
+        elif feel == "dashi":
+            # 山車の掛け合い。三味線の撥と鉦をずらし、笛の切れ目で返す。
+            for pos in (0, 3, 4, 6.5):
+                note(3, pos, .86, bass + (7 if pos in (3, 6.5) else 0), 88)
+            for j, pos in enumerate((0, 1.5, 2, 3.5, 5, 6, 7.5) if idx % 2 else (0, 1, 2.5, 3, 4, 5.5, 7)):
+                note(2, pos, .41, chord[(0, 2, 0, 1, 0, 2, 1)[j]], 82 if pos in pulses else 67)
+            for pos, drum, vel in [(0, 41, 98), (1.5, 48, 68), (2, 56, 54), (3, 45, 82),
+                                   (4, 41, 91), (5, 76, 60), (6.5, 56, 56), (7, 48, 74)]:
+                note(9, pos, .28, drum, vel)
+            if idx % 4 == 3:
+                for j in range(4):
+                    note(9, 6 + j * .5, .25, 50-j, 65 + 7*j)
+            elif full and idx % 2:
+                for j, pitch in enumerate(reversed(chord)):
+                    note(1, 5 + j, .72, pitch, 74)
+        elif feel == "breaker":
+            # 低弦を細かく刻み、波頭でスネアとギターを合わせる。
+            for pos, offset in enumerate((0, 0, 7, 12, 0, 7, 12, 7)):
+                note(3, pos, .83 if pos % 2 == 0 else .52, bass+offset, 88 if pos in (0,4) else 74)
+                note(9, pos, .24, 46 if pos == 7 and full else 42, 54 if pos % 2 else 45)
+            for pos in (0, 3, 4, 5.5):
+                note(9, pos, .32, 36, 93)
+            for pos in (2, 6):
+                note(9, pos, .36, 38, 91)
+            for pos in (1, 2.5, 4.5, 6, 7):
+                block(pos, .39, 62, chord[:2], .03)
+            if idx % 4 == 3:
+                for j in range(4):
+                    note(9, 6+j*.5, .28, (50,48,45,43)[j], 75+j*4)
+            if idx % 4 == 0:
+                note(9, 0, .9, 49, 62)
+        elif feel == "strata":
+            # 6/8の大きな二拍に、三拍で上る石の響きを重ねる。
+            note(3, 0, 2.8, bass, 80)
+            note(3, 3, 2.75, bass+7, 72)
+            for pos, step in enumerate((0, 1, 2, 1, 2, 0)):
+                note(2, pos, .88, chord[step]+(12 if pos == 5 else 0), 69 if pos in pulses else 58)
+            for pos in (0, 2, 4):
+                if full or idx % 2:
+                    note(1, pos+.06, 1.6, chord[pos//2]+12, 56+pos)
+            note(9, 0, .5, 41, 80)
+            note(9, 3, .5, 45, 70)
+            if scene.group == "戦闘":
+                for pos in (1, 2.5, 4, 5):
+                    note(9, pos, .3, 48 if pos < 3 else 50, 65)
         elif feel == "haze":
             block(0, width - .2, 54, spread=.18)
             note(3, 0, width - .45, bass, 60)
@@ -246,8 +307,28 @@ def arrange(scene, song):
             block(pulses[-1], 1.7, 64)
             note(3, 0, width * .62, bass, 80)
             note(3, pulses[-1], 1.6, bass + 7, 73)
+        elif feel == "highlife":
+            for pos, length, pitch in [(0, 1.4, bass), (2.5, .8, bass + 7), (4, 1.35, bass + 12), (6.5, 1.1, bass + 7)]:
+                note(3, pos, length, pitch, 83)
+            for i, pos in enumerate((.5, 1.5, 3, 4.5, 5.5, 7)):
+                note(2, pos, .58, chord[(i + bar) % 4], 65 + lift * 2 + 6 * (i % 3 == 1))
+                if i in (1, 3, 5):
+                    note(2, pos + .04, .52, chord[(i + bar + 2) % 4], 60)
+        elif feel == "sahel":
+            note(3, 0, 2.2, bass, 82)
+            note(3, 3, 1.4, bass + 7, 72)
+            picking = (0, 2, 1, 2, 0, 1) if bar % 2 == 0 else (0, 1, 2, 0, 2, 1)
+            for pos, index in enumerate(picking):
+                note(2, pos + (.045 if pos % 3 else 0), .83, chord[index], 61 + lift * 2 + 9 * (pos % 3 == 0))
+        elif feel == "mbira":
+            for pos, pitch in zip((0, 3, 6, 9.5), (bass, bass + 7, bass + 12, bass + 7)):
+                note(3, pos, 1.7, pitch, 78)
+            picking = (0, 2, 1, 0, 2, 1, 2, 0)
+            for i, pos in enumerate((0, 2, 3, 5, 6, 8, 9, 11)):
+                note(2, pos, .84, chord[picking[(i + bar % 2) % 8]], 63 + lift * 2 + 8 * (pos % 3 == 0))
 
-        if feel in ("swing", "pocket", "drive", "ostinato", "gallop", "march", "matsuri", "anthem"):
+        if feel in ("swing", "pocket", "drive", "ostinato", "gallop", "march", "matsuri", "anthem",
+                    "highlife", "sahel", "mbira"):
             percussion(bar, width, pulses, feel, full, note)
     return events, total_ticks, duration
 
@@ -256,6 +337,34 @@ def percussion(bar, width, pulses, feel, full, note):
     def hit(pos, key, velocity):
         note(9, pos, .32, key, velocity)
 
+    if feel == "highlife":
+        for pos in (0, 4):
+            hit(pos, 36, 80)
+        for i, pos in enumerate((1, 3.5, 5, 7)):
+            hit(pos, 63 if i % 2 == 0 else 62, 74)
+        for pos in ((0, 3, 6) if bar % 2 == 0 else (2, 4)):
+            hit(pos, 67 if bar % 2 == 0 else 68, 65)
+        for pos in (1.5, 3, 5.5, 7):
+            hit(pos, 69, 53)
+        return
+    if feel == "sahel":
+        for pos in (0, 3):
+            hit(pos, 64, 91 if pos == 0 else 78)
+        for pos in ((1, 2.5, 4, 5) if bar % 2 == 0 else (1.5, 2, 4.5, 5)):
+            hit(pos, 62 if pos < 3 else 63, 72)
+        for pos in (0, 2, 4):
+            hit(pos, 67, 56)
+        return
+    if feel == "mbira":
+        for pos in (0, 3, 6, 9):
+            hit(pos, 64, 77 if pos % 6 == 0 else 68)
+        for pos in (1, 4, 7, 10):
+            hit(pos, 62, 69)
+        for i, pos in enumerate((0, 2, 4, 5, 7, 9, 11)):
+            hit(pos, 67 if i % 2 == 0 else 68, 59)
+        for pos in (2, 5, 8, 11):
+            hit(pos, 70, 47)
+        return
     if feel == "matsuri":
         for i, pos in enumerate(pulses):
             hit(pos, 41 if i == 0 else 45, 86 - i * 3)
@@ -347,6 +456,7 @@ def render_song(scene, song, suffix, work, args):
 
 
 def publish_picks(entries):
+    entries = {key: item for key, item in entries.items() if key not in {s.slug for s in [*PREVIEW_SCENES, *PREVIEW_MAP_DEMOS]}}
     assert set(PICKS) == {scene.slug for scene in [*SCENES, *MAP_DEMOS]} == set(entries)
     (ROOT / "game/bgm-plan.js").write_text("const bgmPlan = " + json.dumps(PICKS, indent=2) + ";\n", encoding="utf-8")
     destination = ROOT / "game/media/bgm"
@@ -377,7 +487,7 @@ def main():
     parser.add_argument("--soundfont", type=Path, help="GeneralUser-GS.sf2")
     parser.add_argument("--fluidsynth", default="fluidsynth")
     parser.add_argument("--ffmpeg", default="ffmpeg")
-    scores = [*SCENES, *MAP_DEMOS, *(s for region in REGIONAL_SCORES.values() for s in region.values())]
+    scores = [*SCENES, *PREVIEW_SCENES, *MAP_DEMOS, *PREVIEW_MAP_DEMOS, *(s for region in REGIONAL_SCORES.values() for s in region.values())]
     parser.add_argument("--demo-only", action="store_true", help="試聴室の録音と曲目を更新する")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--scene", nargs="+", choices=[s.slug for s in scores], help="録音を更新するシーン")
@@ -416,10 +526,10 @@ def main():
         for key, score in region.items():
             entries[key][country] = entries.pop(score.slug)
     catalog = []
-    for scene in SCENES:
+    for scene in [*SCENES, *PREVIEW_SCENES]:
         catalog.append(entries[scene.slug])
         if scene.slug == "america":
-            catalog.extend(entries[demo.slug] for demo in MAP_DEMOS)
+            catalog.extend(entries[demo.slug] for demo in [*MAP_DEMOS, *PREVIEW_MAP_DEMOS])
     encoded = json.dumps(catalog, ensure_ascii=False, separators=(",", ":"))
     catalog_file.write_text("const bgmCatalog = " + encoded + ";\n", encoding="utf-8")
     if not args.demo_only:

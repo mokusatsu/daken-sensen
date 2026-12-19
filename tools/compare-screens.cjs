@@ -110,3 +110,4 @@ section>div{display:flex;gap:1rem}figure{flex:1;min-width:0;margin:0}img{width:1
     console.log(Object.keys(before).length + " 状態の表示文言と配置が一致しました。画像は .codex-temp/spa-compare/ にあります。");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+

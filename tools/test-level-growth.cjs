@@ -34,8 +34,10 @@ for (const weird of [0, -5, 100, 999, NaN, Infinity, -Infinity, 10.4, undefined,
 
 assert.deepEqual(LevelGrowth.levelMultipliers(0), LevelGrowth.levelMultipliers(1));
 assert.deepEqual(LevelGrowth.levelMultipliers(-5), LevelGrowth.levelMultipliers(1));
-assert.deepEqual(LevelGrowth.levelMultipliers(100), LevelGrowth.levelMultipliers(99));
-assert.deepEqual(LevelGrowth.levelMultipliers(999), LevelGrowth.levelMultipliers(99));
+assert(LevelGrowth.levelMultipliers(100).hp > LevelGrowth.levelMultipliers(99).hp);
+assert(LevelGrowth.levelMultipliers(130).power > LevelGrowth.levelMultipliers(126).power);
+assert(LevelGrowth.levelMultipliers(160).hp > LevelGrowth.levelMultipliers(130).hp);
+assert.deepEqual(LevelGrowth.levelMultipliers(999), LevelGrowth.levelMultipliers(160));
 assert.deepEqual(LevelGrowth.levelMultipliers(10.4), LevelGrowth.levelMultipliers(10));
 
 for (const level of [1, 10, 50, 99]) {

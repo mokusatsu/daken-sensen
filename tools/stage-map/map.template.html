@@ -98,6 +98,7 @@
 %%FIELD_INDEX%%
 <script src="character-catalog.js"></script><script src="type-guide.js?v=e96432bf"></script>
 <script src="character-evolution.js"></script>
+%%CHIBA%%
 <script src="bgm-plan.js?v=00708ef2"></script><script src="scene-music.js?v=3721ce18"></script>
 <script src="media/sfx/bank.js"></script><script src="sound.js?v=961909e0"></script>
 <script src="command-shell.js?v=b8ee1c6a"></script>
@@ -109,12 +110,12 @@ const {pitch, spacing, layers, baseLand, yawDegrees} = assets.projection;
 const baseLift = baseLand * spacing;
 const get = id => document.getElementById(id);
 const session = openCampaign(assets.starters.map(guard => guard.id));
-const journey = campaignStages(assets, session.country);
+const stones=session.country==="chiba"?stoneLibrary(session):null;
+const journey = campaignStages(assets, session.country).map(stage=>campaignEncounter(stage,session.state));
 const stageData = new Map(journey.map(stage => [stage.id, stage]));
 const scenery = new Map(commandData.stages.filter(stage => stage.country === session.country).map(stage => [stage.id, stage.image]));
 const areas = new Map(assets.areas.map(data => [data.id, {...data, band: 0}]));
 const guards = new Map(assets.gates.map(({id, guard}) => [id, guard]));
-const unitsById = new Map([...guards.values(), ...assets.starters].map(guard => [guard.id, guard]));
 const regions = assets.regions.map(data => ({
   ...data,
   stages: data.ids.map(id => areas.get(id)),
@@ -658,8 +659,9 @@ function showStage(stage) {
   const image = get("stage-scenery");
   const src = "media/" + scenery.get(stage.id);
   if (image.getAttribute("src") !== src) image.src = src;
-  get("stage-boss").hidden = !stage.boss;
-  if (stage.boss) get("stage-boss").textContent = "◆ 地方ボス・増援" + bossWaveCount(stageData.get(stage.id)) + "回";
+  const waves = bossWaveCount(stageData.get(stage.id));
+  get("stage-boss").hidden = !waves;
+  if (waves) get("stage-boss").textContent = (stage.boss ? "◆ 地方ボス・増援" : "増援") + waves + "回";
   const ownedLevel = allyLevel(session.state.levels[guard.id], allyLevelCap(session.state));
   const form = CharacterEvolution.stageAt(guard.id, ownedLevel);
   get("guard-name").textContent = CharacterEvolution.nameAt(guard, form);
@@ -673,6 +675,7 @@ function showDispatch(stage) {
   CommandShell.refresh(stage.id);
   const details = stageData.get(stage.id);
   const released = stage.status === "released";
+  stones?.rewards(details,released);
   const available = stage.status !== "locked";
   const status = get("stage-status");
   status.textContent = released ? "攻略済み" : available ? "挑戦可能" : "未解放";
@@ -687,23 +690,24 @@ function showDispatch(stage) {
   get("guard-label").textContent = released ? "加入済み" : "門番";
   get("enemy-average").textContent = enemyLevelLabel(details.averageEnemyLevel);
   get("enemy-lineup").replaceChildren(...details.enemies.map(({id, level}) => {
-    const unit = unitsById.get(id);
+    const unit = CharacterCatalog.units[id - 1];
     const line = element("li", undefined, "enemy-line");
     const meta = element("span", undefined, "enemy-meta");
-    for (const [name, ink, fill] of unit.types) {
+    for (const code of unit.type) {
+      const [name, ink, fill] = CharacterCatalog.types[code];
       const type = element("span", name, "type");
       type.style.color = ink;
       type.style.backgroundColor = fill;
       meta.append(type);
     }
-    meta.append(element("span", unit.role, "role"));
+    meta.append(element("span", CharacterCatalog.roles[unit.role][0], "role"));
     const name = CharacterEvolution.nameAt(unit, CharacterEvolution.stageAt(id, level));
     line.append(element("strong", name), element("span", "Lv." + level, "rank"), meta);
     return line;
   }));
   const launch = get("launch-stage");
   const ready = available && session.state.slots.some(Boolean);
-  launch.textContent = !available ? "ひとつ前の拠点を攻略" : !ready ? "編成が必要" : released ? "再挑戦" : "出撃";
+  launch.textContent = !available ? (stones?"千葉市と市原市を攻略":"ひとつ前の拠点を攻略") : !ready ? "編成が必要" : released ? "再挑戦" : "出撃";
   launch.setAttribute("aria-disabled", String(!ready));
   for (const [link, path] of dispatchLinks) {
     if (link !== launch || ready) link.href = session.href(path, stage.id);
@@ -720,7 +724,7 @@ function showRegion(region) {
   fitView();
 }
 
-const national = element("button", "全国");
+const national = element("button", stones ? "全県" : "全国");
 const stageSteps = document.querySelectorAll("[data-stage-step]");
 national.value = "";
 national.setAttribute("aria-pressed", "true");
@@ -758,7 +762,7 @@ const guide = get("map-guide");
 if (session.country !== "japan") {
   get("guide-starters").hidden = true;
   get("guide-title").textContent = campaignLevels[session.country].name + "戦線の攻略";
-  get("guide-front-intro").textContent = journey[0].name + "から全" + journey.length + "拠点を攻略します。育てた部隊で出撃し、各拠点の初回制圧で門番が仲間になります。";
+  get("guide-front-intro").textContent = stones?"千葉市と市原市を両方攻略すると、残る52拠点へ自由に出撃できます。石を1個入手するたびに、その拠点の敵が10レベル上がります。":journey[0].name + "から全" + journey.length + "拠点を攻略します。育てた部隊で出撃し、各拠点の初回制圧で門番が仲間になります。";
 }
 get("open-guide").addEventListener("click", () => guide.showModal());
 get("guide-first-stage").addEventListener("click", () => {
@@ -998,7 +1002,7 @@ const terrainReady = Promise.all([imageFor(assets.guardAtlas), ...regions.map(re
   }).catch(error => console.error("地図の読み込みに失敗しました", error));
 if (autoSortie) {
   const origin = areas.get(Number(mapParams.get("fromStage")));
-  const validRoute = !mapParams.has("fromStage") || (origin?.status === "released" && origin.number + 1 === selected.number);
+  const validRoute = !mapParams.has("fromStage") || (origin?.status === "released" && (stones || origin.number + 1 === selected.number));
   if (validRoute && session.stageId === selected.id && get("launch-stage").hasAttribute("href")) {
     launchBattle(session.href("battle.html", selected.id), true, origin);
   } else document.documentElement.classList.remove("sortie-map");

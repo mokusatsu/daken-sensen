@@ -2,6 +2,7 @@
 
 const LevelGrowth = (() => {
   const curveId = "micro31_0.44";
+  const maxLevel = 160;
   const curve = {
     hp: {
       h0: 14.40338798,
@@ -51,13 +52,13 @@ const LevelGrowth = (() => {
       return h * q.reduce((z, x, i) => z + weights[i] * (inv(m - h * x) + inv(m + h * x)), 0);
     }
     const xs = [...new Set([
-      ...Array.from({length: 197}, (_, i) => 1 + 0.5 * i),
+      ...Array.from({length: 2 * maxLevel - 1}, (_, i) => 1 + 0.5 * i),
       ...steps.flatMap(([c, w]) => [c - w, c + w]),
     ])].sort((a, b) => a - b);
     const acc = [0];
     for (let j = 1; j < xs.length; j++) acc.push(acc[j - 1] + integral(xs[j - 1], xs[j]));
     return level => {
-      const x = Math.min(99, Math.max(1, level));
+      const x = Math.min(maxLevel, Math.max(1, level));
       let a = 0;
       let b = xs.length - 1;
       while (a < b) {
@@ -71,7 +72,7 @@ const LevelGrowth = (() => {
 
   const hp = convexNoWaveGrowth(curve.hp);
   const power = convexNoWaveGrowth(curve.power);
-  const table = Object.freeze(Array.from({length: 99}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
+  const table = Object.freeze(Array.from({length: maxLevel}, (_, i) => Object.freeze({hp: hp(i + 1), power: power(i + 1)})));
 
   function normalizeMode(mode) {
     return mode === "legacy" ? "legacy" : "curve";
@@ -83,7 +84,7 @@ const LevelGrowth = (() => {
       const ratio = (safe + 9) / 10;
       return {hp: ratio, power: ratio};
     }
-    return table[Math.min(99, safe) - 1];
+    return table[Math.min(maxLevel, safe) - 1];
   }
 
   function statAtLevel(base, level, stat = "hp", mode = "curve") {

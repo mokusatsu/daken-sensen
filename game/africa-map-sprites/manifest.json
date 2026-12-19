@@ -1,0 +1,212 @@
+{
+  "source": {
+    "format": "natural-earth",
+    "file": "countries.geojson",
+    "download": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+    "sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+    "name": "Natural Earth 1:50m Admin 0 Countries v5.1.2",
+    "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries/",
+    "license": "Public domain"
+  },
+  "elevationSource": {
+    "format": "terrarium",
+    "name": "Mapzen Terrain Tiles",
+    "url": "https://registry.opendata.aws/terrain-tiles/",
+    "tiles": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/5/{x}/{y}.png",
+    "zoom": 5,
+    "sha256": {
+      "13-14.png": "9c45d31aed37afede9347963ee8c0c02abbd7c575ac79b663300346b3b664f8e",
+      "14-12.png": "b8968bfdb9669a4feaf7755c24a84a03703586c389145540b9c8613334fe068f",
+      "14-13.png": "3f1cb55c3c57071e61cbbaced9e7b569ba2ec239c603adacfff168bc207b0403",
+      "14-14.png": "99848c17a9550344ed11a8f595a6ac8cd5bf29bbaed160fb1f36380dc4acaa03",
+      "14-15.png": "0344dc0ba255dcb0dc8a7bcdd938bece8150b00c1bc6932c442b59f13c5502ae",
+      "15-12.png": "dbb1ebb7c4c0e2f1a0c8bb51fceda9dab9bb6a007377d5e8a0d88a18ce08ee38",
+      "15-13.png": "3bf066427fccf02d14c840f6960f1d159161b6886a22d4131c5f16712713c450",
+      "15-14.png": "d38f4bf410cf144ae7c1b64284c2d8e538818c2c14eb114391c6adae670dbbb7",
+      "15-15.png": "e139bccbd898d23fe28cbd54eef5147e36260bd40599c16d6ff60308c360bf46",
+      "16-12.png": "02a1df88ce7b28989cee2a94ff02b094474437b3c0967a0b22072534bbeea68c",
+      "16-13.png": "d767b70ebc9c9d1a7dd1c704cab0f34f86f0c70b92719bb65ad47cbfb52f7d47",
+      "16-14.png": "0924b7b931faff218f4cc7e73de35194185e5e7c0be7d4a1bfead34c0df667eb",
+      "16-15.png": "141d5a49b996bfd9d2a7938f95febb7866147ceae10f88fe36323ac50202dcac",
+      "16-16.png": "11515904a4737c033dd2c3da88d04386f895ebf059ffb59672ca0642b27b8906",
+      "17-12.png": "d84d1ea89076e1117f7cff3a3a6ef2af3a9c1828018ea45c679c3a6a59adc3ec",
+      "17-13.png": "b0ec570143ec25367d49644415ac2c33b80b088aa4f298a109929fe1f5b9a253",
+      "17-14.png": "34eca82beaa865e978eab78acbb48e03fb9d1c3f34bd8deee7a55661494b9a90",
+      "17-15.png": "80b81b7f04a505f6eaf1596406c16653303437a4dcd4455840f6832644640319",
+      "17-16.png": "eabbfa8f0a52dff7d8852ce34a47c00f53f4711e42224454776288427543dd59",
+      "17-17.png": "ed35cd4ac897dbce5cc86a015a5be672d8eeda5e0cd4eac4c9d67fbd78bc66af",
+      "17-18.png": "1c2b06ddb08af5884cb6ec09d9bd7aab51680c42611e3edd57fd63d696ae97c4",
+      "17-19.png": "7dee251ff80105ea56a6a210f688d51a90eadb2d8ac7d5c4ce6eed231135290b",
+      "18-12.png": "0ef6a8421496aaad54e6f9783ce698281cbd1d97800c4833b59b501b15c9cf9e",
+      "18-13.png": "ee7a3720ea5d798d1bee38c48d6cb51b58da8b59aa0021cec63cd0c502213841",
+      "18-14.png": "2437925ec84ba51c47ca5d6174e06fc8bfdad9fcd4aca46cbdd808c06c919cc3",
+      "18-15.png": "56a074d0fd9f721122eb194836f5e6120639daddea8751363fc543d8b3e6ab9a",
+      "18-16.png": "bca7e4a797f1b2018996ab9b01ad2238be5ab3d412dffe4e51098fa5fe20d2ed",
+      "18-17.png": "1d886732879a4b756397b1c6e5390d801adf8e5aefc2d54d87e93cb63ed6dbfc",
+      "18-18.png": "e29139791200795a47885e5ee05417b78db103bd0175e8791749c2d7d7a7bf56",
+      "18-19.png": "c362466dc4514944583dd2c817bcf3b47df4dad194df3a4451ea3332c8ae9f50",
+      "19-13.png": "5d266b95c6822fd4efd01f447c727d09beb2a6b10308091caeea5c7d37ffd185",
+      "19-14.png": "f7f5dd112375d7f15c7e407f62ee0e441a9f333138c805a81a2976872c0956f6",
+      "19-15.png": "066c10f2654b5cadd1dcda17748f422067856f6d3584f7f3cc43a9849a714336",
+      "19-16.png": "a2d0b3e82cca6bef5391cdc1651263efee35704723b73c10009a57567b0af798",
+      "19-17.png": "ff38aa31b43e64e1ce568e01e2e7c59b3776bf421f754e7129902d37bba11631",
+      "19-18.png": "d12d25ed68194279c4dd07c44b06e5ede6841ec1ebfbb092b46e5eb9bc7cd6e7",
+      "20-14.png": "10c1221b6a08cb79ccb9ac04852919d09692985f9a6d5a06ca3b079cd6d12968",
+      "20-15.png": "5218596db345a2df4acf29e7b2c1f1d88cca6b8b2e1396ef42d298b64f8bac31",
+      "20-16.png": "9b6ff7a987e057bc1232c44a559d5bfc8e2fa31bf1482ca887726b05c83c65c7",
+      "20-17.png": "999ef8e6d2293ced3d755563426b3cd5be8c249e035b0cceab608e4db32482d8",
+      "20-18.png": "3862ef16c56f7212b3ff47beb65a254929315d3b83635617628c7dbf9952c8b8",
+      "21-17.png": "29e8846cfa5c1dbc69c7771ee1d0e42d55ff74b21062d205b7b77260b5c1098d"
+    }
+  },
+  "projection": {
+    "yawDegrees": 0,
+    "pitch": 0.85,
+    "spacing": 2.2,
+    "layers": 22,
+    "baseLand": 4,
+    "elevationStepMetres": 350
+  },
+  "packing": "PNGは足元から上面へ左から順に並ぶ。sliceSizeごとに切り出し、地方ごとのworldOriginで重ねる。",
+  "regions": [
+    {
+      "name": "北部",
+      "file": "north.png",
+      "areaCodes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "worldOrigin": [
+        -355,
+        -368
+      ],
+      "sliceSize": [
+        565,
+        296
+      ]
+    },
+    {
+      "name": "西部",
+      "file": "west.png",
+      "areaCodes": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "worldOrigin": [
+        -438,
+        -267
+      ],
+      "sliceSize": [
+        422,
+        239
+      ]
+    },
+    {
+      "name": "中部",
+      "file": "central.png",
+      "areaCodes": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ],
+      "worldOrigin": [
+        -120,
+        -229
+      ],
+      "sliceSize": [
+        257,
+        424
+      ]
+    },
+    {
+      "name": "東部",
+      "file": "east.png",
+      "areaCodes": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "worldOrigin": [
+        35,
+        -174
+      ],
+      "sliceSize": [
+        303,
+        457
+      ]
+    },
+    {
+      "name": "南部",
+      "file": "south.png",
+      "areaCodes": [
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "worldOrigin": [
+        -67,
+        175
+      ],
+      "sliceSize": [
+        220,
+        187
+      ]
+    },
+    {
+      "name": "インド洋の島々",
+      "file": "indian-ocean.png",
+      "areaCodes": [
+        52,
+        53,
+        54,
+        55
+      ],
+      "worldOrigin": [
+        248,
+        51
+      ],
+      "sliceSize": [
+        154,
+        219
+      ]
+    }
+  ]
+}

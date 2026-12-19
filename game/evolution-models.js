@@ -34,6 +34,9 @@ function evolutionSprites(unit, renderer) {
 function evolvedModel(unit, stage, base) {
   if (!stage) return unit;
   const line = CharacterEvolution.lines[unit.id - 1];
+  if (unit.evolutionRecipes) {
+    return {...unit, name: line.names[stage-1], recipe: unit.evolutionRecipes[stage-1]};
+  }
   const {motif, path, main, trim} = line;
   const final = stage === 2;
   if (motif === "press") {

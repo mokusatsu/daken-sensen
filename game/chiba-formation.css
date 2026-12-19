@@ -1,0 +1,38 @@
+.formation .art canvas:is(.stone-badge,.badge-halo),
+.formation #detail-stone {
+  position:absolute; inset:auto; z-index:2; padding:0; mask:none;
+  aspect-ratio:1; height:auto; image-rendering:pixelated;
+}
+.formation .slot-art canvas:is(.stone-badge,.badge-halo) {top:0;right:max(37px,21%);width:clamp(24px,15%,37px)}
+.formation .card-art canvas:is(.stone-badge,.badge-halo) {top:0;right:0;width:clamp(24px,34%,36px)}
+.formation .art canvas.badge-halo {
+  z-index:1;pointer-events:none;image-rendering:auto;transform:scale(2);
+  filter:blur(1.5px);opacity:.84;
+}
+.cards:not([data-size="smallest"]) .card-art:has(.stone-badge) .role-tag {margin-top:38px}
+.formation #portrait {--stone-size:min(22%,18vh,155px)}
+.formation #detail-stone,.formation #stone-halo {
+  inset:auto 2% 4% auto;width:var(--stone-size);height:auto;padding:0;aspect-ratio:1;
+}
+.formation #stone-halo {
+  z-index:1;pointer-events:none;image-rendering:auto;transform:scale(2);
+  filter:blur(clamp(3px,.8vh,7px));opacity:.84;
+}
+.formation #detail-stone {pointer-events:auto;cursor:pointer;filter:none}
+.formation #detail-stone.unfound {cursor:default}
+.formation #switch-form {color:var(--mint);border-color:#79b69f}
+.formation .art canvas.stone-badge.unfound,
+.formation #detail-stone.unfound {filter:grayscale(1) brightness(.85);opacity:.74}
+.formation .stone-info {margin-top:12px;gap:8px;border-color:#536774}
+.stone-title {display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px}
+#stone-status {font-size:11px;font-weight:700;border-radius:4px;background:#374955;color:#dbe4e9;padding:2px 6px}
+.stone-info p {margin-top:4px;font-size:12px;color:var(--dim)}
+.formation .stone-info.obtained {border-color:#558e80}
+.obtained #stone-status {color:var(--mint);background:#254841}
+#take-stone {white-space:nowrap}
+#training-status:empty {display:none}
+@media(max-width:800px){
+  .formation .slot-art canvas:is(.stone-badge,.badge-halo) {right:1px;top:22px;width:22px}
+  .formation #portrait {--stone-size:min(24%,105px)}
+  .formation .stone-info {margin-top:6px}
+}

@@ -22,7 +22,13 @@ function siege(battle, attacker, power) {
 const bosses = country => art.stages.filter(stage => stage.country === country && stage.boss);
 assert.deepEqual(bosses("japan").map(bossWaveCount), [1, 1, 2, 2, 3, 3, 2, 4]);
 assert.deepEqual(bosses("usa").map(bossWaveCount), [1, 2, 2, 3, 2, 4]);
-assert(art.stages.filter(stage => !stage.boss).every(stage => bossWaveCount(stage) === 0));
+assert(art.stages.filter(stage => !stage.boss && stage.country !== "chiba").every(stage => bossWaveCount(stage) === 0));
+assert.deepEqual(bosses("chiba").map(bossWaveCount), [4, 4, 4, 4, 4, 4]);
+const normalChiba = art.stages.filter(stage => stage.country === "chiba" && !stage.boss);
+assert.equal(normalChiba.length, 48);
+assert(normalChiba.every(stage => bossWaveCount(stage) === 2));
+assert.deepEqual(stageBattle("千葉市").reserves.thresholds, [413, 207]);
+assert.deepEqual(stageBattle("市原市").reserves.thresholds, [496, 372, 248, 124]);
 assert.equal(bossWaveCount(null), 0);
 assert.equal(stageBattle("沖縄県").reserves, null);
 assert.deepEqual(stageBattle("福岡県").reserves.thresholds, [310]);

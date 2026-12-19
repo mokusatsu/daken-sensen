@@ -15,7 +15,7 @@ async function build() {
   }));
   await Promise.all(stages.map(stage => access(join(game, "media", stage.image))));
   const roster = maps.flatMap(({country, assets}) => {
-    const guards = assets.gates.map(({guard}) => guard);
+    const guards = assets.gates.filter(g=>country!=="chiba"||g.id>2).map(({guard}) => guard);
     if (country === "japan") guards.unshift(...assets.starters);
     return guards.map(({id, name, role, frame}) => ({id, name, country, role, frame}));
   });

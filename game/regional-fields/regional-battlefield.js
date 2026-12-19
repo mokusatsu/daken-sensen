@@ -1,7 +1,6 @@
 "use strict";
 
-function createFieldModels(art) {
-  const renderer = createCharacterSprites(art.camera.pitch);
+function createFieldModels(art, renderer = createCharacterSprites(art.camera.pitch)) {
   const {sculpt, drawStack} = renderer;
   const heading = art.camera.heading;
   const models = new Map();
@@ -266,8 +265,8 @@ async function loadRegionalField(entry) {
   return field;
 }
 
-function createRegionalField(art, definition) {
-  const kit = createFieldModels(art);
+function createRegionalField(art, definition, renderer) {
+  const kit = createFieldModels(art, renderer);
   return definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
 }
 

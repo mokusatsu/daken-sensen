@@ -20,7 +20,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CONFIG = json.loads((HERE / "maps.json").read_bytes())
-for key in ("eu", "asia"):
+for key in ("eu", "asia", "africa", "chiba"):
     CONFIG[key] = json.loads((HERE / f"{key}.json").read_bytes())
 TILE_SIZE = 256
 
@@ -47,6 +47,34 @@ def save_download(url, path, headers):
     path.write_bytes(data)
 
 
+def municipal_boundaries(data, municipal_ids):
+    from shapely.geometry import mapping, shape
+    from shapely.ops import unary_union
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        geojson, = [name for name in archive.namelist() if name.lower().endswith(".geojson")]
+        features = json.loads(archive.read(geojson))["features"]
+
+    polygons = {}
+    names = {}
+    for feature in features:
+        properties = feature["properties"]
+        code = properties.get("N03_007") or ""
+        name = properties["N03_004"]
+        if properties.get("N03_005"):
+            # The final two digits identify the ward. N03_004 still names the city.
+            code = code[:3] + "00"
+        if code not in municipal_ids:
+            continue
+        polygons.setdefault(code, []).append(shape(feature["geometry"]))
+        names[code] = name
+
+    return [
+        {"id": municipal_ids[code], "name": names[code], "geometry": mapping(unary_union(parts))}
+        for code, parts in polygons.items()
+    ]
+
+
 def parse_boundaries(work, config):
     boundary = config["boundary"]
     local = work / boundary["file"]
@@ -61,13 +89,26 @@ def parse_boundaries(work, config):
              "geometry": feature["geometry"]}
             for feature in features
         ]
+    elif boundary["format"] == "n03-municipalities":
+        shapes = municipal_boundaries(data, config["municipalIds"])
     elif boundary["format"] == "natural-earth":
         shapes = []
-        for feature in json.loads(data)["features"]:
+        features = json.loads(data)["features"]
+        merge_countries = config.get("mergeCountries", {})
+        if merge_countries:
+            geometries = {feature["properties"]["ADM0_A3"]: feature["geometry"] for feature in features}
+        for feature in features:
             code = feature["properties"]["ADM0_A3"]
             country = config["countries"].get(code)
             if country:
                 geometry = feature["geometry"]
+                merged_codes = merge_countries.get(code)
+                if merged_codes:
+                    from shapely.geometry import mapping, shape
+                    from shapely.ops import unary_union
+                    geometry = mapping(unary_union([
+                        shape(geometry), *(shape(geometries[key]) for key in merged_codes)
+                    ]))
                 clip = config.get("clipCountries", {}).get(code)
                 if clip:
                     from shapely.geometry import box, mapping, shape

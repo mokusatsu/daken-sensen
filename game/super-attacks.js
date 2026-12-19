@@ -26,40 +26,6 @@ const SuperAttacks=(()=>{
   let seed=479;
   function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;}
   const particles=Array.from({length:600},(_,i)=>({i,a:rand()*tau,b:rand(),c:rand(),d:rand(),e:rand(),side:i%2?1:-1}));
-  // 折れ口から先端までの断面を積み、氷の縁、内部の陰、表面の波を描き分ける。
-  const iceSprites=[];
-  function icicle(i){
-    if(iceSprites[i])return iceSprites[i];
-    const {a,b,d}=particles[i],len=round(39+d*9),radius=4.5+d*3.8+b*2.7;
-    const sprite=document.createElement("canvas");
-    sprite.width=32;sprite.height=len+4;
-    const c=sprite.getContext("2d"),center=16;
-    const strip=(x,y,w,color)=>{
-      c.fillStyle=color;c.fillRect(round(x),y,max(1,round(x+w)-round(x)),1);
-    };
-    for(let y=0;y<len;y++){
-      const u=y/len,phase=y*(.62+b*.32)+a+.6*sin(y*.27);
-      const ridge=sin(phase),frost=particles[250+y+i].b;
-      const axis=center+(1-u)*(sin(a+u*6)*1.6+ridge*.13);
-      const r=.62+radius*(1-u)**1.19*(1+.026*ridge+.032*sin(y*.31+a));
-      const left=axis-r,right=axis+r;
-      strip(left-1,y+3,2*r+2,"#254e8699");
-      strip(left,y+3,2*r,"#a3ebffbb");
-      strip(axis-r*.19,y+3,r*(.79+.14*sin(u*9+a)),ridge<-.82?"#528acaac":"#598fcb8a");
-      strip(right-1,y+3,1,"#d3ffff");
-      strip(left+r*.27,y+3,r*(.31+.16*sin(y*.18+a)),frost<.2?"#c1f4ff":"#ffffff");
-      if(r>3&&ridge>.88&&frost>.36)strip(left+1,y+3,r*(.65+.6*frost),"#e2fbff87");
-      if(r>3&&sin(u*12+a)>.15)strip(axis+r*.39,y+3,1,"#f3ffffc9");
-      if(r>4&&frost>.8)strip(axis+r*.26,y+3,1,"#ffffff");
-    }
-    // 不揃いな破断面と白く曇った根元。
-    for(let j=-round(radius);j<=radius;j++){
-      const n=particles[400+i+j].c,h=round(1+n*1.4+sin(j*.58+a));
-      c.fillStyle=n>.6?"#b9e7ff":"#edfaff";
-      c.fillRect(center+j+round(sin(a)*1.6),4-h,1,h+1);
-    }
-    return iceSprites[i]=sprite;
-  }
   // 放電路を中点変位で細分化。主経路から枝を伸ばし、再発光時も同じ道を通す。
   function discharge(j){
     function trace(a,b,depth,spread){
@@ -102,6 +68,7 @@ const SuperAttacks=(()=>{
     }
     function draw(g,{time,caster,target},back=false){
       if(time<=0||time>=duration)return;
+      const stack=ParticleStacks.renderer(g,type,p);
       const {t,age,kick}=frame(time);
       const x=target.x+5,y=target.y-22,C=caster.x-5,H=caster.y-23;
       const f=clamp((t-.66)/(end-.66)),tail=1-ease((age-.33)/.69);
@@ -116,36 +83,12 @@ const SuperAttacks=(()=>{
       function dot(x,y,r,k,alpha,dx=0,dy=0){
         if(alpha<=.015||r<.15)return;
         r*=1.64;
-        g.globalAlpha=clamp(alpha)*(type==="L" ? .65 : 1);g.fillStyle=p[k];
-        if(abs(dx)+abs(dy)<1.3){
-          const n=max(1,round(r*1.6));g.fillRect(round(x-n/2),round(y-n/2),n,n);
-        }else{
-          g.strokeStyle=p[k];g.lineWidth=r*1.4;g.beginPath();g.moveTo(x-dx,y-dy);g.lineTo(x,y);g.stroke();
-        }
+        stack.dot(x,y,r,k,clamp(alpha)*(type==="L"? .65:1),dx,dy);
       }
       function twinkle(x,y,r,k,alpha){
-        r*=1.38;
-        dot(x,y+r,.85,k,alpha,0,r*2);dot(x+r*.63,y,.85,k,alpha,r*1.26,0);
+        stack.star(x,y,r*1.38,k,alpha);
       }
-      function facet(points,color,alpha){
-        g.beginPath();
-        for(const [x,y] of points)g.lineTo(x,y);
-        g.closePath();g.fillStyle=color;g.globalAlpha=clamp(alpha);g.fill();
-      }
-      function stone(l,m,r,angle,i,alpha){
-        const corners=[];
-        for(let j=0;j<7;j++){
-          const v=angle+tau*j/7,w=r*(.71+particles[(i*7+j)%600].b*.42);
-          corners.push([l+cos(v)*w,m+sin(v)*w*.87]);
-        }
-        facet(corners,p[0],alpha);
-        const center=[l-r*.13,m-r*.17];
-        for(let j=0;j<7;j++){
-          const a=corners[j],b=corners[(j+1)%7];
-          const light=(a[1]+b[1]-2*m+.44*(a[0]+b[0]-2*l))/r;
-          facet([center,a,b],p[light< -1.45?2:light<.45?1:0],alpha);
-        }
-      }
+      const stone=stack.rock;
       if(back){
         glow(x,y,96,p[0],.58*tail*ease((t-.8)/.12));
         glow(C,H,62,p[2],.81*sin(PI*clamp(t/.97)));
@@ -180,8 +123,7 @@ const SuperAttacks=(()=>{
           const dx=side*(c*c*47+6)*u-26*u+sin(10*u+d*10)*u*15;
           const l=x+dx*cos(angle)+h*sin(angle)+side*b*16;
           const m=y+23-h*cos(angle)+dx*sin(angle)+sin(b*53)*10;
-          const k=min(3,Math.floor((1-u)*3.2+d*.9)),len=5+12*d;
-          dot(l,m,(1-u)*(.8+3*c)+.35,k,rain*sin(PI*sqrt(u)),len*sin(angle),-len*cos(angle));
+          stack.flame(l,m,u,a,c,d,side,t,rain*sin(PI*sqrt(u))*(back? .91:.48));
         });
       }else if(type==="E"){
         hits.forEach((h,j)=>{
@@ -190,9 +132,7 @@ const SuperAttacks=(()=>{
           const flash=u<0?0:1-ease(u/.102)+.45*max(0,1-abs(u-.113)/.029);
           function channel(points,progress,width,color,alpha){
             if(alpha<.01||progress<=0)return;
-            g.beginPath();
-            for(let k=0;k<=progress*(points.length-1);k++)g.lineTo(x+points[k][0],y+points[k][1]);
-            g.lineWidth=width;g.strokeStyle=color;g.globalAlpha=clamp(alpha);g.stroke();
+            stack.bolt(points,progress,x,y,width,p.indexOf(color),alpha);
           }
           if(back){
             glow(x,y-125,195,"#787bff",.52*flash);
@@ -311,13 +251,11 @@ const SuperAttacks=(()=>{
           const l=target.x+(c-.5)*32,m=target.y-10-32*d;
           if(u<0){
             const v=1+u/.43;if(v<0)return;
-            const sprite=icicle(i);
             const angle=(36+7*sin(a))*PI/180,remaining=275*(1-v*v);
             g.save();
             g.translate(l+remaining*sin(angle),m-remaining*cos(angle));
             g.rotate(angle);
-            g.globalAlpha=rain;
-            g.drawImage(sprite,-sprite.width/2,-sprite.height);
+            stack.ice(i,b,d,rain);
             g.restore();
           }else if(u<.37){
             const v=u/.37;
@@ -332,13 +270,7 @@ const SuperAttacks=(()=>{
           const u=(t-hits[i%2]+.39-.24*b)/.55;
           if(u<=0||u>=1)return;
           const l=x+(1-2*u)*(112+80*c),m=y+(1-2*u)*51+((i>>1)-5.5)*10+(d-.5)*12;
-          const w=10+c*11,h=(6+7*b)*cos(a+u*10),alpha=rain*sin(PI*u);
-          g.save();g.translate(l,m);g.rotate(a+u*4);
-          facet([[-w,-h-2],[w,-h-2],[w,h+3],[-w,h+3]],p[0],alpha);
-          facet([[-w,-h],[w,-h],[w,h],[-w,h]],p[1],alpha);
-          facet([[-w,-h],[w,-h],[-w,h]],p[2],alpha);
-          facet([[-w,-h],[w,-h],[w,-h+2],[-w,-h+2]],"#ffffff",alpha);
-          g.restore();
+          stack.plate(l,m,10+c*11,6+7*b,a+u*4,a+u*10,rain*sin(PI*u));
         });
       }else if("SN".includes(type)){
         emit(340,({i,a,b,c,d})=>{
@@ -379,34 +311,58 @@ const SuperAttacks=(()=>{
             dot(l,m,.76,3,alpha,cos(rot)*4*d,sin(rot)*3);
           }
         });
-      }else{
-        // 渦潮、毒霧、鬼火、三重らせん。
-        emit(440,({i,a,b,c,d})=>{
-          const u=type==="W"?(t-.66-b*.88)/.68:(t-.67-b*.69)/(.7+.48*d);
-          if(u<0||u>=1)return;
-          let l,m,dx,dy;
-          const phase=u*9+(i%3)*tau/3,alpha=rain*sin(PI*sqrt(u));
-          if(type==="W"){
-            const v=u;
-            const r=10+v*100+(c-.5)*18,angle=16.2*v-6*t+d*.18;
-            l=x+cos(angle)*r;m=y-4+sin(angle)*r*.76;
-            dx=-sin(angle)*12+cos(angle)*2;dy=cos(angle)*9+sin(angle)*2;
-          }else if(type==="P"){
-            l=x+cos(a)*(26+u*83)+sin(u*7+i)*12;m=y+sin(a)*31-u*(31+c*83);
-            if(i%4===0)glow(l,m,15+c*16,p[i%3],alpha*.47);
-            dx=0;dy=-2;
-          }else if(type==="H"){
-            const k=i%7;
-            l=x+cos(k*4+u*4)*49+sin(u*12+k)*18+d*9;m=y+21-u*159+sin(k)*22;
-            dx=cos(u*12+k)*6;dy=-8;
-            if(i%8===1)glow(l,m,16,p[0],alpha*.56);
-            dot(l,m,1+c*1.6,i%9?i%3:3,alpha,dx,dy);
-            return;
-          }else{
-            l=x+cos(phase)*(35+56*u)+(c-.5)*22;m=y+31-166*u+sin(phase)*27+13*d;
-            dx=-sin(phase)*15;dy=-8+cos(phase)*9;
+      }else if(type==="L"){
+        // 竜頭と尾の粒は同じ軌道を時間差でたどる。
+        const lead=(t-.67)/1.06;
+        function helix(u,j){
+          const angle=9*u+j*tau/3,r=35+56*u;
+          return {l:x+cos(angle)*r,m:y+37-166*u+sin(angle)*27,
+            depth:sin(angle),heading:angle+PI/2-Math.atan2(56,9*r)};
+        }
+        // 首元の鱗は等間隔に重ね、外周で速度が上がっても頭から離さない。
+        for(let j=0;j<3;j++){
+          for(let i=44;i>0;i--){
+            const lag=i*.005,u=lead-lag;
+            if(u<=0||u>=1.07)continue;
+            const {l,m,depth}=helix(u,j);
+            if((depth<0)!==back)continue;
+            const prev=helix(u-.012,j),weight=1-i/45;
+            const opacity=rain*weight*(1-ease((u-.92)/.15));
+            dot(l,m,1.8+2.7*weight,i%5===0?3:1+j,opacity,l-prev.l,m-prev.m);
+            if(i%3===0)dot(l,m-3,1.3,3,opacity,l-prev.l,m-prev.m);
           }
-          dot(l,m,.55+c*1.75,1+i%3,alpha,dx,dy);
+        }
+        for(let i=0;i<440;i++){
+          const {a,b,c,d}=particles[i],j=i%3;
+          const lag=.018+b*.66,u=lead-lag;
+          if(u<0||u>=1.09)continue;
+          const {l,m,depth}=helix(u,j);
+          if((depth<0)!==back)continue;
+          const prev=helix(u-.007-.018*d,j);
+          const spread=4+lag*13;
+          const alpha=rain*(1-ease((u-.89)/.2))*(1-.6*b);
+          dot(l+(c-.5)*spread*2,m+sin(a+u*6)*spread,.73+d*1.75,1+j,alpha,l-prev.l,m-prev.m);
+        }
+        for(let j=0;j<3;j++){
+          if(lead<=0||lead>=1.09)continue;
+          const {l,m,heading,depth}=helix(lead,j);
+          if((depth<0)!==back)continue;
+          const alpha=rain*ease(lead/.13)*(1-ease((lead-.92)/.17));
+          glow(l,m,32,p[2],alpha*.55);
+          stack.dragon(l,m,heading,1.06+.13*depth,alpha);
+        }
+      }else if(type==="P"){
+        stack.poison(particles,target.x,target.y,t,rain,back,hits);
+      }else if(type==="W"){
+        stack.water(particles,x,y-4,t,rain,back);
+      }else if(type==="H"){
+        emit(440,({i,a,b,c,d})=>{
+          const u=(t-.67-b*.69)/(.7+.48*d);
+          if(u<0||u>=1)return;
+          const alpha=rain*sin(PI*sqrt(u)),k=i%7;
+          const l=x+cos(k*4+u*4)*49+sin(u*12+k)*18+d*9,m=y+21-u*159+sin(k)*22;
+          if(i%8===1)glow(l,m,16,p[0],alpha*.56);
+          dot(l,m,1+c*1.6,i%9?i%3:3,alpha,cos(u*12+k)*6,-8);
         });
       }
       if(!back)hits.forEach((h,j)=>{
@@ -415,6 +371,7 @@ const SuperAttacks=(()=>{
         const strength=h===end?1:.61;
         const flash=1-ease(u*4.8);
         glow(x,y,36*strength,p[3],flash*.68);
+        if(type==="P")return;
         for(let i=0;i<78;i++){
           const {a,b,c,d}=particles[i+13*j],r=6+out(u)*(19+103*c)*strength;
           const dx=cos(a),dy=sin(a);

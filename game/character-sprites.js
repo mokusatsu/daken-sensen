@@ -27,6 +27,7 @@ function createCharacterSprites(pitch = .65) {
     gum: ["#995a84", "#cb90ad", "#f1c4d9"],
     berry: ["#813857", "#b55274", "#e4819a"],
     tan: ["#996d64", "#ca9e7c", "#efd2a7"],
+    glass: ["#80c4e8", "#a4e1fa", "#c5f2ff"],
   };
 
   function rgba(hex, alpha = 255) {
@@ -38,6 +39,8 @@ function createCharacterSprites(pitch = .65) {
   const materials = Object.fromEntries(materialNames.map((name, index) => [name, index]));
   const pixelColors = [0, ...Object.values(pigment).flatMap(ramp => ramp.map(color => rgba(color)))];
   const pixelColor = (material, tone) => (material - 1) * 3 + tone + 1;
+  const glassStart = pixelColor(materials.glass, 0);
+  const glassColors = pigment.glass.map(hex => rgba(hex, 76));
   const outerInk = rgba("#282137");
   const shadowInk = rgba("#4a3c66", 42);
 
@@ -283,6 +286,7 @@ function createCharacterSprites(pitch = .65) {
     if (!count) throw new Error("空のスプライトです");
     return {
       width, depth, area, halfWidth, halfDepth, data, radii, count, prow, scale, ...projection(radii),
+      hasGlass: recipe.includes(" glass"),
     };
   }
 
@@ -308,6 +312,9 @@ function createCharacterSprites(pitch = .65) {
     const image = ctx.createImageData(frameWidth, frameHeight);
     const output = new Uint32Array(image.data.buffer);
     const silhouette = new Uint32Array(output.length);
+    // ガラスは奥の物を隠さず、空いた画素にだけ一度重ねる。断面数による濃さの変化を防ぐ。
+    const glass = sprite.hasGlass ? new Uint32Array(output.length) : null;
+    const glassDepth = glass && depth ? new Float32Array(output.length).fill(-Infinity) : null;
     const depths = depth || coarse ? new Float32Array(output.length).fill(-Infinity) : undefined;
     const radians = angle * Math.PI / 180;
     const cos = Math.cos(radians);
@@ -327,6 +334,11 @@ function createCharacterSprites(pitch = .65) {
             const sx = frameHalf + Math.round(x * cos - y * sin);
             const sy = center + Math.round(flatY * pitch);
             const i = sy * frameWidth + sx;
+            if (glass && glassColors[color - glassStart]) {
+              glass[i] = glassColors[color - glassStart];
+              if (glassDepth) glassDepth[i] = Math.max(glassDepth[i], flatY + pitch * z);
+              continue;
+            }
             const viewDepth = flatY + pitch * z;
             if (viewDepth <= depths[i]) continue;
             silhouette[i] = colors[color];
@@ -352,12 +364,24 @@ function createCharacterSprites(pitch = .65) {
           const color = data[z * area + (y + halfDepth) * width + x + halfWidth];
           if (!color) continue;
           const i = sy * frameWidth + frameHalf + sx;
+          if (glass && glassColors[color - glassStart]) {
+            glass[i] = glassColors[color - glassStart];
+            if (glassDepth) glassDepth[i] = viewDepth;
+            continue;
+          }
           silhouette[i] = colors[color];
           if (depths) depths[i] = viewDepth;
         }
       }
     }
 
+    if (glass) {
+      for (let i = 0; i < glass.length; i++) {
+        if (!glass[i] || silhouette[i]) continue;
+        silhouette[i] = glass[i];
+        if (glassDepth) depths[i] = glassDepth[i];
+      }
+    }
     const shadowWidth = Math.max(5 * scale, (frameHalf - 2 + 2 * scale) * .57);
     const shadowHeight = 4 * scale;
     const outlineNeighbors = [-1, 1, -frameWidth, frameWidth];
@@ -597,5 +621,5 @@ function createCharacterSprites(pitch = .65) {
     for (const frame of allFrames) Object.assign(frame, view);
     return clips;
   }
-  return {sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, motionFps, attackCycles};
+  return {sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
 }

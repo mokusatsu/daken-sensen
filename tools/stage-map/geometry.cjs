@@ -159,7 +159,7 @@ function prepareGeometry(config, shapes) {
     return {
       ...region, grid, origin: [left, top], bounds,
       size: [Math.ceil(bounds[2]) - left + 4, Math.ceil(bounds[3]) - top + 4],
-      focus: region.inset || config.countries ? bounds : unionBounds(group, "focus"),
+      focus: region.inset || config.countries || config.previewOnly ? bounds : unionBounds(group, "focus"),
     };
   });
   assert.equal(new Set(areas.map(area => area.id)).size, shapes.length);

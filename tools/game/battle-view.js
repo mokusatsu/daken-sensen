@@ -1,6 +1,7 @@
 "use strict";
 
 const art = battleArt;
+const assignedAttacks = createAssignedAttacks(createCharacterSprites(art.camera.pitch), art.camera.pitch);
 const get = id => document.getElementById(id);
 const field = get("field");
 const worldContext = field.getContext("2d");
@@ -56,7 +57,7 @@ function missionTrainingLink(open = false) {
 const stage = drill ? {name: drill.name, number: 12, region: "日替わり演習", boss: false,
   enemies: plans.get(drill.enemy).ids.map(id => ({id, level: 1}))} : missionRequested
   ? mission && {...campaignStage, averageEnemyLevel: mission.level, enemies: campaignStage.enemies.map(({id}) => ({id, level: mission.level}))}
-  : campaignStage;
+  : campaignStage && campaignEncounter(campaignStage,session.state);
 const fieldPreview = Boolean(get("demo-navigation"));
 const regionEntry = battleFields.find(stage, !session && fieldPreview && battleParams.get("field"));
 let regionalField = null;
@@ -345,10 +346,13 @@ function paintDefaultBackdrop(ctx) {
   drawBanners(ctx);
 }
 
-function packed(ctx, frame, x, y, scale = 1) {
+function packed(ctx, frame, x, y, scale = 1, poison) {
   const [sx, sy, w, h, ox, oy, atlasId] = frame;
-  ctx.drawImage(atlases.get(atlasId), sx, sy, w, h, Math.round(x - ox * scale), Math.round(y - oy * scale),
-    Math.round(w * scale), Math.round(h * scale));
+  const sheet = atlasId instanceof HTMLCanvasElement ? atlasId : atlases.get(atlasId);
+  const dx = Math.round(x - ox * scale), dy = Math.round(y - oy * scale);
+  const width = Math.round(w * scale), height = Math.round(h * scale);
+  ctx.drawImage(sheet, sx, sy, w, h, dx, dy, width, height);
+  if (poison) ParticleStacks.coat(ctx, sheet, frame, dx, dy, width, height, poison.time, poison.hits);
 }
 
 function plaque(ctx, text, x, y, fill, ink) {
@@ -385,7 +389,7 @@ function drawFront(ctx, reserveOffset) {
   plaque(ctx, "会敵ライン", x, y - 34, "#382c47", "#ffe4a0");
 }
 
-function drawActor(ctx, actor, x, y, collapseTime) {
+function drawActor(ctx, actor, x, y, collapseTime, poison) {
   const {card, hp, u, recoil, attack, team} = actor;
   const pose = card.poses[team];
   const scale = (compact.matches ? 1.19 : .99) + .22 * u / 1000;
@@ -398,11 +402,13 @@ function drawActor(ctx, actor, x, y, collapseTime) {
   const firing = cast && cast.released && !recoil;
   const attackTime = attack ? (attack.pausedAt ?? battle.time) - attack.start : 0;
   const siege = collapse?.attackers.get(actor.id);
-  const siegeFrame = siege && Math.floor(((siege.offset + collapseTime) % siege.cycle) * art.fps);
-  const frame = collapse ? (siege ? pose.attack[siegeFrame] ?? pose.idle : pose.idle)
-    : firing ? pose.attack[Math.max(0, Math.floor((castTime - cast.move.charge) * art.fps)) % pose.attack.length]
-    : attack ? pose.attack[clamp(Math.floor(attackTime * art.fps), 0, pose.attack.length - 1)]
-    : actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
+  const actionTime = collapse ? (siege ? ((siege.offset + collapseTime) % siege.cycle) * art.fps : -1)
+    : firing ? Math.max(0, (castTime - cast.move.charge) * art.fps) % card.frames
+    : attack ? attackTime * art.fps : -1;
+  const frame = actionTime >= 0 && actionTime < card.frames
+    ? assignedAttacks.frame(card, actor.chiba ? 3 : CharacterEvolution.stageAt(card.id,card.level),
+        (art.camera.heading + team * 180) % 360, actionTime)
+    : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   ctx.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
   ctx.strokeStyle = flags[team];
   ctx.lineWidth = 1.4;
@@ -420,21 +426,22 @@ function drawActor(ctx, actor, x, y, collapseTime) {
     pathLine(ctx, [x - 9, y + 5], [x, y + 8], "#82fae4", 2);
     pathLine(ctx, [x, y + 8], [x + 9, y + 5], "#82fae4", 2);
   }
-  if (cast && !cast.released) {
+  if (actor.chiba) drawChiba(ctx,actor,battle.time,x,y-lift,scale,pose,frame,poison);
+  else if (cast && !cast.released) {
     const crouch = reducedMotion.matches ? 0 : Math.sin(Math.PI * castTime / cast.move.charge) ** 2;
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(1 + crouch * .16, 1 - crouch * .19);
-    packed(ctx, frame, 0, 0, scale);
+    packed(ctx, frame, 0, 0, scale, poison);
     ctx.restore();
   } else if (recoil) {
     ctx.save();
     ctx.translate(x, y - lift);
     ctx.rotate(kick * rules.directions[team] * -.24);
-    packed(ctx, frame, 0, 0, scale);
+    packed(ctx, frame, 0, 0, scale, poison);
     ctx.restore();
   } else {
-    packed(ctx, frame, x, y, scale);
+    packed(ctx, frame, x, y, scale, poison);
   }
   if (hp < card.hp || attack || atLine(battle, actor)) {
     const width = 23 * scale;
@@ -497,7 +504,7 @@ function startFortCollapse(now, team) {
   return {team, start: now, effect: createFortCollapse(art, team, battleSeed),
     attackers: new Map(attackers.map(actor => [actor.id, {
       offset: actor.attack ? Math.max(0, battle.time - actor.attack.start) : (actor.id % 4) * .13,
-      cycle: actor.card.poses[actor.team].attack.length / art.fps + .20,
+      cycle: actor.card.frames / art.fps + .20,
     }]))};
 }
 
@@ -572,12 +579,15 @@ function render(now) {
       const target = cast.target.unit ? position(cast.target.unit)
         : actorOrder.find(item => item.team === cast.target.baseTeam);
       const state = {time: battle.time - cast.start, caster: position(cast.actor), target};
+      if (cast.move.type === "P" && target.actor && state.time >= cast.move.hits[0]) {
+        target.poison = {time: state.time, hits: cast.move.hits};
+      }
       cast.move.draw(ctx, state, true);
       layers.push({move: cast.move, state});
     }
   }
   for (const item of actorOrder) {
-    if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime);
+    if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime, item.poison);
     else {
       const scale = (item.team === 0 ? 1.40 : 1.65) * (compact.matches ? 1.13 : 1);
       const regional = regionalField && item.team === 0;
@@ -844,7 +854,7 @@ function updateBattleMusic() {
   let id = "battle";
   if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
-  else if (battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
+  else if (stage.boss && battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
   SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
 }
 
@@ -1026,6 +1036,36 @@ function showExerciseScore(won, stats) {
 }
 
 let joinFrame = 0;
+let pendingStone=null, pendingMember=false;
+function receiveStone() {
+  if(reveal.open)reveal.close();
+  radio.stop("scene");
+  pendingMember=false;
+  reveal.dataset.bgm="chiba-stone";
+  reveal.classList.remove("stone-next");
+  reveal.classList.add("pickup");
+  reveal.style.setProperty("--type-glow","#ffc26b");
+  get("join-title").textContent="チバストーンを入手！";
+  get("join-map").href=get("result-map").href;
+  get("join-team").href=get("result-team").href;
+  get("join-team").textContent="編成・育成";
+  get("join-next").href=get("result-next").href;
+  get("join-next").textContent=get("result-next").textContent;
+  const actions=reveal.querySelector(".join-actions");
+  actions.inert=true;
+  showChibaPickup(stoneCatalog[pendingStone-1],stage.name,session.state.volume??.6,()=>{
+    actions.inert=false;
+    setRecruitPending(false);
+    get("result-join").textContent="チバストーンをもう一度見る";
+    get("join-next").focus({preventScroll:true});
+  });
+}
+get("join-next").addEventListener("click",event=>{
+  if(!reveal.classList.contains("stone-next"))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  receiveStone();
+},true);
 function showRecruit(card) {
   const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   get("join-origin").textContent = stage.name + "　制圧報酬";
@@ -1046,6 +1086,11 @@ function showRecruit(card) {
   get("join-next").href = get("result-next").href;
   get("join-next").textContent = get("result-next").textContent;
   get("join-next").setAttribute("aria-keyshortcuts", get("result-next").getAttribute("aria-keyshortcuts"));
+  if(pendingStone){
+    reveal.classList.add("stone-next");
+    get("join-next").textContent="チバストーンを受け取る";
+    get("join-next").setAttribute("aria-keyshortcuts","S");
+  }
   const actions = reveal.querySelector(".join-actions");
   actions.inert = true;
   const sparks = get("join-sparks");
@@ -1077,14 +1122,14 @@ function showRecruit(card) {
     const arriving = t < arrival;
     const showingMove = t >= arrival && t < end;
     const frame = arriving ? pose.walk[Math.floor(t * art.fps) % pose.walk.length]
-      : showingMove ? pose.attack[Math.min(pose.attack.length - 1, Math.floor((t - arrival) * art.fps))] : card.portrait;
+      : showingMove ? assignedAttacks.frame(card, 0, art.camera.heading, (t - arrival) * art.fps) : card.portrait;
     const progress = Math.min(1, t / arrival);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = false;
     ctx.filter = t < .40 ? "brightness(.32)" : t < .78 ? "brightness(1.22)" : "none";
     packed(ctx, frame, 100 - 63 * (1 - progress) ** 2, 123 - Math.sin(progress * Math.PI) * 8, scale);
     if (t >= end && actions.inert) {
-      setRecruitPending(false);
+      if(!pendingStone)setRecruitPending(false);
       actions.inert = false;
       get("join-next").focus({preventScroll: true});
     }
@@ -1102,12 +1147,13 @@ function guardResultKeys(event) {
 }
 screenListen(window, "keydown", guardResultKeys, true);
 screenListen(window, "keyup", guardResultKeys, true);
-get("result-join").addEventListener("click", () => showRecruit(cardsById.get(stage.recruit)));
+get("result-join").addEventListener("click", () => pendingStone && !pendingMember ? receiveStone() : showRecruit(cardsById.get(stage.recruit)));
 get("join-again").addEventListener("click", retryBattle);
 reveal.addEventListener("cancel", event => {
-  if (reveal.querySelector(".join-actions").inert) event.preventDefault();
+  if (reveal.classList.contains("stone-next") || reveal.querySelector(".join-actions").inert) event.preventDefault();
 });
 reveal.addEventListener("close", () => {
+  if(reveal.open)return;
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
   if (outcome.open && resultShown && !loading) {
@@ -1153,23 +1199,31 @@ function recordCampaignBattle(won, stats) {
   const first = !front.cleared.includes(stage.id);
   get("result-kind").textContent = first ? "初回攻略" : "再攻略";
   if (first) front.cleared.push(stage.id);
-  if (first && !progress.members.includes(stage.recruit)) {
+  if (first && stage.recruit && !progress.members.includes(stage.recruit)) {
+    pendingMember=true;
     progress.members.push(stage.recruit);
     get("result-join").hidden = false;
   }
-  let next = frontStages[stage.frontNumber];
+  if(stage.country==="chiba"){
+    pendingStone=earnChibaStone(progress,stage.id);
+    if(pendingStone)get("result-join").hidden=false;
+    if(first && stage.id<=2 && front.cleared.includes(1) && front.cleared.includes(2))
+      get("result-advice").textContent="千葉戦線の全拠点に出撃できるようになりました。";
+  }
+  if(first && stage.country==="japan" && stage.id===12)get("result-advice").textContent="千葉戦線が解放されました。千葉市と市原市へ出撃できます。";
+  let next = stage.country==="chiba" ? frontStages.find(s=>!front.cleared.includes(s.id) && stageAvailable(frontStages,s.id,front.cleared)) : frontStages[stage.frontNumber];
   get("result-next").hidden = false;
-  if (front.cleared.length === frontStages.length && (first || !next)) {
+  if (front.cleared.length === frontStages.length && (first || (!next && stage.country!=="chiba"))) {
     outcome.classList.add("final-clear");
-    const following = campaignCountries[campaignCountries.indexOf(session.country) + 1];
+    const following = campaignCountries.find(country=>!clearedFront(progress,country));
     if (following) {
       get("result-kind").textContent = campaignLevels[session.country].name + "戦線・全拠点制圧";
       get("result-advice").textContent = campaignLevels[following].name + "戦線へ進めます。味方のレベル上限はLv." + allyLevelCap(progress) + "です。";
       const destinations = art.stages.filter(entry => entry.country === following);
       next = destinations.find(entry => !savedFront(progress, following).cleared.includes(entry.id)) ?? destinations.at(-1);
     } else {
-      get("result-kind").textContent = "全188拠点制圧";
-      get("result-advice").textContent = "全4戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
+      get("result-kind").textContent = "全" + art.stages.length + "拠点制圧";
+      get("result-advice").textContent = "全" + campaignCountries.length + "戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
   return next;
@@ -1180,7 +1234,7 @@ function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
 function playResultMusic(options = {}) {
   const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
-  const id = drill ? "drill-score" : frontClear ? (session.country === "asia" ? "finale" : "unlock") : name;
+  const id = drill ? "drill-score" : frontClear ? (campaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, ...options});
 }
 
@@ -1207,7 +1261,7 @@ function showMissionVictory(earned) {
 }
 
 function estimatesTypingPace() {
-  return Boolean(drill || (stage && stage === campaignStage)) && GamePlayers.active !== "victory-demo";
+  return Boolean(drill || (stage && !mission && campaignStage)) && GamePlayers.active !== "victory-demo";
 }
 
 function saveBattleHistory(entry) {
@@ -1326,6 +1380,7 @@ function prepareResult() {
   if (!missionVictory) renderResultSquad();
   const pending = !get("result-join").hidden;
   setRecruitPending(pending);
+  if(pendingStone&&!pendingMember)get("result-join").textContent="チバストーンを受け取る";
   return () => showResult(won, missionVictory, earned, pending);
 }
 
@@ -1358,7 +1413,7 @@ function showResult(won, missionVictory, earned, pending) {
         const guards = stage.enemies.map(({id}) => id).filter(id => id !== mission.unit);
         for (const neighbour of frontStages) {
           if (guards.length >= 3) break;
-          if (neighbour.region === stage.region && neighbour.recruit !== mission.unit && !guards.includes(neighbour.recruit)) guards.push(neighbour.recruit);
+          if (neighbour.recruit && neighbour.region === stage.region && neighbour.recruit !== mission.unit && !guards.includes(neighbour.recruit)) guards.push(neighbour.recruit);
         }
         playHometownEvolution(get("mission-evolution"), mission, missionScenery, guards, radio, finish);
       } else finish();
@@ -1458,6 +1513,7 @@ function receiveLetter(letter) {
   let cue = "key";
   if (result.completed) {
     earnSuper(battle, score.chain);
+    if(stage && !mission && !drill && score.chain>=5) evolveChiba(battle,session.state.stones,art.camera);
     const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
     setPrompt(promptDeck.next(tpm));
     message = score.chain ? "ノーミス達成" : "指令完了";
@@ -1680,6 +1736,8 @@ function campaignEnemyIncome(stage) {
   if (stage.country === "usa") return 14 + 0.5 * (stage.frontNumber - 1);
   if (stage.country === "eu") return 38.5 + 0.25 * (stage.frontNumber - 1);
   if (stage.country === "asia") return 49.5 + 0.25 * (stage.frontNumber - 1);
+  if (stage.country === "chiba") return stage.averageEnemyLevel * .56;
+  if (stage.country === "africa") return 61 + 0.25 * (stage.frontNumber - 1);
   return Math.min(14, 9 + stage.number);
 }
 
@@ -1741,7 +1799,9 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && !mission && stage.frontNumber === frontStages.length) scores.push(session.country === "asia" ? "finale" : "unlock");
+  if (campaignStage && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
+    scores.push(campaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
+  }
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
   if (stage?.recruit) sheets.add(stage.recruit);
@@ -1965,9 +2025,9 @@ if (stage) {
   get("battle-title").textContent = stage.name;
   get("battle-subtitle").textContent = drill ? "日替わり演習 ／ 貸与部隊 Lv.1・90秒"
     : mission ? "故郷の特別ミッション　／　敵全員 Lv." + mission.level + (reserveCount ? "　増援" + reserveCount + "回" : "")
-    : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? "　地方ボス・増援" + reserveCount + "回" : "");
+    : (session.country === "japan" ? "" : campaignLevels[session.country].name + " ") + "第" + String(stage.frontNumber).padStart(2, "0") + "拠点　／　" + stage.region + (reserveCount ? (stage.boss ? "　地方ボス・増援" : "　増援") + reserveCount + "回" : "");
   if (drill) get("battle-guide-title").textContent = "演習指令　90秒で敵拠点を制圧";
-  if (reserveCount) get("battle-guide-title").textContent = "地方ボス戦　HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
+  if (reserveCount) get("battle-guide-title").textContent = (stage.boss ? "地方ボス戦　" : "") + "HPバーの印で敵が中央へ進出（増援" + reserveCount + "回）";
   showTouchKeys();
   get("show-battle-guide").hidden = false;
   campaignLinks();

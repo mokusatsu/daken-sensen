@@ -3,9 +3,10 @@ const {execFileSync} = require("node:child_process");
 const {mkdir, readFile, writeFile} = require("node:fs/promises");
 const {resolve} = require("node:path");
 const {parseArgs} = require("node:util");
-const configs = {...require("./maps.json"), eu: require("./eu.json"), asia: require("./asia.json")};
+const configs = {...require("./maps.json"), eu: require("./eu.json"), asia: require("./asia.json"), africa: require("./africa.json"), chiba: require("./chiba.json")};
 const {prepareGeometry} = require("./geometry.cjs");
 const {bake} = require("./bake.cjs");
+const {campaignCountries} = require("../../game/campaign.js");
 
 const root = resolve(__dirname, "../..");
 const game = resolve(root, "game");
@@ -25,6 +26,7 @@ function markup(country, config, template, assets) {
     (config.regions.some(region => region.inset) ? " アラスカとハワイは別縮尺です。" : "");
   const replacements = {
     COUNTRY: country,
+    CHIBA: country==="chiba" ? '<script src="character-sprites.js"></script><link rel="stylesheet" href="chiba-library.css"><script src="chiba-stones.js"></script><script src="chiba-library.js"></script>' : "",
     FIELD_INDEX: country === "japan" ? '<script src="regional-fields/index.js"></script>' : "",
     TITLE: escapeHtml(config.title),
     AREA: escapeHtml(config.areaName),
@@ -53,10 +55,21 @@ async function main() {
   });
   const [country] = positionals;
   if (positionals.length !== 1 || !Object.hasOwn(configs, country)) {
-    throw new Error("使い方: node tools/stage-map/build.cjs japan|usa|eu|asia");
+    throw new Error("使い方: node tools/stage-map/build.cjs " + Object.keys(configs).join("|"));
   }
   const config = configs[country];
-  const preview = Boolean(config.countries) && !values.campaign;
+  let guardIds;
+  if (config.guardSources) guardIds = Object.fromEntries(config.guardSources.map((id,i)=>[i+1,id]));
+  if (config.guardIds) {
+    assert.equal(Object.keys(config.guardIds).length, Object.keys(config.countries).length);
+    guardIds = Object.fromEntries(Object.entries(config.countries).map(([code, [id]]) => {
+      const guardId = config.guardIds[code];
+      assert(Number.isInteger(guardId) && guardId >= 201 && guardId <= 300, code + " の門番が追加100体に含まれていません");
+      return [id, guardId];
+    }));
+  }
+  if (config.previewOnly && values.campaign) throw new Error(config.title + "はデモ専用です。");
+  const preview = (config.previewOnly || Boolean(config.countries)) && !values.campaign;
   const output = resolve(values["out-dir"] ?? (preview ? resolve(root, "preview") : game));
   const work = resolve(root, ".codex-temp/stage-maps", country);
   const playwright = values.playwright ? resolve(values.playwright) : require.resolve("playwright", {
@@ -77,7 +90,7 @@ async function main() {
   const dem = await loadJson(resolve(work, "elevations.json"));
   const excludedIds = await reservedGuards(config);
   if (values.campaign && config.countries) {
-    const previous = country === "eu" ? ["japan", "usa"] : ["japan", "usa", "eu"];
+    const previous = campaignCountries.slice(0, campaignCountries.indexOf(country));
     for (const key of previous) {
       const assets = await loadJson(resolve(__dirname, key + "-assets.json"));
       excludedIds.push(...assets.gates.map(({guard}) => guard.id));
@@ -86,25 +99,31 @@ async function main() {
   const template = await readFile(resolve(__dirname, preview ? "preview-map.template.html" : "map.template.html"), "utf8");
 
   process.chdir(work);
-  const context = await chromium.launchPersistentContext(resolve(work, "chromium-profile"), {
-    executablePath, artifactsDir: work, headless: true, offline: true, viewport: {width: 1200, height: 820},
-  });
+  const browser = await chromium.launch({executablePath, artifactsDir: work, headless: true});
   let result;
   try {
-    const page = context.pages()[0];
+    const page = await browser.newPage({offline: true, viewport: {width: 1200, height: 820}});
     await page.goto("about:blank");
     await page.addScriptTag({path: resolve(game, "character-catalog.js")});
     await page.addScriptTag({path: resolve(game, "character-sprites.js")});
+    if (guardIds && preview) {
+      await page.addScriptTag({path: resolve(game, "character-evolution.js")});
+      for (const name of ["africa-forms", "series-b", "africa-01", "africa-06", "africa-11", "africa-16", "africa-21",
+        "africa-26", "africa-31", "africa-36", "africa-41", "africa-46"]) {
+        await page.addScriptTag({path: resolve(root, "preview", name + ".js")});
+      }
+    }
     result = await bake(page, {
-      ...geometry, preserveAnchors: Boolean(config.countries), seedNumber: config.seed, starterIds: config.starterIds, excludedIds, elevations: dem.images,
+      ...geometry, preserveAnchors: preview || Boolean(config.countries || config.municipalIds), seedNumber: config.seed,
+      starterIds: config.starterIds, excludedIds, guardIds, preview, elevations: dem.images,
     });
   } finally {
-    await context.close();
+    await browser.close();
   }
   const {regions, projection, areas} = geometry;
   const guards = new Set(result.gates.map(entry => entry.guard.id));
   assert.equal(guards.size, areas.length);
-  assert([...config.starterIds, ...excludedIds].every(id => !guards.has(id)));
+  assert([...(country==="chiba" ? [] : config.starterIds), ...excludedIds].every(id => !guards.has(id)));
   const land = result.sheets.reduce((sum, {land}) => sum + land, 0);
   const missing = result.sheets.reduce((sum, {missing}) => sum + missing, 0);
   console.log("標高の取得率", (100 * (1 - missing / land)).toFixed(2) + "%");
