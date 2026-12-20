@@ -915,6 +915,8 @@
       draw({point,line,quad});
       layer.putImageData(patch,0,0);
       ctx.drawImage(scratch,left,top);
+      if(ctx.fortDepthPatches)ctx.fortDepthPatches.push({left,top,width:size,height:size,
+        depth:Float32Array.from(depths,z=>z*scale)});
     }
 
     function sailPhase(axis,seconds,index) {

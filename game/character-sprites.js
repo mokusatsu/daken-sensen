@@ -621,5 +621,5 @@ function createCharacterSprites(pitch = .65) {
     for (const frame of allFrames) Object.assign(frame, view);
     return clips;
   }
-  return {sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
+  return {sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeIdle:unit => bakeMotion(unit,"idle"), bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
 }

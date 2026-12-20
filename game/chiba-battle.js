@@ -61,8 +61,9 @@ function evolveChiba(battle, stones, camera, units = battle.units) {
     const clips=renderer.bakeClips(chibaModel(unit,renderer));
     function render(sprite){
       const canvas=document.createElement("canvas");
-      renderer.drawStack(canvas,sprite,heading);
-      return {canvas,x:sprite.frameHalf,y:sprite.floor,ghost:style==="mist"?ChibaEffects.ghostFrames(sprite,heading):null};
+      canvas.fortDepth=renderer.drawStack(canvas,sprite,heading,{depth:true});
+      const frame=[0,0,canvas.width,canvas.height,sprite.frameHalf,sprite.floor,canvas];
+      return {canvas,frame,x:sprite.frameHalf,y:sprite.floor,ghost:style==="mist"?ChibaEffects.ghostFrames(sprite,heading):null};
     }
     const before=render(renderer.spriteFor(evolvedModel(unit,2,renderer.spriteFor(unit))));
     const after=render(clips.idle[0]);
@@ -81,7 +82,7 @@ function evolveChiba(battle, stones, camera, units = battle.units) {
   actor.chiba={start:battle.time,...chibaPoses.get(unit.id)};
   return actor;
 }
-function drawChiba(ctx,actor,time,x,y,scale,pose,frame,poison) {
+function drawChiba(ctx,actor,time,x,y,scale,pose,frame,poison,fortOcclusion) {
   const {start,style,before,after,shell,motion}=actor.chiba;
   const {duration,burstAt}=ChibaEffects.styles[style]??SuperShell.styles[style];
   const t=(time-start)/duration;
@@ -91,13 +92,14 @@ function drawChiba(ctx,actor,time,x,y,scale,pose,frame,poison) {
   if(t<1){
     const phase=SuperShell.phaseProgress(style,t,burstAt);
     const current=phase<.62?before:after;
-    ChibaEffects.drawActor(ctx,style,t,phase,current,current.ghost,shell);
+    const masked=fortOcclusion?.mask(ctx,current.frame,current.canvas,-current.x,-current.y,current.canvas.width,current.canvas.height);
+    ChibaEffects.drawActor(ctx,style,t,phase,masked?{...current,canvas:masked}:current,current.ghost,shell);
     if(SuperShell.styles[style])SuperShell.nearRays(ctx,style,t,0,-shell.lift,shell.scale);
   }else if(frame[6] instanceof HTMLCanvasElement){
     packed(ctx,frame,0,0,1,poison);
   }else{
     const current=motion(pose,frame);
-    ctx.drawImage(current.canvas,-current.x,-current.y);
+    packed(ctx,current.frame,0,0,1);
   }
   ctx.restore();
 }

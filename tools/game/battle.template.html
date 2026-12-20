@@ -215,6 +215,7 @@
 <link rel="stylesheet" href="battle-result.css?v=41ca11fd">
 <link rel="stylesheet" href="hometown-mission.css">
 <link rel="stylesheet" href="chiba-pickup.css">
+<link rel="stylesheet" href="gacha-use.css">
 </head>
 <body class="play-page">
 <header class="mast" data-screen="battle"></header>
@@ -459,6 +460,7 @@
     </section>
     <section class="panel" id="battle-log" aria-labelledby="log-title" hidden>
       <div class="panel-head"><h2 id="log-title">戦況</h2><p class="bank"><span>敵コスト</span> <output id="enemy-cost"></output></p></div>
+      <p id="supply-effects" hidden></p>
       <p id="last-hit" class="last-hit">会敵すると最新の一撃がここに表示されます。</p>
       <p id="role-usage" class="role-usage"></p>
       <ul class="log" id="events"></ul>
@@ -509,7 +511,7 @@
 <script src="character-catalog.js"></script><script src="character-sprites.js"></script>
 <script src="attack-poses.js"></script><script src="attack-assignments.js"></script><script src="attack-renderer.js"></script>
 <script src="particle-stacks.js"></script><script src="super-attacks.js"></script><script src="media/sfx/super-bank.js"></script>
-<script src="fort-collapse.js"></script>
+<script src="fort-collapse.js"></script><script src="fort-occlusion.js"></script>
 <script src="regional-fields/index.js"></script><script src="regional-fields/field-terrain.js"></script>
 <script src="regional-fields/landscape.js"></script><script src="regional-fields/regional-battlefield.js"></script>
 <script src="character-evolution.js"></script><script src="evolution-bodies.js"></script><script src="evolution-models.js"></script>
@@ -522,6 +524,7 @@
 <script id="battle-engine">
 %%SIMULATION%%
 </script>
+<script src="supply-items.js"></script><script src="gacha-item-models.js"></script><script src="supply-picker.js"></script>
 <template id="campaign-screen" %%ENTRY_MODE%%><script src="chiba-pickup.js"></script><script src="chiba-battle.js"></script><script>
 const battleFields = %%BATTLE_FIELDS%%;
 %%BATTLE_REVIEW%%

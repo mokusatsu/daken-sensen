@@ -266,8 +266,71 @@ async function loadRegionalField(entry) {
 }
 
 function createRegionalField(art, definition, renderer) {
-  const kit = createFieldModels(art, renderer);
-  return definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
+  renderer ??= createCharacterSprites(art.camera.pitch);
+  const stacks = new WeakMap();
+  const kit = createFieldModels(art, {
+    ...renderer,
+    drawStack(canvas, sprite, angle, options) {
+      stacks.set(canvas, {sprite, angle, options});
+      if (options?.removeBottom !== undefined && typeof cacheFortStackDepth === "function") {
+        const depth = renderer.drawStack(canvas, sprite, angle, {...options, depth: true});
+        cacheFortStackDepth(sprite, angle, options.removeBottom, canvas, depth, Boolean(options.surface));
+        return options.depth ? depth : undefined;
+      }
+      return renderer.drawStack(canvas, sprite, angle, options);
+    },
+  });
+  const field = definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
+  const drawEnemyFort = field.drawEnemyFort;
+  const cutFrames = new WeakMap();
+  field.drawEnemyFort = function(ctx, ...args) {
+    if (ctx.fortGeometry) {
+      const [x, y, scale] = args;
+      const collect = (shift, position) => {
+        const geometry = [];
+        drawEnemyFort.call(this, {
+          drawImage(source, left, top, width = source.width, height = source.height) {
+            const stack = stacks.get(source);
+            if (stack) geometry.push({sprite: stack.sprite, angle: stack.angle, options: stack.options,
+              left: left - shift, top: top - shift, scaleX: width / source.width, scaleY: height / source.height});
+          },
+        }, ...position);
+        return geometry;
+      };
+      const actual = collect(0, args);
+      // 合成済みの拠点画像は遮蔽される前の断面スプライトを取得する。
+      ctx.fortGeometry.push(...(actual.length ? actual : collect(1, [x + 1, y + 1, scale, 0])));
+    }
+    if (!ctx.fortCut) return drawEnemyFort.call(this, ctx, ...args);
+
+    const images = [];
+    drawEnemyFort.call(this, {
+      fortCut: ctx.fortCut,
+      drawImage(source, ...position) { images.push({source, position}); },
+    }, ...args);
+    // 断面を直接描き直す拠点は既存の断面処理を使う。
+    if (!ctx.fortCut.stamped && images.length && images.every(({source}) => stacks.has(source))) {
+      for (const image of images) {
+        const {sprite, angle, options} = stacks.get(image.source);
+        const removed = Math.floor(sprite.count * ctx.fortCut.progress);
+        if (removed === 0) continue;
+        let frame = cutFrames.get(image.source);
+        if (!frame || frame.removed !== removed) {
+          const canvas = frame?.canvas ?? document.createElement("canvas");
+          const withDepth = typeof cacheFortStackDepth === "function";
+          const depth = renderer.drawStack(canvas, sprite, angle, {...options, depth: withDepth || options?.depth, removeBottom: removed});
+          if (withDepth) cacheFortStackDepth(sprite, angle, removed, canvas, depth, Boolean(options?.surface));
+          definition.finishFort?.(canvas, options?.depth ? depth : undefined, sprite, angle, art.camera.pitch);
+          frame = {canvas, removed};
+          cutFrames.set(image.source, frame);
+        }
+        image.source = frame.canvas;
+      }
+      ctx.fortCut.stamped = true;
+    }
+    for (const {source, position} of images) ctx.drawImage(source, ...position);
+  };
+  return field;
 }
 
 const regionalBattleFields = {

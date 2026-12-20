@@ -8,7 +8,7 @@ const CommandShell = (() => {
   const base = home ? "game/" : "";
   const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
   const get = id => document.getElementById(id);
-  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
+  const titles = {supply:"補給要請", home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
   const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
   mast.innerHTML = `<div class="shell mast-inner">
     <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
@@ -17,12 +17,16 @@ const CommandShell = (() => {
       <a id="nav-home" href="${homePath}">作戦本部</a>
       <a id="nav-map" href="${base}japan-stage-map.html">戦区マップ</a>
       <a id="nav-team" href="${base}formation.html">編成・育成</a>
+      <a id="nav-supply" href="${base}supply.html">補給</a>
       <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
     </nav>
     <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
       <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
       <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div></div>`;
+  if(!demoMenu && (home || page==="supply")){
+    mast.querySelector(".wallet").insertAdjacentHTML("beforebegin",'<span class="wallet tickets"><b>軍票</b> <output data-tickets>0</output></span>');
+  }
   if (demoMenu) {
     const nav = mast.querySelector("nav");
     nav.replaceChildren(demoMenu.content.cloneNode(true));
@@ -35,7 +39,7 @@ const CommandShell = (() => {
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
     <div class="dialog-body" id="dialog-body"></div></dialog>`);
-  const section = {home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
+  const section = {supply: "nav-supply", home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
   if (section) {
     get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
     if (demoMenu) get(section).href = new URL("#main", location.href).href;
@@ -49,6 +53,7 @@ const CommandShell = (() => {
   function refresh(id = stageId) {
     stageId = id;
     const profile = session?.state;
+    for(const out of document.querySelectorAll("[data-tickets]"))out.value=(profile?.tickets??0).toLocaleString("ja-JP");
     const xp = profile?.experience ?? settings.experience?.();
     get("hq-xp").textContent = xp == null ? "—" : xp.toLocaleString("ja-JP");
     get("sound-settings").dataset.muted = String(!(profile?.volume ?? guestVolume));
@@ -59,6 +64,7 @@ const CommandShell = (() => {
     get("nav-home").href = mast.querySelector(".wordmark").href = home ? "#main" : session.href(homePath, id, options);
     get("nav-map").href = page === "map" ? "#main" : mapHref;
     get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
+    if (!demoMenu) get("nav-supply").href = page === "supply" ? "#main" : session.href(base + "supply.html", id, options);
     get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
     const activeFrontIndex = campaignCountries.indexOf(activeCountry(profile));
     for (const link of document.querySelectorAll(".fronts a")) {
@@ -94,7 +100,7 @@ const CommandShell = (() => {
     country = options.country ?? campaign?.country ?? "japan";
     radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
     if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
-      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
+      const scenes = {supply:"supply",home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
       SceneMusic.setScene(scenes[page]);
     }
     refresh(options.stageId ?? campaign?.stageId ?? 0);

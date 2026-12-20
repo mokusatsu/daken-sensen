@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="game/headquarters.css?v=bd7fb40c">
   <link rel="stylesheet" href="game/players.css">
   <link rel="stylesheet" href="game/keyboard.css?v=ecbc991e">
+  <link rel="stylesheet" href="game/supply-hq.css">
 </head>
 <body>
   <header class="mast" data-screen="home"></header>
@@ -33,6 +34,13 @@
       <section class="squad-pane" aria-labelledby="squad-title">
         <header class="panel-top"><h2 id="squad-title"><i class="section-mark" aria-hidden="true"></i>出撃部隊</h2><a class="text-button" id="team-link" href="game/formation.html">編成・育成 <span aria-hidden="true">→</span></a></header>
         <ul class="squad" id="squad"></ul>
+      </section>
+      <section class="supply-pane" aria-labelledby="supply-title">
+        <div class="panel-top"><h2 id="supply-title"><i class="section-mark" aria-hidden="true"></i>空挺補給</h2></div>
+        <div class="supply-stock">
+          <div><b>所持軍票</b><strong><output data-tickets></output> <small>枚</small></strong></div>
+        </div>
+        <a id="request" class="drill-action" aria-keyshortcuts="B" href="game/supply.html">補給要請</a>
       </section>
       <section class="drill-pane" aria-labelledby="drill-title">
         <div class="radar" aria-hidden="true"><i></i><b></b></div>

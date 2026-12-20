@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>打鍵戦線｜補給要請</title>
+<link rel="stylesheet" href="supply-stage.css">
+<link rel="stylesheet" href="command-shell.css">
+<link rel="stylesheet" href="players.css">
+<link rel="stylesheet" href="keyboard.css">
+<link rel="stylesheet" href="formation.css">
+<link rel="stylesheet" href="supply-hq.css">
+<link rel="stylesheet" href="supply.css">
+</head>
+<body>
+<header class="mast" data-screen="supply"></header>
+<main id="main" class="shell supply">
+  <div class="supply-nav"><a id="back-hq" aria-keyshortcuts="Escape" href="../index.html">← 作戦本部へ</a><span>補給要請</span></div>
+  <div class="order">
+  <section id="stage" aria-label="空挺補給">
+  <canvas id="world" width="640" height="360" aria-hidden="true"></canvas>
+  <button class="button" id="skip" aria-keyshortcuts="G" hidden>スキップ</button>
+  <section id="intro">
+    <b class="theatre"><span></span>補給任務 <i>/</i> 黄昏の飛行場</b>
+    <h1>空挺補給</h1>
+    <p>日没前、最後の輸送便が到着する。</p>
+  </section>
+  <div id="message" aria-live="polite"></div>
+  <div id="grid" hidden></div>
+  <button class="button primary" id="action" aria-keyshortcuts="S" hidden></button>
+  <div id="whiteout" aria-hidden="true"></div>
+  </section>
+  <section class="order-panel" aria-labelledby="order-title">
+    <div class="order-head"><h2 id="order-title"><i class="section-mark"></i>補給要請</h2>
+      <span class="tickets">軍票 <output data-tickets></output> 枚</span>
+    </div>
+    <div class="chances">
+      <h3>通常枠の提供割合</h3>
+      <div id="odds"></div>
+      <div id="distribution" aria-hidden="true"></div>
+    </div>
+    <div id="dock">
+      <button class="button" id="one" aria-keyshortcuts="S" data-key-start>単発補給 <span>軍票 <b>1</b> 枚</span></button>
+      <button class="button primary" id="ten" aria-keyshortcuts="T">10連補給 <span>軍票 <b>10</b> 枚</span></button>
+    </div>
+    <div class="in-flight" role="status">補給任務を遂行中</div>
+    <p class="guarantee">10連補給は最後の1枠が<strong>特級確定</strong></p>
+    <section class="manual-use" aria-labelledby="manual-title">
+      <div class="order-head"><h2 id="manual-title"><i class="section-mark"></i>戦訓教範を使用</h2></div>
+      <p id="manual-effect"></p>
+      <button class="button" id="manual" aria-keyshortcuts="M" aria-haspopup="dialog" aria-describedby="manual-effect">
+        戦訓教範 <span><b id="manual-count">0</b>個</span>
+      </button>
+    </section>
+  </section>
+  </div>
+  <section class="manifest-panel" aria-labelledby="manifest-heading">
+    <div class="order-head"><h2 id="manifest-heading"><i class="section-mark"></i>補給物資一覧</h2>
+      <span>物資を選ぶと効果と提供割合を表示</span>
+    </div>
+    <div id="cargo-list"></div>
+  </section>
+  <p id="supply-status" role="status"></p>
+</main>
+<script src="command-data.js"></script>
+<script src="campaign.js"></script>
+<script src="bgm-plan.js"></script><script src="scene-music.js"></script>
+<script src="media/sfx/bank.js"></script><script src="sound.js"></script>
+<script src="command-shell.js"></script>
+<script src="character-sprites.js"></script><script src="gacha-item-models.js"></script>
+<script src="gacha-stage-models.js"></script><script src="gacha-twilight.models.js"></script>
+<script src="supply-items.js"></script><script src="supply-samples.js"></script>
+<template id="campaign-screen" data-players="supply"><script src="supply-audio.js"></script><script src="supply.js"></script><script src="supply-stage.js"></script></template>
+<script src="keyboard.js"></script><script src="players.js"></script>
+</body></html>

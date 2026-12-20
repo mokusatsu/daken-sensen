@@ -1,4 +1,4 @@
-GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=0412b286b463"},{"href":"game/headquarters.css?v=edd1d9e4d7fe"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\">\n          <p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p>\n          <h2 id=\"drill-title\"></h2>\n          <p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n          <div class=\"drill-footer\" id=\"drill-footer\" hidden=\"\">\n            <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a>\n            <div class=\"drill-reward\"><span>クリア報酬</span><strong><span id=\"drill-reward-xp\"></span> <small>EXP</small></strong></div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("index.html", {"title":"打鍵戦線｜作戦本部","styles":[{"href":"game/command-shell.css?v=73562b1c4e7e"},{"href":"game/headquarters.css?v=edd1d9e4d7fe"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=b2c2d7788fb1"},{"href":"game/supply-hq.css?v=45db8fe7433c"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"home\"></header>\n  <main class=\"shell\" id=\"main\">\n    <section class=\"hero\" aria-labelledby=\"title\">\n      <img id=\"target-scenery\" class=\"hero-image\" width=\"1440\" height=\"480\" alt=\"\" decoding=\"async\" fetchpriority=\"high\">\n      <div class=\"hero-content\">\n        <p class=\"theatre\"><span></span><b id=\"front-name\">日本戦線</b> <i>/</i> 拠点攻略</p>\n        <h1 id=\"title\">打鍵戦線</h1>\n        <p class=\"objective\">文字を打って部隊を送り出し、敵拠点を制圧せよ。</p>\n        <div class=\"hero-actions\"><a class=\"launch\" id=\"launch\" aria-keyshortcuts=\"S\" data-key-start=\"\" href=\"game/japan-stage-map.html\">前線へ出撃 <span aria-hidden=\"true\">→</span></a><button class=\"how\" id=\"open-help\" aria-keyshortcuts=\"H\">遊び方</button></div>\n      </div>\n      <div class=\"target-tab\"><span class=\"target-mark\" aria-hidden=\"true\"></span><div><small id=\"target-index\"></small><strong id=\"target-place\"></strong><span id=\"target-enemy-level\"></span><span id=\"target-landmark\"></span></div></div>\n    </section>\n    <section class=\"war-status\" aria-label=\"戦線の記録\">\n      <div class=\"campaign-progress\"><div><span class=\"status-light\"></span><strong id=\"clear-label\">制圧した拠点</strong><b id=\"clear-stat\">0 <small>/ 47</small></b></div><progress id=\"clear-meter\" max=\"47\" value=\"0\" aria-label=\"制圧した拠点数\"></progress></div>\n      <div class=\"war-stat\"><span>獲得勲章</span><b id=\"medal-stat\">0</b></div><div class=\"war-stat\"><span>仲間</span><b id=\"unit-stat\">5</b></div>\n      <button class=\"text-button\" id=\"open-records\" aria-keyshortcuts=\"G\">戦績を見る <span aria-hidden=\"true\">↗</span></button>\n    </section>\n    <div class=\"operations\">\n      <section class=\"squad-pane\" aria-labelledby=\"squad-title\">\n        <header class=\"panel-top\"><h2 id=\"squad-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>出撃部隊</h2><a class=\"text-button\" id=\"team-link\" href=\"game/formation.html\">編成・育成 <span aria-hidden=\"true\">→</span></a></header>\n        <ul class=\"squad\" id=\"squad\"></ul>\n      </section>\n      <section class=\"supply-pane\" aria-labelledby=\"supply-title\">\n        <div class=\"panel-top\"><h2 id=\"supply-title\"><i class=\"section-mark\" aria-hidden=\"true\"></i>空挺補給</h2></div>\n        <div class=\"supply-stock\">\n          <div><b>所持軍票</b><strong><output data-tickets=\"\"></output> <small>枚</small></strong></div>\n        </div>\n        <a id=\"request\" class=\"drill-action\" aria-keyshortcuts=\"B\" href=\"game/supply.html\">補給要請</a>\n      </section>\n      <section class=\"drill-pane\" aria-labelledby=\"drill-title\">\n        <div class=\"radar\" aria-hidden=\"true\"><i></i><b></b></div>\n        <div class=\"drill-info\">\n          <p class=\"drill-label\"><span></span>日替わり演習 <time id=\"drill-date\"></time></p>\n          <h2 id=\"drill-title\"></h2>\n          <p id=\"drill-brief\">貸与部隊で挑む、90秒の拠点戦。</p>\n          <div class=\"drill-footer\" id=\"drill-footer\" hidden=\"\">\n            <a id=\"drill-link\" aria-keyshortcuts=\";\" class=\"drill-action\" href=\"game/battle.html\">演習に出撃 <span aria-hidden=\"true\">→</span></a>\n            <div class=\"drill-reward\"><span>クリア報酬</span><strong><span id=\"drill-reward-xp\"></span> <small>EXP</small></strong></div>\n          </div>\n        </div>\n      </section>\n    </div>\n    <noscript>ゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>\n  </main>\n  \n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"home\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -65,6 +65,7 @@ function readExerciseDays(saved) {
     exerciseDays[day] = {
       day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
       baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      wins: entry.won === true ? Math.max(1, integer(entry.wins)) : 0,
       losses: integer(entry.losses), attempts: integer(entry.attempts),
     };
   }
@@ -77,7 +78,7 @@ function readExerciseDays(saved) {
 }
 
 function exerciseProgressForDay(progress, day) {
-  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+  return progress.exerciseDays[day] ?? {day, won: false, wins: 0, losses: 0, attempts: 0};
 }
 
 function exerciseRewardMultiplier(progress, day) {
@@ -114,11 +115,11 @@ function hometownMission(progress, unit) {
   return {unit, origin, level: nextLevel - 1, nextLevel};
 }
 
-function claimHometownVictory(progress, unit) {
+function claimHometownVictory(progress, unit, multiplier = 1) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += stageVictoryXp(mission.origin);
+  progress.experience += stageVictoryXp(mission.origin) * multiplier;
   return true;
 }
 
@@ -342,6 +343,41 @@ function updateTypingPace(pace, correct, seconds) {
   return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
+function victoryTickets(stage, cleared, total, frontline, drillProgress, random = Math.random) {
+  if (drillProgress) {
+    const wins = drillProgress.wins ?? Number(drillProgress.won);
+    if (wins < 2) return 2 - wins;
+  } else if (!cleared.includes(stage.id)) {
+    if (cleared.length + 1 === total) return 10;
+    return stage.boss ? 5 : 2;
+  } else if (frontline === stage.country) return 1;
+  return Number(random() < .5);
+}
+
+function initialTicketGrant(progress, stages) {
+  let total = 0;
+  for (const country of campaignCountries) {
+    const cleared = savedFront(progress, country)?.cleared ?? [];
+    const bases = stages.filter(stage => stage.country === country);
+    const byId = new Map(bases.map(stage => [stage.id,stage]));
+    const previous = [];
+    for (const id of cleared) {
+      if (!byId.has(id) || previous.includes(id)) continue;
+      total += victoryTickets(byId.get(id), previous, bases.length);
+      previous.push(id);
+    }
+  }
+  return total;
+}
+
+function readSupplies(saved){
+  const inventory={};
+  for(const [id,n] of Object.entries(saved?.inventory??{})){
+    if(/^[a-z][a-z0-9_]{0,39}$/.test(id)&&Number.isSafeInteger(n)&&n>0)inventory[id]=n;
+  }
+  return {ticketBackfill: !saved || saved.ticketBackfill === true, tickets:Number.isSafeInteger(saved?.tickets)&&saved.tickets>0?saved.tickets:0,inventory};
+}
+
 function openCampaign(starters = []) {
   const player = GamePlayers.active;
   if (!player) return null;
@@ -381,7 +417,7 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        ...readSupplies(saved), revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
@@ -407,7 +443,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
+    ...readSupplies(), revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -416,6 +452,11 @@ function openCampaign(starters = []) {
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
+  if (!state.ticketBackfill) {
+    state.tickets += initialTicketGrant(state, commandData.stages);
+    state.ticketBackfill = true;
+    save();
+  }
   function sync() {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
@@ -442,7 +483,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -2844,7 +2885,7 @@ const CommandShell = (() => {
   const base = home ? "game/" : "";
   const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
   const get = id => document.getElementById(id);
-  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
+  const titles = {supply:"補給要請", home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
   const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
   mast.innerHTML = `<div class="shell mast-inner">
     <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
@@ -2853,12 +2894,16 @@ const CommandShell = (() => {
       <a id="nav-home" href="${homePath}">作戦本部</a>
       <a id="nav-map" href="${base}japan-stage-map.html">戦区マップ</a>
       <a id="nav-team" href="${base}formation.html">編成・育成</a>
+      <a id="nav-supply" href="${base}supply.html">補給</a>
       <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
     </nav>
     <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
       <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
       <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div></div>`;
+  if(!demoMenu && (home || page==="supply")){
+    mast.querySelector(".wallet").insertAdjacentHTML("beforebegin",'<span class="wallet tickets"><b>軍票</b> <output data-tickets>0</output></span>');
+  }
   if (demoMenu) {
     const nav = mast.querySelector("nav");
     nav.replaceChildren(demoMenu.content.cloneNode(true));
@@ -2871,7 +2916,7 @@ const CommandShell = (() => {
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
     <div class="dialog-body" id="dialog-body"></div></dialog>`);
-  const section = {home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
+  const section = {supply: "nav-supply", home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
   if (section) {
     get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
     if (demoMenu) get(section).href = new URL("#main", location.href).href;
@@ -2885,6 +2930,7 @@ const CommandShell = (() => {
   function refresh(id = stageId) {
     stageId = id;
     const profile = session?.state;
+    for(const out of document.querySelectorAll("[data-tickets]"))out.value=(profile?.tickets??0).toLocaleString("ja-JP");
     const xp = profile?.experience ?? settings.experience?.();
     get("hq-xp").textContent = xp == null ? "—" : xp.toLocaleString("ja-JP");
     get("sound-settings").dataset.muted = String(!(profile?.volume ?? guestVolume));
@@ -2895,6 +2941,7 @@ const CommandShell = (() => {
     get("nav-home").href = mast.querySelector(".wordmark").href = home ? "#main" : session.href(homePath, id, options);
     get("nav-map").href = page === "map" ? "#main" : mapHref;
     get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
+    if (!demoMenu) get("nav-supply").href = page === "supply" ? "#main" : session.href(base + "supply.html", id, options);
     get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
     const activeFrontIndex = campaignCountries.indexOf(activeCountry(profile));
     for (const link of document.querySelectorAll(".fronts a")) {
@@ -2930,7 +2977,7 @@ const CommandShell = (() => {
     country = options.country ?? campaign?.country ?? "japan";
     radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
     if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
-      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
+      const scenes = {supply:"supply",home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
       SceneMusic.setScene(scenes[page]);
     }
     refresh(options.stageId ?? campaign?.stageId ?? 0);
@@ -2984,12 +3031,14 @@ const CommandShell = (() => {
 const GameKeys = (() => {
   const controls = 'a[href], a[aria-keyshortcuts], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]';
   const textField = 'input:not([type]), input[type="text"], input[type="search"], textarea, [contenteditable="true"]';
-  const directions = new Map([["j", 1], ["k", -1], ["a", -1], ["d", 1], ["h", -1], ["l", 1]]);
+  const battleScreen = !!document.querySelector('.mast[data-screen="battle"]');
+  const directions = new Map([["h", -1], ["l", 1]]);
+  const adjustable = "select, input[type=range], [data-key-arrows]";
   let pendingField;
 
   function markClose(dialog) {
     const close = dialog.querySelector('.player-close, form[method="dialog"] button');
-    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", "F");
+    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", battleScreen && dialog.id !== "player-picker" ? "F" : "Escape");
   }
 
   function visible(el) {
@@ -3047,12 +3096,22 @@ const GameKeys = (() => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== "+") ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
-    const step = directions.get(key);
-    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    const step = battleScreen && directions.get(key);
     const active = document.activeElement;
-    if (key === "escape" && !document.querySelector("dialog:modal")) {
+    const adjustment = active?.matches(adjustable) ? (key === "f" ? -1 : key === "j" ? 1 : 0) : 0;
+    const directOnly = !step && !adjustment && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    if (key === "escape") {
+      // モーダルはブラウザーの cancel に任せ、背後の画面には戻らない。
+      if (event.repeat) { event.preventDefault(); return; }
+      if (document.querySelector("dialog:modal")) return;
       const pageDialog = document.querySelector("main dialog[open]");
-      if (pageDialog) { event.preventDefault(); pageDialog.close(); }
+      if (pageDialog) { event.preventDefault(); pageDialog.close(); return; }
+      if (battleScreen || (active?.matches(textField) && active.value)) return;
+      const back = document.querySelector('[data-key-back], a[aria-keyshortcuts="Escape"]');
+      if (back && visible(back) && enabled(back)) {
+        event.preventDefault();
+        back.click();
+      }
       return;
     }
     if (active?.matches(textField) && (active !== pendingField || directOnly)) {
@@ -3092,7 +3151,11 @@ const GameKeys = (() => {
     const target = index < 0 ? first : active;
     document.documentElement.classList.add("home-keys");
     event.preventDefault();
-    if (step && key !== "j" && key !== "k" && adjust(target, step)) {
+    if (adjustment && index >= 0) {
+      adjust(active, adjustment);
+      return;
+    }
+    if (step && adjust(target, step)) {
       if (index < 0) select(target);
       return;
     }
@@ -3108,15 +3171,14 @@ const GameKeys = (() => {
       return;
     }
     if (event.repeat) return;
-    if (key === "f") {
+    if (battleScreen && key === "f" && !dialog?.matches(".supplies, #player-picker")) {
       if (dialog) {
         if (dialog.dispatchEvent(new Event("cancel", {cancelable: true}))) dialog.close();
       } else if (pause?.getAttribute("aria-pressed") === "true" && visible(pause) && enabled(pause)) {
         pause.click();
-      } else {
-        const back = items.find(el => el.hasAttribute("data-key-back"));
-        back?.click();
       }
+    } else if (key === "s" && (!battleScreen || dialog?.id === "player-picker")) {
+      if (index >= 0 && !target.matches(adjustable) && !target.matches(textField)) target.click();
     } else if (key !== " " && key !== "enter") {
       return;
     } else if (target.matches(textField)) {
@@ -3125,7 +3187,7 @@ const GameKeys = (() => {
     } else if (target.hasAttribute("data-key-submit")) {
       const action = document.getElementById(target.dataset.keySubmit);
       if (visible(action) && enabled(action)) action.click();
-    } else if (target.matches("select, input[type=range]") || target.hasAttribute("data-key-arrows")) {
+    } else if (target.matches(adjustable)) {
       select(items[(items.indexOf(target) + 1) % items.length]);
     } else {
       target.click();
@@ -3345,7 +3407,8 @@ const GamePlayers = (() => {
     const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
     roster.hidden = !rows.length;
     const focused = document.activeElement?.dataset.player;
-    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    // S は選択中のユーザーの決定に使う。
+    const shortcuts = ["A", null, "D", "H", "L", ";"];
     list.replaceChildren(...rows.map(({id, record}, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -3509,6 +3572,7 @@ function linkTo(path, extra = {}) {
 function syncLinks() {
   node("launch").href = profile.slots.some(Boolean)
     ? linkTo(country + "-stage-map.html", {sortie: 1}) : linkTo("formation.html");
+  node("request").href = linkTo("supply.html");
   node("team-link").href = linkTo("formation.html");
   node("drill-link").href = linkTo("battle.html", {exercise: "daily"});
 }
@@ -3595,12 +3659,13 @@ function keyReference() {
   const list = element("dl");
   list.className = "records key-reference";
   for (const [label, keys] of [
-    ["上部タブへ移動", ["1", "2", "3", "4"]],
+    ["上部タブへ移動", ["1", "2", "3", "4", "5"]],
     ["ユーザー切替", ["U"]],
-    ["次・前の項目", ["J", "K"]],
-    ["値の変更", ["A", "D"]],
-    ["決定", ["Enter", "Space"]],
-    ["戻る", ["F"]],
+    ["次の項目", ["Tab"]],
+    ["前の項目", ["Shift+Tab"]],
+    ["左右・値の変更", ["F", "J"]],
+    ["決定", ["S"]],
+    ["戻る・閉じる", ["Esc"]],
   ]) {
     const caps = element("dd");
     caps.append(...keys.map(key => element("kbd", key)));
@@ -3612,6 +3677,8 @@ node("open-help").addEventListener("click", () => openPanel("briefing", "遊び�
   keyReference(),
   note("敵拠点を制圧する", "お題をローマ字で打つと出撃コストが増えます。オート召喚で味方が進軍し、敵拠点のHPを0にすると勝利です。"),
   note("号令を選ぶ", "お題を打ち切ると指揮ゲージが1つ、ノーミスなら2つたまります。6つで「総攻撃」か「補給」を発令できます。"),
+  note("空挺補給", "Bで補給要請を開きます。単発は軍票1枚、10連は10枚で最後の1枠が特級確定。育成アイテムは仲間の情報・育成、戦訓教範は補給物資一覧から使えます。戦闘アイテムは出撃準備で3種類まで選べ、勝利時だけ消費します。"),
+  note("軍票の獲得", "初制圧は通常2枚、地方ボス5枚、戦区を制圧する最後の1拠点は10枚。故郷の特別ミッションと最前線戦区の再攻略は1枚、ほかの戦区の再攻略は50%で1枚。日替わり演習は当日初勝利で2枚、2勝目で1枚、以降は50%で1枚。"),
   note("部隊を育てる", "勝つと経験値を獲得し、初回制圧で門番が仲間になります。部隊編成で出撃枠と育成する仲間を選べます。")));
 node("open-records").addEventListener("click", () => {
   const list = element("dl");

@@ -1,4 +1,4 @@
-GameApp.register("game/field-guide.html", {"title":"図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=0412b286b463"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=d15d8ab932df"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=3d2ba6f4ed69"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"guide-tabs\" aria-label=\"図鑑の種類\">\n        <a id=\"guide-allies\" href=\"#shelf\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14\"></path></svg>仲間</a>\n        <a id=\"guide-stones\" href=\"#stones\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 4h12l4 6-10 11L2 10ZM2 10h20M9 4l-2 6 5 11 5-11-2-6\"></path></svg>チバストーン</a>\n        <a id=\"guide-maps\" href=\"#maps\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15\"></path></svg>マップ</a>\n        <a id=\"guide-forts\" href=\"#forts\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21h7v-4a2 2 0 1 1 4 0v4h7l-2-10 2-2V4h-4v3h-3V4h-4v3H7V4H3v5l2 2Zm2-10h14\"></path></svg>敵拠点</a>\n      </nav>\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span id=\"guide-total\"></span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2 id=\"district-label\">地区目録</h2>\n        <select id=\"district-picker\" aria-labelledby=\"district-label\"></select>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"A\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"D\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"図鑑の索引\">\n      <form id=\"index-filters\">\n        <label class=\"guide-search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"7\"></circle><path d=\"m15 15 6 6\"></path></svg><input type=\"search\" id=\"volume-search\" aria-label=\"キーワード\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button type=\"button\" id=\"filter-open\" aria-haspopup=\"dialog\">絞り込み</button>\n        <div id=\"index-options\">\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label>\n        <label>入手状況<select id=\"stone-owned\"><option value=\"\">すべて</option><option value=\"yes\">入手済み</option><option value=\"no\">未入手</option></select></label>\n        <label>戦区<select id=\"field-country\"><option value=\"\">すべて</option></select></label>\n        <label>地方区分<select id=\"field-region\"></select></label>\n        </div>\n      </form>\n      <div class=\"index-heading\">\n        <div class=\"index-summary\" role=\"status\"><p id=\"volume-found\"></p><span id=\"filter-area\"></span></div>\n        <div class=\"shelf-pages\">\n          <button type=\"button\" id=\"index-prev\" aria-label=\"索引の前のページ\" aria-keyshortcuts=\"A\">前へ</button>\n          <output id=\"index-page\" aria-label=\"索引のページ\"></output>\n          <button type=\"button\" id=\"index-next\" aria-label=\"索引の次のページ\" aria-keyshortcuts=\"D\">次へ</button>\n        </div>\n      </div>\n      <ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-filters\" class=\"filter-picker\" aria-labelledby=\"filters-title\">\n    <header><h2 id=\"filters-title\">絞り込み</h2><form method=\"dialog\"><button>閉じる</button></form></header>\n  </dialog>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"jacket-stage\" aria-hidden=\"true\">\n        <div class=\"jacket\">\n          <div class=\"opening-cover jacket-front\">\n            <span class=\"cover-art\"><canvas id=\"jacket-portrait\"></canvas></span>\n            <span class=\"cover-title\" id=\"jacket-title\"></span>\n          </div>\n          <div class=\"jacket-spine\"><div class=\"jacket-spine-face\"></div></div>\n        </div>\n      </div>\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-labelledby=\"plate-district\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas><p id=\"field-status\" role=\"status\" hidden=\"\"></p></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n            <button id=\"book-zoom\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">拡大して見る</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n        <div id=\"guide-details\" hidden=\"\"></div>\n        <button id=\"paired-field\" type=\"button\" hidden=\"\"></button>\n      </section>\n    </article>\n  </dialog>\n  <dialog id=\"guide-zoom\" aria-labelledby=\"zoom-title\">\n    <header><h2 id=\"zoom-title\"></h2><form method=\"dialog\"><button autofocus=\"\">見開きに戻る</button></form></header>\n  </dialog>\n  <noscript><p>図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("game/field-guide.html", {"title":"図鑑 | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=73562b1c4e7e"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=b2c2d7788fb1"},{"href":"game/filter-picker.css?v=76255bdd7d9f"},{"href":"game/field-guide.css?v=3d2ba6f4ed69"},{"href":"game/type-guide.css?v=fbdc3b01038d"}],"attributes":[],"html":"\n  <header class=\"mast\" data-screen=\"guide\"></header>\n  <main id=\"main\" class=\"shell archive\" aria-labelledby=\"screen-label\">\n    <header class=\"guide-toolbar\">\n      <nav class=\"guide-tabs\" aria-label=\"図鑑の種類\">\n        <a id=\"guide-allies\" href=\"#shelf\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14\"></path></svg>仲間</a>\n        <a id=\"guide-stones\" href=\"#stones\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 4h12l4 6-10 11L2 10ZM2 10h20M9 4l-2 6 5 11 5-11-2-6\"></path></svg>チバストーン</a>\n        <a id=\"guide-maps\" href=\"#maps\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15\"></path></svg>マップ</a>\n        <a id=\"guide-forts\" href=\"#forts\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21h7v-4a2 2 0 1 1 4 0v4h7l-2-10 2-2V4h-4v3h-3V4h-4v3H7V4H3v5l2 2Zm2-10h14\"></path></svg>敵拠点</a>\n      </nav>\n      <nav class=\"section-links guide-links\" aria-label=\"図鑑のメニュー\">\n        <a id=\"guide-shelf\" href=\"#shelf\" aria-keyshortcuts=\"B\">本棚</a><a id=\"guide-index\" href=\"#roster\" aria-keyshortcuts=\"I\">索引</a>\n        <button id=\"guide-matchups\" type=\"button\" data-type-guide=\"\" aria-haspopup=\"dialog\">タイプ相性</button>\n      </nav>\n      <div class=\"collection-total\"><span>登録数</span><strong id=\"guide-count\">0</strong><span id=\"guide-total\"></span></div>\n    </header>\n    <div class=\"library\" id=\"library\">\n      <nav class=\"district-index\" aria-label=\"地区別の本棚\">\n        <h2 id=\"district-label\">地区目録</h2>\n        <select id=\"district-picker\" aria-labelledby=\"district-label\"></select>\n        <ol id=\"guide-districts\"></ol>\n      </nav>\n      <section class=\"cabinet\" aria-labelledby=\"district-name\">\n        <header class=\"cabinet-heading\">\n          <div><span id=\"district-range\"></span><h2 id=\"district-name\"></h2></div>\n          <p id=\"district-owned\"></p>\n        </header>\n        <div class=\"shelves\" id=\"shelves\"></div>\n        <footer class=\"cabinet-foot\"><span class=\"cabinet-key\">空きは未入手の巻</span>\n          <div class=\"shelf-pages\"><button type=\"button\" id=\"shelf-prev\" aria-label=\"前の棚\" aria-keyshortcuts=\"F\">前へ</button>\n            <output id=\"shelf-page\" aria-label=\"棚番号\"></output><button type=\"button\" id=\"shelf-next\" aria-label=\"次の棚\" aria-keyshortcuts=\"J\">次へ</button></div>\n        </footer>\n      </section>\n    </div>\n    <section id=\"volume-index\" hidden=\"\" aria-label=\"図鑑の索引\">\n      <form id=\"index-filters\">\n        <label class=\"guide-search\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"7\"></circle><path d=\"m15 15 6 6\"></path></svg><input type=\"search\" id=\"volume-search\" aria-label=\"キーワード\" placeholder=\"図鑑番号・名前・説明\"></label>\n        <button type=\"button\" id=\"filter-open\" aria-haspopup=\"dialog\">絞り込み</button>\n        <div id=\"index-options\">\n        <button id=\"volume-type\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"T\">タイプ　すべて</button>\n        <button id=\"volume-role\" class=\"filter-trigger\" type=\"button\" value=\"\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"R\">役割　すべて</button>\n        <label>地区<select id=\"volume-district\"><option value=\"\">すべて</option></select></label>\n        <label>入手状況<select id=\"stone-owned\"><option value=\"\">すべて</option><option value=\"yes\">入手済み</option><option value=\"no\">未入手</option></select></label>\n        <label>戦区<select id=\"field-country\"><option value=\"\">すべて</option></select></label>\n        <label>地方区分<select id=\"field-region\"></select></label>\n        </div>\n      </form>\n      <div class=\"index-heading\">\n        <div class=\"index-summary\" role=\"status\"><p id=\"volume-found\"></p><span id=\"filter-area\"></span></div>\n        <div class=\"shelf-pages\">\n          <button type=\"button\" id=\"index-prev\" aria-label=\"索引の前のページ\" aria-keyshortcuts=\"F\">前へ</button>\n          <output id=\"index-page\" aria-label=\"索引のページ\"></output>\n          <button type=\"button\" id=\"index-next\" aria-label=\"索引の次のページ\" aria-keyshortcuts=\"J\">次へ</button>\n        </div>\n      </div>\n      <ul id=\"index-volumes\"></ul>\n    </section>\n  </main>\n  <dialog id=\"guide-filters\" class=\"filter-picker\" aria-labelledby=\"filters-title\">\n    <header><h2 id=\"filters-title\">絞り込み</h2><form method=\"dialog\"><button>閉じる</button></form></header>\n  </dialog>\n  <dialog id=\"guide-book\" class=\"open-book\" aria-labelledby=\"book-name\">\n    <article class=\"spread\">\n      <div class=\"jacket-stage\" aria-hidden=\"true\">\n        <div class=\"jacket\">\n          <div class=\"opening-cover jacket-front\">\n            <span class=\"cover-art\"><canvas id=\"jacket-portrait\"></canvas></span>\n            <span class=\"cover-title\" id=\"jacket-title\"></span>\n          </div>\n          <div class=\"jacket-spine\"><div class=\"jacket-spine-face\"></div></div>\n        </div>\n      </div>\n      <div class=\"book-leaf\">\n        <div class=\"opening-cover\" aria-hidden=\"true\">\n          <span class=\"cover-art\"><canvas id=\"cover-portrait\"></canvas></span>\n          <span class=\"cover-title\" id=\"cover-title\"></span>\n        </div>\n        <section class=\"specimen\" aria-labelledby=\"plate-district\">\n          <header class=\"plate-heading\"><span id=\"plate-district\"></span><b id=\"plate-number\"></b></header>\n          <div class=\"plate-art\"><canvas id=\"book-model\" width=\"1\" height=\"1\" role=\"img\"></canvas><p id=\"field-status\" role=\"status\" hidden=\"\"></p></div>\n          <div class=\"model-tools\">\n            <div class=\"motion-switch\" role=\"group\" aria-label=\"モーション\">\n              <button type=\"button\" data-motion=\"idle\" aria-pressed=\"true\">静止</button>\n              <button type=\"button\" data-motion=\"walk\" aria-pressed=\"false\">歩き</button>\n              <button type=\"button\" data-motion=\"attack\" aria-pressed=\"false\">攻撃</button>\n            </div>\n            <button id=\"book-rotate\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"G\">自動回転</button>\n            <button id=\"book-zoom\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">拡大して見る</button>\n          </div>\n        </section>\n      </div>\n      <section class=\"record\">\n        <form method=\"dialog\"><button type=\"submit\" id=\"close-book\" autofocus=\"\">本棚に戻る</button></form>\n        <div class=\"entry-title\"><p id=\"book-stage\"></p><h2 id=\"book-name\"></h2></div>\n        <div class=\"entry-facts\"><span id=\"book-types\"></span><span id=\"book-role\"></span></div>\n        <p id=\"book-flavor\"></p>\n        <details class=\"book-abilities\"><summary>能力と防御相性</summary><dl id=\"book-attributes\"></dl><p id=\"book-defense\"></p></details>\n        <div class=\"forms\"><h3>同じ系統の巻</h3><div id=\"book-forms\" role=\"group\" aria-label=\"見る巻\"></div></div>\n        <div id=\"guide-details\" hidden=\"\"></div>\n        <button id=\"paired-field\" type=\"button\" hidden=\"\"></button>\n      </section>\n    </article>\n  </dialog>\n  <dialog id=\"guide-zoom\" aria-labelledby=\"zoom-title\">\n    <header><h2 id=\"zoom-title\"></h2><form method=\"dialog\"><button autofocus=\"\">見開きに戻る</button></form></header>\n  </dialog>\n  <noscript><p>図鑑を開くにはJavaScriptが必要です。</p></noscript>\n  \n  \n  \n  \n\n  \n  \n  \n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"collection\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -65,6 +65,7 @@ function readExerciseDays(saved) {
     exerciseDays[day] = {
       day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
       baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      wins: entry.won === true ? Math.max(1, integer(entry.wins)) : 0,
       losses: integer(entry.losses), attempts: integer(entry.attempts),
     };
   }
@@ -77,7 +78,7 @@ function readExerciseDays(saved) {
 }
 
 function exerciseProgressForDay(progress, day) {
-  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+  return progress.exerciseDays[day] ?? {day, won: false, wins: 0, losses: 0, attempts: 0};
 }
 
 function exerciseRewardMultiplier(progress, day) {
@@ -114,11 +115,11 @@ function hometownMission(progress, unit) {
   return {unit, origin, level: nextLevel - 1, nextLevel};
 }
 
-function claimHometownVictory(progress, unit) {
+function claimHometownVictory(progress, unit, multiplier = 1) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += stageVictoryXp(mission.origin);
+  progress.experience += stageVictoryXp(mission.origin) * multiplier;
   return true;
 }
 
@@ -342,6 +343,41 @@ function updateTypingPace(pace, correct, seconds) {
   return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
+function victoryTickets(stage, cleared, total, frontline, drillProgress, random = Math.random) {
+  if (drillProgress) {
+    const wins = drillProgress.wins ?? Number(drillProgress.won);
+    if (wins < 2) return 2 - wins;
+  } else if (!cleared.includes(stage.id)) {
+    if (cleared.length + 1 === total) return 10;
+    return stage.boss ? 5 : 2;
+  } else if (frontline === stage.country) return 1;
+  return Number(random() < .5);
+}
+
+function initialTicketGrant(progress, stages) {
+  let total = 0;
+  for (const country of campaignCountries) {
+    const cleared = savedFront(progress, country)?.cleared ?? [];
+    const bases = stages.filter(stage => stage.country === country);
+    const byId = new Map(bases.map(stage => [stage.id,stage]));
+    const previous = [];
+    for (const id of cleared) {
+      if (!byId.has(id) || previous.includes(id)) continue;
+      total += victoryTickets(byId.get(id), previous, bases.length);
+      previous.push(id);
+    }
+  }
+  return total;
+}
+
+function readSupplies(saved){
+  const inventory={};
+  for(const [id,n] of Object.entries(saved?.inventory??{})){
+    if(/^[a-z][a-z0-9_]{0,39}$/.test(id)&&Number.isSafeInteger(n)&&n>0)inventory[id]=n;
+  }
+  return {ticketBackfill: !saved || saved.ticketBackfill === true, tickets:Number.isSafeInteger(saved?.tickets)&&saved.tickets>0?saved.tickets:0,inventory};
+}
+
 function openCampaign(starters = []) {
   const player = GamePlayers.active;
   if (!player) return null;
@@ -381,7 +417,7 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        ...readSupplies(saved), revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
@@ -407,7 +443,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
+    ...readSupplies(), revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -416,6 +452,11 @@ function openCampaign(starters = []) {
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
+  if (!state.ticketBackfill) {
+    state.tickets += initialTicketGrant(state, commandData.stages);
+    state.ticketBackfill = true;
+    save();
+  }
   function sync() {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
@@ -442,7 +483,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -782,7 +823,7 @@ const CommandShell = (() => {
   const base = home ? "game/" : "";
   const homePath = demoMenu?.content.firstElementChild.getAttribute("href") ?? (home ? "#main" : "../index.html");
   const get = id => document.getElementById(id);
-  const titles = {home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
+  const titles = {supply:"補給要請", home: "作戦本部", map: "戦区マップ", formation: "部隊編成", guide: "図鑑", battle: "拠点戦"};
   const heading = ["formation", "guide"].includes(page) ? "h1" : "span";
   mast.innerHTML = `<div class="shell mast-inner">
     <div class="mast-location"><a class="wordmark" href="${homePath}" aria-label="打鍵戦線 作戦本部"><i class="keyboard-mark" aria-hidden="true"></i><span>打鍵戦線</span></a>
@@ -791,12 +832,16 @@ const CommandShell = (() => {
       <a id="nav-home" href="${homePath}">作戦本部</a>
       <a id="nav-map" href="${base}japan-stage-map.html">戦区マップ</a>
       <a id="nav-team" href="${base}formation.html">編成・育成</a>
+      <a id="nav-supply" href="${base}supply.html">補給</a>
       <a id="nav-roster" href="${base}field-guide.html">図鑑</a>
     </nav>
     <div class="mast-tools"><span class="wallet" aria-label="所持経験値"><b>XP</b> <output id="hq-xp">—</output></span>
       <button class="player-switch" data-player-switch aria-haspopup="dialog" aria-keyshortcuts="U" hidden><strong data-player-name></strong><small>ユーザー切替</small></button>
       <button class="sound-button" id="sound-settings" aria-label="サウンド設定" aria-haspopup="dialog" title="サウンド設定"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
     </div></div>`;
+  if(!demoMenu && (home || page==="supply")){
+    mast.querySelector(".wallet").insertAdjacentHTML("beforebegin",'<span class="wallet tickets"><b>軍票</b> <output data-tickets>0</output></span>');
+  }
   if (demoMenu) {
     const nav = mast.querySelector("nav");
     nav.replaceChildren(demoMenu.content.cloneNode(true));
@@ -809,7 +854,7 @@ const CommandShell = (() => {
   document.body.insertAdjacentHTML("beforeend", `<dialog id="hq-dialog" aria-labelledby="dialog-title">
     <header><h2 id="dialog-title"></h2><form method="dialog"><button class="close" aria-label="閉じる" autofocus>×</button></form></header>
     <div class="dialog-body" id="dialog-body"></div></dialog>`);
-  const section = {home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
+  const section = {supply: "nav-supply", home: "nav-home", map: "nav-map", formation: "nav-team", guide: "nav-roster", battle: "nav-map"}[page];
   if (section) {
     get(section).setAttribute("aria-current", page === "battle" && !demoMenu ? "location" : "page");
     if (demoMenu) get(section).href = new URL("#main", location.href).href;
@@ -823,6 +868,7 @@ const CommandShell = (() => {
   function refresh(id = stageId) {
     stageId = id;
     const profile = session?.state;
+    for(const out of document.querySelectorAll("[data-tickets]"))out.value=(profile?.tickets??0).toLocaleString("ja-JP");
     const xp = profile?.experience ?? settings.experience?.();
     get("hq-xp").textContent = xp == null ? "—" : xp.toLocaleString("ja-JP");
     get("sound-settings").dataset.muted = String(!(profile?.volume ?? guestVolume));
@@ -833,6 +879,7 @@ const CommandShell = (() => {
     get("nav-home").href = mast.querySelector(".wordmark").href = home ? "#main" : session.href(homePath, id, options);
     get("nav-map").href = page === "map" ? "#main" : mapHref;
     get("nav-team").href = page === "formation" ? "#main" : session.href(base + "formation.html", id, options);
+    if (!demoMenu) get("nav-supply").href = page === "supply" ? "#main" : session.href(base + "supply.html", id, options);
     get("nav-roster").href = page === "guide" ? "#main" : session.href(base + "field-guide.html", id, options);
     const activeFrontIndex = campaignCountries.indexOf(activeCountry(profile));
     for (const link of document.querySelectorAll(".fronts a")) {
@@ -868,7 +915,7 @@ const CommandShell = (() => {
     country = options.country ?? campaign?.country ?? "japan";
     radio = options.radio ?? fieldRadio(campaign?.state.volume ?? guestVolume);
     if (campaign && page !== "battle" && typeof SceneMusic !== "undefined") {
-      const scenes = {home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
+      const scenes = {supply:"supply",home: "hq", map: country === "usa" ? "america" : country, formation: "formation", guide: "guidebook"};
       SceneMusic.setScene(scenes[page]);
     }
     refresh(options.stageId ?? campaign?.stageId ?? 0);
@@ -947,7 +994,7 @@ const TypeGuide = (() => {
     dialog.dataset.bgm = "briefing";
     dialog.setAttribute("aria-labelledby", "type-guide-title");
     dialog.innerHTML = `<header class="reference-head"><h2 id="type-guide-title">タイプ相性</h2>
-      <form method="dialog"><button type="submit" aria-keyshortcuts="F" autofocus>閉じる</button></form></header>
+      <form method="dialog"><button type="submit" aria-keyshortcuts="Escape" autofocus>閉じる</button></form></header>
       <div class="reference-tabs" role="group" aria-label="表示する資料">
         <button id="tab-types" type="button" aria-controls="type-chart">タイプ相性</button>
         <button id="tab-roles" type="button" aria-controls="role-chart">役割ガイド</button></div>
@@ -1042,7 +1089,7 @@ const FilterPicker = (() => {
         dialog.className = "filter-picker";
         dialog.setAttribute("aria-labelledby", "filter-picker-title");
         dialog.innerHTML = `<header><h2 id="filter-picker-title"></h2>
-          <form method="dialog"><button type="submit" aria-keyshortcuts="F">閉じる</button></form></header>
+          <form method="dialog"><button type="submit" aria-keyshortcuts="Escape">閉じる</button></form></header>
           <div class="filter-options"></div>`;
         document.body.append(dialog);
       }
@@ -1076,12 +1123,14 @@ const FilterPicker = (() => {
 const GameKeys = (() => {
   const controls = 'a[href], a[aria-keyshortcuts], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]';
   const textField = 'input:not([type]), input[type="text"], input[type="search"], textarea, [contenteditable="true"]';
-  const directions = new Map([["j", 1], ["k", -1], ["a", -1], ["d", 1], ["h", -1], ["l", 1]]);
+  const battleScreen = !!document.querySelector('.mast[data-screen="battle"]');
+  const directions = new Map([["h", -1], ["l", 1]]);
+  const adjustable = "select, input[type=range], [data-key-arrows]";
   let pendingField;
 
   function markClose(dialog) {
     const close = dialog.querySelector('.player-close, form[method="dialog"] button');
-    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", "F");
+    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", battleScreen && dialog.id !== "player-picker" ? "F" : "Escape");
   }
 
   function visible(el) {
@@ -1139,12 +1188,22 @@ const GameKeys = (() => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== "+") ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
-    const step = directions.get(key);
-    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    const step = battleScreen && directions.get(key);
     const active = document.activeElement;
-    if (key === "escape" && !document.querySelector("dialog:modal")) {
+    const adjustment = active?.matches(adjustable) ? (key === "f" ? -1 : key === "j" ? 1 : 0) : 0;
+    const directOnly = !step && !adjustment && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    if (key === "escape") {
+      // モーダルはブラウザーの cancel に任せ、背後の画面には戻らない。
+      if (event.repeat) { event.preventDefault(); return; }
+      if (document.querySelector("dialog:modal")) return;
       const pageDialog = document.querySelector("main dialog[open]");
-      if (pageDialog) { event.preventDefault(); pageDialog.close(); }
+      if (pageDialog) { event.preventDefault(); pageDialog.close(); return; }
+      if (battleScreen || (active?.matches(textField) && active.value)) return;
+      const back = document.querySelector('[data-key-back], a[aria-keyshortcuts="Escape"]');
+      if (back && visible(back) && enabled(back)) {
+        event.preventDefault();
+        back.click();
+      }
       return;
     }
     if (active?.matches(textField) && (active !== pendingField || directOnly)) {
@@ -1184,7 +1243,11 @@ const GameKeys = (() => {
     const target = index < 0 ? first : active;
     document.documentElement.classList.add("home-keys");
     event.preventDefault();
-    if (step && key !== "j" && key !== "k" && adjust(target, step)) {
+    if (adjustment && index >= 0) {
+      adjust(active, adjustment);
+      return;
+    }
+    if (step && adjust(target, step)) {
       if (index < 0) select(target);
       return;
     }
@@ -1200,15 +1263,14 @@ const GameKeys = (() => {
       return;
     }
     if (event.repeat) return;
-    if (key === "f") {
+    if (battleScreen && key === "f" && !dialog?.matches(".supplies, #player-picker")) {
       if (dialog) {
         if (dialog.dispatchEvent(new Event("cancel", {cancelable: true}))) dialog.close();
       } else if (pause?.getAttribute("aria-pressed") === "true" && visible(pause) && enabled(pause)) {
         pause.click();
-      } else {
-        const back = items.find(el => el.hasAttribute("data-key-back"));
-        back?.click();
       }
+    } else if (key === "s" && (!battleScreen || dialog?.id === "player-picker")) {
+      if (index >= 0 && !target.matches(adjustable) && !target.matches(textField)) target.click();
     } else if (key !== " " && key !== "enter") {
       return;
     } else if (target.matches(textField)) {
@@ -1217,7 +1279,7 @@ const GameKeys = (() => {
     } else if (target.hasAttribute("data-key-submit")) {
       const action = document.getElementById(target.dataset.keySubmit);
       if (visible(action) && enabled(action)) action.click();
-    } else if (target.matches("select, input[type=range]") || target.hasAttribute("data-key-arrows")) {
+    } else if (target.matches(adjustable)) {
       select(items[(items.indexOf(target) + 1) % items.length]);
     } else {
       target.click();
@@ -1437,7 +1499,8 @@ const GamePlayers = (() => {
     const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
     roster.hidden = !rows.length;
     const focused = document.activeElement?.dataset.player;
-    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    // S は選択中のユーザーの決定に使う。
+    const shortcuts = ["A", null, "D", "H", "L", ";"];
     list.replaceChildren(...rows.map(({id, record}, index) => {
       const button = document.createElement("button");
       button.type = "button";

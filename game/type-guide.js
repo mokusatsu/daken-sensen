@@ -28,7 +28,7 @@ const TypeGuide = (() => {
     dialog.dataset.bgm = "briefing";
     dialog.setAttribute("aria-labelledby", "type-guide-title");
     dialog.innerHTML = `<header class="reference-head"><h2 id="type-guide-title">タイプ相性</h2>
-      <form method="dialog"><button type="submit" aria-keyshortcuts="F" autofocus>閉じる</button></form></header>
+      <form method="dialog"><button type="submit" aria-keyshortcuts="Escape" autofocus>閉じる</button></form></header>
       <div class="reference-tabs" role="group" aria-label="表示する資料">
         <button id="tab-types" type="button" aria-controls="type-chart">タイプ相性</button>
         <button id="tab-roles" type="button" aria-controls="role-chart">役割ガイド</button></div>

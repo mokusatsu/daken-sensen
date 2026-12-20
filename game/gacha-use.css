@@ -1,0 +1,123 @@
+#character-detail div.upgrade > div { flex-basis: 100%; }
+#character-detail div.upgrade > button { flex: 1 1 168px; }
+.countdown .carried {
+  position: absolute;
+  bottom: calc(50% + 44px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid #53646e;
+  border-radius: 8px;
+  color: #f5f2e7;
+  background: #17242ff2;
+  font: 700 clamp(11px,1.15vw,16px)/1.4 var(--ui-font,sans-serif);
+  white-space: nowrap;
+}
+.carried canvas { width: auto; height: clamp(22px,2.8vw,34px); image-rendering: pixelated; }
+.countdown.is-paused .carried { display: none; }
+.supplies {
+  width: min(940px, 96vw);
+  max-width: none;
+  max-height: 96dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #53646e;
+  border-radius: 12px;
+  color: var(--paper);
+  background: var(--panel);
+  font: 700 14px/1.45 var(--ui-font);
+  box-shadow: 0 20px 60px #0007;
+}
+.supplies::backdrop { background: #071018bc; }
+.live-front .supplies {
+  --paper: #f5f2e7;
+  --panel: #202c36;
+  --dim: #b2c0c4;
+  --line: #37454e;
+  --mono: Consolas, monospace;
+  --ui-font: "Barlow", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+.live-front .supplies::backdrop { background: #07101880; }
+.live-front .supplies footer .button.primary { color: #17212a; text-shadow: none; }
+.supplies header, .supplies footer, .supply span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.supplies header { padding: 9px 16px; border-bottom: 1px solid var(--line); }
+.supplies h2 { font-size: 20px; margin-right: auto; }
+.supplies header span, .supplies footer p { color: var(--mint); }
+.supplies header button {
+  border: 1px solid #53646e;
+  border-radius: 7px;
+  padding: 0 12px;
+  height: 34px;
+  background: #293944;
+  font-size: 13px;
+  color: var(--paper);
+}
+.supply-body { padding: clamp(10px,2vh,20px); }
+.supplies h3 { margin: 0 0 10px; font-size: 16px; }
+.supply-items { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; }
+.supply {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px;
+  background: #18252e;
+  border: 1px solid #43535e;
+  border-radius: 8px;
+  color: var(--paper);
+  min-width: 0;
+}
+.supply[aria-keyshortcuts]::after {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}
+.supply span { width: 100%; justify-content: space-between; font: bold 14px var(--mono); }
+.supply small { color: var(--grade); font: 700 12px var(--ui-font); }
+.supply canvas { width: auto; height: clamp(54px,11vh,106px); max-width: 100%; object-fit: contain; image-rendering: pixelated; }
+.supply strong { font-size: 16px; }
+.supply em { color: var(--dim); font: 500 13px/1.4 var(--ui-font); text-wrap: balance; }
+.supply:hover:enabled { border-color: var(--mint); }
+.supply[aria-pressed=true] { background: #23433f; box-shadow: inset 0 0 0 2px var(--mint); }
+.supply[aria-pressed=true] strong::before { content: "✓ "; color: var(--mint); }
+.supplies button:disabled { opacity: .52; cursor: default; }
+.growth-choice { display: grid; grid-template-rows: 1fr auto; min-width: 0; gap: 6px; }
+.growth-choice .supply[aria-pressed=true] { opacity: 1; }
+.growth-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  color: var(--dim);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.growth-controls output { flex: 1; text-align: center; color: var(--paper); font-size: 15px; }
+.growth-controls button {
+  padding: 5px 9px;
+  min-height: 34px;
+  border: 1px solid #647780;
+  border-radius: 6px;
+  background: #293944;
+  color: var(--paper);
+  font-weight: 700;
+}
+.growth-controls button:hover:enabled { color: var(--mint); border-color: var(--mint); }
+.supplies footer { margin-top: 12px; justify-content: space-between; min-height: 44px; }
+.supplies footer p { font-size: 13px; white-space: pre-line; }
+.supplies footer button { flex: none; min-width: 138px; padding: 10px 17px; border: none; border-radius: 7px; background: var(--orange); color: #17212a; font-weight: 800; }
+@media(max-width: 710px) {
+  .supply-items { grid-template-columns: repeat(2,1fr); }
+  .supplies footer { position: sticky; bottom: 0; background: var(--panel); padding: 8px 0; flex-wrap: wrap; }
+}

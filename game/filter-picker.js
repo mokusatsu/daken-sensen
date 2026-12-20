@@ -15,7 +15,7 @@ const FilterPicker = (() => {
         dialog.className = "filter-picker";
         dialog.setAttribute("aria-labelledby", "filter-picker-title");
         dialog.innerHTML = `<header><h2 id="filter-picker-title"></h2>
-          <form method="dialog"><button type="submit" aria-keyshortcuts="F">閉じる</button></form></header>
+          <form method="dialog"><button type="submit" aria-keyshortcuts="Escape">閉じる</button></form></header>
           <div class="filter-options"></div>`;
         document.body.append(dialog);
       }

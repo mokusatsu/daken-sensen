@@ -60,5 +60,14 @@ for (const [id, choice] of Object.entries(picks)) {
   entries.push("  " + JSON.stringify(id) + ": " + JSON.stringify(entry));
   console.log(id,entry.title,choice,(end/48000).toFixed(2),(start/48000).toFixed(2));
 }
+for(const [id,file,title,choice,start,end] of [
+  ["supply","gacha-twilight-audio/a.mp3","茜空の飛行隊","B1",234359,1032662],
+  ["sortie","gacha-use-audio/sortie.mp3","号令を待つ鼓動","C1",577650,1153650]
+]){
+  const audio=readFileSync(join(root,"preview",file));
+  const version=createHash("sha256").update(audio).digest("hex").slice(0,12);
+  writeFileSync(join(folder,id+".js"),'document.currentScript.audioData="'+audio.toString("base64")+'";\n');
+  entries.push("  "+JSON.stringify(id)+": "+JSON.stringify({title,edition:"new",choice,start,end,version}));
+}
 writeFileSync(join(root,"game/bgm-picks.js"),
   "// tools/game/build-yue2.mjs で生成。ループ位置は 48 kHz のサンプル番号。\nconst gameBgmPicks = {\n" + entries.join(",\n") + "\n};\n");

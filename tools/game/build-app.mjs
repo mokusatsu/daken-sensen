@@ -24,6 +24,7 @@ buildRegionalFieldIndex(write);
 const digest = text => createHash("sha256").update(text).digest("hex").slice(0, 12);
 const version = file => file + "?v=" + digest(read(file));
 const pages = {
+  "game/supply.html": read("tools/game/screens/supply.html"),
   "index.html": read("tools/game/screens/home.html"),
   "game/field-guide.html": read("tools/game/screens/field-guide.html"),
   "debug/index.html": read("tools/game/screens/debug.html"),
@@ -43,7 +44,7 @@ for (const country of Object.keys(configs)) {
     read("tools/stage-map/map.template.html"), JSON.parse(read("tools/stage-map/" + country + "-assets.json")));
 }
 
-const local = new Set(["chiba-formation.js","chiba-library.js","orders.js", "campaign.js", "level-growth.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
+const local = new Set(["supply-picker.js","chiba-formation.js","chiba-library.js","orders.js", "campaign.js", "level-growth.js", "command-shell.js", "keyboard.js", "players.js", "sound.js",
   "type-guide.js", "filter-picker.js", "result-pages.js", "evolution-scene.js", "hometown-evolution.js", "books.js"]);
 const attr = (node, key) => node.attrs.find(entry => entry.name === key)?.value;
 const manifest = {}, titles = {};

@@ -87,7 +87,7 @@ function createBattle(data, seed, options = {}) {
     data, settings, tuning, trace: options.trace ?? true,
     reserves: waves ? {
       thresholds: Array.from({length: waves}, (_, i) => Math.round(settings.baseHealth * (waves - i) / (waves + 1))),
-      sent: 0, carriedDamage: 0, pending: false, startedAt: -Infinity, offsets: new Map(),
+      sent: 0, carriedDamage: 0, pending: false,
     } : null,
     time: 0, serial: 0, front: null, winner: null, units: [], effects: [], events: [], lastHit: null,
     supers: options.superMoves ? {moves: options.superMoves, pending: 0, casts: [], seed: seed >>> 0} : null,
@@ -130,6 +130,79 @@ function enlist(battle, team, card, lane) {
   battle.units.push(unit);
   battle.teams[team].onEnlist?.(unit);
   return unit;
+}
+
+function equipSupplies(battle, ids, score, fullCharge) {
+  const army = battle.teams[1];
+  battle.carried = ids;
+  battle.guards = ids.includes("precision_sight") ? 3 : 0;
+  battle.transport = ids.includes("apc");
+  battle.attackBonus = ids.includes("regiment_flag") ? 1.5 : 1;
+  battle.xpBonus = ids.includes("battle_report") ? 2 : 1;
+  battle.wireUntil = ids.includes("barbed_wire") ? 30 : 0;
+  if (ids.includes("tactical_radio")) score.charge = fullCharge;
+  if (ids.includes("field_kitchen")) army.cost = battle.settings.costLimit;
+  if (ids.includes("dispatch_bike")) army.cards = army.cards.map(card => ({...card, redeploy: card.redeploy / 2}));
+}
+
+function attackMultiplier(battle, team) {
+  const assault = battle.time < battle.teams[team].assaultUntil ? 1.5 : 1;
+  return assault * (team === 1 ? battle.attackBonus ?? 1 : 1);
+}
+
+function movementMultiplier(battle, team) {
+  return team === 0 && battle.time < battle.wireUntil ? .5 : 1;
+}
+
+function deployTransport(battle) {
+  if (!battle.transport) return 0;
+  const cards = battle.teams[1].cards;
+  const allies = battle.units.filter(unit => unit.team === 1);
+  if (allies.length >= battle.settings.unitLimit) return 0;
+  battle.transport = false;
+  const strength = battle.units.reduce((n, unit) => n + (unit.team ? 0 : unit.hp < unit.card.hp / 2 ? .5 : 1), 0);
+  const count = Math.min(battle.settings.unitLimit - allies.length, Math.max(cards.length, Math.min(9, Math.ceil(strength * .6))));
+  const center = (rules.homes[0] + rules.homes[1]) / 2;
+  const lanes = [4,6,2,8,0,5,3,7,1,9];
+  // 敵が中央を突破しているときだけ前線を押し戻す。攻勢時の味方は後退させない。
+  const enemies = battle.units.filter(unit => unit.team === 0).sort((a,b) => b.u - a.u);
+  const enemyHead = enemies[0]?.u ?? rules.homes[0];
+  const previous = battle.front ?? enemyHead + rules.gap;
+  beginReserveMotion(battle, previous);
+  if (previous > center && enemies.length) {
+    battle.front = center;
+    const stop = laneStop(battle, 0);
+    const space = Array(rules.lanes).fill(stop);
+    for (const enemy of enemies) {
+      const u = Math.max(rules.forts[0], Math.min(enemy.u, space[enemy.lane]));
+      if (u !== enemy.u || enemy.returnTo > stop || enemy.recoil?.from > stop) {
+        positionForReserve(battle, enemy, u, enemy.lane);
+      }
+      space[enemy.lane] = u - rules.queueSpacing;
+    }
+  }
+  // 会敵前は中央か先頭の味方まで、会敵後は現在の味方側の最前列まで進出する。
+  const line = battle.front === null
+    ? Math.max(enemyHead + 2 * rules.gap, allies.reduce((head, unit) => Math.min(head, unit.u), center))
+    : laneStop(battle, 1);
+  const room = Array(rules.lanes).fill(line);
+  for (const unit of allies) {
+    if (unit.u <= line) room[unit.lane] = Math.max(room[unit.lane], unit.u + rules.queueSpacing);
+  }
+  lanes.sort((a,b) => room[a] - room[b]);
+  for (let i = 0; i < count; i++) {
+    const unit = enlist(battle, 1, cards[i % cards.length], (rules.lanes - 1) / 2);
+    positionForReserve(battle, unit, Math.min(rules.forts[1], room[lanes[i]]), lanes[i]);
+    room[unit.lane] += rules.queueSpacing;
+  }
+  for (const unit of allies.sort((a,b) => a.u - b.u)) {
+    if (unit.u <= line) continue;
+    if (unit.u !== room[unit.lane]) {
+      positionForReserve(battle, unit, Math.min(rules.forts[1], room[unit.lane]), unit.lane);
+    }
+    room[unit.lane] = Math.max(room[unit.lane], unit.u + rules.queueSpacing);
+  }
+  return count;
 }
 
 function countDeployment(army, card, time) {
@@ -309,8 +382,12 @@ function reserveLabel(reserves) {
   return (reserves.sent === total ? "最終増援 " : "敵増援 ") + reserves.sent + "/" + total;
 }
 
+function beginReserveMotion(battle, from) {
+  if (battle.trace) battle.reserveMotion = {from, startedAt: battle.time, offsets: new Map()};
+}
+
 function positionForReserve(battle, unit, u, lane) {
-  if (battle.trace) battle.reserves.offsets.set(unit.id, {u: unit.u - u, lane: unit.lane - lane});
+  if (battle.trace) battle.reserveMotion.offsets.set(unit.id, {u: unit.u - u, lane: unit.lane - lane});
   unit.u = u;
   unit.lane = lane;
   unit.attack = null;
@@ -322,8 +399,7 @@ function sendReserves(battle) {
   const reserves = battle.reserves;
   reserves.sent++;
   reserves.pending = false;
-  reserves.startedAt = battle.time;
-  reserves.offsets.clear();
+  beginReserveMotion(battle, rules.homes[0]);
   battle.front = (rules.homes[0] + rules.homes[1]) / 2;
   const allies = battle.units.filter(unit => unit.team === 1).sort((a, b) => a.u - b.u);
   const strength = allies.reduce((sum, unit) => sum + (unit.hp < unit.card.hp / 2 ? .5 : 1), 0);
@@ -395,7 +471,7 @@ function advanceUnits(battle, dt) {
         const returning = unit.returnTo === null ? -Infinity : Math.min(forward, unit.returnTo * direction);
         const depth = covered && unit.card.ratings[2] >= 3 ? (unit.card.range - 75) * battle.tuning.cover : 0;
         const stop = Math.min(room[unit.lane], Math.max(forward - depth, position, returning));
-        const speed = unit.card.speed * (battle.time < unit.slowedUntil ? battle.tuning.slow : 1);
+        const speed = unit.card.speed * movementMultiplier(battle, unit.team) * (battle.time < unit.slowedUntil ? battle.tuning.slow : 1);
         unit.u = Math.max(home, Math.min(stop, position + speed * dt)) * direction;
         unit.moving = Math.abs(unit.u * direction - position) > .05;
         if (unit.u * direction >= returning - .04) {
@@ -512,7 +588,7 @@ function hitTarget(battle, attacker, target, ratio = 1, strikeIndex = 0, special
   // タメ中も標的や巻き込みの候補に残し、この個体の被弾だけを無効化する。
   if (charging(unit)) return;
   const card = attacker.card;
-  const strength = battle.time < battle.teams[attacker.team].assaultUntil ? 1.5 : 1;
+  const strength = attackMultiplier(battle, attacker.team);
   let damage;
   if (special) {
     const perHit = special.total / special.count;
@@ -644,7 +720,7 @@ function beginSuper(battle) {
 // 発射時の威力と対象を固定する。通常の多段攻撃で生じる丸めも含めて一回分を求める。
 function superTargets(battle, actor, primary, move) {
   const {card} = actor;
-  const boost = battle.time < battle.teams[1].assaultUntil ? 1.5 : 1;
+  const boost = attackMultiplier(battle, 1);
   const count = move.hits.length;
   function entry(target, splash) {
     const n = card.impactFrames.length;
@@ -781,7 +857,7 @@ function stepBattle(battle, dt = rules.step) {
 
 if (typeof module !== "undefined") {
   module.exports = {
-    rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
+    equipSupplies, deployTransport, attackMultiplier, rules, balance, traits, makeCard, createBattle, deploy, enlist, advanceUnits, stepBattle, setAutoStrategy,
     pickAutoCard, laneStop, activeUnit, holdsFront, bestTarget, hitTarget, fight, earnSuper,
   };
 }

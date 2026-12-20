@@ -1,4 +1,4 @@
-GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=0412b286b463"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n      <section class=\"debug-panel\" aria-labelledby=\"debug-battle-history-title\">\n        <h2 id=\"debug-battle-history-title\">戦闘履歴</h2>\n        <div class=\"debug-actions\"><button class=\"debug-button\" id=\"debug-battle-history\" type=\"button\">履歴をJSONで保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-battle-history-status\" role=\"status\"></p>\n      </section>\n      <form class=\"debug-panel\" id=\"debug-growth\" aria-labelledby=\"debug-growth-title\">\n        <h2 id=\"debug-growth-title\">レベルアップ補正</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-growth-mode\">計算方式</label>\n          <select id=\"debug-growth-mode\" aria-describedby=\"debug-growth-help\">\n            <option value=\"curve\">新計算方式（曲線補正・デフォルト）</option>\n            <option value=\"legacy\">従来方式（線形 +10%/Lv）</option>\n          </select>\n        </div>\n        <p class=\"debug-help\" id=\"debug-growth-help\">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.160 で 16.9倍）になります。</p>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">補正方式を保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-growth-status\" role=\"status\"></p>\n      </form>\n    </div>\n  </main>\n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
+GameApp.register("debug/index.html", {"title":"デバッグ | 打鍵戦線","styles":[{"href":"game/command-shell.css?v=73562b1c4e7e"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"css":"\n    .debug-shell { width: min(900px, 100%); padding-top: clamp(24px, 6vw, 56px); }\n    .debug-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; }\n    .debug-head h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.2; }\n    .debug-player { margin: 5px 0 0; color: var(--dim); }\n    .debug-actions { display: flex; flex-wrap: wrap; gap: 8px; }\n    .debug-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 14px; align-items: start; }\n    .debug-panel { display: grid; align-content: start; gap: 14px; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }\n    .debug-panel h2 { font-size: 20px; }\n    .debug-field { display: grid; gap: 6px; min-width: 0; }\n    .debug-field label { font-weight: 700; }\n    .debug-field :is(input, select), .debug-button { min-height: 44px; border: 1px solid #63747d; border-radius: 6px; }\n    .debug-field :is(input, select) { width: 100%; padding: 7px 10px; background: var(--base); color: var(--paper); font: inherit; }\n    .debug-button { display: inline-flex; align-items: center; justify-content: center; padding: 8px 13px; background: #2a3a45; color: var(--paper); font-weight: 750; }\n    .debug-button:hover { border-color: var(--mint); }\n    .debug-button.primary { border-color: var(--orange); background: var(--orange); color: #251c17; }\n    .debug-button.primary:hover { background: #ffb480; }\n    .debug-help { color: var(--dim); font-size: 14px; line-height: 1.55; }\n    .debug-feedback { min-height: 1.5em; color: var(--mint); font-weight: 700; }\n    .debug-shell [hidden] { display: none !important; }\n  "}],"attributes":[{"name":"data-country","value":"japan"}],"html":"\n  <main class=\"shell debug-shell\" id=\"main\">\n    <header class=\"debug-head\">\n      <div><h1>デバッグ</h1><p class=\"debug-player\">プレイヤー <strong id=\"debug-player\"></strong></p></div>\n      <nav class=\"debug-actions\" aria-label=\"画面の移動\">\n        <a class=\"debug-button\" id=\"debug-player-link\" href=\"index.html\">ユーザーを選び直す</a>\n        <a class=\"debug-button\" id=\"debug-home\" href=\"../index.html\">作戦本部へ</a>\n      </nav>\n    </header>\n    <div class=\"debug-forms\">\n      <form class=\"debug-panel\" id=\"debug-exp\" aria-labelledby=\"debug-exp-title\">\n        <h2 id=\"debug-exp-title\">EXP編集</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-exp-value\">所持EXP</label>\n          <input id=\"debug-exp-value\" type=\"number\" inputmode=\"numeric\" min=\"0\" step=\"1\" required=\"\">\n        </div>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">EXPを保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-exp-status\" role=\"status\"></p>\n      </form>\n      <form class=\"debug-panel\" id=\"debug-unlock\" aria-labelledby=\"debug-unlock-title\">\n        <h2 id=\"debug-unlock-title\">地点の開放</h2>\n        <div class=\"debug-field\"><label for=\"debug-country\">戦線</label><select id=\"debug-country\"></select></div>\n        <div class=\"debug-field\"><label for=\"debug-stage\">地点</label><select id=\"debug-stage\" aria-describedby=\"debug-stage-status\"></select></div>\n        <p class=\"debug-help\" id=\"debug-stage-status\"></p>\n        <p class=\"debug-help\">選んだ地点まで出撃できるようにします。手前の拠点は制圧済みになり、そこで加入する仲間が加わります。</p>\n        <div class=\"debug-actions\">\n          <button class=\"debug-button primary\" type=\"submit\">この地点まで開放</button>\n          <a class=\"debug-button\" id=\"debug-map\" hidden=\"\">地図を開く</a>\n        </div>\n        <p class=\"debug-feedback\" id=\"debug-unlock-status\" role=\"status\"></p>\n      </form>\n      <section class=\"debug-panel\" aria-labelledby=\"debug-battle-history-title\">\n        <h2 id=\"debug-battle-history-title\">戦闘履歴</h2>\n        <div class=\"debug-actions\"><button class=\"debug-button\" id=\"debug-battle-history\" type=\"button\">履歴をJSONで保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-battle-history-status\" role=\"status\"></p>\n      </section>\n      <form class=\"debug-panel\" id=\"debug-growth\" aria-labelledby=\"debug-growth-title\">\n        <h2 id=\"debug-growth-title\">レベルアップ補正</h2>\n        <div class=\"debug-field\">\n          <label for=\"debug-growth-mode\">計算方式</label>\n          <select id=\"debug-growth-mode\" aria-describedby=\"debug-growth-help\">\n            <option value=\"curve\">新計算方式（曲線補正・デフォルト）</option>\n            <option value=\"legacy\">従来方式（線形 +10%/Lv）</option>\n          </select>\n        </div>\n        <p class=\"debug-help\" id=\"debug-growth-help\">新計算方式は体力・威力それぞれの曲線倍率で成長します。従来方式は 1Lv ごとに基準値の +10%（Lv.160 で 16.9倍）になります。</p>\n        <div class=\"debug-actions\"><button class=\"debug-button primary\" type=\"submit\">補正方式を保存</button></div>\n        <p class=\"debug-feedback\" id=\"debug-growth-status\" role=\"status\"></p>\n      </form>\n    </div>\n  </main>\n  \n  \n  \n  <template id=\"campaign-screen\" data-players=\"debug\"></template>\n  \n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -65,6 +65,7 @@ function readExerciseDays(saved) {
     exerciseDays[day] = {
       day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
       baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      wins: entry.won === true ? Math.max(1, integer(entry.wins)) : 0,
       losses: integer(entry.losses), attempts: integer(entry.attempts),
     };
   }
@@ -77,7 +78,7 @@ function readExerciseDays(saved) {
 }
 
 function exerciseProgressForDay(progress, day) {
-  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+  return progress.exerciseDays[day] ?? {day, won: false, wins: 0, losses: 0, attempts: 0};
 }
 
 function exerciseRewardMultiplier(progress, day) {
@@ -114,11 +115,11 @@ function hometownMission(progress, unit) {
   return {unit, origin, level: nextLevel - 1, nextLevel};
 }
 
-function claimHometownVictory(progress, unit) {
+function claimHometownVictory(progress, unit, multiplier = 1) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += stageVictoryXp(mission.origin);
+  progress.experience += stageVictoryXp(mission.origin) * multiplier;
   return true;
 }
 
@@ -342,6 +343,41 @@ function updateTypingPace(pace, correct, seconds) {
   return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
+function victoryTickets(stage, cleared, total, frontline, drillProgress, random = Math.random) {
+  if (drillProgress) {
+    const wins = drillProgress.wins ?? Number(drillProgress.won);
+    if (wins < 2) return 2 - wins;
+  } else if (!cleared.includes(stage.id)) {
+    if (cleared.length + 1 === total) return 10;
+    return stage.boss ? 5 : 2;
+  } else if (frontline === stage.country) return 1;
+  return Number(random() < .5);
+}
+
+function initialTicketGrant(progress, stages) {
+  let total = 0;
+  for (const country of campaignCountries) {
+    const cleared = savedFront(progress, country)?.cleared ?? [];
+    const bases = stages.filter(stage => stage.country === country);
+    const byId = new Map(bases.map(stage => [stage.id,stage]));
+    const previous = [];
+    for (const id of cleared) {
+      if (!byId.has(id) || previous.includes(id)) continue;
+      total += victoryTickets(byId.get(id), previous, bases.length);
+      previous.push(id);
+    }
+  }
+  return total;
+}
+
+function readSupplies(saved){
+  const inventory={};
+  for(const [id,n] of Object.entries(saved?.inventory??{})){
+    if(/^[a-z][a-z0-9_]{0,39}$/.test(id)&&Number.isSafeInteger(n)&&n>0)inventory[id]=n;
+  }
+  return {ticketBackfill: !saved || saved.ticketBackfill === true, tickets:Number.isSafeInteger(saved?.tickets)&&saved.tickets>0?saved.tickets:0,inventory};
+}
+
 function openCampaign(starters = []) {
   const player = GamePlayers.active;
   if (!player) return null;
@@ -381,7 +417,7 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        ...readSupplies(saved), revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
@@ -407,7 +443,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
+    ...readSupplies(), revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -416,6 +452,11 @@ function openCampaign(starters = []) {
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
+  if (!state.ticketBackfill) {
+    state.tickets += initialTicketGrant(state, commandData.stages);
+    state.ticketBackfill = true;
+    save();
+  }
   function sync() {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
@@ -442,7 +483,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -764,7 +805,8 @@ const GamePlayers = (() => {
     const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
     roster.hidden = !rows.length;
     const focused = document.activeElement?.dataset.player;
-    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    // S は選択中のユーザーの決定に使う。
+    const shortcuts = ["A", null, "D", "H", "L", ";"];
     list.replaceChildren(...rows.map(({id, record}, index) => {
       const button = document.createElement("button");
       button.type = "button";

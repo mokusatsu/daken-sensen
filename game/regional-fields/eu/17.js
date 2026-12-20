@@ -191,11 +191,7 @@
       };
     }
     const cached=new WeakMap();
-    function prepare(scene,project) {
-      if(cached.has(scene)) {
-        prepared=cached.get(scene);
-        return;
-      }
+    function renderPrepared(scene,project,source=image,sourceDepth=depth,removed=0) {
       const {scale,middle}=scene;
       const [x,y]=project(fort.sill,0);
       const rect=footprint(x,y,scale);
@@ -203,7 +199,7 @@
       canvas.width=rect.width;canvas.height=rect.height;
       const ctx=canvas.getContext("2d",{willReadFrequently:true});
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
       const stamp=ctx.getImageData(0,0,canvas.width,canvas.height);
       const depthAtSill=(y-middle)/(pitch*scale)+along;
 
@@ -227,7 +223,7 @@
           const vx=sx-rect.left,vy=sy-rect.top;
           const mx=Math.floor((vx+.5)*image.width/rect.width);
           const my=Math.floor((vy+.5)*image.height/rect.height);
-          const model=depth[my*image.width+mx];
+          const model=sourceDepth[my*image.width+mx]-pitch*removed;
           const pipe=face.depth[sample];
           if(!Number.isFinite(model)||!Number.isFinite(pipe))continue;
           if(startDepth+pipe*unit>depthAtSill+model*fort.unit+.25) {
@@ -236,12 +232,27 @@
         }
       }
       ctx.putImageData(stamp,0,0);
-      prepared={x,y,scale,canvas,...rect};
+      return {scene,project,x,y,scale,canvas,...rect};
+    }
+    function prepare(scene,project) {
+      prepared=cached.get(scene)??renderPrepared(scene,project);
       cached.set(scene,prepared);
     }
+    let cut;
     function drawEnemyFort(ctx,x,y,scale) {
       if(prepared&&scale===prepared.scale&&Math.abs(x-prepared.x)<.01&&Math.abs(y-prepared.y)<.01) {
-        ctx.drawImage(prepared.canvas,prepared.left,prepared.top);
+        let stamp=prepared;
+        if(ctx.fortCut) {
+          const removed=Math.floor(volume.count*ctx.fortCut.progress);
+          if(!cut||cut.removed!==removed||cut.original!==prepared) {
+            const source=document.createElement("canvas");
+            const sourceDepth=renderer.drawStack(source,{...volume,pixelColors},camera.heading,{depth:true,removeBottom:removed});
+            cut={removed,original:prepared,stamp:renderPrepared(prepared.scene,prepared.project,source,sourceDepth,removed)};
+          }
+          stamp=cut.stamp;
+          ctx.fortCut.stamped=true;
+        }
+        ctx.drawImage(stamp.canvas,stamp.left,stamp.top);
         return;
       }
       const {left,top,width,height}=footprint(x,y,scale);

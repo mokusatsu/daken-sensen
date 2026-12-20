@@ -938,7 +938,7 @@ const regionalFieldIndex = {
       "place": "ネバダ州",
       "name": "ラスベガス・Sphereの東広場",
       "landmark": "Sphereの地上玄関 Plaza Entry",
-      "version": "ee3fdf068101",
+      "version": "12df49cacdd6",
       "fortName": "スフィア（Sphere）",
       "fortDescription": "ラスベガスで音楽や映像を楽しめる、巨大な球形の会場です。2023年9月29日、ロックバンドU2のコンサートで幕を開けました。その公演は映画にもなり、同じ会場で上映されました。"
     },
@@ -1080,7 +1080,7 @@ const regionalFieldIndex = {
       "place": "オランダ",
       "name": "キンデルダイクの風車と干拓地",
       "landmark": "ブロクウェール博物館風車の木門",
-      "version": "7328a8f2c260",
+      "version": "66a8c4459e28",
       "fortName": "ブロクウェール博物館風車",
       "fortDescription": "1630年に建てられたキンデルダイク最古の風車で、風を受けるために建物の上半分が丸ごと回ります。外には水をくみ出す大きな水車があり、中では1950年代の暮らしを見学できます。"
     },
@@ -1200,7 +1200,7 @@ const regionalFieldIndex = {
       "place": "チェコ",
       "name": "ドルニー・ヴィートコヴィツェ",
       "landmark": "旧ガスホルダーを転用した多目的ホールGong",
-      "version": "e3a31567c4f5",
+      "version": "a06ab24ebf9f",
       "fortName": "多目的ホールGong",
       "fortDescription": "Gongは、かつて製鉄所のガスをためた大きなタンクを改装した多目的ホールです。コンサートや展覧会が開かれ、昔の鉄骨と新しい舞台が同じ建物で出会います。"
     },
@@ -1220,7 +1220,7 @@ const regionalFieldIndex = {
       "place": "オーストリア",
       "name": "グロースグロックナーを望む展望広場",
       "landmark": "国立公園案内所の緑の入口",
-      "version": "e57e4764eefe",
+      "version": "901a970a6215",
       "fortName": "カイザー・フランツ・ヨーゼフス・ヘーエ案内所",
       "fortDescription": "カイザー・フランツ・ヨーゼフス・ヘーエは、オーストリア最高峰グロースグロックナーを望む展望地です。標高2,369メートルの案内所には、山や氷河を知る展示もあります。"
     },
@@ -1443,5 +1443,5 @@ const regionalFieldIndex = {
     }
   ]
 };
-const regionalFieldVersions = {"japan":"45aa77a3a47e","usa":"b190defe1a42","eu":"67cac3c2b59b"};
+const regionalFieldVersions = {"japan":"45aa77a3a47e","usa":"8dbb0bb0daeb","eu":"abb72c0097d2"};
 const japanFieldIndex = regionalFieldIndex.japan;

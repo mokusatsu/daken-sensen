@@ -62,6 +62,7 @@ function readExerciseDays(saved) {
     exerciseDays[day] = {
       day, best: entry.best === undefined ? undefined : integer(entry.best, 1e7), won: entry.won === true,
       baseTpm: Number.isFinite(entry.baseTpm) && entry.baseTpm >= 0 ? entry.baseTpm : undefined,
+      wins: entry.won === true ? Math.max(1, integer(entry.wins)) : 0,
       losses: integer(entry.losses), attempts: integer(entry.attempts),
     };
   }
@@ -74,7 +75,7 @@ function readExerciseDays(saved) {
 }
 
 function exerciseProgressForDay(progress, day) {
-  return progress.exerciseDays[day] ?? {day, won: false, losses: 0, attempts: 0};
+  return progress.exerciseDays[day] ?? {day, won: false, wins: 0, losses: 0, attempts: 0};
 }
 
 function exerciseRewardMultiplier(progress, day) {
@@ -111,11 +112,11 @@ function hometownMission(progress, unit) {
   return {unit, origin, level: nextLevel - 1, nextLevel};
 }
 
-function claimHometownVictory(progress, unit) {
+function claimHometownVictory(progress, unit, multiplier = 1) {
   const mission = hometownMission(progress, unit);
   if (!mission || progress.levels[unit] !== mission.level) return false;
   progress.levels[unit] = mission.nextLevel;
-  progress.experience += stageVictoryXp(mission.origin);
+  progress.experience += stageVictoryXp(mission.origin) * multiplier;
   return true;
 }
 
@@ -339,6 +340,41 @@ function updateTypingPace(pace, correct, seconds) {
   return {...pace, drift: Math.min(typingPaceMaxDrift, Math.max(-typingPaceMaxDrift, drift + contribution))};
 }
 
+function victoryTickets(stage, cleared, total, frontline, drillProgress, random = Math.random) {
+  if (drillProgress) {
+    const wins = drillProgress.wins ?? Number(drillProgress.won);
+    if (wins < 2) return 2 - wins;
+  } else if (!cleared.includes(stage.id)) {
+    if (cleared.length + 1 === total) return 10;
+    return stage.boss ? 5 : 2;
+  } else if (frontline === stage.country) return 1;
+  return Number(random() < .5);
+}
+
+function initialTicketGrant(progress, stages) {
+  let total = 0;
+  for (const country of campaignCountries) {
+    const cleared = savedFront(progress, country)?.cleared ?? [];
+    const bases = stages.filter(stage => stage.country === country);
+    const byId = new Map(bases.map(stage => [stage.id,stage]));
+    const previous = [];
+    for (const id of cleared) {
+      if (!byId.has(id) || previous.includes(id)) continue;
+      total += victoryTickets(byId.get(id), previous, bases.length);
+      previous.push(id);
+    }
+  }
+  return total;
+}
+
+function readSupplies(saved){
+  const inventory={};
+  for(const [id,n] of Object.entries(saved?.inventory??{})){
+    if(/^[a-z][a-z0-9_]{0,39}$/.test(id)&&Number.isSafeInteger(n)&&n>0)inventory[id]=n;
+  }
+  return {ticketBackfill: !saved || saved.ticketBackfill === true, tickets:Number.isSafeInteger(saved?.tickets)&&saved.tickets>0?saved.tickets:0,inventory};
+}
+
 function openCampaign(starters = []) {
   const player = GamePlayers.active;
   if (!player) return null;
@@ -378,7 +414,7 @@ function openCampaign(starters = []) {
       });
       const guide = saved.sortieGuide;
       return {
-        revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
+        ...readSupplies(saved), revision: saved.revision, members, slots, stones: list(saved.stones, 300), ...readFront(saved, frontIds.japan), ...otherFronts(saved),
         sortieGuide: guide && frontIds[guide.country]?.has?.(guide.id) &&
           Array.isArray(guide.enemies) && guide.enemies.length > 0 && guide.enemies.every(text => typeof text === "string") &&
           ["types", "roles", "pick"].every(key => typeof guide[key] === "string") ? guide : null,
@@ -404,7 +440,7 @@ function openCampaign(starters = []) {
   }
   const stored = readStored();
   const state = stored ?? {
-    revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
+    ...readSupplies(), revision: 0, members: [...starters], slots: [...starters], cleared: [], seen: [], stones: [],
     levels: {}, experience: 0, mapGuide: false, battleGuide: false, records: {}, ...otherFronts(null),
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
@@ -413,6 +449,11 @@ function openCampaign(starters = []) {
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
+  if (!state.ticketBackfill) {
+    state.tickets += initialTicketGrant(state, commandData.stages);
+    state.ticketBackfill = true;
+    save();
+  }
   function sync() {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
@@ -439,7 +480,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {

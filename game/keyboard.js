@@ -3,12 +3,14 @@
 const GameKeys = (() => {
   const controls = 'a[href], a[aria-keyshortcuts], button, input:not([type="hidden"]), select, textarea, summary, [tabindex="0"]';
   const textField = 'input:not([type]), input[type="text"], input[type="search"], textarea, [contenteditable="true"]';
-  const directions = new Map([["j", 1], ["k", -1], ["a", -1], ["d", 1], ["h", -1], ["l", 1]]);
+  const battleScreen = !!document.querySelector('.mast[data-screen="battle"]');
+  const directions = new Map([["h", -1], ["l", 1]]);
+  const adjustable = "select, input[type=range], [data-key-arrows]";
   let pendingField;
 
   function markClose(dialog) {
     const close = dialog.querySelector('.player-close, form[method="dialog"] button');
-    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", "F");
+    if (close && !close.hasAttribute("aria-keyshortcuts")) close.setAttribute("aria-keyshortcuts", battleScreen && dialog.id !== "player-picker" ? "F" : "Escape");
   }
 
   function visible(el) {
@@ -66,12 +68,22 @@ const GameKeys = (() => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || (event.shiftKey && event.key !== "+") ||
         event.isComposing || event.keyCode === 229) return;
     const key = event.key.toLowerCase();
-    const step = directions.get(key);
-    const directOnly = !step && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    const step = battleScreen && directions.get(key);
     const active = document.activeElement;
-    if (key === "escape" && !document.querySelector("dialog:modal")) {
+    const adjustment = active?.matches(adjustable) ? (key === "f" ? -1 : key === "j" ? 1 : 0) : 0;
+    const directOnly = !step && !adjustment && !["s", "f", "g", ";", " ", "enter"].includes(key);
+    if (key === "escape") {
+      // モーダルはブラウザーの cancel に任せ、背後の画面には戻らない。
+      if (event.repeat) { event.preventDefault(); return; }
+      if (document.querySelector("dialog:modal")) return;
       const pageDialog = document.querySelector("main dialog[open]");
-      if (pageDialog) { event.preventDefault(); pageDialog.close(); }
+      if (pageDialog) { event.preventDefault(); pageDialog.close(); return; }
+      if (battleScreen || (active?.matches(textField) && active.value)) return;
+      const back = document.querySelector('[data-key-back], a[aria-keyshortcuts="Escape"]');
+      if (back && visible(back) && enabled(back)) {
+        event.preventDefault();
+        back.click();
+      }
       return;
     }
     if (active?.matches(textField) && (active !== pendingField || directOnly)) {
@@ -111,7 +123,11 @@ const GameKeys = (() => {
     const target = index < 0 ? first : active;
     document.documentElement.classList.add("home-keys");
     event.preventDefault();
-    if (step && key !== "j" && key !== "k" && adjust(target, step)) {
+    if (adjustment && index >= 0) {
+      adjust(active, adjustment);
+      return;
+    }
+    if (step && adjust(target, step)) {
       if (index < 0) select(target);
       return;
     }
@@ -127,15 +143,14 @@ const GameKeys = (() => {
       return;
     }
     if (event.repeat) return;
-    if (key === "f") {
+    if (battleScreen && key === "f" && !dialog?.matches(".supplies, #player-picker")) {
       if (dialog) {
         if (dialog.dispatchEvent(new Event("cancel", {cancelable: true}))) dialog.close();
       } else if (pause?.getAttribute("aria-pressed") === "true" && visible(pause) && enabled(pause)) {
         pause.click();
-      } else {
-        const back = items.find(el => el.hasAttribute("data-key-back"));
-        back?.click();
       }
+    } else if (key === "s" && (!battleScreen || dialog?.id === "player-picker")) {
+      if (index >= 0 && !target.matches(adjustable) && !target.matches(textField)) target.click();
     } else if (key !== " " && key !== "enter") {
       return;
     } else if (target.matches(textField)) {
@@ -144,7 +159,7 @@ const GameKeys = (() => {
     } else if (target.hasAttribute("data-key-submit")) {
       const action = document.getElementById(target.dataset.keySubmit);
       if (visible(action) && enabled(action)) action.click();
-    } else if (target.matches("select, input[type=range]") || target.hasAttribute("data-key-arrows")) {
+    } else if (target.matches(adjustable)) {
       select(items[(items.indexOf(target) + 1) % items.length]);
     } else {
       target.click();

@@ -39,8 +39,8 @@
 #roster:has(select:focus) .pager button::after,
 body:has(#search:focus:not([data-key-field])) :is(.masthead, .pager, .filters) [aria-keyshortcuts]::after,
 body:has(#volume-search:focus) :is(.mast, .guide-links, #index-filters) [aria-keyshortcuts]::after,
-#player-picker:has(#player-name:focus:not([data-key-field])) :is(.player-list button, .player-close)::after,
-#detail:has(:is([data-key-arrows],input[type="range"]):focus) .detail-nav :is([aria-keyshortcuts="A"],[aria-keyshortcuts="D"])::after { visibility: hidden; }
+#player-picker:has(#player-name:focus:not([data-key-field])) :is(.player-list button, .player-close)::after { visibility: hidden; }
+:where(a,button)[aria-keyshortcuts="Escape"]:not(:has(.summon-key,.order-key))::after { content: "Esc"; content: "Esc" / ""; }
 [data-key-typing] > :is(header,main) [aria-keyshortcuts]:not(#pause):not(:has(.summon-key,.order-key))::after,
 [data-key-typing] > :is(header,main) :focus:not([aria-keyshortcuts])::after { display: none; }
 @media (max-width: 540px) {

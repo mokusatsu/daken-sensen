@@ -20,6 +20,7 @@ function linkTo(path, extra = {}) {
 function syncLinks() {
   node("launch").href = profile.slots.some(Boolean)
     ? linkTo(country + "-stage-map.html", {sortie: 1}) : linkTo("formation.html");
+  node("request").href = linkTo("supply.html");
   node("team-link").href = linkTo("formation.html");
   node("drill-link").href = linkTo("battle.html", {exercise: "daily"});
 }
@@ -106,12 +107,13 @@ function keyReference() {
   const list = element("dl");
   list.className = "records key-reference";
   for (const [label, keys] of [
-    ["上部タブへ移動", ["1", "2", "3", "4"]],
+    ["上部タブへ移動", ["1", "2", "3", "4", "5"]],
     ["ユーザー切替", ["U"]],
-    ["次・前の項目", ["J", "K"]],
-    ["値の変更", ["A", "D"]],
-    ["決定", ["Enter", "Space"]],
-    ["戻る", ["F"]],
+    ["次の項目", ["Tab"]],
+    ["前の項目", ["Shift+Tab"]],
+    ["左右・値の変更", ["F", "J"]],
+    ["決定", ["S"]],
+    ["戻る・閉じる", ["Esc"]],
   ]) {
     const caps = element("dd");
     caps.append(...keys.map(key => element("kbd", key)));
@@ -123,6 +125,8 @@ node("open-help").addEventListener("click", () => openPanel("briefing", "遊び�
   keyReference(),
   note("敵拠点を制圧する", "お題をローマ字で打つと出撃コストが増えます。オート召喚で味方が進軍し、敵拠点のHPを0にすると勝利です。"),
   note("号令を選ぶ", "お題を打ち切ると指揮ゲージが1つ、ノーミスなら2つたまります。6つで「総攻撃」か「補給」を発令できます。"),
+  note("空挺補給", "Bで補給要請を開きます。単発は軍票1枚、10連は10枚で最後の1枠が特級確定。育成アイテムは仲間の情報・育成、戦訓教範は補給物資一覧から使えます。戦闘アイテムは出撃準備で3種類まで選べ、勝利時だけ消費します。"),
+  note("軍票の獲得", "初制圧は通常2枚、地方ボス5枚、戦区を制圧する最後の1拠点は10枚。故郷の特別ミッションと最前線戦区の再攻略は1枚、ほかの戦区の再攻略は50%で1枚。日替わり演習は当日初勝利で2枚、2勝目で1枚、以降は50%で1枚。"),
   note("部隊を育てる", "勝つと経験値を獲得し、初回制圧で門番が仲間になります。部隊編成で出撃枠と育成する仲間を選べます。")));
 node("open-records").addEventListener("click", () => {
   const list = element("dl");

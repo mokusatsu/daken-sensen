@@ -92,9 +92,21 @@
     const source=document.createElement("canvas");
     const depth=renderer.drawStack(source,{...volume,pixelColors:palette},heading,{depth:true});
     const frame=sphereFrames(source,depth,volume,heading,pitch);
+    let cut;
     return (ctx,x,y,scale,seconds) => {
       const time=seconds===null ? 0 : (seconds%cycle+cycle)%cycle;
-      const canvas=frame(Math.floor(time*frameCount/cycle));
+      const index=Math.floor(time*frameCount/cycle);
+      let canvas;
+      if(ctx.fortCut) {
+        const removed=Math.floor(volume.count*ctx.fortCut.progress);
+        if(!cut||cut.removed!==removed) {
+          const source=document.createElement("canvas");
+          const depth=renderer.drawStack(source,{...volume,pixelColors:palette},heading,{depth:true,removeBottom:removed});
+          cut={removed,frame:sphereFrames(source,depth,{...volume,floor:volume.floor+removed},heading,pitch)};
+        }
+        canvas=cut.frame(index);
+        ctx.fortCut.stamped=true;
+      } else canvas=frame(index);
       const dot=unit*scale;
       ctx.drawImage(canvas,Math.round(x+offsetX*scale-volume.frameHalf*dot),Math.round(y+offsetY*scale-volume.floor*dot),
         Math.round(canvas.width*dot),Math.round(canvas.height*dot));

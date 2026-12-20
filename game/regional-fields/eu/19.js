@@ -260,8 +260,7 @@
         Math.round(y+along*camera.pitch*scale-volume.floor*pixel),
         Math.round(canvas.width*pixel),Math.round(canvas.height*pixel)];
     }
-    function prepare(view,project) {
-      if(prepared?.view===view)return;
+    function renderPrepared(view,project,source=canvas,sourceDepth=depth,removed=0) {
       const {scale}=view;
       const [x,y]=project(fort.sill,0);
       const [left,top,width,height]=bounds(x,y,scale);
@@ -269,7 +268,7 @@
       stamp.width=width;stamp.height=height;
       const ctx=stamp.getContext("2d");
       ctx.imageSmoothingEnabled=false;
-      ctx.drawImage(canvas,0,0,width,height);
+      ctx.drawImage(source,0,0,width,height);
       const image=ctx.getImageData(0,0,width,height);
 
       // 手前のレストランと案内所を同じ奥行き軸で比較し、屋根と主線が見える部分だけ背景を残す。
@@ -285,17 +284,32 @@
         for(let i=Math.max(0,dx);i<Math.min(width,dx+w);i++) {
           const r=row+Math.floor((i-dx+.5)*roof.canvas.width/w);
           const f=fortRow+Math.floor((i+.5)*canvas.width/width);
-          if(roof.pixels[4*r+3]===255 && offset+roof.depth[r]*unit>depth[f]*fort.unit)
+          if(roof.pixels[4*r+3]===255 && offset+roof.depth[r]*unit>(sourceDepth[f]-camera.pitch*removed)*fort.unit)
             image.data[4*(j*width+i)+3]=0;
         }
       }
       ctx.putImageData(image,0,0);
-      prepared={view,x,y,stamp,left,top};
+      return {view,project,x,y,stamp,left,top};
     }
+    function prepare(view,project) {
+      if(prepared?.view!==view) prepared=renderPrepared(view,project);
+    }
+    let cut;
     function drawEnemyFort(ctx,x,y,scale) {
-      if(prepared && scale===prepared.view.scale && x===prepared.x && y===prepared.y)
-        ctx.drawImage(prepared.stamp,prepared.left,prepared.top);
-      else ctx.drawImage(canvas,...bounds(x,y,scale));
+      if(prepared && scale===prepared.view.scale && x===prepared.x && y===prepared.y) {
+        let stamp=prepared;
+        if(ctx.fortCut) {
+          const removed=Math.floor(volume.count*ctx.fortCut.progress);
+          if(!cut||cut.removed!==removed||cut.original!==prepared) {
+            const source=document.createElement("canvas");
+            const sourceDepth=renderer.drawStack(source,{...volume,pixelColors},camera.heading,{depth:true,removeBottom:removed});
+            cut={removed,original:prepared,stamp:renderPrepared(prepared.view,prepared.project,source,sourceDepth,removed)};
+          }
+          stamp=cut.stamp;
+          ctx.fortCut.stamped=true;
+        }
+        ctx.drawImage(stamp.stamp,stamp.left,stamp.top);
+      } else ctx.drawImage(canvas,...bounds(x,y,scale));
     }
     return {prepare,drawEnemyFort};
   }

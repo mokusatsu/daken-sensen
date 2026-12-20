@@ -45,5 +45,7 @@ const gameBgmPicks = {
   "evolution": {"title":"羽化のきらめき","edition":"new","choice":null,"version":"ed7ca0f2228c"},
   "chiba-stone": {"title":"琥珀の勲章","edition":"new","choice":null,"version":"23328c93a1de"},
   "unlock": {"title":"海の向こうの朝","edition":"new","choice":null,"version":"8f730764a4d1"},
-  "finale": {"title":"旗をたたむ頃","edition":"new","choice":null,"version":"018b5644aa48"}
+  "finale": {"title":"旗をたたむ頃","edition":"new","choice":null,"version":"018b5644aa48"},
+  "supply": {"title":"茜空の飛行隊","edition":"new","choice":"B1","start":234359,"end":1032662,"version":"b14970334afa"},
+  "sortie": {"title":"号令を待つ鼓動","edition":"new","choice":"C1","start":577650,"end":1153650,"version":"f5896258f5d0"}
 };

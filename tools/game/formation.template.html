@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="players.css">
 <link rel="stylesheet" href="keyboard.css?v=ecbc991e">
 <link rel="stylesheet" href="chiba-formation.css">
+<link rel="stylesheet" href="gacha-use.css">
 </head>
 <body class="play-page formation-page" %%DEMO_LINKS%%>
 <header class="mast" data-screen="formation"></header>
@@ -42,9 +43,9 @@
         <button id="roster-smaller" class="button" type="button" aria-controls="cards" aria-label="キャラの枠を縮小" aria-keyshortcuts="-"><kbd>-</kbd></button>
       </div>
       <div class="pagination" role="group" aria-label="手持ちキャラのページ切り替え">
-        <button id="previous-page" aria-keyshortcuts="A" class="button" type="button" aria-controls="cards" aria-label="前のページ">前へ</button>
+        <button id="previous-page" aria-keyshortcuts="F" class="button" type="button" aria-controls="cards" aria-label="前のページ">前へ</button>
         <output id="roster-page" class="count" aria-label="ページ番号"></output>
-        <button id="next-page" aria-keyshortcuts="D" class="button" type="button" aria-controls="cards" aria-label="次のページ">次へ</button>
+        <button id="next-page" aria-keyshortcuts="J" class="button" type="button" aria-controls="cards" aria-label="次のページ">次へ</button>
       </div>
     </div>
     <ul class="cards" id="cards" data-size="normal"></ul>
@@ -93,14 +94,14 @@
         <canvas id="detail-effect" hidden aria-hidden="true" style="padding:0"></canvas>
       </div>
       <div class="rotation-tools" role="group" aria-label="キャラの回転">
-        <button class="button" id="rotate-left" aria-keyshortcuts="A" type="button">左回転</button>
+        <button class="button" id="rotate-left" aria-keyshortcuts="F" type="button">左回転</button>
         <button class="button" id="auto-rotate" aria-keyshortcuts="G" type="button" aria-pressed="true">自動回転</button>
-        <button class="button" id="rotate-right" aria-keyshortcuts="D" type="button">右回転</button>
+        <button class="button" id="rotate-right" aria-keyshortcuts="J" type="button">右回転</button>
       </div>
     </div>
     <div class="detail-info">
       <h3 class="detail-title" id="character-name"></h3>
-      <p class="detail-role"><span id="character-role"></span> ／ <a id="training-evolution" aria-keyshortcuts="4" href="field-guide.html">仲間図鑑</a> ／ <button type="button" data-type-guide aria-haspopup="dialog">タイプ相性</button></p>
+      <p class="detail-role"><span id="character-role"></span> ／ <a id="training-evolution" aria-keyshortcuts="5" href="field-guide.html">仲間図鑑</a> ／ <button type="button" data-type-guide aria-haspopup="dialog">タイプ相性</button></p>
       <div class="types" id="character-types"></div>
       <p class="flavor" id="flavor"></p>
       <dl class="stats">
@@ -110,7 +111,8 @@
       </dl>
       <div class="upgrade">
         <div><p class="level-path"><span id="level-path"></span><small id="level-cap"></small></p><p class="cost-note" id="cost-note"></p></div>
-        <button class="button primary" id="upgrade" aria-keyshortcuts="S" type="button" aria-describedby="cost-note">レベルアップ</button>
+        <button class="button" type="button" id="item-upgrade" aria-keyshortcuts="I" aria-haspopup="dialog">アイテム使用</button>
+        <button class="button primary" id="upgrade" aria-keyshortcuts="S" type="button" aria-describedby="cost-note">XPでレベルアップ</button>
         <button class="button primary" id="open-mission" aria-keyshortcuts="S" type="button" aria-haspopup="dialog" aria-controls="mission-confirm" aria-describedby="cost-note" hidden>特別ミッションへ出撃</button>
       </div>
       <section class="upgrade stone-info" id="stone-info" hidden aria-label="チバストーン">
@@ -185,6 +187,7 @@
 <script src="evolution-scene.js"></script>
 <script src="chiba-stones.js"></script><script src="chiba-models.js"></script><script src="chiba-effects.js"></script><script src="chiba-formation.js"></script>
 <script src="formation-data.js"></script><script src="strategy-text.js"></script>
+<script src="supply-items.js"></script><script src="gacha-item-models.js"></script><script src="supply-picker.js"></script>
 <template id="campaign-screen" %%ENTRY_MODE%%><script>
 "use strict";
 
@@ -652,6 +655,8 @@ function renderTraining(card) {
   get("cost-note").classList.toggle("short", !atLimit && remaining > 0);
   get("upgrade").disabled = atLimit || remaining > 0 || levelUpAnimation !== null;
   get("upgrade").hidden = atMission;
+  get("item-upgrade").hidden = !session || atMission;
+  get("item-upgrade").disabled = atLimit || levelUpAnimation !== null;
   get("open-mission").hidden = !atMission;
   if (missionConfirm.open) {
     if (atMission) updateMissionParty(card.id);
@@ -989,6 +994,26 @@ get("upgrade").addEventListener("click", () => {
   if (level >= cap || state.experience < cost) return;
   state.experience -= cost;
   state.levels[id]++;
+  finishTraining(id, before);
+});
+
+get("item-upgrade").addEventListener("click", () => {
+  if (!training.open || !trainingCard || levelUpAnimation || !syncFormation()) return;
+  const {id} = trainingCard;
+  const before = currentStage(trainingCard);
+  const revision = session.state.revision;
+  SupplyPicker.chooseGrowth(session, id, currentName(trainingCard), (chosen, after) => {
+    if (!syncFormation() || session.state.revision !== revision) {
+      get("training-status").textContent = "所持品や進行状況が更新されました。もう一度選択してください。";
+      return;
+    }
+    for (const {item, qty} of chosen) session.state.inventory[item.id] -= qty;
+    state.levels[id] = after;
+    finishTraining(id, before);
+  });
+});
+
+function finishTraining(id, before) {
   const after = currentStage(trainingCard);
   const name = currentName(trainingCard);
   const message = before === after ? name + "が Lv." + state.levels[id] + " になりました。"
@@ -999,7 +1024,7 @@ get("upgrade").addEventListener("click", () => {
     playEvolution(CharacterCatalog.units[id - 1], before, after, state.levels[id]);
     syncSpin();
   } else radio.present("level");
-});
+}
 
 screenListen(window, "storage", event => {
   if (session) syncFormation();

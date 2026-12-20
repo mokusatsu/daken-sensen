@@ -49,14 +49,17 @@ function createAttackRenderer(renderer, pitch) {
       low,
     };
   }
-  function draw(ctx, sp, angle, x, y) {
+  function draw(ctx, sp, angle, x, y, depthOffset) {
     const depths = renderer.drawStack(temp, sp, angle, { depth: true });
     const tc = temp.getContext("2d", { willReadFrequently: true }),
       im = tc.getImageData(0, 0, temp.width, temp.height);
     // 影は地面にだけ描く。
     for (let i = 0; i < depths.length; i++) if (!Number.isFinite(depths[i])) im.data[i * 4 + 3] = 0;
     tc.putImageData(im, 0, 0);
-    ctx.drawImage(temp, Math.round(x - sp.frameHalf), Math.round(y - sp.floor));
+    const left = Math.round(x - sp.frameHalf), top = Math.round(y - sp.floor);
+    ctx.drawImage(temp, left, top);
+    if (ctx.fortDepthCapture) ctx.canvas.fortDepthSource = {depth: depths, left, top,
+      width: temp.width, height: temp.height, inverse: ctx.getTransform().inverse(), offset: depthOffset};
   }
 
   return function drawAttack(ctx, model, S, angle, x, y, key, time, timing, side = 1) {
@@ -80,14 +83,14 @@ function createAttackRenderer(renderer, pitch) {
     const lift = Math.max(dz, offset - low);
     ctx.translate(groundX, groundY - lift);
     ctx.rotate(((bank * Math.cos(rad) - lean * Math.sin(rad)) * Math.PI) / 180);
-    draw(ctx, sprite, angle + spin, 0, offset);
+    draw(ctx, sprite, angle + spin, 0, offset, (groundY - y) / pitch + pitch * (lift - offset));
 
     ctx.restore();
   };
 }
 
 // 図鑑と戦場は同じ打点で動かす。追加キャラの本編番号は原案の番号と異なる。
-function createAssignedAttacks(renderer, pitch) {
+function createAssignedAttacks(renderer, pitch, withDepth = false) {
   const draw = createAttackRenderer(renderer, pitch);
   const sprites = new Map(), frames = new Map();
   let pixels = 0;
@@ -118,7 +121,9 @@ function createAssignedAttacks(renderer, pitch) {
     const x = sp.frameHalf + 45, y = sp.floor + 42;
     canvas.width = 2 * x + 1;
     canvas.height = y + Math.max(48, sp.frameHeight - sp.floor + 22);
-    paint(canvas.getContext("2d"), unit, stage, angle, x, y, tick / 6, card);
+    const ctx = canvas.getContext("2d");
+    if (withDepth) ctx.fortDepthCapture = true;
+    paint(ctx, unit, stage, angle, x, y, tick / 6, card);
     // 画面を離れたら破棄。戦闘中も同じキャラの同じコマは部隊内で共有する。
     pixels += canvas.width * canvas.height;
     while (pixels > 12000000 && frames.size) {

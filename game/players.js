@@ -206,7 +206,8 @@ const GamePlayers = (() => {
     const rows = entries().sort((a, b) => Number(b.id === previous) - Number(a.id === previous));
     roster.hidden = !rows.length;
     const focused = document.activeElement?.dataset.player;
-    const shortcuts = ["A", "S", "D", "H", "L", ";"];
+    // S は選択中のユーザーの決定に使う。
+    const shortcuts = ["A", null, "D", "H", "L", ";"];
     list.replaceChildren(...rows.map(({id, record}, index) => {
       const button = document.createElement("button");
       button.type = "button";

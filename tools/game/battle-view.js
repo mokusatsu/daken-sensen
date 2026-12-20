@@ -1,7 +1,8 @@
 "use strict";
 
 const art = battleArt;
-const assignedAttacks = createAssignedAttacks(createCharacterSprites(art.camera.pitch), art.camera.pitch);
+const assignedAttacks = createAssignedAttacks(createCharacterSprites(art.camera.pitch), art.camera.pitch, true);
+const fortOcclusion = createFortOcclusion(art);
 const get = id => document.getElementById(id);
 const field = get("field");
 const worldContext = field.getContext("2d");
@@ -351,8 +352,14 @@ function packed(ctx, frame, x, y, scale = 1, poison) {
   const sheet = atlasId instanceof HTMLCanvasElement ? atlasId : atlases.get(atlasId);
   const dx = Math.round(x - ox * scale), dy = Math.round(y - oy * scale);
   const width = Math.round(w * scale), height = Math.round(h * scale);
-  ctx.drawImage(sheet, sx, sy, w, h, dx, dy, width, height);
-  if (poison) ParticleStacks.coat(ctx, sheet, frame, dx, dy, width, height, poison.time, poison.hits);
+  const masked = fortOcclusion.mask(ctx, frame, sheet, dx, dy, width, height);
+  if (masked) {
+    ctx.drawImage(masked, dx, dy);
+    if (poison) ParticleStacks.coat(ctx, masked, [0, 0, width, height, ox * width / w, oy * height / h], dx, dy, width, height, poison.time, poison.hits);
+  } else {
+    ctx.drawImage(sheet, sx, sy, w, h, dx, dy, width, height);
+    if (poison) ParticleStacks.coat(ctx, sheet, frame, dx, dy, width, height, poison.time, poison.hits);
+  }
 }
 
 function plaque(ctx, text, x, y, fill, ink) {
@@ -373,7 +380,8 @@ function plaque(ctx, text, x, y, fill, ink) {
 
 function drawFront(ctx, reserveOffset) {
   if (battle.front === null) return;
-  const u = battle.front + (rules.homes[0] - battle.front) * reserveOffset;
+  const origin = battle.reserveMotion?.from ?? battle.front;
+  const u = battle.front + (origin - battle.front) * reserveOffset;
   strip(ctx, u - 6, u + 6, -198, 198, "#4835424e");
   const from = project(u, -198);
   const to = project(u, 198);
@@ -409,24 +417,28 @@ function drawActor(ctx, actor, x, y, collapseTime, poison) {
     ? assignedAttacks.frame(card, actor.chiba ? 3 : CharacterEvolution.stageAt(card.id,card.level),
         (art.camera.heading + team * 180) % 360, actionTime)
     : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
-  ctx.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
-  ctx.strokeStyle = flags[team];
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(x, y + 1, 12 * scale, 12 * scale * art.camera.pitch, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
   const entrance = battle.time - actor.born;
-  if (stage && entrance < .55) halo(ctx, x, y, 7 + entrance * 30, "#e3f6cf", 1.5);
-  if (battle.teams[team].assaultUntil > battle.time) {
-    ctx.fillStyle = "#ffdc8a";
-    ctx.fillRect(Math.round(x - 3), Math.round(y + 3), 7, 2);
-  }
-  if (battle.time < actor.slowedUntil) {
-    pathLine(ctx, [x - 9, y + 5], [x, y + 8], "#82fae4", 2);
-    pathLine(ctx, [x, y + 8], [x + 9, y + 5], "#82fae4", 2);
-  }
-  if (actor.chiba) drawChiba(ctx,actor,battle.time,x,y-lift,scale,pose,frame,poison);
+  const ringRadius = Math.ceil(Math.max(12 * scale + 2, stage && entrance < .55 ? 9 + entrance * 30 : 0));
+  fortOcclusion.drawGround(ctx, x, y, ringRadius, paint => {
+    paint.fillStyle = team === 0 ? "#855148a8" : "#524b97a8";
+    paint.strokeStyle = flags[team];
+    paint.lineWidth = 1.4;
+    paint.beginPath();
+    paint.ellipse(x, y + 1, 12 * scale, 12 * scale * art.camera.pitch, 0, 0, Math.PI * 2);
+    paint.fill();
+    paint.stroke();
+    if (stage && entrance < .55) halo(paint, x, y, 7 + entrance * 30, "#e3f6cf", 1.5);
+    if (battle.teams[team].assaultUntil > battle.time) {
+      paint.fillStyle = "#ffdc8a";
+      paint.fillRect(Math.round(x - 3), Math.round(y + 3), 7, 2);
+    }
+    if (battle.time < actor.slowedUntil) {
+      pathLine(paint, [x - 9, y + 5], [x, y + 8], "#82fae4", 2);
+      pathLine(paint, [x, y + 8], [x + 9, y + 5], "#82fae4", 2);
+    }
+  });
+  fortOcclusion.startActor(actor, pose, y, lift, scale);
+  if (actor.chiba) drawChiba(ctx,actor,battle.time,x,y-lift,scale,pose,frame,poison,fortOcclusion);
   else if (cast && !cast.released) {
     const crouch = reducedMotion.matches ? 0 : Math.sin(Math.PI * castTime / cast.move.charge) ** 2;
     ctx.save();
@@ -443,6 +455,7 @@ function drawActor(ctx, actor, x, y, collapseTime, poison) {
   } else {
     packed(ctx, frame, x, y, scale, poison);
   }
+  fortOcclusion.endActor();
   if (hp < card.hp || attack || atLine(battle, actor)) {
     const width = 23 * scale;
     const top = y - lift - Math.min(58, pose.idle[5]) * scale + 11;
@@ -544,12 +557,13 @@ function render(now) {
     ctx.scale(zoom, zoom);
   }
   if (regionalField) updateRegionalBackdrop(battle.time);
+  fortOcclusion.begin(ctx, scene);
   ctx.drawImage(backdrop, 0, 0);
-  const reserves = battle.reserves;
-  const reserveOffset = reserves && !reducedMotion.matches ? Math.max(0, 1 - (battle.time - reserves.startedAt) / .5) ** 2 : 0;
+  const motion = battle.reserveMotion;
+  const reserveOffset = motion && !reducedMotion.matches ? Math.max(0, 1 - (battle.time - motion.startedAt) / .5) ** 2 : 0;
   drawFront(ctx, reserveOffset);
   const actorOrder = battle.units.map(actor => {
-    const offset = reserves?.offsets.get(actor.id);
+    const offset = motion?.offsets.get(actor.id);
     if (offset) {
       const [x, y] = project(actor.u + offset.u * reserveOffset, across(actor.lane + offset.lane * reserveOffset));
       return {actor, x, y};
@@ -586,31 +600,31 @@ function render(now) {
       layers.push({move: cast.move, state});
     }
   }
+  for (const item of actorOrder.filter(item => !item.actor)) {
+    const scale = (item.team === 0 ? 1.40 : 1.65) * (compact.matches ? 1.13 : 1);
+    const regional = regionalField && item.team === 0;
+    const drawIntact = paint => regional ? regionalField.drawEnemyFort(paint, item.x, item.y, scene.scale)
+      : packed(paint, art.forts[item.team], item.x, item.y, scale);
+    if (collapse?.team === item.team) {
+      const drawCut = regional ? drawIntact : paint => collapse.effect.drawDefaultCut(paint, item.x, item.y, scale);
+      collapse.effect.draw(ctx, item.x, item.y, collapseTime, drawIntact, drawCut,
+        regional ? undefined : scale, fortOcclusion.add);
+      continue;
+    }
+    fortOcclusion.drawFort(ctx, item.team, item.x, item.y, scale, regional ? regionalField : null, drawIntact, battle.time);
+    const health = battle.teams[item.team].health / battle.settings.baseHealth;
+    if (stage && health < .65) {
+      for (let i = 0; i < (health < .3 ? 5 : 3); i++) {
+        const t = (battle.time * .48 + i * .29) % 1;
+        const size = Math.round(3 + t * 6);
+        ctx.fillStyle = "rgba(64,61,63," + ((1 - t) * .75) + ")";
+        ctx.fillRect(Math.round(item.x + 10 + i * 2 + t * 13), Math.round(item.y - 49 - t * 34), size, size);
+      }
+    }
+    plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
+  }
   for (const item of actorOrder) {
     if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime, item.poison);
-    else {
-      const scale = (item.team === 0 ? 1.40 : 1.65) * (compact.matches ? 1.13 : 1);
-      const regional = regionalField && item.team === 0;
-      if (collapse?.team === item.team) {
-        const drawIntact = paint => regional ? regionalField.drawEnemyFort(paint, item.x, item.y, scene.scale)
-          : packed(paint, art.forts[item.team], item.x, item.y, scale);
-        const drawCut = regional ? drawIntact : paint => collapse.effect.drawDefaultCut(paint, item.x, item.y, scale);
-        collapse.effect.draw(ctx, item.x, item.y, collapseTime, drawIntact, drawCut);
-        continue;
-      }
-      if (regional) regionalField.drawEnemyFort(ctx, item.x, item.y, scene.scale);
-      else packed(ctx, art.forts[item.team], item.x, item.y, scale);
-      const health = battle.teams[item.team].health / battle.settings.baseHealth;
-      if (stage && health < .65) {
-        for (let i = 0; i < (health < .3 ? 5 : 3); i++) {
-          const t = (battle.time * .48 + i * .29) % 1;
-          const size = Math.round(3 + t * 6);
-          ctx.fillStyle = "rgba(64,61,63," + ((1 - t) * .75) + ")";
-          ctx.fillRect(Math.round(item.x + 10 + i * 2 + t * 13), Math.round(item.y - 49 - t * 34), size, size);
-        }
-      }
-      plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
-    }
   }
   for (const {move, state} of layers) move.draw(ctx, state, false);
   for (const effect of battle.effects) {
@@ -638,7 +652,7 @@ function render(now) {
 
 const deckNodes = [new Map(), new Map()];
 function battleMenuOpen() {
-  return guide.open || details.open || get("hq-dialog").open || get("player-picker")?.open;
+  return get("sortie-items")?.open || guide.open || details.open || get("hq-dialog").open || get("player-picker")?.open;
 }
 function canSummon() {
   return battle && !loading && !battleMenuOpen() && !outcome.open &&
@@ -852,7 +866,8 @@ function updateBattleMusic() {
     return;
   }
   let id = "battle";
-  if (countdownRemaining) id = "countdown";
+  if (get("sortie-items")?.open) id = "sortie";
+  else if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
   else if (stage.boss && battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
   SceneMusic.setScene(id, session.country, paused, id === "countdown" ? countdownPosition : null);
@@ -948,7 +963,13 @@ function updateHud() {
     const army = battle.teams[1];
     const orderActive = army.assaultUntil > battle.time;
     get("assault").disabled = !ready || orderActive;
-    get("supply").disabled = !ready || (army.health >= battle.settings.baseHealth && army.cost >= battle.settings.costLimit);
+    const supply = get("supply");
+    const full = battle.transport && alive[1] >= battle.settings.unitLimit;
+    supply.disabled = !ready || (battle.transport ? full :
+      army.health >= battle.settings.baseHealth && army.cost >= battle.settings.costLimit);
+    const label = full ? "出撃上限 " + alive[1] + "/" + battle.settings.unitLimit :
+      battle.transport ? "拠点修復・増援" : "HP+120 コスト+90";
+    if (supply.lastElementChild.textContent !== label) supply.lastElementChild.textContent = label;
     get("type-console").classList.toggle("charged", score.charge === FieldOrders.fullCharge);
     get("assault").classList.toggle("active-order", orderActive);
     get("assault").lastElementChild.textContent = orderActive ? "発令中　残り" + Math.ceil(army.assaultUntil - battle.time) + "秒" : "6秒間 威力×1.5";
@@ -1028,7 +1049,7 @@ function showExerciseScore(won, stats) {
   const prior = exerciseProgress();
   const priorBest = prior.best ?? 0;
   const best = Math.max(priorBest, points);
-  session.state.exerciseDays[drill.day] = {...prior, best, won: won || prior.won, losses: prior.losses + Number(!won)};
+  session.state.exerciseDays[drill.day] = {...prior, best, wins: (prior.wins ?? Number(prior.won)) + Number(won), won: won || prior.won, losses: prior.losses + Number(!won)};
   if (won) {
     const xp = exerciseRewardXp(session.state, exerciseMultiplier);
     session.state.experience += xp;
@@ -1199,7 +1220,7 @@ function recordCampaignBattle(won, stats) {
   addResultMedal("制圧", true, "敵拠点のHPを0にして勝利する。");
   addResultMedal("精密", stats.precision, "3語以上を完了し、正確率95%以上で勝利する。");
   addResultMedal("指揮", stats.command, "総攻撃か補給を1回以上発令して勝利する。");
-  const xp = stageVictoryXp(stage);
+  const xp = stageVictoryXp(stage) * (battle.xpBonus ?? 1);
   progress.experience += xp;
   get("result-xp").textContent = "+" + xp.toLocaleString("ja-JP") + " XP";
   const first = !front.cleared.includes(stage.id);
@@ -1262,7 +1283,7 @@ function showMissionVictory(earned) {
   get("mission-result-name").textContent = next;
   get("mission-result-level").textContent = earned ? "Lv." + mission.level + " → " + level : level;
   get("mission-result-title").textContent = earned ? "レベル上限解放" : "特別ミッション勝利";
-  get("result-xp").textContent = "+" + stageVictoryXp(mission.origin).toLocaleString("ja-JP") + " XP";
+  get("result-xp").textContent = "+" + (stageVictoryXp(mission.origin) * (battle.xpBonus ?? 1)).toLocaleString("ja-JP") + " XP";
   drawPortrait(get("mission-result-actor"), cardsById.get(mission.unit).evolutions[1].frontPortrait);
 }
 
@@ -1329,7 +1350,16 @@ function prepareResult() {
   get("result-kind").textContent = "";
   const report = reviewBattle(battle);
   if (session) session.sync();
-  const earned = missionVictory && claimHometownVictory(session.state, mission.unit);
+  const earned = missionVictory && claimHometownVictory(session.state, mission.unit, battle.xpBonus);
+  let tickets = 0;
+  if (stage && won && (!mission || earned)) {
+    tickets = mission ? 1 : victoryTickets(stage, session.front.cleared, frontStages.length,
+      activeCountry(session.state), drill ? exerciseProgress() : null);
+    session.state.tickets += tickets;
+    for (const id of battle.carried ?? []) {
+      if (session.state.inventory[id]) session.state.inventory[id]--;
+    }
+  }
   const advice = won ? null : battleStrategy(report);
   if (stage) {
     const stats = FieldOrders.metrics(score, activeSeconds);
@@ -1362,6 +1392,7 @@ function prepareResult() {
     } else if (!mission && !drill && won && session.state.sortieGuide?.country === stage.country && session.state.sortieGuide.id === stage.id) {
       session.state.sortieGuide = null;
     }
+    if (tickets) get("result-kind").textContent += "　軍票 +" + tickets + "枚";
     if (!mission) session.save();
     campaignLinks();
     const advance = get("result-next");
@@ -1515,6 +1546,11 @@ function receiveLetter(letter) {
   if (!typingEngine || paused || !canSummon()) return;
   const previousCharge = score.charge;
   const result = typingEngine.step(letter);
+  if (!result.accepted && battle.guards > 0) {
+    fieldMessage("精密照準器　ミスを防止　残り" + (--battle.guards) + "回");
+    showPrompt();
+    return;
+  }
   FieldOrders.strike(score, result);
   if (!result.accepted || result.completed) showChain(score.chain);
   if (!result.accepted) {
@@ -1546,16 +1582,21 @@ function fieldMessage(text) {
 function issueOrder(kind) {
   if (!score || !canSummon() || score.charge < FieldOrders.fullCharge || get(kind).disabled) return;
   const army = battle.teams[1];
+  const transport = kind === "supply" && battle.transport;
+  const reinforcements = transport ? deployTransport(battle) : 0;
+  if (transport && !reinforcements) return;
   score.orders++;
   score.charge = 0;
   let message;
   if (kind === "assault") {
     army.assaultUntil = battle.time + 6;
-    message = "総攻撃！　味方の威力 ×1.5";
+    message = "総攻撃！　味方の威力 ×" + attackMultiplier(battle, 1);
   } else {
     army.health = Math.min(battle.settings.baseHealth, army.health + 120);
     army.cost = Math.min(battle.settings.costLimit, army.cost + 90);
-    message = "補給到着　拠点修復・コスト補充";
+    const pushed = transport && battle.front !== null && battle.reserveMotion?.from > battle.front;
+    message = transport ? "兵員輸送車　" + (pushed ? "前線を中央へ押し戻した" : "味方部隊を展開") +
+      "　増援 +" + reinforcements + "体" : "補給到着　拠点修復・コスト補充";
   }
   orderPulse = {start: battle.time, kind};
   radio.play(kind);
@@ -1645,6 +1686,30 @@ screenListen(document, "keydown", event => {
   event.preventDefault();
   receiveLetter(letter);
 });
+
+let pendingSortie = false;
+function prepareSortie() {
+  pendingSortie = false;
+  SupplyPicker.prepareSortie(session, () => GamePlayers.go(mission ? missionTrainingLink(true) : session.href(session.mapFile)), ids => {
+    equipSupplies(battle, ids, score, FieldOrders.fullCharge);
+    if (ids.length) {
+      const strip = document.createElement("div");
+      strip.className = "carried";
+      for (const id of ids) {
+        const icon = document.createElement("canvas");
+        GachaItemModels.paint(icon, id);
+        strip.append(icon, Supplies.ITEM_BY_ID.get(id).name);
+      }
+      get("countdown").append(strip);
+    }
+    fillDeck(1);
+    showPrompt();
+    priorTime = 0;
+    showCountdown();
+    updateHud();
+    queueFrame();
+  });
+}
 
 function showCountdown() {
   const countdown = get("countdown");
@@ -1887,7 +1952,10 @@ async function restart(opening = false) {
     get("again").disabled = false;
     get("again").textContent = "再挑戦";
   }
+  get("countdown").querySelector(".carried")?.remove();
+  pendingSortie = Boolean(stage && !drill && session);
   if (opening && stage && !session.state.battleGuide && !guide.open) guide.showModal();
+  else if (pendingSortie) prepareSortie();
   showCountdown();
   get("reset").disabled = false;
   updateHud();
@@ -1912,7 +1980,26 @@ get("auto-summon").addEventListener("click", toggleAuto);
 autoStrategyButtons.forEach((button, index) => button.addEventListener("click", () => selectAutoStrategy(index)));
 for (const button of autoStrategySteps) button.addEventListener("click", () => stepAutoStrategy(Number(button.dataset.strategyStep)));
 get("again").addEventListener("click", retryBattle);
-get("show-battle-details").addEventListener("click", () => { details.showModal(); priorTime = 0; showCountdown(); });
+get("show-battle-details").addEventListener("click", () => {
+  const status = get("supply-effects");
+  status.hidden = !battle?.carried?.length;
+  if (!status.hidden) {
+    const effects = {
+      apc: battle.transport ? "増援待機中" : "展開済み",
+      regiment_flag: "威力 ×" + attackMultiplier(battle, 1),
+      battle_report: "勝利XP ×" + battle.xpBonus,
+      tactical_radio: "開戦時に発令可能",
+      field_kitchen: "開戦時コスト " + battle.settings.costLimit,
+      dispatch_bike: "再出撃 " + battle.teams[1].cards.map(card => card.redeploy).join(" / ") + "秒",
+      precision_sight: "残り" + battle.guards + "回",
+      barbed_wire: "敵移動速度 ×" + movementMultiplier(battle, 0) + "（残り" + Math.max(0, Math.ceil(battle.wireUntil - battle.time)) + "秒）",
+    };
+    status.textContent = battle.carried.map(id => Supplies.ITEM_BY_ID.get(id).name + " " + effects[id]).join("　／　");
+  }
+  details.showModal();
+  priorTime = 0;
+  showCountdown();
+});
 details.addEventListener("close", () => { priorTime = 0; showCountdown(); queueFrame(); });
 screenListen(document, "close", event => {
   if (event.target.id === "hq-dialog" || event.target.id === "player-picker") {
@@ -1936,6 +2023,7 @@ guide.addEventListener("close", () => {
     session.save();
     campaignLinks();
   }
+  if (pendingSortie) prepareSortie();
   priorTime = 0;
   showCountdown();
   queueFrame();
