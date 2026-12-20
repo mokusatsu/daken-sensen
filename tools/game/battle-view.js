@@ -1559,11 +1559,17 @@ function receiveLetter(letter) {
   if (!typingEngine || paused || !canSummon()) return;
   const previousCharge = score.charge;
   const result = typingEngine.step(letter);
-  if (!result.accepted && battle.guards > 0) {
-    battle.guards--;
-    showSight(true);
-    showPrompt();
-    return;
+  if (result.accepted) {
+    battle.sightActive = false;
+  } else {
+    if (battle.sightActive) return;
+    if (battle.guards > 0) {
+      battle.guards--;
+      battle.sightActive = true;
+      showSight(true);
+      showPrompt();
+      return;
+    }
   }
   FieldOrders.strike(score, result);
   if (!result.accepted || result.completed) showChain(score.chain);

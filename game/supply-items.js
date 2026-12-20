@@ -141,7 +141,7 @@ const Supplies = (()=>{
       categoryLabel: "戦闘持ち込み",
       weight: 13,
       shortEffect: "タイプミス3回をノーミス扱い",
-      detailEffect: "1戦につき3回までタイプミスをノーミス扱いにし、指揮ゲージや正確率への影響を防ぐ。",
+      detailEffect: "ミスをすると1回分を消費し、次に正しい文字を打つまで何度ミスしてもノーミス扱いになる。1戦につき3回まで。",
     },
     {
       id: "barbed_wire",

@@ -11,7 +11,7 @@ const gameRoutes = {
       "game/gacha-item-models.js?v=29889620ec58",
       "game/gacha-stage-models.js?v=56fd28e4f973",
       "game/gacha-twilight.models.js?v=2d65e0209718",
-      "game/supply-items.js?v=49bd7133e3b7",
+      "game/supply-items.js?v=e42bbda451ec",
       "game/supply-samples.js?v=5a9300b352f1"
     ],
     "chunk": "game/views/supply.js?v=d81d19c21288"
@@ -105,10 +105,10 @@ const gameRoutes = {
       "game/chiba-stones.js?v=108cf9169270",
       "game/chiba-models.js?v=22e04d55743d",
       "game/chiba-effects.js?v=356ce50ec5bb",
-      "game/supply-items.js?v=49bd7133e3b7",
+      "game/supply-items.js?v=e42bbda451ec",
       "game/gacha-item-models.js?v=29889620ec58"
     ],
-    "chunk": "game/views/battle.js?v=04a7f8bc6c3f"
+    "chunk": "game/views/battle.js?v=fa58fe524378"
   },
   "game/formation.html": {
     "assets": [
@@ -131,7 +131,7 @@ const gameRoutes = {
       "game/chiba-effects.js?v=356ce50ec5bb",
       "game/formation-data.js?v=a033b6601f0a",
       "game/strategy-text.js?v=13fdaa2e9f04",
-      "game/supply-items.js?v=49bd7133e3b7",
+      "game/supply-items.js?v=e42bbda451ec",
       "game/gacha-item-models.js?v=29889620ec58"
     ],
     "chunk": "game/views/formation.js?v=c1c6b2bc877b"
