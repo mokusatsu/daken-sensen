@@ -164,14 +164,25 @@ function createFortOcclusion(art) {
     return canvas.width === w ? depth : null;
   }
 
+  const unreadableSheets = new WeakSet();
   function framePixelsFor(frame, sheet) {
+    if (unreadableSheets.has(sheet)) return null;
     let cached = frames.get(frame);
     if (!cached) {
       const [sx, sy, w, h] = frame;
       reader.width = w;
       reader.height = h;
       read.drawImage(sheet, sx, sy, w, h, 0, 0, w, h);
-      cached = {rgba: new Uint32Array(read.getImageData(0, 0, w, h).data.buffer), depth: frameDepth(frame)};
+      let pixels;
+      try {
+        pixels = read.getImageData(0, 0, w, h);
+      } catch (error) {
+        // Some browsers isolate local sprite sheets even when opened from the same directory.
+        if (error.name !== "SecurityError" || location.protocol !== "file:") throw error;
+        unreadableSheets.add(sheet);
+        return null;
+      }
+      cached = {rgba: new Uint32Array(pixels.data.buffer), depth: frameDepth(frame)};
       framePixels += w * h;
       while (framePixels > 1200000 && frames.size) {
         const old = frames.keys().next().value;
@@ -291,6 +302,7 @@ function createFortOcclusion(art) {
     if (!overlaps.length) return null;
     const [, , w, h, , floor] = frame;
     const cached = framePixelsFor(frame, sheet);
+    if (!cached) return null;
     const base = (actor.y - scene.middle) / pitch + pitch * actor.lift;
     if (Math.abs(matrix.a - 1) < 1e-6 && Math.abs(matrix.d - 1) < 1e-6 &&
         Math.abs(matrix.b) < 1e-6 && Math.abs(matrix.c) < 1e-6)

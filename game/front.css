@@ -31,8 +31,11 @@
 .transmit-head, .command-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .transmit-head strong { font-size: 13px; letter-spacing: .09em; }
 .transmit-head i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; background: var(--mint); border-radius: 50%; }
-#chain { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 4px; height: 24px; }
-#chain svg { width: 24px; height: 24px; shape-rendering: crispEdges; }
+.prompt-meters { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+#chain, #sight-counter:not([hidden]) { display: flex; align-items: center; gap: 5px; height: 24px; }
+#sight-counter { margin-left: auto; --rim: #7960bf; --body: #c5a4ff; --core: #372d54; --mark: #f5eaff; }
+#sight-counter .empty { --rim: #6a8695; --body: #213845; --core: #152833; --mark: #6a8695; }
+.prompt-meters svg { min-width: 0; width: 24px; height: 24px; shape-rendering: crispEdges; }
 #chain > svg { --rim: #6a8695; --base: #213845; --body: #213845; --core: #152833; --spark: transparent; }
 #chain > .on { --rim: #246e77; --base: #13b6a3; --body: #68f9cb; --core: #efffce; --spark: #acfde5; filter: drop-shadow(0 0 3px #44ffb952); }
 #chain.ready > .on { --rim: #ab4729; --base: #ff822b; --body: #ffcf53; --core: #fffde3; --spark: #fff788; filter: drop-shadow(0 0 4px #ffaf4088); }
@@ -134,7 +137,7 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   }
   .field-prompt .transmit-head { display: none; }
   .field-prompt .prompt-block { --prompt-word-size: clamp(19px,1.7vw,25px); --prompt-guide-size: clamp(22px,2.05vw,30px); text-align: center; }
-  .field-prompt #chain { margin-top: 1px; }
+  .field-prompt .prompt-meters { margin-top: 1px; }
 }
 @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {
   .live-front .arena { overflow: hidden; }
@@ -156,7 +159,7 @@ kbd { font: 700 11px/1.2 var(--mono); border: 1px solid currentColor; border-rad
   .live-front.with-keyboard .charge-meter { margin: 3px 0; }
   .live-front.with-keyboard .prompt-block { --prompt-word-size: 20px; --prompt-guide-size: clamp(22px,2.05vw,24px); }
   .live-front.with-keyboard #touch-board button { height: 28px; }
-  .live-front.with-keyboard #chain { margin-top: 2px; }
+  .live-front.with-keyboard .prompt-meters { margin-top: 2px; }
 }
 @media (max-width: 899px), (max-height: 549px) {
   .live-front .stage { grid-template-rows: auto auto auto; }

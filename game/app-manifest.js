@@ -94,7 +94,7 @@ const gameRoutes = {
       "game/super-attacks.js?v=9d6686f66e72",
       "game/media/sfx/super-bank.js?v=7aec85bf765e",
       "game/fort-collapse.js?v=2c128d3dafaa",
-      "game/fort-occlusion.js?v=a49ba47e5422",
+      "game/fort-occlusion.js?v=48c6a9d96b0e",
       "game/regional-fields/index.js?v=6a41c442bd68",
       "game/regional-fields/field-terrain.js?v=774b2cc535ca",
       "game/regional-fields/landscape.js?v=23f78a8e6bb8",
@@ -108,7 +108,7 @@ const gameRoutes = {
       "game/supply-items.js?v=49bd7133e3b7",
       "game/gacha-item-models.js?v=29889620ec58"
     ],
-    "chunk": "game/views/battle.js?v=ff5716f8b727"
+    "chunk": "game/views/battle.js?v=04a7f8bc6c3f"
   },
   "game/formation.html": {
     "assets": [

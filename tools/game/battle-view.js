@@ -1503,6 +1503,19 @@ function setPrompt([word, reading]) {
   fitPromptLabels();
 }
 
+const sightCounter = get("sight-counter");
+function showSight(spent = false) {
+  sightCounter.hidden = !battle.carried?.includes("precision_sight");
+  if (sightCounter.hidden) return;
+  const remaining = battle.guards;
+  sightCounter.setAttribute("aria-label", "精密照準器　残り" + remaining + "回");
+  const icons = sightCounter.children;
+  for (let i = 0; i < icons.length; i++) icons[i].classList.toggle("empty", i >= remaining);
+  if (spent && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    icons[remaining].animate([{filter: "brightness(2.5)", transform: "scale(1.15)"}, {}], {duration: 370, easing: "ease-out"});
+  }
+}
+
 const chain = get("chain");
 const chainGems = get("chain-gems");
 function configureChain() {
@@ -1547,7 +1560,8 @@ function receiveLetter(letter) {
   const previousCharge = score.charge;
   const result = typingEngine.step(letter);
   if (!result.accepted && battle.guards > 0) {
-    fieldMessage("精密照準器　ミスを防止　残り" + (--battle.guards) + "回");
+    battle.guards--;
+    showSight(true);
     showPrompt();
     return;
   }
@@ -1692,6 +1706,7 @@ function prepareSortie() {
   pendingSortie = false;
   SupplyPicker.prepareSortie(session, () => GamePlayers.go(mission ? missionTrainingLink(true) : session.href(session.mapFile)), ids => {
     equipSupplies(battle, ids, score, FieldOrders.fullCharge);
+    showSight();
     if (ids.length) {
       const strip = document.createElement("div");
       strip.className = "carried";
@@ -1908,6 +1923,7 @@ async function restart(opening = false) {
   allySlots = stage && !drill ? session.state.slots : ally.ids;
   battleSeed = seed;
   battle = prepared;
+  showSight();
   setBattleActive(true);
   if (typing) {
     const {initialCost, income} = drill ? startExercise() : {
