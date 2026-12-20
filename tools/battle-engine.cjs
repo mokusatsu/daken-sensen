@@ -128,6 +128,7 @@ function enlist(battle, team, card, lane) {
     attack: null, recoil: null, returnTo: null, slowedUntil: 0, moving: true,
   };
   battle.units.push(unit);
+  battle.teams[team].onEnlist?.(unit);
   return unit;
 }
 

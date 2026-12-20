@@ -1475,10 +1475,15 @@ function setPrompt([word, reading]) {
 const chain = get("chain");
 const chainGems = get("chain-gems");
 function configureChain() {
-  const enabled = stage && !mission && !drill &&
-    battle.teams[1].cards.some(card => supportsChibaEvolution(card, session.state.stones));
-  chainGems.hidden = !enabled;
-  chain.setAttribute("aria-valuemax", enabled ? 5 : 3);
+  if (stage && !mission && !drill) {
+    battle.earnChiba = setupChibaEvolution(battle, session.state, art.camera, () => {
+      if (!reducedMotion.matches) {
+        chainGems.animate([{filter: "brightness(1.8)", transform: "translateY(-12%)"}, {}], 320);
+      }
+    });
+  }
+  chainGems.hidden = !battle.earnChiba;
+  chain.setAttribute("aria-valuemax", battle.earnChiba ? 5 : 3);
   showChain(score.chain);
 }
 
@@ -1522,12 +1527,7 @@ function receiveLetter(letter) {
   let cue = "key";
   if (result.completed) {
     earnSuper(battle, score.chain);
-    if (stage && !mission && !drill && score.chain >= 5) {
-      const evolved = evolveChiba(battle, session.state.stones, art.camera);
-      if (evolved && !reducedMotion.matches) {
-        chainGems.animate([{filter: "brightness(1.8)", transform: "translateY(-12%)"}, {}], 320);
-      }
-    }
+    battle.earnChiba?.(score.chain);
     const tpm = drill ? undefined : FieldOrders.metrics(score, Math.max(5, activeSeconds)).kpm;
     setPrompt(promptDeck.next(tpm));
     cue = score.charge === FieldOrders.fullCharge && previousCharge < score.charge ? "ready" : "word";

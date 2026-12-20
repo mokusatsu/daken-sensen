@@ -2194,8 +2194,6 @@ const SuperMotifDesigns = {
     voxelBounds: {radius: 106, height: 105},
     body: [-1,0,23],
     gearScale: 1/1.40,
-    omitBodyParts: ["l deep","a steel"],
-    faceSurface: "e 0 21 18 13 6 10 foam",
     back: (() => {
       const parts=[
         "h ink 12 5 -51,-14 -44,-22 18,-22 22,-16 22,16 18,22 -44,22 -51,14",

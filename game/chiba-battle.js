@@ -31,10 +31,29 @@ function isChibaCandidate({team, hp, chiba, card}, stones) {
   return team === 1 && hp > 0 && !chiba && supportsChibaEvolution(card, stones);
 }
 
-function evolveChiba(battle,stones,camera) {
-  const candidates=battle.units.filter(actor => isChibaCandidate(actor, stones));
-  if(!candidates.length)return;
-  const actor=candidates[Math.floor(Math.random()*candidates.length)];
+function setupChibaEvolution(battle, progress, camera, onEvolved) {
+  const allies = battle.teams[1];
+  if (!allies.cards.some(card => supportsChibaEvolution(card, progress.stones))) return;
+
+  // 予約は連続正解が途切れても、この戦闘中は出撃ごとに1回ずつ使える。
+  let pending = 0;
+  function tryEvolution(units) {
+    if (!pending || !evolveChiba(battle, progress.stones, camera, units)) return;
+    pending--;
+    onEvolved();
+  }
+  allies.onEnlist = actor => tryEvolution([actor]);
+  return function earnChiba(chain) {
+    if (chain < 5) return;
+    pending++;
+    tryEvolution(battle.units);
+  };
+}
+
+function evolveChiba(battle, stones, camera, units = battle.units) {
+  const candidates = units.filter(actor => isChibaCandidate(actor, stones));
+  if (!candidates.length) return;
+  const actor = candidates[Math.floor(Math.random() * candidates.length)];
   const unit=CharacterCatalog.units[actor.card.id-1];
   const {style,type}=chibaModels[unit.id-1];
   if(!chibaPoses.has(unit.id)){

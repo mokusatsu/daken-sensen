@@ -85,10 +85,10 @@ const gameRoutes = {
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=0d9fd6877216",
       "game/chiba-stones.js?v=108cf9169270",
-      "game/chiba-models.js?v=ac2849539e78",
+      "game/chiba-models.js?v=22e04d55743d",
       "game/chiba-effects.js?v=356ce50ec5bb"
     ],
-    "chunk": "game/views/battle.js?v=3f65caade0d5"
+    "chunk": "game/views/battle.js?v=8ae895e56e24"
   },
   "game/formation.html": {
     "assets": [
@@ -107,7 +107,7 @@ const gameRoutes = {
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=0d9fd6877216",
       "game/chiba-stones.js?v=108cf9169270",
-      "game/chiba-models.js?v=ac2849539e78",
+      "game/chiba-models.js?v=22e04d55743d",
       "game/chiba-effects.js?v=356ce50ec5bb",
       "game/formation-data.js?v=a033b6601f0a",
       "game/strategy-text.js?v=13fdaa2e9f04"
