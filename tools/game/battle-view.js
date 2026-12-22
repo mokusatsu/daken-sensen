@@ -621,7 +621,7 @@ function render(now) {
         ctx.fillRect(Math.round(item.x + 10 + i * 2 + t * 13), Math.round(item.y - 49 - t * 34), size, size);
       }
     }
-    plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
+    if (countdownRemaining > 0) plaque(ctx, sides[item.team] + "拠点", item.x, item.y + 20, "#32263f", flags[item.team]);
   }
   for (const item of actorOrder) {
     if (item.actor) drawActor(ctx, item.actor, item.x, item.y, collapseTime, item.poison);

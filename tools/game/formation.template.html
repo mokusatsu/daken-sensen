@@ -159,19 +159,15 @@
 </dialog>
 <dialog class="evolution-scene" id="evolution-scene" data-bgm="evolution" aria-labelledby="evolution-title" aria-describedby="evolution-caption">
   <div class="evolution-stage">
-    <div class="evolution-medallion"><span>進化</span><span class="evolution-level"></span></div>
-    <div class="evolution-art" aria-hidden="true">
-      <div class="evolution-rays"></div><div class="evolution-aura"></div><div class="evolution-orbit"></div>
-      <canvas class="evolution-before"></canvas><canvas class="evolution-after"></canvas>
-    </div>
-    <div class="evolution-copy">
-      <div aria-live="polite" aria-atomic="true">
-        <h2 class="evolution-name" id="evolution-title"></h2>
-        <p class="evolution-caption" id="evolution-caption"></p>
-      </div>
-      <button class="evolution-action" type="button" autofocus></button>
-    </div>
+    <canvas aria-hidden="true"></canvas>
+    <header><strong></strong><h1></h1></header>
+    <section aria-live="polite" aria-atomic="true">
+      <small></small>
+      <h2 class="evolution-name" id="evolution-title"></h2>
+      <p id="evolution-caption"></p>
+    </section>
   </div>
+  <button class="evolution-action" type="button" autofocus></button>
 </dialog>
 <noscript><p class="wrap">部隊編成の操作にはJavaScriptが必要です。</p></noscript>
 <script src="campaign.js?v=be798091"></script>
