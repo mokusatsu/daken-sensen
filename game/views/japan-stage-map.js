@@ -450,7 +450,12 @@ function openCampaign(starters = []) {
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
 
+  function syncChibaRoster() {
+    if (typeof ChibaCache !== "undefined") ChibaCache.retain(player,state.slots);
+  }
+  syncChibaRoster();
   function persist() {
+    syncChibaRoster();
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
@@ -463,6 +468,7 @@ function openCampaign(starters = []) {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
     Object.assign(state, newest);
+    syncChibaRoster();
     return true;
   }
   function save() {
@@ -1625,6 +1631,9 @@ for (const region of regions) {
     stage.boss = stage.id === region.ids.at(-1);
     stage.status = cleared.has(stage.id) ? "released" :
       stageAvailable(journey, stage.id, session.front.cleared) ? "available" : "locked";
+    const record = session.front.records[stage.id];
+    stage.missing = stage.status === "released" ?
+      (record?.precision ? "" : "精") + (record?.command ? "" : "指") : "";
   }
 }
 const challengeRGB = getComputedStyle(document.body).getPropertyValue("--challenge-rgb").trim();
@@ -1642,6 +1651,8 @@ const ctx = map.getContext("2d");
 const camera = {x: 0, y: 0, scale: 1, fit: 1};
 const mapParams = new URLSearchParams(location.search);
 const returnView = mapParams.get("view")?.split(",");
+let medalMode = returnView?.length === 5 && returnView[4] === "medals";
+if (medalMode) returnView.pop();
 const dispatchLinks = [
   [get("edit-stage-team"), "formation.html"],
   [get("launch-stage"), "battle.html"],
@@ -1650,7 +1661,9 @@ let activeRegion = null;
 let selected = areas.get(stageData.has(session.stageId) ? session.stageId :
   (journey.find(stage => !cleared.has(stage.id)) ?? journey.at(-1)).id);
 function mapView() {
-  return [activeRegion?.id ?? "", camera.x.toFixed(2), camera.y.toFixed(2), (camera.scale / camera.fit).toFixed(3)].join(",");
+  const view = [activeRegion?.id ?? "", camera.x.toFixed(2), camera.y.toFixed(2), (camera.scale / camera.fit).toFixed(3)];
+  if (medalMode) view.push("medals");
+  return view.join(",");
 }
 const sortieRadio = fieldRadio(session.state.volume ?? .6);
 CommandShell.bind(session, {radio: sortieRadio, stageId: selected.id, mapView, onSettingsChange: () => showDispatch(selected)});
@@ -1706,7 +1719,9 @@ function buildSurface(region) {
   const pixels = context.createImageData(stride, height);
   const {data} = pixels;
   const tones = new Map(region.ids.map(id => {
-    const palette = terrainColors[areas.get(id).status];
+    const stage = areas.get(id);
+    if (medalMode && stage.missing) return [id, [255, 194, 87]];
+    const palette = terrainColors[stage.status];
     return [id, palette[id % palette.length]];
   }));
   // 上面までの高さを1セルずつ保ち、表面と斜面に都道府県の色を付ける。
@@ -1864,6 +1879,10 @@ function layoutMarkers(visible) {
   for (const stage of priorities) {
     const [atX, atY] = screen(...stage.anchor, stageLift(stage));
     if (atX < -36 || atY < -36 || atX > previewWidth + 36 || atY > previewHeight + 36) continue;
+    if (medalMode && !stage.missing) {
+      if (stage === selected || stage === hovered) placed.push({stage, x:atX, y:atY, size:0, dot:true});
+      continue;
+    }
     if (!showAll && !priority(stage)) {
       placed.push({stage, x: atX, y: atY, size: 7, dot: true});
       continue;
@@ -1892,6 +1911,7 @@ function layoutMarkers(visible) {
 }
 
 function drawMarker(pin) {
+  if (medalMode) return drawMedal(ctx, pin, selected);
   const {stage, x, y, atX, atY} = pin;
   const size = pin.size * departureZoom;
   const active = stage === selected;
@@ -2128,6 +2148,7 @@ function render() {
 function pick(x, y) {
   for (let i = markers.length - 1; i >= 0; i--) {
     const pin = markers[i];
+    if (!pin.size) continue;
     if (Math.abs(pin.x - x) <= pin.size * .47 + 2 && y >= pin.y - pin.size - 2 && y <= pin.y + 6) return pin.stage;
   }
   const [wx, wy] = world(x, y, 0);
@@ -2156,6 +2177,7 @@ function showStage(stage) {
   get("guard-name").textContent = CharacterEvolution.nameAt(guard, form);
   CharacterEvolution.paintPortrait(get("guard-canvas"), guard.id, form);
   showDispatch(stage);
+  updateMedals();
   hovered = null;
   schedule();
 }
@@ -2210,7 +2232,52 @@ function showRegion(region) {
     button.setAttribute("aria-pressed", String(button.value === (region?.id || "")));
   }
   if (region && selected.region !== region) showStage(region.stages.find(stage => !cleared.has(stage.id)) || region.stages[0]);
+  updateMedals();
   fitView();
+}
+
+function medalTargets() {
+  return activeRegions().flatMap(region => region.stages).filter(stage => stage.missing);
+}
+
+function updateMedals() {
+  if (!medalMode) return;
+  const count = medalTargets().length;
+  get("medal-count").textContent = count + "か所";
+  get("medal-prev").disabled = get("medal-next").disabled = !count;
+  const summary = get("medal-summary");
+  const text = selected.missing;
+  const complete = selected.status === "released" && !text;
+  summary.classList.toggle("complete", complete);
+  summary.textContent = complete ? "全取得" : !text ? "未制圧" :
+    "未取得　" + (text === "精指" ? "精密・指揮" : text === "精" ? "精密" : "指揮");
+}
+
+function setMedalMode(on) {
+  medalMode = on;
+  const toggle = get("medal-toggle");
+  toggle.textContent = on ? "勲章 ON" : "勲章 OFF";
+  toggle.setAttribute("aria-pressed", String(on));
+  document.querySelector(".legend").hidden = on;
+  document.querySelector(".medal-nav").hidden = get("medal-summary").hidden = !on;
+  document.body.classList.toggle("medal-mode", on);
+  for (const option of selector.options) {
+    const stage = areas.get(Number(option.value));
+    const status = stage.status === "released" ? stage.missing || "全取得" : "未制圧";
+    option.textContent = stage.selectionLabel + (on ? "　" + status : "");
+  }
+  updateMedals();
+  if (loaded) regions.forEach(buildSurface);
+  schedule();
+}
+
+function moveToMedal(direction) {
+  const list = medalTargets();
+  if (!list.length) return;
+  if (direction < 0) list.reverse();
+  const target = list.find(stage => (stage.number - selected.number) * direction > 0) ?? list[0];
+  selector.value = target.id;
+  selector.dispatchEvent(new Event("change", {bubbles:true}));
 }
 
 const national = element("button", stones ? "全県" : "全国");
@@ -2229,6 +2296,11 @@ for (const id of assets.regionOrder) {
   for (const stage of region.stages) choices.append(new Option(stage.selectionLabel, stage.id));
   selector.append(choices);
 }
+mountMedalControls();
+get("medal-toggle").onclick = () => setMedalMode(!medalMode);
+get("medal-prev").onclick = () => moveToMedal(-1);
+get("medal-next").onclick = () => moveToMedal(1);
+if (medalMode) setMedalMode(true);
 regionBar.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (button) showRegion(regions.find(region => region.id === button.value) || null);

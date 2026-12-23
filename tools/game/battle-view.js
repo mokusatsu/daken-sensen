@@ -88,6 +88,7 @@ let battle;
 let allySlots = [];
 let paused = false;
 let loading = false;
+let chibaPreparing = false;
 let restartId = 0;
 let resultShown = false;
 let pendingResult = null;
@@ -414,7 +415,8 @@ function drawActor(ctx, actor, x, y, collapseTime, poison) {
     : firing ? Math.max(0, (castTime - cast.move.charge) * art.fps) % card.frames
     : attack ? attackTime * art.fps : -1;
   const frame = actionTime >= 0 && actionTime < card.frames
-    ? assignedAttacks.frame(card, actor.chiba ? 3 : CharacterEvolution.stageAt(card.id,card.level),
+    ? actor.chiba ? actor.chiba.attack[attackTick(card,actionTime)]
+      : assignedAttacks.frame(card, CharacterEvolution.stageAt(card.id,card.level),
         (art.camera.heading + team * 180) % 360, actionTime)
     : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   const entrance = battle.time - actor.born;
@@ -867,6 +869,7 @@ function updateBattleMusic() {
   }
   let id = "battle";
   if (get("sortie-items")?.open) id = "sortie";
+  else if (chibaPreparing) id = null;
   else if (countdownRemaining) id = "countdown";
   else if (drill) id = "drill";
   else if (stage.boss && battle.reserves) id = battle.reserves.sent ? "reserve" : "boss";
@@ -944,7 +947,7 @@ function updateHud() {
     : "会敵すると全レーン共通の前線で交戦";
   get("army-count").textContent = "出撃中　敵 " + alive[0] + "体 ／ 味方 " + alive[1] + "体";
   get("pause").textContent = paused ? "再開" : "一時停止";
-  get("pause").disabled = finished || loading;
+  get("pause").disabled = finished || loading || chibaPreparing;
   get("pause").setAttribute("aria-pressed", String(paused));
   const pauseKey = stage && !paused ? "Space" : "F";
   if (get("pause").getAttribute("aria-keyshortcuts") !== pauseKey) {
@@ -1520,7 +1523,7 @@ const chain = get("chain");
 const chainGems = get("chain-gems");
 function configureChain() {
   if (stage && !mission && !drill) {
-    battle.earnChiba = setupChibaEvolution(battle, session.state, art.camera, () => {
+    battle.earnChiba = setupChibaEvolution(battle, session.state, () => {
       if (!reducedMotion.matches) {
         chainGems.animate([{filter: "brightness(1.8)", transform: "translateY(-12%)"}, {}], 320);
       }
@@ -1734,7 +1737,7 @@ function prepareSortie() {
 
 function showCountdown() {
   const countdown = get("countdown");
-  countdown.hidden = !(countdownRemaining || paused && stage) || battleMenuOpen() || loading;
+  countdown.hidden = chibaPreparing || !(countdownRemaining || paused && stage) || battleMenuOpen() || loading;
   countdown.classList.toggle("is-paused", paused);
   if (!countdown.hidden) {
     const number = get("count-number");
@@ -1749,7 +1752,7 @@ function tick(now) {
   const delta = priorTime ? (now - priorTime) / 1000 : 0;
   const elapsed = Math.min(.25, delta);
   priorTime = now;
-  if (!paused && !battleMenuOpen() && !loading && battle.winner === null) {
+  if (!paused && !battleMenuOpen() && !loading && !chibaPreparing && battle.winner === null) {
     if (countdownRemaining) {
       countdownRemaining = Math.max(0, countdownRemaining - delta);
       showCountdown();
@@ -1808,7 +1811,7 @@ function tick(now) {
   }
   if (paused || battleMenuOpen()) radio.stop("hit");
   if (battle.supers) {
-    const active = !paused && !battleMenuOpen() && !loading && battle.winner === null;
+    const active = !paused && !battleMenuOpen() && !loading && !chibaPreparing && battle.winner === null;
     radio.syncSupers(active ? battle.supers.casts : [], battle.time, Number(get("speed").value));
   }
   sinceHud += elapsed;
@@ -1822,7 +1825,7 @@ function tick(now) {
     pendingResult = null;
     get("phase").textContent = "決着";
   }
-  if ((!paused && !battleMenuOpen() && !loading && battle.winner === null) || pendingResult || sample) queueFrame();
+  if ((!paused && !battleMenuOpen() && !loading && !chibaPreparing && battle.winner === null) || pendingResult || sample) queueFrame();
   else priorTime = 0;
 }
 
@@ -1853,6 +1856,8 @@ async function restart(opening = false) {
     if (!sortieMission()) return GamePlayers.go(missionTrainingLink(true));
   }
   const id = ++restartId;
+  if (chibaPreparing) ChibaCache.cancel();
+  chibaPreparing = false;
   radio.stop();
   SceneMusic.setScene(null);
   const cap = allyLevelCap(session?.state);
@@ -1975,6 +1980,30 @@ async function restart(opening = false) {
     get("again").textContent = "再挑戦";
   }
   get("countdown").querySelector(".carried")?.remove();
+  if (stage && !mission && !drill) {
+    const candidates=battle.teams[1].cards.filter(card=>supportsChibaEvolution(card,session.state.stones));
+    const signal=typeof screenLife==="undefined" ? undefined : screenLife.signal;
+    const preparation=ChibaCache.prepare(candidates,art.camera,signal);
+    if (preparation) {
+      chibaPreparing=true;
+      preparation.then(()=>{
+        if (signal?.aborted || id!==restartId) return;
+        chibaPreparing=false;
+        priorTime=0;
+        showCountdown();
+        updateHud();
+        queueFrame();
+      },error=>{
+        if (signal?.aborted || id!==restartId) return;
+        console.error(error);
+        pendingSortie=false;
+        get("sortie-items")?.close();
+        get("phase").textContent="素材の読み込みに失敗";
+        get("reset").disabled=false;
+        get("reset").hidden=false;
+      });
+    }
+  }
   pendingSortie = Boolean(stage && !drill && session);
   if (opening && stage && !session.state.battleGuide && !guide.open) guide.showModal();
   else if (pendingSortie) prepareSortie();

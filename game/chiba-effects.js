@@ -50,7 +50,7 @@ const SuperShell = (() => {
   }
 
   function canvas(w = size, h = size) {
-    const c = document.createElement("canvas");
+    const c = spriteCanvas();
     c.width = w;
     c.height = h;
     return c;
@@ -560,7 +560,7 @@ const SuperShell = (() => {
     }
     ctx.restore();
   }
-  return {radius, styles, phaseProgress, draw, ground, nearRays, orbit, revealOrbits};
+  return {shells, buildShell, radius, styles, phaseProgress, draw, ground, nearRays, orbit, revealOrbits};
 })();
 
 "use strict";
@@ -822,13 +822,14 @@ const ChibaEffects = (() => {
   }
   const painters={strata,echo,vent,mist};
   // 同じ進行位置の前後二面を一度だけ生成。各面とも本編の断面レンダラーに渡す。
+  const sequences=new Map();
   const cache=new Map();
   function bake(key,p){
     const tick=Math.round(p*styles[key].duration*30);
     let pair=cache.get(key);
     if(pair?.tick===tick)return pair;
     if(!pair){
-      pair={images:layers.map(()=>document.createElement("canvas"))};
+      pair={images:layers.map(()=>spriteCanvas())};
       cache.set(key,pair);
     }
     pair.tick=tick;
@@ -849,7 +850,7 @@ const ChibaEffects = (() => {
     return (sign,i,spread)=>{
       const yaw=Math.round(sign*i*spread*7)*4;
       if(!frames.has(yaw)){
-        const image=document.createElement("canvas");
+        const image=spriteCanvas();
         renderer.drawStack(image,phantom,heading+yaw,{surface:true});
         frames.set(yaw,{image,ox:sprite.frameHalf,oy:sprite.floor});
       }
@@ -858,12 +859,13 @@ const ChibaEffects = (() => {
   }
   function draw(g,key,p,front,ghost,shell={scale:1,lift:28}) {
     if(p<=0||p>=1)return;
-    const pair=bake(key,p);
+    const sequence=sequences.get(key);
+    const pair=sequence ? sequence[Math.round(p*styles[key].duration*30)] : bake(key,p);
     if(!front) SuperShell.orbit(g,styles[key],p,false);
     g.save();
     g.globalAlpha=smooth(p,0,.12)*(1-smooth(p,.86,1));
-    const canvas=pair.images[Number(front)];
-    g.drawImage(canvas,-frameHalf*2,(base-floor)*2,canvas.width*2,canvas.height*2);
+    const {canvas,x,y}=sequence ? pair[Number(front)] : {canvas:pair.images[Number(front)],x:frameHalf,y:floor-base};
+    g.drawImage(canvas,-x*2,-y*2,canvas.width*2,canvas.height*2);
     if(key==="mist"&&front) {
       const spread=smooth(p,.16,.44)*(1-smooth(p,.62,.87));
       const visibility=1-smooth(p,.41,.49)+smooth(p,.56,.64);
@@ -928,5 +930,9 @@ const ChibaEffects = (() => {
     }
     ctx.restore();
   }
-  return {styles,draw,opacity,ghostFrames,fitShell,drawActor};
+  function layerFrames(key,tick) {
+    const pair=bake(key,tick/(styles[key].duration*30));
+    return pair.images.map(canvas=>({canvas,x:frameHalf,y:floor-base}));
+  }
+  return {sequences,layerFrames,styles,draw,opacity,ghostFrames,fitShell,drawActor};
 })();

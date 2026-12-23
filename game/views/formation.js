@@ -448,7 +448,12 @@ function openCampaign(starters = []) {
     volume: .6, touchKeys: null, guidePosition: "field", levelGrowth: "curve", exerciseDays: {},
   };
 
+  function syncChibaRoster() {
+    if (typeof ChibaCache !== "undefined") ChibaCache.retain(player,state.slots);
+  }
+  syncChibaRoster();
   function persist() {
+    syncChibaRoster();
     GamePlayers.put(player, {name, progress: state});
   }
   if (!stored && state.members.length) persist();
@@ -461,6 +466,7 @@ function openCampaign(starters = []) {
     const newest = readStored();
     if (!newest || newest.revision <= state.revision) return false;
     Object.assign(state, newest);
+    syncChibaRoster();
     return true;
   }
   function save() {

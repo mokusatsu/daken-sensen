@@ -1,5 +1,9 @@
 "use strict";
 
+function spriteCanvas() {
+  return typeof document === "undefined" ? new OffscreenCanvas(1,1) : document.createElement("canvas");
+}
+
 function createCharacterSprites(pitch = .65) {
   const pigment = {
     iv: ["#baa9bb", "#f1e6d8", "#fff8e8"],
@@ -479,7 +483,17 @@ function createCharacterSprites(pitch = .65) {
     });
   }
 
+  function finishSteps(steps) {
+    let next;
+    do next = steps.next(); while (!next.done);
+    return next.value;
+  }
+
   function bakeMotion(unit, kind) {
+    return finishSteps(motionSteps(unit, kind));
+  }
+
+  function* motionSteps(unit, kind, boundsOnly = false) {
     const base = spriteFor(unit);
     const walking = kind === "walk";
     const travel = walking ? unit.travel : "";
@@ -501,17 +515,19 @@ function createCharacterSprites(pitch = .65) {
     const edgeColor = pixelColor(materials[accent], 1);
     const glowColor = pixelColor(materials[bright], 2);
     const footLine = Math.max(6, Math.min(11, base.count * .27));
-    const frames = keys.map((key, frameIndex) => {
+    const frames = [];
+    for (const [frameIndex,key] of keys.entries()) {
       const [drive, lean, lift, beat, sway = 0, flap = 0] = key;
-      const data = new Uint8Array(area * count);
+      const data = boundsOnly ? null : new Uint8Array(area * count);
       const radii = new Float32Array(count).fill(-1);
       function put(x, y, z, color) {
         if (z < 0 || z >= count || Math.abs(x) > halfWidth || Math.abs(y) > halfDepth) return;
-        data[z * area + (y + halfDepth) * width + x + halfWidth] = color;
+        if (data) data[z * area + (y + halfDepth) * width + x + halfWidth] = color;
         radii[z] = Math.max(radii[z], x * x + y * y);
       }
 
       for (let z = 0; z < base.count; z++) {
+        if (z % 8 === 0) yield;
         if (base.radii[z] < 0) continue;
         const height = z / Math.max(1, base.count - 1);
         const shiftX = Math.round(height * sway);
@@ -603,14 +619,17 @@ function createCharacterSprites(pitch = .65) {
         if (radii[z] >= 0) radii[z] = Math.sqrt(radii[z]) + .8;
         sharedRadii[z] = Math.max(sharedRadii[z], radii[z]);
       }
-      return {data, radii};
-    });
+      frames.push({data, radii});
+    }
     const view = projection(sharedRadii);
     return frames.map(frame => ({...dimensions, ...frame, ...view}));
   }
 
-  function bakeClips(unit) {
-    const clips = Object.fromEntries(["idle", "walk", "attack"].map(kind => [kind, bakeMotion(unit, kind)]));
+  function* clipSteps(unit, omitAttack = false) {
+    const clips = {};
+    for (const kind of ["idle", "walk", "attack"]) {
+      clips[kind] = yield* motionSteps(unit,kind,omitAttack && kind === "attack");
+    }
     const allFrames = Object.values(clips).flat();
     const sharedRadii = new Float32Array(allFrames[0].count).fill(-1);
     for (const {radii} of allFrames) {
@@ -619,7 +638,11 @@ function createCharacterSprites(pitch = .65) {
     // プレビューでも構図を固定し、別のモーションへ切り替えたときに大きさを保つ。
     const view = projection(sharedRadii);
     for (const frame of allFrames) Object.assign(frame, view);
+    if (omitAttack) delete clips.attack;
     return clips;
   }
-  return {sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeIdle:unit => bakeMotion(unit,"idle"), bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
+  function bakeClips(unit) {
+    return finishSteps(clipSteps(unit));
+  }
+  return {clipSteps, sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeIdle:unit => bakeMotion(unit,"idle"), bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
 }

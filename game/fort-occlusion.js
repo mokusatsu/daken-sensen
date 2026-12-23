@@ -133,16 +133,7 @@ function createFortOcclusion(art) {
       const source = canvas.fortDepthSource;
       if (!source) return null;
       // 攻撃の描画済み断面は、拠点に重なる最初のコマでだけ投影先に展開する。
-      const {width, height, depth, left, top, inverse, offset} = source;
-      const result = new Float32Array(canvas.width * canvas.height).fill(-Infinity);
-      for (let y = 0; y < canvas.height; y++) {
-        for (let x = 0; x < canvas.width; x++) {
-          const sx = Math.floor(inverse.a * (x + .5) + inverse.c * (y + .5) + inverse.e - left);
-          const sy = Math.floor(inverse.b * (x + .5) + inverse.d * (y + .5) + inverse.f - top);
-          if (sx >= 0 && sx < width && sy >= 0 && sy < height) result[y * canvas.width + x] = depth[sy * width + sx] + offset;
-        }
-      }
-      return result;
+      return projectAttackDepth(canvas,source);
     }
     const {unit: {card, team}, pose} = actor;
     const walk = pose.walk.indexOf(frame);
@@ -339,4 +330,17 @@ function createFortOcclusion(art) {
   }
 
   return {begin, drawFort, add, startActor, endActor, mask, drawGround};
+}
+
+function projectAttackDepth(canvas,source) {
+  const {width, height, depth, left, top, inverse, offset} = source;
+  const result = new Float32Array(canvas.width * canvas.height).fill(-Infinity);
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const sx = Math.floor(inverse.a * (x + .5) + inverse.c * (y + .5) + inverse.e - left);
+      const sy = Math.floor(inverse.b * (x + .5) + inverse.d * (y + .5) + inverse.f - top);
+      if (sx >= 0 && sx < width && sy >= 0 && sy < height) result[y * canvas.width + x] = depth[sy * width + sx] + offset;
+    }
+  }
+  return result;
 }

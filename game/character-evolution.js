@@ -785,7 +785,7 @@ const CharacterEvolution = (() => {
   }
 
   const portraits = new Map();
-  const scriptUrl = document.currentScript.src;
+  const scriptUrl = typeof document === "undefined" ? null : document.currentScript.src;
   function portraitSheet(id) {
     if (!portraits.has(id)) {
       const img = new Image();

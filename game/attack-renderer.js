@@ -1,6 +1,6 @@
 "use strict";
 function createAttackRenderer(renderer, pitch) {
-  const temp = document.createElement("canvas");
+  const temp = spriteCanvas();
   // 空中でモデルの断面を回転。出力側から元のボクセルを参照し、回転時の穴を防ぐ。
   function tumble(sp, forward, roll) {
     const degrees = forward || roll;
@@ -90,6 +90,11 @@ function createAttackRenderer(renderer, pitch) {
 }
 
 // 図鑑と戦場は同じ打点で動かす。追加キャラの本編番号は原案の番号と異なる。
+function attackTick(card, time) {
+  const hits = card.impactFrames;
+  return time <= hits[0] - 4.5 || time >= hits.at(-1) + 4 ? 0 : Math.floor(time * 6 + 1e-6);
+}
+
 function createAssignedAttacks(renderer, pitch, withDepth = false) {
   const draw = createAttackRenderer(renderer, pitch);
   const sprites = new Map(), frames = new Map();
@@ -110,31 +115,33 @@ function createAssignedAttacks(renderer, pitch, withDepth = false) {
     draw(ctx, spriteFor(unit, stage), stage === 3, angle, x, y, key, time, timing,
       attackSide(source, stage, key, time, timing));
   }
-  function frame(card, stage, angle, time) {
+  function renderFrame(card, stage, angle, tick) {
     const unit = CharacterCatalog.units[card.id - 1];
-    const hits = card.impactFrames;
-    const tick = time <= hits[0] - 4.5 || time >= hits.at(-1) + 4 ? 0 : Math.floor(time * 6 + 1e-6);
-    const id = [card.id, stage, angle, tick].join("/");
-    if (frames.has(id)) return frames.get(id);
     const sp = spriteFor(unit, stage);
-    const canvas = document.createElement("canvas");
+    const canvas = spriteCanvas();
     const x = sp.frameHalf + 45, y = sp.floor + 42;
     canvas.width = 2 * x + 1;
     canvas.height = y + Math.max(48, sp.frameHeight - sp.floor + 22);
     const ctx = canvas.getContext("2d");
     if (withDepth) ctx.fortDepthCapture = true;
     paint(ctx, unit, stage, angle, x, y, tick / 6, card);
+    return [0, 0, canvas.width, canvas.height, x, y, canvas];
+  }
+  function frame(card, stage, angle, time) {
+    const tick = attackTick(card, time);
+    const id = [card.id, stage, angle, tick].join("/");
+    if (frames.has(id)) return frames.get(id);
+    const result = renderFrame(card, stage, angle, tick);
     // 画面を離れたら破棄。戦闘中も同じキャラの同じコマは部隊内で共有する。
-    pixels += canvas.width * canvas.height;
+    pixels += result[2] * result[3];
     while (pixels > 12000000 && frames.size) {
       const first = frames.keys().next().value;
       const [, , w, h] = frames.get(first);
       pixels -= w * h;
       frames.delete(first);
     }
-    const result = [0, 0, canvas.width, canvas.height, x, y, canvas];
     frames.set(id, result);
     return result;
   }
-  return {paint, frame};
+  return {paint, frame, renderFrame};
 }
