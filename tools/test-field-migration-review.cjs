@@ -44,6 +44,9 @@ test("戦場の移行元は消えたファイルだけを一度ずつ照合す�
   const prod="game/regional-fields/asia/3.js";
   assert.equal(fieldMigrationBase(root,before,{[prod]:{}})[prod].hash,sha256);
   assert.equal(fieldMigrationBase(root,before,{[trial]:{},[prod]:{}})[prod],undefined);
+  const lf={hash:hash("a\nb"),lines:["a","b"]}, crlf={hash:hash("a\r\nb"),lines:["a","b"]};
+  assert.equal(fieldMigrationBase(root,{file:lf},{file:crlf}).file,crlf);
+  assert.equal(fieldMigrationBase(root,{file:lf},{file:{...crlf,lines:["b","a"]}}).file,lf);
   save(report,JSON.stringify({key:"asia/3",sha256,incomplete:true}));
   assert.throws(()=>fieldMigrationBase(root,before,{[trial]:{}}),/実戦検査/);
 });

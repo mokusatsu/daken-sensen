@@ -73,6 +73,13 @@ function fieldMigrationBase(root, before, after) {
     if (missing.some(file=>!result[file])) throw Error("試作の移行前原本を開始記録と照合できません");
   }
   for (const [source,target] of moves) result[target] = result[source];
+  // 改行だけの差で changedLines が全行を再提出するのを防ぐ。
+  for (const [file,current] of Object.entries(after)) {
+    const previous = result[file];
+    if (!previous?.hash || !previous.lines || !current.lines || previous.hash === current.hash) continue;
+    if (current.lines.length === previous.lines.length &&
+        current.lines.every((line,i) => line === previous.lines[i])) result[file] = current;
+  }
   console.log("移行前の照合　日本の統合元 "+consumed.size+" ファイル、追加の試作原本 "+missing.length+" 面");
   return result;
 }
