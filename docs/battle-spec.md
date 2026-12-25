@@ -23,7 +23,7 @@
 - 2026-11-25　初期の模擬戦で地面とキャラの傾きにずれがあり、レーン・キャラ・拠点に共通のカメラを採用した。両陣営は同じモデルを180°違う方位で描く。 [初期の戦闘描画（7047a3d）](https://github.com/mokusatsu/daken-sensen/blob/7047a3d/tools/preview/build-battle.cjs)
 - 2026-11-29　勝敗画面では部隊が観客を向くよう、0°の正面像を生成し、戦績表示に使うようにした。 [正面像の生成（2341a5a）](https://github.com/mokusatsu/daken-sensen/blob/2341a5a/tools/game/build-battle.cjs)
 - 2026-11-30　左向きで制作した2Dの着弾素材も、投影後のレーン角に合わせて敵味方で逆方向に回すようにした。 [着弾の回転（c59b12d）](https://github.com/mokusatsu/daken-sensen/blob/c59b12d/tools/game/battle-view.js)
-- 2026-12-01　沖縄の門に個別の回転を加えたところ、出撃口がレーンを横切る向きにずれた。敵兵と同じ方位に揃え、入口側に石段を設けた。 [沖縄の敵拠点モデル](../game/regional-fields/okinawa-field.js)
+- 2026-12-01　沖縄の門に個別の回転を加えたところ、出撃口がレーンを横切る向きにずれた。敵兵と同じ方位に揃え、入口側に石段を設けた。 [沖縄の敵拠点モデル](../game/regional-fields/japan/47.js)
 
 ## ご当地戦場の制作手順
 
@@ -35,7 +35,7 @@
 
 ### 沖縄の地形「今帰仁のグスク」
 
-手前の浅瀬から岩礁、石灰岩の崖、戦闘を行う平らな郭、奥の丘陵までが続く。地形の各マスに標高を持たせ、海面から一段ずつ水平断面を重ねる。尾根に沿う二条の城壁にも高さと厚みがあり、草木・シーサー・舟はそれぞれの足元の標高に置く。城壁の曲線は今帰仁城跡、敵拠点の唐破風と正面の龍柱は首里城正殿をモチーフにした。 [地形モデル](../game/regional-fields/okinawa-terrain.js)・[今帰仁城跡の案内](https://www.nakijinjoseki-osi.jp/guidance.php)・[首里城公園の正殿紹介](https://oki-park.jp/shurijo/5176/5187)
+手前の浅瀬から岩礁、石灰岩の崖、戦闘を行う平らな郭、奥の丘陵までが続く。地形の各マスに標高を持たせ、海面から一段ずつ水平断面を重ねる。尾根に沿う二条の城壁にも高さと厚みがあり、草木・シーサー・舟はそれぞれの足元の標高に置く。城壁の曲線は今帰仁城跡、敵拠点の唐破風と正面の龍柱は首里城正殿をモチーフにした。 [地形モデル](../game/regional-fields/japan/47.js)・[今帰仁城跡の案内](https://www.nakijinjoseki-osi.jp/guidance.php)・[首里城公園の正殿紹介](https://oki-park.jp/shurijo/5176/5187)
 
 ### 鹿児島の地形「磯庭園と桜島」
 

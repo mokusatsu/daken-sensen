@@ -823,11 +823,6 @@ function createMontanaMineEquipment({box,rod,oval,field,terrainZ}) {
         highest=Math.max(highest,heights[i]);
       }
     }
-    for(let row=2;row<width-2;row++)for(let col=2;col<width-2;col++) {
-      const i=row*width+col, tone=(top[i]-1)%lights.length;
-      const gradient=(heights[i+2]-heights[i-2]-heights[i+2*width]+heights[i-2*width])*.31;
-      top[i]+=clamp(tone+clamp(Math.round(gradient),-2,1),0,lights.length-1)-tone;
-    }
     const surfaceRenderer={...renderer,drawStack(canvas,volume,angle,options) {
       return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
     }};

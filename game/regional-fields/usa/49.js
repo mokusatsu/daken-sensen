@@ -763,7 +763,7 @@ return {giffordWagon,giffordPicnicTable};
 
   function bakeTerrain(renderer,camera) {
     const half=400, width=2*half+1, count=width*width;
-    const grid={...createFieldTerrainGrid(),half,width,area:count}, {cell,ramp,noise,hash}=grid;
+    const grid=createFieldTerrainGrid(half), {cell,ramp,noise,hash}=grid;
     const heights=new Uint8Array(count), top=new Uint16Array(count), walls=new Uint16Array(count);
     const court=17, lights=[.58,.69,.80,.91,1,1.085,1.17], ramps={}, names=[];
     for (const [material,hex] of Object.entries(terrain.colors)) {
@@ -805,11 +805,6 @@ return {giffordWagon,giffordPicnicTable};
         heights[i]=layer; top[i]=base+clamp(tone,0,6); walls[i]=base;
         highest=Math.max(highest,layer);
       }
-    }
-    for(let row=1;row<width-1;row++) for(let col=1;col<width-1;col++) {
-      const i=row*width+col;
-      const slope=(heights[i+width]-heights[i-width])+(heights[i+1]-heights[i-1])*.68;
-      if(Math.abs(slope)>=1.7) top[i]=walls[i]+clamp(top[i]-walls[i]+(slope>0?-1:1),0,6);
     }
     const roadWalls=new Set([ramps.road,ramps.roadShoulder,ramps.yellowLine]);
     const rendered=bakeFieldTerrain(renderer,camera,grid,court,heights,top,highest,(row,col,i,z)=>

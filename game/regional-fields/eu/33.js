@@ -600,7 +600,7 @@
       elevation(u,v) {return quantize(sample(sampleU(u),sampleV(v)).z);},
       features:[{shape:'area',level:0,material:'pave',points:paving.map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palette={},names=[],waterColors=[],shallowWaterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
           const n=Number.parseInt(hex.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];
@@ -982,8 +982,7 @@
     function frame(label,angle,projectedSize,stretch=1) {
       const asset=models.get(label);
       if(!asset)return fallback(label,angle,projectedSize,stretch);
-      const cell=asset.lattice?1.2:1.7;
-      const resolution=Math.max(.125,Math.min(1.5,Math.round(projectedSize/cell*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=`${angle}/${resolution}/${stretch}`;
       if(!asset.frames.has(key)) {
         const radius=asset.bounds?.radius??36, height=asset.bounds?.height??64;

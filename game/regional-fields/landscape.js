@@ -156,12 +156,6 @@ function createJapanLandscape(renderer, camera, recipe, id) {
       highest=Math.max(highest,height[i]);
     }
   }
-  // 近傍の標高差から面の向きを求め、同じ色の山でも尾根・沢が読めるようにする。
-  for(let row=2;row<width-2;row++) for(let col=2;col<width-2;col++) {
-    const i=row*width+col, value=top[i]-1, tone=value%lights.length;
-    const slope=(height[i+2]-height[i-2]-height[i+2*width]+height[i-2*width])/4;
-    top[i]=1+value-tone+clamp(tone+clamp(Math.round(slope),-3,3),0,lights.length-1);
-  }
   const terrain=bakeFieldTerrain(renderer,camera,grid,court,height,top,highest,(row,col,i,z)=>
     walls[i]+2+Math.floor(hash((row+(z&1)*3)>>2,col>>2)*2)+(z%3===0?1:0));
   const materials=[];
@@ -194,7 +188,7 @@ function buildJapanField(art, kit, definition) {
       }
     }
   }
-  return {name:definition.name,prefecture:definition.prefecture,description:definition.description,
+  return {terrain,name:definition.name,prefecture:definition.prefecture,description:definition.description,
     paint:scenery.paint,paintTerrain:scenery.paintTerrain,paintMotion:scenery.paintMotion,hasMotion:scenery.hasMotion,
     drawEnemyFort(ctx,x,y,scale) { stamp(ctx,"fort",x,y,scale*(definition.fortScale ?? 1.83)); }};
 }
@@ -211,4 +205,15 @@ function withJapanFortEntrance(definition, forwardDistance, lateralDistance = 0)
       field.drawEnemyFort(ctx,x+dx*scale,y+dy*scale,scale);
     }};
   }};
+}
+
+// 全戦区で同じ入口を使い、地形図形式も独自の地形関数も同じ描画契約に変換する。
+function defineRegionalField(source) {
+  const {country,id,terrain,fort,props,build}=source;
+  if (!["japan","usa","eu","asia"].includes(country) || !Number.isInteger(id) || id<1 ||
+      (typeof build!=="function" && (!terrain || !fort?.length || !Array.isArray(props))))
+    throw new Error(country+"/"+id+" の戦場定義が不正です");
+  return {...source, formatVersion:2, place:source.place ?? source.prefecture,
+    walkableMaterials:terrain?.walkableMaterials && new Set(terrain.walkableMaterials),
+    build:build ?? function(art,kit) { return buildJapanField(art,kit,this); }};
 }

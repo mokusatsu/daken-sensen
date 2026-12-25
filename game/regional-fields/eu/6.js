@@ -502,7 +502,7 @@
       },
       build(renderer,camera) {
         const origin=5,half=364,width=2*half+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palette={},names=[];
         for(const [name,hex] of Object.entries(colors)) {
           const n=Number.parseInt(hex.slice(1),16),rgb=[n>>>16,n>>8&255,n&255];
@@ -828,8 +828,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const recipe=recipes.get(label);
       if(!recipe) return fallback(label,angle,projectedSize,stretch);
-      const target=recipe.lattice?1.25:1.8;
-      const resolution=Math.max(.125,Math.min(2.25,Math.round(projectedSize/target*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=`${label}/${angle}/${resolution}/${stretch}`;
       if(!frames.has(key)) {
         const bounds=resolution>1 ? {radius:Math.ceil(35*resolution*stretch)+1,height:Math.ceil(63*resolution)+1} : undefined;

@@ -5,41 +5,37 @@ const {join} = require("node:path");
 const {createContext,runInContext} = require("node:vm");
 const japanMap = require("../stage-map/japan-assets.json");
 const usaMap = require("../stage-map/usa-assets.json");
+const asiaMap = require("../stage-map/asia-assets.json");
 const euMap = require("../stage-map/eu-assets.json");
 const {camera,fieldLayout} = require("../../game/battle-art.js");
 const dir = join(__dirname,"../../game/regional-fields");
 
 function buildRegionalFieldIndex(write = writeFileSync) {
   const read = name => readFileSync(join(dir,name+".js"),"utf8").replaceAll("\r\n","\n");
-  let field, revision, revisionKey;
-  const register = model => { assert.ok(!field); field=model; };
-  const context = createContext({battleArt:{camera,fieldLayout}, registerJapanField:register, registerRegionalField:register,
-    registerJapanFieldRevision(key, revise) {
-      assert.ok(!revision);
-      revisionKey=key;
-      revision=revise;
-    }});
+  let field;
+  const context = createContext({battleArt:{camera,fieldLayout}, registerRegionalField(source) {
+    assert.ok(!field);
+    field=context.defineRegionalField(source);
+  }});
   function run(file) {
     const source=read(file);
     runInContext(source,context,{filename:file+".js"});
     return source;
   }
   const hash = (...sources) => createHash("sha256").update(sources.join("\n")).digest("hex").slice(0,12);
-  run("field-terrain");
-  run("landscape");
+  const shared=hash(run("field-terrain"),run("landscape"),read("regional-battlefield"));
   const japan=[], keys=new Set();
   for (const region of japanMap.regions) for (const id of region.ids) {
-    const file=String(id).padStart(2,"0");
-    field=revision=null;
-    const special = id===46 ? "kagoshima" : id===47 ? "okinawa" : null;
-    const dependencies=special ? [run(special+"-terrain"),run(special+"-field")] : [];
+    const file="japan/"+id;
+    field=null;
     const source=run(file);
+    assert.equal(field.country,"japan");
     assert.equal(field.id,id);
     assert.ok(/^[a-z]+$/.test(field.key) && !keys.has(field.key),file+" のキー");
     keys.add(field.key);
     checkMetadata(field,file);
     assert.ok(field.prefecture?.trim(),file+" の都道府県");
-    if (!field.build) {
+    if (field.terrain?.features && field.props) {
       const {forms=[],features=[],colors}=field.terrain;
       assert.ok(field.fort.length && field.props.length>=2,file+" の造形");
       assert.ok(["land","water"].includes(field.terrain.base) && features.length,file+" の地形図");
@@ -69,14 +65,8 @@ function buildRegionalFieldIndex(write = writeFileSync) {
       }
     }
     const {key,prefecture}=field;
-    const revisedSource=run("japan-revisions/"+key);
-    assert.ok(revisionKey===key && typeof revision==="function",file+" の戦場の修正");
-    const approved=revision(field);
-    assert.equal(approved.id,id,file+" の修正後の拠点番号");
-    assert.equal(approved.key,key,file+" の修正後のキー");
-    checkMetadata(approved,file);
-    japan.push({country:"japan",id,key,prefecture,name:approved.name,landmark:approved.landmark,region:region.name,
-      version:hash(source,...dependencies,revisedSource)});
+    japan.push({country:"japan",id,key,prefecture,name:field.name,landmark:field.landmark,region:region.name,
+      version:hash(shared,source)});
   }
   function overseas(country, map) {
     const places=new Map(map.areas.map(area=>[area.id,area.name]));
@@ -90,16 +80,17 @@ function buildRegionalFieldIndex(write = writeFileSync) {
       checkMetadata(field,file);
       assert.ok(field.terrain && field.fort.length && (field.props?.length || typeof field.build==="function"),file+" の造形");
       assert.ok(places.has(id),file+" の地名");
-      entries.push({country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(source)});
+      entries.push({country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(shared,source)});
       places.delete(id);
     }
     assert.equal(places.size,0,country+" の戦場が不足しています");
     return entries;
   }
-  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap)};
+  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap),asia:overseas("asia",asiaMap)};
   assert.equal(new Set(japan.map(entry=>entry.id)).size,47);
   assert.equal(index.usa.length,50);
   assert.equal(index.eu.length,45);
+  assert.equal(index.asia.length,46);
   const versions = Object.fromEntries(Object.entries(index).map(([country, entries]) => [country, hash(JSON.stringify(entries))]));
   addFortDescriptions(index);
   write(join(dir,"index.js"),"const regionalFieldIndex = "+JSON.stringify(index,null,2)+";\n"+

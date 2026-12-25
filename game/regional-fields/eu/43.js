@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const heading = 309, sill = 76, cell = 4;
+  const heading = 309, sill = 76, cell = 3.5;
   const colors = {
     blue: ["#437e82", "#6baca9", "#9ccbc6"], blueInset: ["#35646a", "#54898d", "#7eaeae"],
     white: ["#aeb5ad", "#e3e4d5", "#f8f3e3"], trim: ["#8e9d98", "#c7d1c5", "#e1e7d7"],
@@ -205,8 +205,8 @@
       features: [{shape: "area", material: "plaza", level: 0, points: [[30, -216], [970, -216], [970, 216], [30, 216]]
         .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin])}],
       build(renderer, camera) {
-        const half = 360, width = 2 * half + 1, area = width * width, origin = 10;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area};
+        const half = 412, width = 2 * half + 1, area = width * width, origin = 10;
+        const grid = createFieldTerrainGrid(half, cell);
         const indices = {}, names = [], shades = [.78, .89, .96, 1, 1.04, 1.10, 1.18];
         for (const [name, hex] of Object.entries(palette)) {
           const rgb = parseInt(hex.slice(1), 16), channels = [rgb >> 16, rgb >> 8 & 255, rgb & 255];
@@ -525,7 +525,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const resolution = Math.max(.125, Math.min(1.6, Math.round(size / 1.35 * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {radius: Math.ceil(item.bounds.radius * resolution * Math.max(1, stretch)) + 2, height: Math.ceil(item.bounds.height * resolution) + 2};

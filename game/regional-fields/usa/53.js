@@ -549,7 +549,7 @@
       elevation(u,v) {return level(sample(500+Math.round((u-500)/cell)*cell,Math.round(v/cell)*cell).z)*cell;},
       build(renderer,camera) {
         const half=374,width=half*2+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),half,width,area};
+        const grid=createFieldTerrainGrid(half);
         const shades=[.70,.79,.87,.94,1,1.045,1.10,1.15];
         const names=[], ramps={}, waterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
@@ -1659,7 +1659,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const asset=detailed.get(label);
       if(!asset) return defaults(label,angle,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const shapeKey=`${resolution}/${stretch}`;
       const key=`${shapeKey}/${angle}`;
       if(!asset.frames.has(key)) {

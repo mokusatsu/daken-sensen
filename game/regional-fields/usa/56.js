@@ -805,13 +805,6 @@ function createWyomingBuildings({box,rod,oval,terrainZ,area,line,heading}) {
         heights[i]=height;highest=Math.max(highest,height);
       }
     }
-    for(let row=2;row<width-2;row++) for(let col=2;col<width-2;col++) {
-      const i=row*width+col;
-      if(!top[i] || !heights[i+2] || !heights[i-2*width])continue;
-      const tone=(top[i]-1)%levels.length;
-      const tilt=(heights[i+2]-heights[i-2]-heights[i+2*width]+heights[i-2*width])*.21;
-      top[i]+=clamp(tone+clamp(Math.round(tilt),-1,1),0,levels.length-1)-tone;
-    }
     const compatible={...renderer,drawStack(canvas,volume,angle,options) {
       return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
     }};

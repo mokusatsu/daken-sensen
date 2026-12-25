@@ -373,13 +373,6 @@
       }
     }
     // 東の岩の筋と西の丸い肩に、斜面の向きに応じた陰影を付ける。
-    for(let row=2;row<width-2;row++) for(let col=2;col<width-2;col++) {
-      const i=row*width+col;
-      if(!top[i] || farColors.has(materials[top[i]]))continue;
-      const tone=(top[i]-1)%tones.length;
-      const slope=(heights[i+2]-heights[i-2]-heights[i+2*width]+heights[i-2*width])*.23;
-      top[i]+=clamp(tone+clamp(Math.round(slope),-1,1),0,7)-tone;
-    }
     const terrainRenderer={...renderer,drawStack(canvas,volume,angle,options) {
       return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
     }};

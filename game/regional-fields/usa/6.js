@@ -184,7 +184,7 @@
 
   function californiaTerrain() {
     const half=374, width=2*half+1, area=width*width;
-    const grid={...createFieldTerrainGrid(),half,width,area}, {cell,ramp,noise,hash,clamp}=grid;
+    const grid=createFieldTerrainGrid(half), {cell,ramp,noise,hash,clamp}=grid;
     const camera=battleArt.camera, yaw=camera.heading*Math.PI/180;
     const sin=Math.sin(yaw), cos=Math.cos(yaw), court=81;
     const colors={
@@ -492,11 +492,6 @@
         const h=court+quantize(z), start=palettes[material];
         heights[i]=h; top[i]=start+clamp(Math.round(light),0,7); walls[i]=start;
         highest=Math.max(highest,h);
-      }
-      for(let r=1;r<width-1;r++)for(let c=1;c<width-1;c++) {
-        const i=r*width+c;
-        const slope=heights[i+width]-heights[i-width]-.70*(heights[i+1]-heights[i-1]);
-        if(Math.abs(slope)>1.1)top[i]=walls[i]+clamp(top[i]-walls[i]+Math.round(clamp(-slope*.48,-2,2)),0,7);
       }
       const surface={...renderer,drawStack(canvas,model,angle,options) {
         return renderer.drawStack(canvas,model,angle,{...options,surface:true});
@@ -825,7 +820,7 @@
     return (label,angle,projectedSize,stretch=1) => {
       const custom = recipes.get(label);
       if(!custom) return sceneryFrame(label,angle,projectedSize,stretch);
-      const resolution = Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution = fieldSceneryResolution(projectedSize);
       const key = `${label}/${angle}/${resolution}/${stretch}`;
       if(!frames.has(key)) {
         const volume = renderer.sculpt(custom.recipe,resolution,stretch);

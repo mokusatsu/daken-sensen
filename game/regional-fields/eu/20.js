@@ -245,7 +245,7 @@
   function esterhazyTerrain() {
     const gridPlan = createFieldTerrainGrid();
     const {clamp, noise} = gridPlan;
-    const cell = 4;
+    const cell = 3.5;
     const yaw = esterhazyHeading * Math.PI / 180;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const shoreDatum = 0;
@@ -427,8 +427,8 @@
           .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin]),
       }],
       build(renderer, camera) {
-        const half = 546, width = 2 * half + 1, area = width * width, origin = 24;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area};
+        const half = 624, width = 2 * half + 1, area = width * width, origin = 24;
+        const grid = createFieldTerrainGrid(half, cell);
         const palette = {}, values = {}, names = [];
         for (const [name, hex] of Object.entries(colors)) {
           const n = Number.parseInt(hex.slice(1), 16), c = [n >>> 16, n >>> 8 & 255, n & 255];
@@ -436,30 +436,27 @@
           const first = palette[name] = grid.ramp(...values[name]);
           values[name].forEach((_, i) => { names[first + i] = name; });
         }
-        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area), raw = new Float32Array(area);
+        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area);
         let highest = origin;
         for (let row = 0; row < width; row++) {
           const u = 500 + (row - half) * cell;
           for (let col = 0; col < width; col++) {
             const i = row * width + col, v = (half - col) * cell;
             const {z, material} = sample(u, v);
-            raw[i] = z;
             heights[i] = origin + Math.round(z / cell);
             highest = Math.max(highest, heights[i]);
             tops[i] = palette[material];
           }
         }
         for (let row = 0; row < width; row++) for (let col = 0; col < width; col++) {
-          const i = row * width + col, z = raw[i], m = names[tops[i]];
-          const du = ((row + 1 < width ? raw[i + width] : z) - (row ? raw[i - width] : z)) / (2 * cell);
-          const dv = ((col ? raw[i - 1] : z) - (col + 1 < width ? raw[i + 1] : z)) / (2 * cell);
+          const i = row * width + col, m = names[tops[i]];
           const wet = waterMaterials.has(m);
           const fine = grid.hash(row, col) - 0.5;
           const bank = m === "meadowBank" || m === "meadowRough";
           const turf = bank || m === "lawnEdge" || m === "meadow" || m === "parterreLawn" ||
             m === "forestFloor" || m === "woodShade" || m === "woodFern";
           const mottling = turf ? (noise(row / 28, col / 24) - 0.5) * 3.6 : 0;
-          const shade = wet ? 0 : clamp(Math.round((du * 0.72 - dv * 0.39) * 2.2 + fine * 2 + mottling), -3, 3);
+          const shade = wet ? 0 : clamp(Math.round(fine * 2 + mottling), -3, 3);
           tops[i] += 3 + shade;
           const side = wet ? "pondWall" : bank ? "turfCut" : m;
           faces[i] = palette[side] + clamp(2 + shade, 0, 4);
@@ -779,8 +776,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const pixel = item.lattice ? 1.25 : 1.55;
-      const resolution = Math.max(0.125, Math.min(1.6, Math.round(size / pixel * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {

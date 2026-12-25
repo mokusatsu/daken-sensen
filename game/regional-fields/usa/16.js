@@ -850,13 +850,6 @@ function createIdahoCampground({box, rod, oval, area, line, heading}) {
         highest=Math.max(highest,layer);
       }
     }
-    for(let row=1;row<width-1;row++) for(let col=1;col<width-1;col++) {
-      const i=row*width+col;
-      const slope=(heights[i+width]-heights[i-width])+(heights[i+1]-heights[i-1])*.63;
-      if(Math.abs(slope)<2)continue;
-      const base=walls[i], tone=top[i]-base;
-      top[i]=base+clamp(tone+(slope>2?-1:1),0,lights.length-1);
-    }
     const drawn=bakeFieldTerrain(renderer,camera,grid,court,heights,top,highest,(row,col,i,z)=>
       walls[i]+clamp(2+(z%6===1?1:0)+(hash(row+z,col)>.89?1:0),0,lights.length-1));
     return {...drawn,materialAt(u,v) {

@@ -238,8 +238,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -623,7 +622,7 @@
       features:[{shape:'area',level:0,material:'court',points:[[48,-190],[950,-190],[950,190],[48,190]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const grid={...createFieldTerrainGrid(),half,width,area},palettes={},materials=[];
+        const grid=createFieldTerrainGrid(half,cell),palettes={},materials=[];
         const waterColors=[],shallowWaterColors=[],fallColors=[],waterGroups={upper:[],lower:[]};
         for(const [material,color] of Object.entries(colors)) {
           const n=Number.parseInt(color.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];

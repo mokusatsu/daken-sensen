@@ -156,7 +156,7 @@
     return {parts, colors, unit, u, v, sill: rilaSill, bounds: {radius: 170, height: 68}};
   }
   function rilaTerrain() {
-    const cell = 2;
+    const cell = 3.5;
     const yaw = rilaHeading * Math.PI / 180;
     const sin = Math.sin(yaw), cos = Math.cos(yaw);
     const riverLevel = -8;
@@ -382,8 +382,8 @@
           .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin]),
       }],
       build(renderer, camera) {
-        const half = 612, width = 2 * half + 1, area = width * width, origin = 12;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area};
+        const half = 350, width = 2 * half + 1, area = width * width, origin = 12;
+        const grid = createFieldTerrainGrid(half, cell);
         const palette = {}, values = {}, names = [];
         for (const [name, hex] of Object.entries(colors)) {
           const n = Number.parseInt(hex.slice(1), 16), c = [n >>> 16, n >>> 8 & 255, n & 255];
@@ -391,30 +391,25 @@
           const first = palette[name] = grid.ramp(...values[name]);
           values[name].forEach((_, i) => { names[first + i] = name; });
         }
-        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area), raw = new Float32Array(area);
+        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area);
         let highest = origin;
         for (let row = 0; row < width; row++) {
           const u = 500 + (row - half) * cell, river = riverAt(u);
           for (let col = 0; col < width; col++) {
             const i = row * width + col, v = (half - col) * cell;
             const {z, material} = sample(u, v, river);
-            raw[i] = z;
             heights[i] = origin + Math.round(z / cell);
             highest = Math.max(highest, heights[i]);
             tops[i] = palette[material];
           }
         }
         for (let row = 0; row < width; row++) for (let col = 0; col < width; col++) {
-          const i = row * width + col, z = raw[i], m = names[tops[i]];
-          const du = ((row + 1 < width ? raw[i + width] : z) - (row ? raw[i - width] : z)) / (2 * cell);
-          const dv = ((col ? raw[i - 1] : z) - (col + 1 < width ? raw[i + 1] : z)) / (2 * cell);
-          const wet = waterMaterials.has(m);
-          const shade = wet ? 0 : clamp(Math.round((du * .65 - dv * .45) * 2.4), -2, 2);
+          const i = row * width + col, m = names[tops[i]];
           const grass = m === "meadow" || m.startsWith("garden") || m.startsWith("pine") || m === "forestFloor";
           const grain = grass ? hash(row, col) + noise(row / 9, col / 11) * .6 : 0;
-          tops[i] += 3 + shade + (grass ? (grain < .34 ? -1 : grain > 1.25 ? 1 : 0) : 0);
+          tops[i] += 3 + (grass ? (grain < .34 ? -1 : grain > 1.25 ? 1 : 0) : 0);
           const side = m.startsWith("terrace") ? "terraceFace" : m.startsWith("bank") || m === "rockFace" ? "rockFace" : "gorgeSoil";
-          faces[i] = palette[side] + clamp(2 + shade, 1, 4);
+          faces[i] = palette[side] + 2;
         }
         const surface = {
           ...renderer,
@@ -586,6 +581,8 @@
     }
     {
       const m = rilaModel(1.05, 0, 0);
+      // 小さく投影しても草地の接地点が残るよう、根元を地面に少し沈める。
+      m.oval(0, 0, .55, 6.4, 4.8, 1.15, "meadowStem");
       m.oval(-2, 1, 1.65, 5.2, 3.4, 1.7, "meadowStem");
       m.oval(2.8, -1.6, 2.3, 5.1, 2.4, 1.7, "meadowTip");
       m.oval(2.5, 2.9, 2.1, 4.8, 2.3, 1.6, "meadowStem");
@@ -619,16 +616,17 @@
         place(label, u + du / 2, v + dv / 2, size, along(du, dv));
       }
     }
-    for (const garden of [
-      [[105, 228], [178, 231], [243, 243]], [[300, 233], [352, 241], [401, 253]],
-      [[519, 230], [577, 233], [634, 249]], [[754, 254], [815, 245], [873, 242], [927, 253]],
-    ]) walls("garden-wall", garden, 1.25, 70);
+    // 宿坊の前庭から段畑の縁をたどり、林に入るところで斜面側へ折り返す。
+    walls("garden-wall", [[105,288],[105,238],[178,237],[243,243],[300,233],
+      [352,241],[401,253],[459,243],[519,230],[577,233],[634,249],[695,259],
+      [754,254],[815,245],[873,242],[927,253],[945,313],[934,372]], 1.25,70);
     place("pilgrim-lodging", 218, 276, 1.4);
     for (const [u, v, size] of [[296, 328, 1.13], [374, 365, 1.16], [568, 324, 1.11], [704, 371, 1.18], [833, 337, 1.12]]) {
       place("mountain-spruce", u, v, size);
     }
 
-    for (const run of [[102, 160, 217], [326, 373, 414], [575, 625, 672], [772, 817, 859], [912, 962]]) {
+    for (const run of [[102,160,217,272,326,373,414,471],
+      [517,575,625,672,724,772,817,859,912,962]]) {
       walls("river-parapet", run.map(u => [u, terrain.nearBank(u)]), 1.3, 84);
     }
     place("rilska-bridge", approachU + bridgeDu / 2, approachV + bridgeDv / 2,
@@ -734,8 +732,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const pixel = item.lattice ? 1.25 : 1.55;
-      const resolution = Math.max(0.125, Math.min(1.6, Math.round(size / pixel * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {

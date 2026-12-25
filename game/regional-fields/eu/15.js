@@ -100,8 +100,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.12:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -383,7 +382,7 @@
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
         const half=340,width=2*half+1,area=width*width,origin=25;
-        const grid={...createFieldTerrainGrid(),half,width,area},palette={},names=[];
+        const grid=createFieldTerrainGrid(half,cell),palette={},names=[];
         for(const [name,color] of Object.entries(colors)) {
           const n=Number.parseInt(color.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];
           const colors=shadeSteps.map(t=>rgb.reduce((s,c)=>(s<<8)|Math.min(255,Math.round(c*t)),0));
@@ -391,24 +390,14 @@
           for(let i=0;i<colors.length;i++)names[first+i]=name;
         }
         const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area);
-        const raw=new Float32Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const i=r*width+c,u=500+(r-half)*cell,v=(half-c)*cell,{z,material}=sample(u,v);
-          raw[i]=z;
           heights[i]=origin+Math.round(z/cell);
-          tops[i]=palette[material];
+          tops[i]=palette[material]+5;
           highest=Math.max(highest,heights[i]);
-        }
-        for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i],material=names[tops[i]];
-          const du=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(cell*2);
-          const dv=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(cell*2);
-          const slope=varySlope(z,du,dv);
-          const light=Math.round(Math.max(-2.6,Math.min(2.6,slope)));
-          tops[i]+=5+light;
           const face=grass.has(material)?material:material==='stepNose'?'stepNose':'slopeEarth';
-          faces[i]=palette[face]+Math.max(2,(material==='hillShoulder'?5:4)+light);
+          faces[i]=palette[face]+(material==='hillShoulder'?5:4);
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
@@ -607,13 +596,13 @@
       }
     }
 
-    fence('perimeter-inland',[[-132,-18],[-129,-71],[-92,-125],[-36,-135],[-8,-104],[28,-113],[49,-76],[54,-18]],8.9,true);
-    fence('perimeter-valley',[[-135,17],[-137,55],[-111,104],[-68,139],[-26,137],[14,119],[44,132],[52,73],[52,18]],8.85,true);
+    fence('perimeter-inland',[[-132,-18],[-129,-71],[-92,-125],[-36,-135],[-8,-104],[28,-113],[42,-76],[45,-18]],8.9,true);
+    fence('perimeter-valley',[[-135,17],[-137,55],[-111,104],[-68,139],[-26,137],[14,119],[39,132],[44,73],[45,18]],8.85,true);
     fence('inland-back',[[-126,-20],[-74,-14]],6.65,true);
-    fence('inland-street',[[-55,-14.4],[-22,-15],[17,-17],[53,-18]],6.65,true);
+    fence('inland-street',[[-55,-14.4],[-22,-15],[17,-17],[45,-18]],6.65,true);
     fence('valley-back',[[-137,16],[-103,16.75]],6.15,true);
     fence('valley-middle',[[-84,17.1],[-48,18],[-22,17.1]],6.15,true);
-    fence('valley-street',[[-4,17],[13,17],[53,18]],6.15,true);
+    fence('valley-street',[[-4,17],[13,17],[45,18]],6.15,true);
     fence('woven-yard',[[-53,19],[-49,57],[-30,93],[-27,136]],4.25,false);
 
     return {assets,props};

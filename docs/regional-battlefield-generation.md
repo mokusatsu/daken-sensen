@@ -4,6 +4,8 @@
 
 ## 生成手順
 
+海外戦場は[欧州の修正例と試作・出撃の検査手順](overseas-battlefield-procedure.md)も参照する。
+
 | 工程 | 決めること・作るもの |
 | --- | --- |
 | 1. 取材地を決める | 市町村、視点場、描く時期を選ぶ。その時期の案内図と現地写真で川、街路、建物の位置関係と、屋根や植生の見え方を確かめる。古い実測図を併用するときは、門や橋の移設、接続する道の変更を照合する。戦場定義の `site` に取材地、`landmark` に敵拠点の建物名、`sources` に資料名と直リンクを残す。 |
@@ -73,11 +75,19 @@
 
 北海道の確認例では、まず地形表示で水堀と五つの稜堡をたどる。次に全景で、郭内に立つ低い庁舎の屋根、太鼓櫓、出撃口になる玄関を見分ける。 [五稜郭の地形](../preview/japan-fields.html?field=hokkaido&view=terrain)・[北海道の全景](../preview/japan-fields.html?field=hokkaido)・[箱館奉行所の公式案内](https://hakodate-bugyosho.jp/)
 
+## 戦場定義の共通形式（第2版）
+
+- 各面は `registerRegionalField` を一度呼ぶ。識別子は `country` と整数の `id` の組で、`defineRegionalField` が地名、通行可能な素材の集合、`build(art,kit)` を揃える。地形図と独自の標高関数のどちらも同じ入口から描画する。戦区ごとに別の読込手順を設けない。
+- 平面と高さの1マスはともに3.5ワールド単位。原点は `(u,v)=(500,0)`。旧マス数ではなく必要な範囲で格子を決め、半幅1440なら片側412マスを確保する。標高は基準面からの距離を3.5で割って四捨五入する。出撃位置、街路、海岸線、景物はワールド座標で維持する。
+- 斜面の明暗は `bakeFieldTerrain` で前後左右2マス先の標高差から最大3段階ずつ付ける。色は同じ材質のパレット内で選ぶ。各面では粒子、舗装、地層など固有の模様を指定し、傾斜の明暗を重ねない。
+- 景物は `fieldSceneryResolution` で表示寸法に応じた断面を作り、約1.8画素を1ドットの目安とする。縮尺を1/8刻みで選び、元の解像度を上限とする。背景のコントラスト調整は合成後に一度だけ行う。
+- `node tools/check-regional-format.cjs usa/4 eu/26` のように対象を絞って描画を確認する。全戦場の移行時は面指定を省略し、通常・縮小画面、両軍の出撃口から10列の標高と通行素材を検査する。水面、壁、樹木による遮蔽は別途、戦区の実戦検査と画像で確認する。
+
 ## データ更新
 
-日本では `game/regional-fields/NN.js` の県別定義に `game/regional-fields/japan-revisions/<県キー>.js` の修正を適用する。図鑑や模擬戦のURLに `revision=base` を付けると修正前の定義を同じ画角で確認できる。沖縄・鹿児島は県別定義に専用の地形・景物ファイルを組み合わせる。アメリカとヨーロッパは `game/regional-fields/usa/` と `game/regional-fields/eu/` に `<拠点番号>.js` を収録する。本編の戦闘、図鑑、試作の確認画面は同じ定義を使う。拠点番号は戦区内のIDで、図鑑の掲載順は各戦区マップの `regions[].ids` に従う。新しい戦区の試作は `preview/overseas-fields/<戦区>/<拠点番号>.js` に登録する。 [日本の比較表示](../preview/japan-field-revisions.js)・[海外の図鑑と模擬戦の読込処理](../preview/overseas-field-demo.js)
+本編では戦場ごとに `game/regional-fields/<戦区>/<拠点番号>.js` を1ファイル読み込む。日本の図鑑や模擬戦では `revision=base` を指定すると修正前の配置を同じ画角で確認できる。本編の戦闘、図鑑、試作の確認画面は同じ定義を使う。拠点番号は戦区内のIDで、図鑑の掲載順は各戦区マップの `regions[].ids` に従う。新しい戦区の試作は `preview/overseas-fields/<戦区>/<拠点番号>.js` に登録する。 [日本の比較表示](../preview/japan-field-revisions.js)・[海外の図鑑と模擬戦の読込処理](../preview/overseas-field-demo.js)
 
-承認後に本編の定義を更新する。定義では `terrain` に地形、`props` に景物、`fort` に敵拠点を記述する。ルートの `npm run build` は、登録された定義を検証し、地域別の読込一覧と更新識別子を生成する。 [北海道の定義](../game/regional-fields/01.js)・[一覧の生成と検証](../tools/game/build-regional-fields.cjs)・[本編ビルド](../tools/game/build-app.mjs)
+承認後に本編の定義を更新する。定義では `terrain` に地形、`props` に景物、`fort` に敵拠点を記述する。ルートの `npm run build` は、登録された定義を検証し、地域別の読込一覧と更新識別子を生成する。 [北海道の定義](../game/regional-fields/japan/1.js)・[一覧の生成と検証](../tools/game/build-regional-fields.cjs)・[本編ビルド](../tools/game/build-app.mjs)
 
 本編の戦場を追加・更新したら、[敵拠点の観光案内](../tools/game/fort-guide.md) に建物の用途、成り立ちや逸話と参考資料を記す。戦区・拠点番号・建物名はビルド時に戦場定義と照合される。
 

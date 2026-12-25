@@ -1,11 +1,26 @@
 "use strict";
 
-// (u,v) の各格子点の天面と側面から水平断面をつくり、キャラと同じ drawStack で投影する。
-function createFieldTerrainGrid() {
-  const cell = 3.5, half = 330, width = 2*half+1, area = width*width;
-  const pixelColors = [0];
+// 表示寸法を保ったまま、景物の1ドットを約1.8pxに合わせる。
+function fieldSceneryResolution(projectedSize) {
+  return Math.max(1/8, Math.min(1, Math.round(projectedSize / 1.8 * 8) / 8));
+}
+
+function createFieldTerrainGrid(half=330,cell=3.5) {
+  const width = 2*half+1, area = width*width;
+  const pixelColors = [0], tones = [[0,0,0,0,0,0,0]];
   function ramp(...swatches) {
     const start = pixelColors.length;
+    // 材質ごとの色域を守り、段数の異なるパレットでも明度の変化率を合わせる。
+    const light=swatches.map(rgb=>.213*(rgb>>16&255)+.715*(rgb>>8&255)+.072*(rgb&255));
+    for (const value of light) {
+      tones.push([.75,.85,.93,1,1.07,1.16,1.26].map(factor=>{
+        const target=value*factor;
+        let best=0;
+        for(let i=1;i<light.length;i++)
+          if(Math.abs(light[i]-target)<Math.abs(light[best]-target)) best=i;
+        return start+best;
+      }));
+    }
     for (const rgb of swatches)
       pixelColors.push((0xff000000 | ((rgb & 255)<<16) | (rgb & 0xff00) | (rgb>>>16)) >>> 0);
     return start;
@@ -23,19 +38,26 @@ function createFieldTerrainGrid() {
     return (hash(a,b)*(1-f)+hash(a+1,b)*f)*(1-g) +
       (hash(a,b+1)*(1-f)+hash(a+1,b+1)*f)*g;
   }
-  return {cell,half,width,area,pixelColors,ramp,clamp,hash,noise};
+  return {cell,half,width,area,pixelColors,tones,ramp,clamp,hash,noise};
 }
 
+// 断面の色だけを変え、素材判定や水面アニメーションに使う元の色番号は保つ。
 function bakeFieldTerrain(renderer,camera,grid,court,height,top,highest,sideColor) {
-  const {cell,half,width,area,pixelColors}=grid;
+  const {cell,half,width,area,pixelColors,tones}=grid;
   // 側面も天面と同じパレットを使うため、断面には天面と同じ幅の色番号を格納する。
   const count=highest+1, data=new top.constructor(area*count);
   const radii=new Float32Array(count).fill(-1);
   for (let row=0; row<width; row++) for (let col=0; col<width; col++) {
     const i=row*width+col, h=height[i];
+    let color=top[i];
+    if (color && row>=2 && col>=2 && row<width-2 && col<width-2) {
+      const slope=(height[i+2]-height[i-2]-height[i+2*width]+height[i-2*width])/4;
+      const step=Math.max(-3,Math.min(3,Math.round(slope)));
+      if (step && tones[color]) color=tones[color][3+step];
+    }
     const radius=(row-half)**2+(col-half)**2;
     for (let z=0; z<=h; z++) {
-      data[z*area+i]=z===h ? top[i] : sideColor(row,col,i,z);
+      data[z*area+i]=z===h ? color : sideColor(row,col,i,z);
       radii[z]=Math.max(radii[z],radius);
     }
   }
@@ -95,6 +117,7 @@ function bakeFieldTerrain(renderer,camera,grid,court,height,top,highest,sideColo
   }
 
   return {
+    cell,
     // 接地面では地形の画素を丸める際の半画素ぶんを許容する。
     contactTolerance:cell/(2*pitch),
     draw(ctx,scene) {

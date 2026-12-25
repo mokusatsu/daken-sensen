@@ -626,7 +626,7 @@
 
     function buildDistantMountains(renderer,camera) {
       const half=168, width=half*2+1, area=width*width;
-      const grid={...createFieldTerrainGrid(),half,width,area};
+      const grid=createFieldTerrainGrid(half);
       const snow=grid.ramp(0xc3d3d9,0xd6e1e4,0xe5eef0), peak=grid.ramp(0x91a8b2,0xa7bac1,0xb5c6cd);
       const ridge=grid.ramp(0x657d80,0x748d90,0x859d9d), shoulder=grid.ramp(0x718780,0x80968b,0x94a59a);
       // Crests project with the battlefield's yaw and pitch. Heights and spacing compress the northward view from the school.
@@ -674,7 +674,7 @@
       sample,
       build(renderer,camera) {
         const court=31, half=383, width=2*half+1, area=width*width;
-        const grid={...createFieldTerrainGrid(),half,width,area};
+        const grid=createFieldTerrainGrid(half);
         const shades=[.73,.80,.87,.93,1,1.045,1.09];
         const palette={}, names=[], waterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
@@ -1263,7 +1263,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const asset=detailed.get(label);
       if(!asset) return defaults(label,angle,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const shapeKey=`${resolution}/${stretch}`;
       const key=`${shapeKey}/${angle}`;
       if(!asset.frames.has(key)) {

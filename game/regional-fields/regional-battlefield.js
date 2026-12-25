@@ -25,7 +25,7 @@ function createFieldModels(art, renderer = createCharacterSprites(art.camera.pit
   }
   function sceneryFrame(name, angle, projectedSize, stretchX) {
     // 拠点の1ドットは標準画面で約1.8px。小物も置く大きさに合わせて断面から作る。
-    const resolution = Math.max(1/8, Math.min(1, Math.round(projectedSize / 1.8 * 8) / 8));
+    const resolution = fieldSceneryResolution(projectedSize);
     return frame(name, angle, resolution, true, stretchX);
   }
   function stamp(ctx, name, x, y, scale) {
@@ -210,12 +210,14 @@ function drawFieldMotion(ctx,scene,pitch,emitter,seconds,visible) {
 
 const regionalFieldBase = new URL(".", document.currentScript.src);
 const regionalFieldDefinitions = new Map();
-const japanFieldRevisions = new Map();
 const fieldScriptLoads = new Map();
 
-function registerRegionalField(field) { regionalFieldDefinitions.set(field.country + "/" + field.id, field); }
-function registerJapanField(field) { regionalFieldDefinitions.set("japan/" + field.id, field); }
-function registerJapanFieldRevision(key, revise) { japanFieldRevisions.set(key, revise); }
+
+function registerRegionalField(source, options) {
+  const field = defineRegionalField(source);
+  regionalFieldDefinitions.set(field.country + "/" + field.id, field);
+  if (options?.previewBase && typeof registerPreviewBase==="function") registerPreviewBase(options.previewBase);
+}
 
 function loadFieldScript(url) {
   const path = url.href;
@@ -240,24 +242,7 @@ function loadFieldFile(file, version) {
   return loadFieldScript(new URL(file + ".js?v=" + version, regionalFieldBase));
 }
 
-async function loadJapanField(entry) {
-  const extra = entry.id === 47 || entry.id === 46 ? [entry.key + "-terrain", entry.key + "-field"] : [];
-  const files = [...extra, String(entry.id).padStart(2, "0")];
-  await Promise.all(files.map(file => loadFieldFile(file, entry.version)));
-  const field = regionalFieldDefinitions.get("japan/" + entry.id);
-  if (!field) throw new Error(entry.prefecture + "の戦場が登録されていません");
-  return field;
-}
-
 async function loadRegionalField(entry) {
-  if (entry.country === "japan") {
-    const [base] = await Promise.all([
-      loadJapanField(entry), loadFieldFile("japan-revisions/" + entry.key, entry.version),
-    ]);
-    const field = japanFieldRevisions.get(entry.key)?.(base);
-    if (!field || typeof field !== "object") throw new Error(entry.prefecture + "の戦場の修正が無効です");
-    return field;
-  }
   const key = entry.country + "/" + entry.id;
   await loadFieldFile(key, entry.version);
   const field = regionalFieldDefinitions.get(key);
@@ -280,7 +265,7 @@ function createRegionalField(art, definition, renderer) {
       return renderer.drawStack(canvas, sprite, angle, options);
     },
   });
-  const field = definition.build ? definition.build(art,kit) : buildJapanField(art,kit,definition);
+  const field = (definition.build ? definition : defineRegionalField(definition)).build(art,kit);
   const drawEnemyFort = field.drawEnemyFort;
   const cutFrames = new WeakMap();
   field.drawEnemyFort = function(ctx, ...args) {

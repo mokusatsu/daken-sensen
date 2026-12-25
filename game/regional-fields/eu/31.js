@@ -528,7 +528,7 @@
     }
     return (id, angle, size) => {
       const item = frames.get(id);
-      const resolution = Math.max(.125, Math.min(1, Math.round(size / 1.68 * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}`;
       if (!item.stamps.has(key)) {
         const volume = renderer.sculpt(item.recipe, resolution);
@@ -791,8 +791,8 @@
     }
 
     function build(renderer, camera) {
-      const cell = 3, half = 420, width = 2 * half + 1, count = width * width, origin = 8;
-      const grid = {...createFieldTerrainGrid(), cell, half, width, area: count};
+      const cell = 3.5, half = 360, width = 2 * half + 1, count = width * width, origin = 8;
+      const grid = createFieldTerrainGrid(half, cell);
       const shadeSteps = [.86, .92, .97, 1, 1.04, 1.09];
       const palette = {}, names = [], waterColors = new Set();
       for (const [name, color] of Object.entries(colors)) {

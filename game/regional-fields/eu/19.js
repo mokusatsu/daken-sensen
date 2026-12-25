@@ -222,8 +222,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const unit=item.lattice?1.14:1.44;
-      const resolution=Math.max(.125,Math.min(1.75,Math.round(size/unit*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -315,7 +314,7 @@
   }
 
   function austriaTerrain() {
-    const cell=2.5,heading=309*Math.PI/180,sin=Math.sin(heading),cos=Math.cos(heading);
+    const cell=3.5,heading=309*Math.PI/180,sin=Math.sin(heading),cos=Math.cos(heading);
     const {noise,hash}=createFieldTerrainGrid();
     const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
     const mix=(a,b,t)=>a+(b-a)*t;
@@ -700,15 +699,15 @@
     };
 
     function bake(renderer,camera,distant) {
-      const pitch=distant?7.5:cell,half=distant?183:512,width=2*half+1,area=width*width,origin=distant?-8:45;
-      const grid={...createFieldTerrainGrid(),cell:pitch,half,width,area},palette={},names=[],ramps={};
+      const pitch=cell,half=distant?393:366,width=2*half+1,area=width*width,origin=distant?-8:45;
+      const grid=createFieldTerrainGrid(half,pitch),palette={},names=[],ramps={};
       for(const [name,color] of Object.entries(colors)) {
         const n=Number.parseInt(color.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];
         ramps[name]=shadeSteps.map(t=>rgb.reduce((s,c)=>(s<<8)|Math.min(255,Math.round(c*t)),0));
         const first=palette[name]=grid.ramp(...ramps[name]);
         shadeSteps.forEach((_,i)=>{names[first+i]=name;});
       }
-      const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area),raw=new Float32Array(area);
+      const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area);
       const frost=new Set(['ice','iceWhite','iceShade','iceCrack','dirtyIce','snow','snowShade']);
       const frostCells=new Uint8Array(area);
       let highest=origin;
@@ -717,22 +716,18 @@
         const p=sample(u,v);
         if(distant&&p.z<60)continue;
         const z=distant?p.z:Math.min(p.z,67.5);
-        raw[i]=z;
         heights[i]=origin+Math.round(z/pitch);
         highest=Math.max(highest,heights[i]);
         tops[i]=palette[p.material];
       }
       for(let row=0;row<width;row++)for(let col=0;col<width;col++) {
-        const i=row*width+col,z=raw[i],m=names[tops[i]];
+        const i=row*width+col,m=names[tops[i]];
         if(!m)continue;
         frostCells[i]=Number(frost.has(m));
-        const du=((row+1<width&&tops[i+width]?raw[i+width]:z)-(row&&tops[i-width]?raw[i-width]:z))/(2*pitch);
-        const dv=((col&&tops[i-1]?raw[i-1]:z)-(col+1<width&&tops[i+1]?raw[i+1]:z))/(2*pitch);
-        const tone=water.has(m)?0:clamp(Math.round((du*.48-dv*.67)*1.65),-2,2);
-        tops[i]+=3+tone;
+        tops[i]+=3;
         const side=m==='step'||m==='stepNose'?'stepNose':water.has(m)?m:
           distant&&(m==='snow'||m==='snowShade')?'mountainFace':m==='coping'||m==='edgeStone'?'wallStone':m;
-        faces[i]=palette[side]+clamp(2+tone,1,4);
+        faces[i]=palette[side]+2;
       }
       const stoneSides=palette.mountainFace;
       return {baked:bakeFieldTerrain(renderer,camera,grid,origin,heights,tops,highest,(_r,_c,i,z)=>{

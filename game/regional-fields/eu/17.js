@@ -152,8 +152,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -262,7 +261,7 @@
   }
 
   function czechiaTerrain() {
-    const cell=2.5, heading=309*Math.PI/180, sin=Math.sin(heading), cos=Math.cos(heading);
+    const cell=3.5, heading=309*Math.PI/180, sin=Math.sin(heading), cos=Math.cos(heading);
     const {hash,noise}=createFieldTerrainGrid();
     const clamp=(x,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x));
     const mix=(a,b,t)=>a+(b-a)*t;
@@ -602,31 +601,27 @@
       features:[{shape:'area',level:0,material:'plaza',points:[[52,-192],[956,-192],[956,192],[52,192]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const half=480,width=2*half+1,area=width*width,origin=8;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area},palette={},names=[];
+        const half=343,width=2*half+1,area=width*width,origin=8;
+        const grid=createFieldTerrainGrid(half,cell),palette={},names=[];
         for(const [name,color] of Object.entries(colors)) {
           const value=Number.parseInt(color.slice(1),16),rgb=[value>>>16,value>>>8&255,value&255];
           const swatches=shades.map(t=>rgb.reduce((s,c)=>(s<<8)|Math.min(255,Math.round(c*t)),0));
           const first=palette[name]=grid.ramp(...swatches);
           swatches.forEach((_,i)=>{names[first+i]=name;});
         }
-        const heights=new Uint8Array(area),tops=new Uint8Array(area),faces=new Uint8Array(area),raw=new Float32Array(area);
+        const heights=new Uint8Array(area),tops=new Uint8Array(area),faces=new Uint8Array(area);
         let highest=origin;
         for(let row=0;row<width;row++)for(let col=0;col<width;col++) {
           const i=row*width+col,u=500+(row-half)*cell,v=(half-col)*cell,{z,material}=sample(u,v);
-          raw[i]=z;
           heights[i]=origin+Math.round(z/cell);
           highest=Math.max(highest,heights[i]);
           tops[i]=palette[material];
         }
         for(let row=0;row<width;row++)for(let col=0;col<width;col++) {
-          const i=row*width+col,z=raw[i],m=names[tops[i]];
-          const du=((row+1<width?raw[i+width]:z)-(row?raw[i-width]:z))/(2*cell);
-          const dv=((col?raw[i-1]:z)-(col+1<width?raw[i+1]:z))/(2*cell);
-          const shade=clamp(Math.round((.55*du-.65*dv)*2.6),-2,2);
-          tops[i]+=3+shade;
+          const i=row*width+col,m=names[tops[i]];
+          tops[i]+=3;
           const face=m==='grass'||m==='grassDry'?m:m==='foundation'||m==='u6Stone'?'footing':'slag';
-          faces[i]=palette[face]+Math.max(1,2+shade);
+          faces[i]=palette[face]+2;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options){
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

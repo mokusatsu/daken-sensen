@@ -597,7 +597,7 @@
       coastAt,
       build(renderer,camera) {
         const court=29,half=384,width=2*half+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),half,width,area}, names=[], palette={}, waterColors=[], waveColors=[];
+        const grid=createFieldTerrainGrid(half), names=[], palette={}, waterColors=[], waveColors=[];
         for(const [material,hex] of Object.entries(colors)) {
           const n=Number.parseInt(hex.slice(1),16),rgb=[n>>>16,n>>8&255,n&255];
           const tones=[.68,.76,.85,.92,1,1.055,1.11].map(t=>rgb.reduce((v,c)=>(v<<8)|Math.min(255,Math.round(c*t)),0));
@@ -1167,7 +1167,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const asset=detailed.get(label);
       if(!asset) return defaults(label,angle,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const shapeKey=`${resolution}/${stretch}`;
       const key=`${shapeKey}/${angle}`;
       if(!asset.frames.has(key)) {

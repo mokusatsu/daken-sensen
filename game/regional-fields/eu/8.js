@@ -613,7 +613,7 @@
       features:[{shape:'area',level:0,material:'plaza',points:[[47,-191],[954,-191],[954,191],[47,191]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const names=[],palette={},waterColors=[];
         let shallowWaterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
@@ -981,8 +981,7 @@
     function frame(label,angle,projectedSize,stretch=1) {
       const asset=models.get(label);
       if(!asset)return fallback(label,angle,projectedSize,stretch);
-      const cell=asset.lattice?1.35:1.75;
-      const resolution=Math.max(.125,Math.min(1.5,Math.round(projectedSize/cell*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=[angle,resolution,stretch].join("/");
       if(!asset.frames.has(key)) {
         const bounds=asset.bounds&&{

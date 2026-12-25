@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const heading = 309, sill = 76, cell = 4;
+  const heading = 309, sill = 76, cell = 3.5;
   const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   function ease(a, b, n) {
     const t = clamp((n - a) / (b - a), 0, 1);
@@ -259,8 +259,9 @@
       features: [{shape: "area", material: "gravel", level: 0, points: [[30, -205], [970, -205], [970, 205], [30, 205]]
         .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin])}],
       build(renderer, camera) {
-        const half = 360, width = 2 * half + 1, area = width * width, origin = 13;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area};
+        // 北側の最下段（-48）も符号なし断面に収め、地面下が255層へ回り込まないようにする。
+        const half = 412, width = 2 * half + 1, area = width * width, origin = 16;
+        const grid = createFieldTerrainGrid(half, cell);
         const palette = {}, names = [], shades = [.74, .85, .94, 1, 1.07, 1.14, 1.21];
         for (const [name, hex] of Object.entries(paletteColors)) {
           const rgb = parseInt(hex.slice(1), 16), channels = [rgb >> 16, rgb >> 8 & 255, rgb & 255];
@@ -268,18 +269,16 @@
           const first = palette[name] = grid.ramp(...values);
           values.forEach((_, i) => { names[first + i] = name; });
         }
-        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area), raw = new Float32Array(area);
+        const heights = new Uint8Array(area), tops = new Uint8Array(area), faces = new Uint8Array(area);
         let highest = origin;
         for (let row = 0; row < width; row++) for (let col = 0; col < width; col++) {
           const i = row * width + col, u = 500 + (row - half) * cell, v = (half - col) * cell;
           const {z, material} = sample(u, v);
-          raw[i] = z; heights[i] = origin + Math.round(z / cell); highest = Math.max(highest, heights[i]); tops[i] = palette[material];
+          heights[i] = origin + Math.round(z / cell); highest = Math.max(highest, heights[i]); tops[i] = palette[material];
         }
         for (let row = 0; row < width; row++) for (let col = 0; col < width; col++) {
-          const i = row * width + col, z = raw[i], name = names[tops[i]];
-          const du = ((row + 1 < width ? raw[i + width] : z) - (row ? raw[i - width] : z)) / (2 * cell);
-          const dv = ((col ? raw[i - 1] : z) - (col + 1 < width ? raw[i + 1] : z)) / (2 * cell);
-          const light = clamp(Math.round((du * .65 - dv * .48) * 1.8 + (hash(col, row) - .5) * 1.2), -2, 2);
+          const i = row * width + col, name = names[tops[i]];
+          const light = clamp(Math.round((hash(col, row) - .5) * 1.2), -2, 2);
           tops[i] += 3 + light;
         const masonry = ["coping", "ashlar", "stair"].includes(name);
           faces[i] = palette[masonry ? "ashlar" : "streak"] + 2 + Math.round(light / 2);
@@ -447,7 +446,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const resolution = Math.max(.125, Math.min(1.6, Math.round(size / 1.35 * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {radius: Math.ceil(item.bounds.radius * resolution * Math.max(1, stretch)) + 2, height: Math.ceil(item.bounds.height * resolution) + 2};

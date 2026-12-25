@@ -332,8 +332,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -726,7 +725,7 @@
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
         const half=342,width=2*half+1,area=width*width,origin=9;
-        const grid={...createFieldTerrainGrid(),half,width,area},palette={},materials=[];
+        const grid=createFieldTerrainGrid(half,cell),palette={},materials=[];
         for(const [material,color] of Object.entries(colors)) {
           const n=Number.parseInt(color.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];
           const shades=shadeSteps.map(t=>rgb.reduce((sum,c)=>(sum<<8)|Math.min(255,Math.round(c*t)),0));
@@ -734,11 +733,10 @@
           for(let i=0;i<shades.length;i++)materials[start+i]=material;
         }
         const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area);
-        const raw=new Float32Array(area),green=new Uint8Array(area);
+        const green=new Uint8Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const i=r*width+c,u=500+(r-half)*cell,v=(half-c)*cell,s=sample(u,v);
-          raw[i]=s.z;
           heights[i]=origin+Math.round(s.z/cell);
           tops[i]=palette[s.material];
           green[i]=grass.has(s.material)?1:0;
@@ -746,13 +744,9 @@
           highest=Math.max(highest,heights[i]);
         }
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i];
-          const du=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(cell*2);
-          const dv=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(cell*2);
-          const lighting=Math.round(Math.max(-1.65,Math.min(1.65,1.5*(du*.68-dv*.47))));
-          const landscape=green[i]?4+lighting:4;
-          tops[i]+=landscape;
-          faces[i]+=Math.max(3,landscape-1);
+          const i=r*width+c;
+          tops[i]+=4;
+          faces[i]+=3;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

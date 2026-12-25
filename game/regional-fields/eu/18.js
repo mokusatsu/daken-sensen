@@ -131,8 +131,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.58;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=`${angle}/${resolution}/${stretch}`;
       if(!item.frames.has(key)) {
         const bounds={
@@ -168,7 +167,7 @@
   }
 
   function cervenyTerrain() {
-    const cell=2.5,waterLevel=-52.5,shoreDatum=454.8;
+    const cell=3.5,waterLevel=-52.5,shoreDatum=454.8;
     const yaw=309*Math.PI/180,sin=Math.sin(yaw),cos=Math.cos(yaw);
     const {hash,noise}=createFieldTerrainGrid();
     const clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t));
@@ -483,36 +482,33 @@
       features:[{shape:'area',material:'lawn',level:0,points:[[54,-191],[951,-191],[951,191],[54,191]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const half=546,width=2*half+1,area=width*width,origin=24;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area},palette={},values={},names=[];
+        const half=390,width=2*half+1,area=width*width,origin=24;
+        const grid=createFieldTerrainGrid(half,cell),palette={},values={},names=[];
         for(const [name,color] of Object.entries(colors)) {
           const n=Number.parseInt(color.slice(1),16),c=[n>>>16,n>>>8&255,n&255];
           values[name]=shadeSteps.map(scale=>c.reduce((n,x)=>(n<<8)|Math.min(255,Math.round(x*scale)),0));
           const first=palette[name]=grid.ramp(...values[name]);
           values[name].forEach((_,i)=>{names[first+i]=name;});
         }
-        const heights=new Uint8Array(area),tops=new Uint8Array(area),faces=new Uint8Array(area),raw=new Float32Array(area);
+        const heights=new Uint8Array(area),tops=new Uint8Array(area),faces=new Uint8Array(area);
         let highest=origin;
         for(let row=0;row<width;row++) {
           const u=500+(row-half)*cell;
           bankSamples.set(u,riverSection(u));
           for(let col=0;col<width;col++) {
             const i=row*width+col,v=(half-col)*cell,{z,material}=sample(u,v);
-            raw[i]=z;
             heights[i]=origin+Math.round(z/cell);
             highest=Math.max(highest,heights[i]);
             tops[i]=palette[material];
           }
         }
         for(let row=0;row<width;row++)for(let col=0;col<width;col++) {
-          const i=row*width+col,z=raw[i],m=names[tops[i]];
-          const du=((row+1<width?raw[i+width]:z)-(row?raw[i-width]:z))/(2*cell);
-          const dv=((col?raw[i-1]:z)-(col+1<width?raw[i+1]:z))/(2*cell);
-          const wet=waterMaterials.has(m),shade=wet?0:clamp(Math.round((du*.72-dv*.39)*2.3),-2,2);
-          tops[i]+=3+shade;
+          const i=row*width+col,m=names[tops[i]];
+          const wet=waterMaterials.has(m);
+          tops[i]+=3;
           const planted=vegetated.has(m);
           const side=wet||planted?m:m==='gravel'||m==='gravelLight'?'gravelShade':'bankEarth';
-          faces[i]=palette[side]+clamp((planted?3:2)+shade,1,4);
+          faces[i]=palette[side]+(planted?3:2);
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options){
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

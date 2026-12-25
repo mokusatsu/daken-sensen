@@ -209,8 +209,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.58;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=`${angle}/${resolution}/${stretch}`;
       if(!item.frames.has(key)) {
         const bounds={
@@ -246,7 +245,7 @@
   }
 
   function kuldigaTerrain() {
-    const cell=2.5,heading=309,upper=-42.5,lower=-52.5,deck=-17.5;
+    const cell=3.5,heading=309,upper=-42.5,lower=-52.5,deck=-17.5;
     const west=[47,188,deck],east=[-111,201,deck];
     const safe=[[73,-30],[85,-202],[108,-220],[340,-233],[738,-218],[993,-232],[1090,-165],[1108,20],
       [1058,183],[974,236],[656,221],[419,236],[118,222],[84,203],[73,30]];
@@ -545,20 +544,19 @@
       features:[{shape:'area',level:0,material:'grass',points:[[54,-188],[948,-188],[948,188],[54,188]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const half=430,width=2*half+1,area=width*width,origin=25;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area},palette={},ramps={},materials=[];
+        const half=308,width=2*half+1,area=width*width,origin=25;
+        const grid=createFieldTerrainGrid(half,cell),palette={},ramps={},materials=[];
         for(const [name,color] of Object.entries(colors)) {
           const rgb=Number.parseInt(color.slice(1),16),channels=[rgb>>>16,rgb>>>8&255,rgb&255];
           const shades=ramps[name]=shadeSteps.map(s=>channels.reduce((p,c)=>(p<<8)|Math.min(255,Math.round(c*s)),0));
           const start=palette[name]=grid.ramp(...shades);
           for(let i=0;i<shades.length;i++)materials[start+i]=name;
         }
-        const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area),raw=new Float32Array(area);
+        const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const i=r*width+c,u=500+(r-half)*cell,v=(half-c)*cell,{z,material}=sample(u,v);
           const foaming=rapidKeys.includes(material)||sideFallKeys.includes(material);
-          raw[i]=z;
           heights[i]=origin+Math.round(z/cell);
           tops[i]=palette[material];
           faces[i]=foaming?palette[rapidKeys.includes(material)?'rapidShade':'sideFall']+4:
@@ -566,10 +564,8 @@
           highest=Math.max(highest,heights[i]);
         }
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i],material=materials[tops[i]];
-          const du=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(2*cell);
-          const dv=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(2*cell);
-          tops[i]+=4+(water.has(material)?0:Math.round(Math.max(-1.65,Math.min(1.65,(du*.7-dv*.47)*1.5))));
+          const i=r*width+c;
+          tops[i]+=4;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

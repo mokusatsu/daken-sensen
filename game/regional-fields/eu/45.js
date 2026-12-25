@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const heading = 309, sill = 76, cell = 4;
+  const heading = 309, sill = 76, cell = 3.5;
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
   const colors = {
     brick:["#84382f", "#b65340", "#d77c5d"], darkBrick:["#71322d", "#93453a", "#b9634c"],
@@ -220,8 +220,8 @@
         const a=heading*Math.PI/180;return [-(u-500)*Math.sin(a)-v*Math.cos(a),(u-500)*Math.cos(a)-v*Math.sin(a)];
       })}],
       build(renderer,camera) {
-        const half=360,width=half*2+1,area=width*width,origin=12;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const half=412,width=half*2+1,area=width*width,origin=12;
+        const grid=createFieldTerrainGrid(half,cell);
         const indices={},names=[],shades=[.78,.89,.96,1,1.04,1.10,1.18];
         for(const [name,hex] of Object.entries(palette)) {
           const rgb=parseInt(hex.slice(1),16),channels=[rgb>>16,rgb>>8&255,rgb&255];
@@ -473,7 +473,7 @@
     const models=new Map(assets.map(asset=>[asset.label,{...asset,parts:paint(asset.parts),frames:new Map()}]));
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);if(!item)return fallback(label,angle,size,stretch);
-      const resolution=Math.max(.125,Math.min(2,Math.round(size/1.35*8)/8)),key=`${angle}/${resolution}/${stretch}`;
+      const resolution=fieldSceneryResolution(size),key=`${angle}/${resolution}/${stretch}`;
       if(!item.frames.has(key)) {
         const bounds={radius:Math.ceil(item.bounds.radius*resolution*Math.max(1,stretch))+2,height:Math.ceil(item.bounds.height*resolution)+2};
         const volume=renderer.sculpt(item.parts.join(";"),resolution,stretch,bounds),canvas=document.createElement("canvas");

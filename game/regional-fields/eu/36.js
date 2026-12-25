@@ -188,7 +188,7 @@
   }
 
   function vaticanTerrain() {
-    const cell = 2.5, waterLevel = -4, shoreDatum = 20.88;
+    const cell = 3.5, waterLevel = -4, shoreDatum = 20.88;
     const yaw = vaticanHeading * Math.PI / 180, sin = Math.sin(yaw), cos = Math.cos(yaw);
     const {hash, noise, clamp} = createFieldTerrainGrid();
     const mix = (a, b, t) => a + (b - a) * t;
@@ -439,8 +439,8 @@
           .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin]),
       }],
       build(renderer, camera) {
-        const half = 546, width = 2 * half + 1, area = width * width, origin = 24;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area};
+        const half = 390, width = 2 * half + 1, area = width * width, origin = 24;
+        const grid = createFieldTerrainGrid(half, cell);
         const palette = {}, values = {}, names = [];
         for (const [name, hex] of Object.entries(colors)) {
           const n = Number.parseInt(hex.slice(1), 16), c = [n >>> 16, n >>> 8 & 255, n & 255];
@@ -465,13 +465,10 @@
         }
         for (let row = 0; row < width; row++) for (let col = 0; col < width; col++) {
           const i = row * width + col, z = raw[i], m = names[tops[i]];
-          const du = ((row + 1 < width ? raw[i + width] : z) - (row ? raw[i - width] : z)) / (2 * cell);
-          const dv = ((col ? raw[i - 1] : z) - (col + 1 < width ? raw[i + 1] : z)) / (2 * cell);
           const wet = waterMaterials.has(m);
-          const shade = wet ? 0 : clamp(Math.round((du * 0.72 - dv * 0.39) * 2.2), -2, 2);
-          tops[i] = palette[m] + clamp(tops[i] - palette[m] + shade, 0, shadeSteps.length - 1);
+          tops[i] = palette[m] + clamp(tops[i] - palette[m], 0, shadeSteps.length - 1);
           const side = wet ? "basinFloor" : z < 0 ? "travShade" : m;
-          faces[i] = palette[side] + clamp(2 + shade, 1, 4);
+          faces[i] = palette[side] + 2;
         }
         const surface = {
           ...renderer,
@@ -931,8 +928,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const pixel = item.lattice ? 1.25 : 1.55;
-      const resolution = Math.max(0.125, Math.min(1.6, Math.round(size / pixel * 8) / 8));
+      const resolution = fieldSceneryResolution(size);
       const key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {

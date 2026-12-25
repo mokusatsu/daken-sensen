@@ -227,8 +227,8 @@
     const range=(a,b)=>a+(b-a)*random();
 
     const edges=[
-      [[-114,167],[-60,172],[15,173],[45,165],[71,118],[75,76]],
-      [[-114,-156],[-60,-166],[0,-168],[41,-165],[69,-105],[75,-77]],
+      [[-114,167],[-60,172],[15,173],[32,165],[38,118],[41,76]],
+      [[-114,-156],[-60,-166],[0,-168],[29,-165],[40,-105],[46,-77]],
     ];
     edges.forEach((points,side)=>{
       const u=-8,v=side===0?124:-126;
@@ -248,7 +248,7 @@
         box(x-2.7,x+2.5,y-2.7,y+2.7,-.3,10.2,"pale",.51);
         box(x-2.9,x+2.4,y-2.4,y+2.45,9.8,11.3,"rock",.53);
         if(side===1) {
-          const bars=[[74.6,-77.8],[67.9,-98.7]];
+          const bars=[[45.6,-77.8],[39.9,-98.7]];
           for(const z of [2.15,7.4])rod([...bars[0],z],[...bars[1],z],.78,"iron");
           for(let i=0;i<=5;i++) {
             const q=bars[0].map((p,j)=>p+(bars[1][j]-p)*i/5);
@@ -657,7 +657,7 @@
       features:[{shape:'area',level:0,material:'meadow',points:[[47,-189],[949,-189],[949,189],[47,189]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palette={},names=[],waterColors=[],shallowWaterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
           const n=Number.parseInt(hex.slice(1),16),rgb=[n>>>16,n>>>8&255,n&255];
@@ -669,37 +669,23 @@
         }
         const height=new Uint8Array(area),lowerHeight=new Uint8Array(area),flags=new Uint8Array(area);
         const top=new Uint16Array(area),lowerTop=new Uint16Array(area),wall=new Uint16Array(area),planks=new Uint16Array(area);
-        const raw=new Float32Array(area),lit=new Uint8Array(area),sideShade=new Uint8Array(area);
-        const grass=new Set(['meadow','meadowDry','meadowGreen','grazed','grassVerge','forest','forestShade',
-          'birchGround','roughGrass','bankGrass','stoneOutcrop','rockShade']);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const u=500+(r-half)*cell,v=(half-c)*cell,i=r*width+c;
           const base=under(u,v),crossing=bridge(u,v);
-          raw[i]=base.z;
           const h=lowerHeight[i]=level(base.z);
-          const slot=palette[base.material];
+          const slot=palette[base.material]+4;
           lowerTop[i]=slot;
           wall[i]=palette[base.face??base.material];
-          lit[i]=grass.has(base.material)?1:0;
           height[i]=h;
           top[i]=slot;
           if(crossing&&level(crossing.z)>=h) {
             height[i]=level(crossing.z);
-            top[i]=palette[crossing.material];
+            top[i]=palette[crossing.material]+4;
             planks[i]=palette[crossing.planks]+4;
             flags[i]=1|(crossing.abut?2:0)|(crossing.post?4:0);
           }
           highest=Math.max(highest,height[i]);
-        }
-        for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i];
-          const dx=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(cell*2);
-          const dy=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(cell*2);
-          const shade=lit[i]?Math.round(Math.min(1.5,Math.max(-1.7,1.32*(.62*dx+dy)))):0;
-          lowerTop[i]+=4+shade;
-          top[i]+=4+(flags[i]?0:shade);
-          sideShade[i]=Math.max(0,3+shade);
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
@@ -713,7 +699,7 @@
           if(path&2&&h>=lowerHeight[i])return (h%3===0?palette.bridgeMortar:palette.bridgeStone)+3;
           if(h>lowerHeight[i])return 0;
           if(h===lowerHeight[i])return lowerTop[i];
-          return wall[i]+sideShade[i];
+          return wall[i]+3;
         });
         function index(u,v) {
           const r=Math.round((u-500)/cell)+half,c=half-Math.round(v/cell);
@@ -1024,8 +1010,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.58;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=`${angle}/${resolution}/${stretch}`;
       if(!item.frames.has(key)) {
         const bounds={

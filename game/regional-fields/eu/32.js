@@ -238,7 +238,7 @@
     }
     return (id, angle, projectedSize) => {
       const source = models.get(id);
-      const resolution = Math.max(.125, Math.min(1, Math.round(projectedSize / 1.8 * 8) / 8));
+      const resolution = fieldSceneryResolution(projectedSize);
       const key = `${angle}/${resolution}`;
       if (!source.frames.has(key)) {
         const volume = renderer.sculpt(source.recipe, resolution, 1, source.bounds);
@@ -673,7 +673,7 @@
   }
 
   function balzersTerrain() {
-    const cell = 3;
+  const cell = 3.5;
     const colors = {
       grass: "#a4ad81", lawn: "#a8b187", pasture: "#929f74", upperMeadow: "#a2ad7a", lowerMeadow: "#8b9c6e",
       forest: "#7f9266", mountainGrass: "#798b5c", exposedRock: "#9b9882", rockSide: "#85836d",
@@ -1112,8 +1112,8 @@
     }
 
     function build(renderer, camera) {
-      const half = 416, width = 2 * half + 1, count = width * width, origin = 6;
-      const grid = {...createFieldTerrainGrid(),cell,half,width,area:count};
+      const half = 357, width = 2 * half + 1, count = width * width, origin = 6;
+      const grid = createFieldTerrainGrid(half,cell);
       const shelf = new Uint8Array(count), top = new Uint8Array(count), face = new Uint8Array(count);
       const shadeSteps = [.83,.90,.96,1,1.04,1.09,1.15];
       const roadSurfaces = new Set(["axis","road","parking"]);
@@ -1136,10 +1136,6 @@
           const wide = grid.noise(u/60,v/72), fine = grid.noise(u/11+5,v/13);
           let tone = material === "grass" || material === "lawn" ? 3 + (wide > .75 ? 1 : 0) : Math.round(2+wide*1.5+fine*.7);
           if (roadSurfaces.has(material)) tone = 3 + (wide > .82 && fine > .62 ? 1 : 0);
-          if (v < -205 && z > 2) {
-            const du = (hillHeight(u+6,v)-hillHeight(u-6,v))/12, dv = (hillHeight(u,v+6)-hillHeight(u,v-6))/12;
-            tone = Math.max(1,Math.min(5,Math.round(3.15+1.8*du-2*dv+wide*.8+fine*.25)));
-          }
           top[i] = palette[material] + tone;
           face[i] = palette[material === "exposedRock" ? "rockSide" : material] + Math.max(1,tone-1);
         }

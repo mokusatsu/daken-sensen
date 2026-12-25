@@ -202,10 +202,7 @@
     }
     for(let row=0;row<width;row++) for(let col=0;col<width;col++) {
       const at=row*width+col;
-      const slope=row>1 && row<width-2 && col>1 && col<width-2 ?
-        (heights[at+2]-heights[at-2]-heights[at+2*width]+heights[at-2*width])*.32 : 0;
-      const slopeTone=faceTone[at]?Math.min(1,Math.max(-1,slope)):slope;
-      top[at]=shades[materials[at]]+Math.max(0,Math.min(lights.length-1,top[at]+Math.round(slopeTone)));
+      top[at]=shades[materials[at]]+Math.max(0,Math.min(lights.length-1,top[at]));
     }
     const northWalls=span(highest+1,z=>shades[materialIds[sandstone((z-court)*cell,true)]]);
     const southWalls=span(highest+1,z=>shades[materialIds[sandstone((z-court)*cell,false)]]);

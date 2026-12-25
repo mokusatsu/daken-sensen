@@ -70,8 +70,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.12:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -279,7 +278,7 @@
   }
 
   function polandTerrain() {
-    const cell=2.5,heading=309;
+    const cell=3.5,heading=309;
     const yaw=heading*Math.PI/180,sin=Math.sin(yaw),cos=Math.cos(yaw);
     const survey={sill:237.72,parkingSouth:237.55,parkingMiddle:236.79,parkingNorth:235.42,street:234.97,
       circle:238.62,pondNorth:242.43,pondWest:242.84,pondEast:241.56,baths:247.02,shaft:248.67};
@@ -564,31 +563,27 @@
       features:[{shape:'area',level:0,material:'lawn',points:[[54,-189],[946,-189],[946,189],[54,189]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const half=429,width=2*half+1,area=width*width,origin=12;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area},palette={},ramps={},names=[];
+        const half=307,width=2*half+1,area=width*width,origin=12;
+        const grid=createFieldTerrainGrid(half,cell),palette={},ramps={},names=[];
         for(const [name,color] of Object.entries(colors)) {
           const value=Number.parseInt(color.slice(1),16),rgb=[value>>>16,value>>>8&255,value&255];
           const swatches=ramps[name]=shadeSteps.map(t=>rgb.reduce((s,c)=>(s<<8)|Math.min(255,Math.round(c*t)),0));
           const first=palette[name]=grid.ramp(...swatches);
           for(let i=0;i<swatches.length;i++)names[first+i]=name;
         }
-        const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area),raw=new Float32Array(area);
+        const heights=new Uint8Array(area),tops=new Uint16Array(area),faces=new Uint16Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const i=r*width+c,u=500+(r-half)*cell,v=(half-c)*cell,{z,material}=sample(u,v);
-          raw[i]=z;
           heights[i]=origin+Math.round(z/cell);
           highest=Math.max(highest,heights[i]);
           tops[i]=palette[material];
         }
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i],m=names[tops[i]];
-          const du=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(2*cell);
-          const dv=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(2*cell);
-          const light=water.has(m)?0:Math.round(Math.max(-2,Math.min(2,(du*.58-dv*.75)*2.0)));
-          tops[i]+=4+light;
+          const i=r*width+c,m=names[tops[i]];
+          tops[i]+=4;
           const sides=grass.has(m)?m:m==='stepNose'?'stepNose':water.has(m)?'bankStone':'stoneEdge';
-          faces[i]=palette[sides]+Math.max(2,3+light);
+          faces[i]=palette[sides]+3;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

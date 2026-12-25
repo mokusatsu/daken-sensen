@@ -98,7 +98,7 @@ withPreviewPage("field-guide", async page => {
   await open(all, "roster");
   assert.equal(await text("#guide-count"), String(units.length * 3));
   await checkIndex();
-  await press("d");
+  await press("j");
   const second = await text("#index-page");
   assert.match(second, /^2 /);
   await click("#guide-maps");
@@ -170,6 +170,16 @@ withPreviewPage("field-guide", async page => {
   assert.equal(await page.inputValue("#field-country"), "");
   await page.selectOption("#field-country", "eu");
   assert.equal(await text("#volume-found"), "45 件");
+  await page.selectOption("#field-country", "asia");
+  assert.equal(await text("#volume-found"), "46 件");
+  await search("正関台");
+  await cards.click();
+  await page.waitForSelector("#paired-field:enabled");
+  assert.equal(await text("#plate-number"), "#188");
+  await click("#paired-field");
+  assert.match(await text("#book-name"), /慕田峪長城/);
+  await closeBook();
+  await page.selectOption("#field-country", "eu");
   await search("スパスカヤ塔");
   await page.waitForFunction(() => document.querySelector("#index-volumes canvas")?.width === 100);
   await cards.click();
@@ -199,7 +209,7 @@ withPreviewPage("field-guide", async page => {
   await page.setViewportSize({width: 1280, height: 720});
   await click("#guide-allies");
   assert.equal(await text("#index-page"), second);
-  await press("a");
+  await press("f");
   assert.match(await text("#index-page"), /^1 /);
   await press("b");
   await page.waitForSelector("#library");

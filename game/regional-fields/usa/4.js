@@ -690,10 +690,6 @@ function createRedHillsFurniture({box,rod}) {
         highest=Math.max(highest,height);
       }
     }
-    for(let row=1;row<width-1;row++) for(let col=1;col<width-1;col++) {
-      const i=row*width+col, slope=heights[i+width]-heights[i-width]+.64*(heights[i+1]-heights[i-1]);
-      if(Math.abs(slope)>1.75) top[i]=walls[i]+clamp(top[i]-walls[i]+(slope>0?-1:1),0,6);
-    }
     const baked=bakeFieldTerrain(renderer,camera,grid,court,heights,top,highest,
       (row,col,i,z)=>walls[i]+(hash(row>>1,col>>1)>.64?3:2)-(z%7===0?1:0));
     return {...baked,materialAt(u,v) {

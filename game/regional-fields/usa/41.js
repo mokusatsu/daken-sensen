@@ -650,7 +650,7 @@
     const terrain={base:"land",color:"#627357",features:publicFeatures,colors,walkableMaterials,elevation,
       build(renderer,camera) {
         const half=352,width=2*half+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),half,width,area};
+        const grid=createFieldTerrainGrid(half);
         const shades=[.66,.77,.87,.95,1,1.045,1.105,1.17];
         const ramps={},names=[],waterColors=[];
         const materialType=new Map();
@@ -674,11 +674,6 @@
           const h=heights[i]=court+level(z);
           top[i]=start+light[i]; walls[i]=start;
           highest=Math.max(highest,h);
-        }
-        for(let r=1;r<width-1;r++)for(let c=1;c<width-1;c++) {
-          const i=r*width+c, slope=heights[i+width]-heights[i-width]-.52*(heights[i+1]-heights[i-1]);
-          if(Math.abs(slope)<1.4||materialType.get(walls[i])===2)continue;
-          top[i]=walls[i]+clamp(light[i]+Math.round(clamp(-slope*.46,-2,1)),0,7);
         }
         const stacked={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
@@ -1305,7 +1300,7 @@
     return (name,facing,projectedSize,stretch=1)=>{
       const asset=custom.get(name);
       if(!asset) return defaults(name,facing,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const shapeKey=`${resolution}/${stretch}`;
       const key=`${shapeKey}/${facing}`;
       if(!asset.frames.has(key)) {

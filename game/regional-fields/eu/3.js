@@ -309,7 +309,7 @@
       elevation(u,v) {return level(sample(500+Math.round((u-500)/cell)*cell,Math.round(v/cell)*cell).z)*cell;},
       build(renderer,camera) {
         const origin=11,half=385,width=half*2+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palettes={},names=[],waterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
           const value=Number.parseInt(hex.slice(1),16),rgb=[value>>>16,value>>8&255,value&255];
@@ -688,7 +688,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const recipe=recipes.get(label);
       if(!recipe) return fallback(label,angle,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=`${label}/${angle}/${resolution}/${stretch}`;
       if(!frames.has(key)) {
         const sprite=renderer.sculpt(recipe.source,resolution,stretch);

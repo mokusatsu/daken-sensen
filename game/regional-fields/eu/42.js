@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const heading = 309, sill = 76, cell = 4, waterLevel = -24;
+  const heading = 309, sill = 76, cell = 3.5, waterLevel = -24;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   function ease(a, b, n) {
     const t = clamp((n - a) / (b - a), 0, 1);
@@ -269,8 +269,8 @@
       features: [{shape: "area", material: "road", level: 0, points: [[40, -216], [970, -216], [970, 216], [40, 216]]
         .map(([u, v]) => [-(u - 500) * sin - v * cos, (u - 500) * cos - v * sin])}],
       build(renderer, camera) {
-        const half = 360, width = 2 * half + 1, area = width * width, origin = 12;
-        const grid = {...createFieldTerrainGrid(), cell, half, width, area}, indices = {}, values = {}, names = [];
+        const half = 412, width = 2 * half + 1, area = width * width, origin = 12;
+        const grid = createFieldTerrainGrid(half, cell), indices = {}, values = {}, names = [];
         const shades = [.8, .9, .96, 1, 1.05, 1.12, 1.21];
         for (const [name, hex] of Object.entries(palette)) {
           const rgb = parseInt(hex.slice(1), 16), channels = [rgb >> 16, rgb >> 8 & 255, rgb & 255];
@@ -483,7 +483,7 @@
     function frame(label, angle, size, stretch = 1) {
       const item = models.get(label);
       if (!item) return fallback(label, angle, size, stretch);
-      const resolution = Math.max(.125, Math.min(1.6, Math.round(size / 1.35 * 8) / 8)), key = `${angle}/${resolution}/${stretch}`;
+      const resolution = fieldSceneryResolution(size), key = `${angle}/${resolution}/${stretch}`;
       if (!item.frames.has(key)) {
         const bounds = {radius: Math.ceil(item.bounds.radius * resolution) + 2, height: Math.ceil(item.bounds.height * resolution) + 2};
         const volume = renderer.sculpt(item.parts.join(";"), resolution, stretch, bounds), canvas = document.createElement("canvas");

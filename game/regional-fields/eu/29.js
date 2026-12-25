@@ -229,7 +229,7 @@
     return (label,angle,projectedSize,stretch=1) => {
       const recipe=recipes.get(label);
       if(!recipe) return fallback(label,angle,projectedSize,stretch);
-      const resolution=Math.max(1/8,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=`${label}/${angle}/${resolution}/${stretch}`;
       if(!frames.has(key)) {
         const sprite=renderer.sculpt(recipe.source,resolution,stretch);
@@ -244,7 +244,7 @@
 
   // 地形
   function icelandTerrain() {
-    const cell=29/8, yaw=309*Math.PI/180;
+    const cell=3.5, yaw=309*Math.PI/180;
     const sin=Math.sin(yaw),cos=Math.cos(yaw);
     const clamp=x=>Math.min(1,Math.max(0,x));
     const mix=(a,b,t)=>a+(b-a)*t;
@@ -519,8 +519,8 @@
       features:[{shape:'area',level:0,material:'compactGravel',points:plaza.map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       elevation(u,v) {return level(sample(500+Math.round((u-500)/cell)*cell,Math.round(v/cell)*cell).z)*cell;},
       build(renderer,camera) {
-        const origin=18,half=374,width=half*2+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const origin=18,half=388,width=half*2+1,area=width*width;
+        const grid=createFieldTerrainGrid(half,cell);
         const palettes={},names=[];
         for(const [name,hex] of Object.entries(colors)) {
           const value=Number.parseInt(hex.slice(1),16),rgb=[value>>>16,value>>8&255,value&255];

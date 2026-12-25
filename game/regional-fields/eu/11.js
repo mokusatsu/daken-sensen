@@ -158,8 +158,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.13:1.42;
-      const resolution=Math.max(.125,Math.min(1.6,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=angle+"/"+resolution+"/"+stretch;
       if(!item.frames.has(key)) {
         const bounds={
@@ -430,21 +429,18 @@
           if(shallowMaterials.has(material))shallowWaterColors.push(...codes);
         }
         const heights=new Uint8Array(area),tops=new Uint16Array(area),walls=new Uint16Array(area);
-        const raw=new Float32Array(area),shadeLand=new Uint8Array(area);
+        const shadeLand=new Uint8Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const i=r*width+c,u=500+(r-half)*cell,v=(half-c)*cell,s=sample(u,v);
-          raw[i]=s.z;
           const h=heights[i]=origin+Math.round(s.z/cell);
           tops[i]=palettes[s.material];walls[i]=palettes[s.face??s.material];
           shadeLand[i]=waterMaterials.has(s.material)?0:1;
           highest=Math.max(h,highest);
         }
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=raw[i];
-          const du=((r+1<width?raw[i+width]:z)-(r?raw[i-width]:z))/(cell*2);
-          const dv=((c?raw[i-1]:z)-(c+1<width?raw[i+1]:z))/(cell*2);
-          tops[i]+=4+(shadeLand[i]?Math.round(Math.max(-1.8,Math.min(1.5,1.34*(.63*du+dv)))):0);
+          const i=r*width+c;
+          tops[i]+=4;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});

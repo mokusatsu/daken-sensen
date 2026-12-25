@@ -323,7 +323,7 @@ function save(file,data) {
   fs.renameSync(tmp,file);
 }
 
-async function run(mode, category, event, request) {
+async function run(mode, category, event, request, fieldMigration=false) {
   const session = event?.session_id || process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID || "manual";
   const file = path.join(stateDir,digest(session) + ".json");
   const state = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,"utf8")) : null;
@@ -346,7 +346,10 @@ async function run(mode, category, event, request) {
   let reports = state.reports;
   if (state.reviewVersion!==2 || state.approved !== signature || category !== state.category) {
     if (state.approved) save(file,{before:state.before,hashes:state.hashes,characterState:state.characterState});
-    reports = await review(state,after,category,request,signature);
+    const baseline = fieldMigration
+      ? {...state,before:require("./field-migration-review.cjs").fieldMigrationBase(root,state.before,after)}
+      : state;
+    reports = await review(baseline,after,category,request,signature);
     if (digest(JSON.stringify(snapshot())) !== signature) throw Error("審査中に変更されました。再実行してください");
   }
   if (session === "manual" && !event) fs.unlinkSync(file);
@@ -362,7 +365,7 @@ async function main() {
       event = JSON.parse(fs.readFileSync(0,"utf8"));
       if (!event.session_id) throw Error("セッションIDがありません");
     }
-    const reports = await run(mode,category,event);
+    const reports = await run(mode,category,event,undefined,mode==="check" && process.argv.includes("--field-migration"));
     if (mode==="samples") return console.log(reports);
     for (const {kind,samples,groups} of reports || []) console.log("Luna 独立審査 合格 "+kind+" "+samples+"件 "+groups+"組");
     if (mode === "check") console.log("合格 " + category);

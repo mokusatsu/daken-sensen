@@ -617,7 +617,7 @@
       features:[{shape:'area',level:0,material:'openGrass',points:[[43,-192],[961,-192],[961,192],[43,192]]
         .map(([u,v])=>[-(u-500)*sin-v*cos,(u-500)*cos-v*sin])}],
       build(renderer,camera) {
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palette={},names=[],waterColors=[],shallowWaterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
           const value=Number.parseInt(hex.slice(1),16),rgb=[value>>>16,value>>8&255,value&255];
@@ -628,32 +628,25 @@
           if(name==='pondRim')shallowWaterColors.push(...shades);
         }
         const height=new Uint8Array(area),top=new Uint16Array(area),sides=new Uint16Array(area);
-        const sideShade=new Uint8Array(area),zBuffer=new Float32Array(area),roundHill=new Uint8Array(area);
         let highest=origin;
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
           const u=500+(r-half)*cell,v=(half-c)*cell,i=r*width+c;
-          const {z,material,face,hill}=sample(u,v);
-          zBuffer[i]=z;
-          roundHill[i]=hill>.35&&material.startsWith('mound')?1:0;
+          const {z,material,face}=sample(u,v);
           const h=height[i]=origin+Math.round(z/cell);
           top[i]=palette[material];
           sides[i]=palette[face??material];
           highest=Math.max(highest,h);
         }
         for(let r=0;r<width;r++)for(let c=0;c<width;c++) {
-          const i=r*width+c,z=zBuffer[i];
-          const dx=((r+1<width?zBuffer[i+width]:z)-(r?zBuffer[i-width]:z))/(cell*2);
-          const dy=((c?zBuffer[i-1]:z)-(c+1<width?zBuffer[i+1]:z))/(cell*2);
-          const slope=roundHill[i]?Math.max(-3,Math.min(2,Math.round(2.65*(.65*dx+dy)))):0;
-          top[i]+=4+slope;
-          sideShade[i]=Math.max(0,3+slope);
+          const i=r*width+c;
+          top[i]+=4;
         }
         const surface={...renderer,drawStack(canvas,volume,angle,options) {
           return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
         }};
         const baked=bakeFieldTerrain(surface,camera,grid,origin,height,top,highest,(r,c,i,h)=>{
           if(h<origin+Math.round(waterLevel/cell)&&waterMaterials.has(names[top[i]]))return palette.pondMud+1;
-          return sides[i]+sideShade[i];
+          return sides[i]+3;
         });
         function materialAt(u,v) {
           const r=Math.round((u-500)/cell)+half,c=half+Math.round(-v/cell);
@@ -903,8 +896,7 @@
     function frame(label,angle,size,stretch=1) {
       const item=models.get(label);
       if(!item)return fallback(label,angle,size,stretch);
-      const pixel=item.lattice?1.23:1.7;
-      const resolution=Math.max(.125,Math.min(1.7,Math.round(size/pixel*8)/8));
+      const resolution=fieldSceneryResolution(size);
       const key=`${angle}/${resolution}/${stretch}`;
       if(!item.frames.has(key)) {
         const bounds={

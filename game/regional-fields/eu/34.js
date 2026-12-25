@@ -584,7 +584,7 @@
 
     function woodedRidges(renderer,camera) {
       const half=225,width=2*half+1,area=width*width;
-      const grid={...createFieldTerrainGrid(),half,width,area};
+      const grid=createFieldTerrainGrid(half,cell);
       const far=grid.ramp(0x819894,0x8ca39c,0x96a99e);
       const near=grid.ramp(0x718872,0x7a907c,0x899d84);
       const ridges=[
@@ -629,7 +629,7 @@
       elevation(u,v) {return level(sample(gridU(u),gridV(v)).z)*cell;},
       build(renderer,camera) {
         const origin=31,half=350,width=2*half+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const names=[],palette={},waterColors=[];
         let shallowWaterColors=[];
         for(const [name,hex] of Object.entries(colors)) {
@@ -1269,7 +1269,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const asset=details.get(label);
       if(!asset)return fallback(label,angle,projectedSize,stretch);
-      const resolution=Math.max(.125,Math.min(1,Math.round(projectedSize/1.8*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=[angle,resolution,stretch].join("/");
       if(!asset.frames.has(key)) {
         const volume=renderer.sculpt(asset.recipe,resolution,stretch,asset.bounds);

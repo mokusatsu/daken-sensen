@@ -2,7 +2,7 @@
 
 (() => {
 
-  const yardBridge=[[44.4,-13.3,0],[48.15,-17.4,1.2],[52.1,-21.8,1.2],[54.85,-26.1,0]];
+  const yardBridge=[[31.4,-13.3,0],[35.15,-17.4,1.2],[39.1,-21.8,1.2],[41.85,-26.1,0]];
   const yardBridgeRailOffset=5.55;
 
   function kinderdijkTerrain() {
@@ -348,7 +348,7 @@
       },
       build(renderer,camera) {
         const origin=5,half=365,width=half*2+1,area=width*width;
-        const grid={...createFieldTerrainGrid(),cell,half,width,area};
+        const grid=createFieldTerrainGrid(half,cell);
         const palette={},names=[],waterColors=[];
         const waterGroups=Object.fromEntries(Object.keys(waterMaterials).map(name=>[name,[]]));
         for(const [name,hex] of Object.entries(colors)) {
@@ -491,7 +491,7 @@
     }
     if (!ground) return {fort:gate(),assets};
 
-    const footbridge=register("nl-yard-footbridge",[50,-19.5],1.28,18,13,({block,line})=>{
+    const footbridge=register("nl-yard-footbridge",[37,-19.5],1.28,18,13,({block,line})=>{
       const points=yardBridge;
       for (let i=0;i<points.length-1;i++) {
         const [a,v,z]=points[i],[b,w,h]=points[i+1];
@@ -508,7 +508,7 @@
       }
     });
     footbridge.lattice=true;
-    place(footbridge,50,-19.5,1.28,0);
+    place(footbridge,37,-19.5,1.28,0);
 
     function cottage(label,u,v,w,d,wallH,rise,roofColor,base) {
       const size=1.43;
@@ -1104,8 +1104,7 @@
     return (label,angle,projectedSize,stretch=1)=>{
       const asset=models.get(label);
       if (!asset) return fallback(label,angle,projectedSize,stretch);
-      const target=asset.lattice ? 1.23 : 1.6;
-      const resolution=Math.min(1.5,Math.max(.125,Math.round(projectedSize/target*8)/8));
+      const resolution=fieldSceneryResolution(projectedSize);
       const key=[angle,resolution,stretch].join("/");
       if (!asset.frames.has(key)) {
         const bounds=asset.bounds && {

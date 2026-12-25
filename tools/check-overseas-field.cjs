@@ -1,4 +1,4 @@
-// node tools/check-overseas-field.cjs usa/23 [--details | --facing-only]
+// node tools/check-overseas-field.cjs usa/23 [--details] [--overlaps] [--facing-only]
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -6,6 +6,8 @@ const {rules} = require("./battle-engine.cjs");
 const {camera} = require("../game/battle-art.js");
 const key = process.argv[2];
 const facingOnly = process.argv.includes("--facing-only");
+const details = process.argv.includes("--details");
+const overlaps = process.argv.includes("--overlaps");
 if (!/^(usa|eu|asia)\/[1-9]\d?$/.test(key)) throw new Error("戦区と拠点番号を指定してください。例 usa/23");
 const root = path.resolve(__dirname,"..");
 const scope = vm.createContext({Math,Uint8Array,Uint32Array,Float32Array,battleArt:{camera,fieldLayout:rules},
@@ -24,7 +26,6 @@ const allowed = new Set(definition.terrain.walkableMaterials);
 if (!allowed.size) throw new Error("歩ける地表素材を定義してください");
 
 const yaw=camera.heading*Math.PI/180, sin=Math.sin(yaw), cos=Math.cos(yaw);
-const grid=scope.createFieldTerrainGrid();
 const halfWidth=rules.lanes*rules.laneSpacing/2;
 const from=rules.forts[0]-rules.laneSpacing/2, to=rules.forts[1]+rules.laneSpacing/2;
 const inCorridor=(u,v,pad=0)=>u>=from-pad && u<=to+pad && Math.abs(v)<=halfWidth+pad;
@@ -40,13 +41,41 @@ function projectionInterval(origin, direction, min, max) {
 const nearFeatures=scope.indexTerrainFeatures(definition.terrain.features);
 let terrain;
 scope.bakeFieldTerrain=(_renderer,_camera,grid,court,heights)=>({
+  gridCell:grid.cell,
   elevation(u,v) {
     return (heights[(Math.round((u-500)/grid.cell)+grid.half)*grid.width+grid.half-Math.round(v/grid.cell)]-court)*grid.cell;
   },
 });
 const models=new Map(), footprints=new Map(), obstacles=new Map(), overhangs=new Map(), badGround=new Map();
+const wetBases=new Map();
+// 地面に接する二層を3単位の格子へ投影する。軒や枝葉だけの重なりは数えない。
+const occupants=new Map(), collisions=[];
+function recordBase(name,u,v,cells) {
+  const item={label:`${name}(${Math.round(u)},${Math.round(v)})`,size:cells.size};
+  const counts=new Map();
+  for (const cell of cells) {
+    const others=occupants.get(cell) ?? [];
+    for (const other of others) counts.set(other,(counts.get(other) ?? 0)+1);
+    others.push(item);
+    occupants.set(cell,others);
+  }
+  for (const [other,count] of counts) {
+    if (count<3) continue;
+    collisions.push({a:other.label,b:item.label,count,ratio:count/Math.min(other.size,item.size)});
+  }
+}
 const renderer=scope.createCharacterSprites(camera.pitch);
 const sculpt=renderer.sculpt;
+function waterMaterial(ground,u,v) {
+  const material=ground.materialAt(u,v);
+  if (!material) return null;
+  if (/water$|^(waterLight|canal|moat|stream|pool|lagoon|channel|ocean|tide|shallows|sea|innerbay|lake|river|oasis)$/i.test(material))
+    return material;
+  const cell=ground.gridCell;
+  if (cell && definition.terrain.isWater?.(500+Math.round((u-500)/cell)*cell,Math.round(v/cell)*cell))
+    return material;
+  return null;
+}
 function footprint(name,stretch) {
   const id=name+"/"+stretch;
   if(!footprints.has(id)) {
@@ -54,7 +83,8 @@ function footprint(name,stretch) {
     const points=[];
     for(let xy=0;xy<s.area;xy++) {
       for(let z=s.count-1;z>=0;z--) if(s.data[z*s.area+xy]) {
-        points.push([xy%s.width-s.halfWidth,Math.floor(xy/s.width)-s.halfDepth,z]);break;
+        const atBase=!!(s.data[xy] || s.data[s.area+xy]);
+        points.push([xy%s.width-s.halfWidth,Math.floor(xy/s.width)-s.halfDepth,z,atBase]);break;
       }
     }
     footprints.set(id,points);
@@ -64,13 +94,24 @@ function footprint(name,stretch) {
 scope.createFieldScenery=ground=>{
   terrain=ground;
   return {place(name,u,v,size,angle,_motion,stretch=1) {
-    if (facingOnly) return;
+    // 湯気などの発生点だけを置く場合、描画する立体はない。
+    if (facingOnly || !name) return;
+    const centerWater=details && waterMaterial(ground,u,v);
+    if (centerWater) console.log("水面上の景物",name,"u,v",Math.round(u),Math.round(v),centerWater);
     const radians=(angle ?? models.get(name).angle)*Math.PI/180, dx=Math.cos(radians),dy=Math.sin(radians);
     const height=ground.elevation(u,v);
     let physical=false, visible=false;
-    for(const [x,y,z] of footprint(name,stretch)) {
+    let wetBase=null;
+    const baseCells=overlaps ? new Set() : null;
+    for(const [x,y,z,atBase] of footprint(name,stretch)) {
       const side=(x*dx-y*dy)*size, depth=(x*dy+y*dx)*size;
       const baseU=u-side*sin+depth*cos,baseV=v-side*cos-depth*sin;
+      if (atBase && baseCells) baseCells.add(Math.round(baseU/3)+","+Math.round(baseV/3));
+      // ひさしや葉の張り出しは除き、下二層で最初に水面へ出る座標を報告する。
+      if(details && atBase && !centerWater && !wetBase) {
+        const material=waterMaterial(ground,baseU,baseV);
+        if(material) wetBase=[Math.round(baseU),Math.round(baseV),material];
+      }
       if(inCorridor(baseU,baseV,size)) physical=true;
       // 俯瞰カメラで樹冠や横木が手前からかぶる範囲も、地面の座標へ投影して調べる。
       const low=height/camera.pitch,high=(height+size*(z+1))/camera.pitch;
@@ -79,7 +120,14 @@ scope.createFieldScenery=ground=>{
       const enter=Math.max(low,along[0],across[0]);
       const leave=Math.min(high,along[1],across[1]);
       if(enter<=leave) visible=true;
-      if(physical&&visible) break;
+      if(physical&&visible && !details && !overlaps) break;
+    }
+    if (baseCells) recordBase(name,u,v,baseCells);
+    if(wetBase) {
+      const entry=wetBases.get(name) ?? {count:0,examples:[]};
+      entry.count++;
+      if (entry.examples.length<3) entry.examples.push({center:[Math.round(u),Math.round(v)],base:wetBase});
+      wetBases.set(name,entry);
     }
     if(physical) obstacles.set(name,(obstacles.get(name)??0)+1);
     if(visible) overhangs.set(name,(overhangs.get(name)??0)+1);
@@ -111,13 +159,22 @@ const kit={
   },
 };
 const field=definition.build ? definition.build(scope.battleArt,kit) : scope.buildJapanField(scope.battleArt,kit,definition);
+if (overlaps) {
+  console.log("景物の底面が3マス以上重なる候補",collisions.length,"組");
+  for (const {a,b,count,ratio} of collisions.sort((a,b)=>b.ratio-a.ratio || b.count-a.count))
+    console.log(a,b,count+"マス",Math.round(100*ratio)+"%");
+}
+for (const [name,{count,examples}] of wetBases)
+  console.log("底面が水面にかかる景物",name,count+"個",JSON.stringify(examples));
 field.drawEnemyFort({drawImage(canvas,left,top,width) {
   const {volume,angle}=images.get(canvas),scale=width/canvas.width/zoom;
   stamps.push({x:left/zoom+volume.frameHalf*scale,y:top/zoom+volume.floor*scale,scale,volume,angle});
 }},0,0,zoom);
 if (!stamps.length) throw new Error("敵拠点の描画位置を取得できません");
 // 通常の登録角度だけでなく、個別モデルを描き直した後の実際の方位を比較する。
-for (const {angle} of stamps) {
+for (const {angle,x,y,scale} of stamps) {
+  if (![x,y,scale].every(Number.isFinite) || scale<=0)
+    throw new Error(key+" 敵拠点の描画位置または倍率が無効です: "+[x,y,scale].join(", "));
   if (!Number.isFinite(angle) || (angle-camera.heading)%360!==0)
     throw new Error(key+" 敵拠点の描画方位 "+angle+"°、進軍方向は "+camera.heading+"°");
 }
@@ -146,12 +203,19 @@ for(const {x,y,scale,volume,angle} of stamps) {
     }
   }
 }
+// 独自地形の格子幅は共通地形と異なることがある。焼き込んだ各マスの中心を一度ずつ調べる。
+const cell=terrain.gridCell ?? scope.createFieldTerrainGrid().cell;
+if (!Number.isFinite(cell) || cell<=0) throw new Error("地形の格子幅が無効です");
+const bound=Math.ceil(halfWidth/cell);
 let count=0;
-for(let u=500-Math.ceil((500-from)/grid.cell)*grid.cell;u<=to+grid.cell/2;u+=grid.cell) {
-  const bound=Math.ceil(halfWidth/grid.cell)*grid.cell;
-  for(let v=-bound;v<=bound;v+=grid.cell) {
+for(let row=Math.floor((from-500)/cell);row<=Math.ceil((to-500)/cell);row++) {
+  const u=500+row*cell;
+  for(let col=-bound;col<=bound;col++) {
+    const v=col*cell;
     const side=-(u-500)*sin-v*cos, depth=(u-500)*cos-v*sin;
-    let material=definition.terrain.base==="land"?"ground":"water";
+    let material=definition.terrain.features.length===0 && typeof definition.terrain.sample==="function"
+      ? definition.terrain.sample(u,v).material
+      : definition.terrain.base==="land"?"ground":"water";
     for(const f of nearFeatures(side,depth)) if(f.weight(side,depth)>.18) material=f.material;
     const rendered=terrain.materialAt(u,v);
     if(!allowed.has(material)||!allowed.has(rendered)||terrain.elevation(u,v)!==0) {

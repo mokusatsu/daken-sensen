@@ -197,9 +197,7 @@
     }
     for(let row=0;row<width;row++) for(let col=0;col<width;col++) {
       const i=row*width+col;
-      const slope=row>1 && row<width-2 && col>1 && col<width-2 ?
-        (heights[i+2]-heights[i-2]-heights[i+2*width]+heights[i-2*width])*.43 : 0;
-      top[i]=shades[materials[i]]+Math.max(0,Math.min(8,top[i]+Math.round(slope)));
+      top[i]=shades[materials[i]]+Math.max(0,Math.min(8,top[i]));
     }
     const ground=bakeFieldTerrain(renderer,camera,grid,court,heights,top,highest,(row,col,i,z)=>{
       const height=heights[i], layers=height-z, kind=palette[materials[i]];
@@ -343,6 +341,35 @@
   const dryGrass=["e -5 0 1.4 4.8 3.4 1.5 moss","e 1 0 1.8 5.8 4 2 moss","e 6 0 1 2.8 2.2 1.25 lime",
     "l -5 0 1 -2 -2 6 .65 tan","l -1 1 2 0 3 5 .75 tan","l 4 0 1 6 1 6 .62 wood"];
 
+  // 点在する小物の手前に、菜園・河畔林・住居跡をそれぞれ一つの中景として読ませる。
+  const gardenCluster = [
+    box(0,0,.45,30,20,.45,"clay"),
+    rod(-17,-8,.5,-18,-8,18,.9,"moss"),rod(-17,-8,8,-11,-8,11,.75,"lime"),
+    rod(-7,-6,.5,-6,-6,22,1,"moss"),rod(-7,-6,11,-13,-6,15,.82,"lime"),
+    rod(4,-8,.5,5,-8,19,.92,"moss"),rod(4,-8,8,10,-8,12,.75,"lime"),
+    rod(15,-5,.5,16,-5,16,.84,"moss"),rod(15,-5,7,21,-5,10,.71,"lime"),
+    oval(-15,7,1.6,5.4,4.4,1.5,"moss"),oval(-6,8,1.7,6.1,4.9,1.6,"lime"),
+    oval(5,7,1.6,5.6,4.5,1.55,"moss"),oval(15,8,1.45,5.1,4.1,1.35,"gold"),
+    rod(-27,14,.5,27,14,.5,.72,"wood"),rod(-27,14,.5,-27,14,8,.75,"tea"),
+    rod(27,14,.5,27,14,8,.75,"tea"),rod(-5,14,.5,-5,14,6,.58,"tan"),
+    rod(-26,14,6,26,14,6,.5,"tan"),
+  ];
+  const riversideGrove = [
+    rod(-19,-5,0,-18,-5,25,1.8,"wood"),rod(-18,-5,14,-27,-2,31,1.05,"tan"),
+    oval(-27,-2,31,13,10,8,"moss"),oval(-16,-4,34,15,11,9,"lime"),
+    rod(1,3,0,2,3,34,2.15,"wood"),rod(2,3,18,12,7,38,1.2,"tan"),
+    oval(12,7,39,16,12,10,"moss"),oval(-1,2,42,17,13,10,"lime"),
+    rod(22,-4,0,21,-4,23,1.55,"wood"),oval(23,-4,28,14,11,8,"moss"),
+    oval(-30,8,6,10,7,4,"moss"),oval(-7,10,7,12,8,4,"moss"),oval(18,9,6,11,8,4,"lime"),
+  ];
+  const dwellingCluster = [
+    oval(-17,5,1.1,16,12,1.1,"tan"),oval(-17,5,2.05,11,7,1.05,"clay"),
+    oval(17,-4,1.05,14,10,1.05,"tea"),oval(17,-4,1.95,9,6,1,"moss"),
+    oval(2,16,.85,10,8,.9,"wood"),oval(2,16,1.65,6,4,1,"clay"),
+    rod(-31,1,.5,-31,1,7,.65,"wood"),rod(31,-6,.5,31,-6,6,.65,"tea"),
+    rod(-27,13,.5,-20,18,.5,.56,"tan"),rod(24,7,.5,30,12,.5,.56,"tan"),
+  ];
+
   const farTrees = [-658,-623,-589,-534,-500,-474,-454,-429,-397,-364,-329,-302,-272,-249,-233,-211,-184,-153,
     -118,-95,-65,-39,-13,15,45,69,104,138,166,195,235,268,296,334,374,405,433,465,492,519,543,575,607,
     641,667,690,715,753,791,823,849,878,920];
@@ -387,6 +414,12 @@
       model("菜園の木柵",rails,12,true);
       model("園路の解説板",sign);
       model("木の腰掛け",bench);
+      model("菜園のまとまり",gardenCluster,12,true);
+      model("河畔林のまとまり",riversideGrove,heading,true);
+      model("住居跡のまとまり",dwellingCluster,heading,true);
+      place("菜園のまとまり",garden(-19,-30),1.42,12);
+      place("河畔林のまとまり",atBank(463,48),1.54,heading+8);
+      place("住居跡のまとまり",[-92,-397],1.82,heading-10);
       place("収穫物の干し棚",rackSite,1.86,-2);
       for(const [i,[y,a,b,crop]] of gardenRows.entries()) {
         const spacing=[16,17,14,18,19][i];
