@@ -9,3 +9,11 @@
 #spark {bottom:24%}
 #prize {height:62%;bottom:30%}
 #watchers {width:100%;object-fit:fill}
+#dig canvas{image-rendering:pixelated}
+#dig-place{color:#ecd28b;font-weight:800;letter-spacing:.12em}
+#dig::after,#recruit-reveal::after{
+  content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:white;opacity:0;
+}
+#dig::after{opacity:var(--whiteout,0)}
+#recruit-reveal.from-white[open]::after{animation:pickup-light .46s ease-out both}
+@keyframes pickup-light{from{opacity:1}to{opacity:0}}

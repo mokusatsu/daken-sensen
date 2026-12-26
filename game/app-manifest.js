@@ -109,7 +109,7 @@ const gameRoutes = {
       "game/supply-items.js?v=e42bbda451ec",
       "game/gacha-item-models.js?v=076c9aee547f"
     ],
-    "chunk": "game/views/battle.js?v=248fabf66027"
+    "chunk": "game/views/battle.js?v=2dcbd4e14e6d"
   },
   "game/formation.html": {
     "assets": [

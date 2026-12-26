@@ -40,6 +40,12 @@
     return p;
   }
 
+  // 塔の中心、倍率、石積みの天端の半幅。城壁側まで平場を延ばし、女牆を切り欠く。
+  const summit = {u:531,v:-322,size:1.99,du:74,dv:76};
+  const breach = {u:858,v:350,size:1.62,du:66,dv:66};
+  const hut = {u:68,v:356,size:1.6,du:52,dv:54};
+  const terraces = [summit,breach,hut];
+
   function mutianyuRidge() {
     const colors = {
       granite: "#77756d", ashStone: "#98948a", mortar: "#575852", worn: "#858174",
@@ -57,8 +63,15 @@
       const radius=Math.max(80,(v>0?322:275)-.38*after-.4*before+9*Math.sin(u/104));
       const x=v-axis,d=Math.abs(x),clear=radius-d;
       const rise=4*Math.floor(Math.min(12,(after+before)/25));
-      const buildOut=(Math.abs(u-16)<52&&x>0)||Math.abs(u-531)<66&&x<0||Math.abs(u-858)<58&&x>0;
-      if(buildOut&&clear<44&&clear>-82)return {z:12,material:"mortar"};
+      for(const pad of terraces){
+        const side=Math.sign(pad.v), edge=pad.du-Math.abs(u-pad.u);
+        const outer=pad.dv-side*(v-pad.v);
+        if(edge<0||outer<0||side*x<=0)continue;
+        if(outer<=2*pad.dv||clear<44){
+          const lip=outer<7||edge<7&&clear<24;
+          return {z:0,material:lip?"step":mod(u,35)<3.5||mod(v,28)<3.5?"mortar":"ashStone"};
+        }
+      }
       if(clear>=0){
         if(clear<24){
           const tooth=mod(u+Math.round(axis*.36),47)<25;
@@ -158,17 +171,17 @@
         b(0,0,49,12,5,1,"deep"),b(0,14,38,5,1,4,"wood"),
         ...[-16,0,16].flatMap(x=>[b(x,25,15,4,1,6,"ink"),oval(x,25,21,4,1,3,"deep"),
           b(-26,x,16,1,3,6,"deep")])]);
-      scene.place("summit-post",531,-296,1.99,heading);
+      scene.place("summit-post",summit.u,summit.v,summit.size,heading);
       model("breached-platform",[
         b(0,0,3,32,29,3,"slate"),b(0,0,7,30,26,1,"ash"),b(0,0,9,26,24,1,"deep"),
         b(-27,0,14,4,26,5,"steel"),b(0,-24,14,29,4,5,"slate"),b(25,4,13,4,22,4,"steel"),
         b(-15,24,13,12,3,4,"slate"),b(-19,23,19,5,4,2,"ash"),
         ...[-18,-3,12].map(y=>b(-27,y,22,4,4,3,"slate"))]);
-      scene.place("breached-platform",858,344,1.62,heading);
+      scene.place("breached-platform",breach.u,breach.v,breach.size,heading);
       model("watch-hut",[b(0,0,10,20,22,10,"slate"),b(0,0,21,22,24,1,"ash"),
         b(0,0,24,20,23,2,"deep"),b(0,0,28,15,18,2,"steel"),b(0,0,32,9,13,2,"slate"),
         b(0,22,11,6,1,7,"deep"),b(-20,0,11,1,6,5,"ink")]);
-      scene.place("watch-hut",16,310,1.6,heading-8);
+      scene.place("watch-hut",hut.u,hut.v,hut.size,heading);
       model("autumn-elm",[rod(-8,0,-6,-13,2,22,2,"wood"),rod(11,-3,-5,13,-6,26,3,"tea"),
         oval(-13,0,27,20,17,14,"red"),oval(12,-6,33,18,19,16,"sun"),oval(14,9,24,16,18,11,"clay")]);
       scene.place("autumn-elm",466,427,1.78,heading+15);

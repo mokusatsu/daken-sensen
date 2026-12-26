@@ -27,5 +27,4 @@ fs.writeFileSync("game/chiba-stones.js",scripts.map(s=>read("preview/"+s)).join(
 const effects=["super-form-shell.js","chiba-evolution-effects.js"].map(s=>read("preview/"+s)).join("\n");
 fs.writeFileSync("game/chiba-effects.js",effects.replaceAll("battleArt.camera.pitch",".44").replaceAll("battleArt.camera.heading","309"));
 fs.copyFileSync("preview/media/bgm/chiba-stone-c.mp3","game/media/bgm/chiba-stone.mp3");
-fs.copyFileSync("preview/chiba-crystal.wav","game/media/sfx/chiba-crystal.wav");
 

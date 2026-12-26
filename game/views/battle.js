@@ -1,4 +1,4 @@
-GameApp.register("game/battle.html", {"title":"拠点戦 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"css":"\n  :root {\n    color-scheme: light;\n    --paper: #f7f6f1;\n    --sheet: #fffefa;\n    --ink: #25223a;\n    --muted: #61596e;\n    --rule: #dfd9e7;\n    --purple: #4a36ba;\n    --soft: #ece6ff;\n    --mono: \"Cascadia Mono\", \"Consolas\", monospace;\n    font-family: \"BIZ UDPGothic\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic UI\", \"Meiryo\", sans-serif;\n    color: var(--ink);\n    background: var(--paper);\n  }\n  * { box-sizing: border-box; }\n  body, h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }\n  [hidden] { display: none !important; }\n  button, select { font: inherit; color: inherit; }\n  button:not(:disabled), select:not(:disabled) { cursor: pointer; }\n  caption, label, output { color: inherit; }\n  :focus-visible { outline: 3px solid #7258e2; outline-offset: 3px; }\n  .wrap { max-width: 1430px; margin: 0 auto; padding-inline: clamp(14px, 3.2vw, 46px); }\n  main.wrap { padding-bottom: 30px; }\n  .intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 22px 15px; }\n  h1 { font-size: clamp(31px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.07; font-weight: 800; }\n  .intro p { color: var(--muted); margin-top: 7px; font-size: 13px; }\n  .tools { display: flex; align-items: end; gap: 6px; flex-wrap: wrap; }\n  .tools label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .button, .tools select, .plans select, .custom select {\n    min-height: 38px; border: 1px solid #ddd5e5; border-radius: 8px;\n    padding-inline: 11px; color: var(--ink); background: var(--sheet); font-size: 12px; font-weight: 700;\n  }\n  .button:hover, .tools select:hover { border-color: #ac9ad5; color: var(--purple); }\n  .button:disabled { cursor: default; opacity: .5; }\n  .button.primary { color: #fff; background: var(--purple); border-color: var(--purple); }\n  .button.primary:hover { background: #3b299f; }\n  .button.primary:focus-visible { outline-offset: 2px; }\n  .settings { margin-bottom: 11px; }\n  .plans, .custom-fields { display: flex; align-items: end; gap: 7px 12px; flex-wrap: wrap; }\n  .plans label, .custom label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .plans select { min-width: 116px; }\n  .custom { margin-top: 9px; color: var(--muted); font-size: 12px; }\n  .custom summary { cursor: pointer; font-weight: 700; }\n  .custom-fields { margin-top: 7px; }\n  .custom label { min-width: 0; flex: 1 1 138px; }\n  .custom select { width: 100%; }\n  #custom-error { color: #833c42; margin-top: 5px; }\n  .stage { overflow: hidden; border: 1px solid #4a4560; border-radius: 16px; background: #24253e; }\n  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 19px; background: #29253e; color: #fff6ec; border-bottom: 1px solid #474057; }\n  .side { display: grid; gap: 4px; align-items: start; }\n  .side-head { display: flex; align-items: baseline; gap: 5px 12px; justify-content: space-between; flex-wrap: wrap; }\n  .side h2 { font-size: 14px; font-weight: 800; color: var(--flag); white-space: nowrap; }\n  .side output { font: 700 13px/1.3 var(--mono); color: #fff4ed; white-space: nowrap; }\n  .side progress { width: 100%; height: 7px; border: none; border-radius: 8px; overflow: hidden; appearance: none; color: var(--flag); background: #4a435a; }\n  .side progress::-webkit-progress-bar { background: #4a435a; }\n  .side progress::-webkit-progress-value { background: var(--flag); }\n  .side progress::-moz-progress-bar { background: var(--flag); }\n  .side.enemy { --flag: #ffad8b; }\n  .side.ally { --flag: #b9b6ff; }\n  .enemy-health-track { position: relative; display: grid; align-items: center; }\n  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }\n  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }\n  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }\n  .line-status { display: grid; justify-items: center; gap: 3px; }\n  #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }\n  #phase.engaged { background: #f3d67f; color: #402d3a; }\n  #time { font: 700 13px/1.25 var(--mono); color: #e3dced; }\n  .arena { position: relative; min-width: 0; isolation: isolate; background: #212436; }\n  #field { width: 100%; height: auto; display: block; image-rendering: pixelated; }\n  .caption { display: flex; gap: 7px 13px; flex-wrap: wrap; justify-content: space-between; padding: 8px 15px; align-items: center; background: #2a2741; border-top: 1px solid #4b465b; color: #e4ddeb; font-size: 11px; line-height: 1.45; }\n  .caption span:first-child { color: #fae2a1; font-weight: 700; }\n  .below { margin-top: 10px; }\n  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 13px; padding: 12px; min-width: 0; }\n  .panel h2 { font-size: 16px; font-weight: 800; }\n  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }\n  .deploy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 5px; }\n  .deploy-head .bank { margin-inline-start: auto; }\n  .summon-hint { font-size: 12px; color: var(--muted); }\n  .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }\n  .auto-toggle[aria-pressed=\"true\"] { border-color: #a993da; background: var(--soft); color: var(--purple); }\n  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }\n  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }\n  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;\n    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);\n    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }\n  .auto-strategy button[aria-pressed=\"true\"] { border-color: currentColor; background: var(--soft); color: var(--purple); }\n  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n  .auto-strategy button:disabled { opacity: .65; }\n  .auto-strategy button[aria-pressed=\"true\"]::before { content: \"\"; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;\n    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }\n  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }\n  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }\n  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }\n  .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }\n  .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }\n  .bank span { color: var(--muted); font: 700 11px/1.4 \"Yu Gothic UI\", \"Meiryo\", sans-serif; }\n  .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; }\n  .card { min-width: 0; }\n  .unit-card {\n    display: grid; grid-template-columns: clamp(36px, 4vw, 48px) minmax(0, 1fr); gap: 7px; align-items: center;\n    width: 100%; height: 100%; min-height: 62px; border: 1px solid #e8dfef; border-radius: 8px;\n    background: #fbf8fd; padding: 5px 6px; text-align: left;\n  }\n  button.unit-card:not(:disabled):hover { border-color: #9074c9; background: #f2eafa; }\n  .unit-card.ready { border-color: #9173d1; }\n  .portrait {\n    display: block; width: 100%; aspect-ratio: 1;\n    background: radial-gradient(circle, #7a629a40 1px, transparent 1.25px) center / 11px 11px, var(--tint, #f0eaf7);\n    border-radius: 5px; position: relative;\n  }\n  .portrait canvas { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; image-rendering: pixelated; pointer-events: none; }\n  .card-copy { display: grid; gap: 2px; min-width: 0; }\n  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }\n  .card-name { font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; }\n  .cost { border-radius: 4px; padding: 1px 4px; background: #f4ead9; color: #68491e; font: 700 11px/1.3 var(--mono); }\n  .card-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: #5a4a74; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }\n  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }\n  .card-status { color: var(--muted); font-size: 11px; line-height: 1.3; }\n  .unit-card.ready .card-status { color: #4a36ba; font-weight: 800; }\n  .enemy-deck { margin-top: 8px; }\n  .enemy-deck summary { cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .enemy-deck .deck { margin-top: 6px; }\n  .log { list-style: none; padding: 0; display: grid; gap: 4px; }\n  .log li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px; color: #554e66; font-size: 11px; line-height: 1.4; }\n  .log time { color: var(--muted); font: 700 11px/1.4 var(--mono); }\n  .log .enemy-event span { color: #895043; }\n  .log .ally-event span { color: #4c3897; }\n  .last-hit { min-height: 39px; margin: 0 0 8px; padding: 7px 8px; background: #f6f1fa; color: #4c405d; border-radius: 6px; font-size: 11px; line-height: 1.5; }\n  .last-hit b { color: var(--ink); font-weight: 800; }\n  .role-usage { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 7px; }\n  .role-table { margin-top: 11px; }\n  .table-wrap { overflow: auto; }\n  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; text-align: left; }\n  th, td { padding: 6px; border-bottom: 1px solid #e8e0ed; white-space: nowrap; }\n  th { color: #504366; background: #f4eef9; }\n  .effects { margin-top: 10px; display: flex; align-items: center; gap: 7px 11px; flex-wrap: wrap; padding-block: 8px; }\n  .effects h2 { font-size: 14px; }\n  #impact-buttons { display: flex; flex-wrap: wrap; gap: 4px; }\n  .impact { border: 1px solid #e4dce9; border-radius: 7px; padding: 4px 7px; background: #faf7fc; min-height: 31px; color: #4d4162; font-size: 11px; font-weight: 700; white-space: nowrap; }\n  .impact:hover { border-color: #a894cf; color: var(--purple); }\n  .impact i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--trace); transform: rotate(45deg); border: 1px solid #544363; }\n  .type-console {\n    position: absolute; left: clamp(9px, 2vw, 25px); bottom: clamp(6px, 2vh, 20px); z-index: 1;\n    max-width: calc(100% - 32px); display: grid; gap: 3px; pointer-events: none;\n    color: #fff8ef; text-shadow: 0 1px 3px #151024, -1px 0 #211939, 1px 0 #211939;\n  }\n  .prompt-word { display: flex; align-items: baseline; gap: 8px; font-size: clamp(16px, 2.6vw, 29px); line-height: 1.12; }\n  .prompt-word span { font-size: .6em; }\n  .type-console p { font-size: clamp(11px, 1.35vw, 15px); }\n  .type-console code { font: 800 clamp(23px, 4.7vw, 54px)/1.08 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; }\n  .type-console code b { color: #98ffd0; }\n  .type-console.fault :is(code span, p) { color: #ffd0c1; }\n  .countdown { display: grid; place-items: center; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #1c183c54; }\n  .countdown output { color: #fff4d7; font: 850 clamp(44px, 12vh, 96px)/1 var(--mono); text-shadow: 0 4px 16px #170f35; }\n  .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; }\n  .detail-tabs button[aria-pressed=\"true\"] { background: var(--soft); color: var(--purple); }\n  #battle-details { width: min(900px, calc(100vw - 32px)); }\n  #battle-details .play-dialog-body { padding-block: 12px; gap: 9px; }\n  .guide-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }\n  .guide-notes li { padding-left: 4px; }\n  .guide-notes strong { display: block; margin-bottom: 2px; }\n  .guide-word { padding: 2px 5px; border-radius: 3px; background: var(--soft); color: #3d2c84; font-weight: 800; }\n  @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {\n    main.landscape-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-bottom: 10px; }\n    .intro { padding-block: 8px 0; align-items: center; }\n    .battle-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 11px; }\n    .intro h1 { font-size: clamp(24px, 2.6vw, 34px); }\n    .intro p { margin-top: 0; }\n    .button, .tools select, .plans select, .custom select { min-height: 44px; }\n    .stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }\n    .hud { padding-block: 7px; }\n    .line-status { display: flex; align-items: center; gap: 7px; }\n    .arena { min-height: 0; }\n    #field { height: 100%; object-fit: contain; }\n    .caption { padding-block: 5px; }\n    .below { margin-top: 0; }\n    .below .panel { padding: 7px 10px; }\n    .table-wrap { overflow: visible; }\n    th, td { white-space: normal; padding: 4px; }\n  }\n  @media (max-width: 850px) {\n    .intro { align-items: start; }\n    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n  }\n  @media (max-width: 555px) {\n    .intro { flex-wrap: wrap; padding-block: 14px 11px; }\n    .intro p { font-size: 12px; }\n    .plans { gap: 5px; }\n    .plans label { flex: 1 1 100px; min-width: 0; }\n    .plans select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 11px; }\n    .hud { gap: 7px; padding: 8px 8px; }\n    .side h2 { font-size: 11px; }\n    .side output { font-size: 11px; }\n    .side-head { display: grid; gap: 2px; }\n    .caption { padding-inline: 7px; gap: 4px 7px; }\n    .panel { padding: 8px; }\n    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n"},{"href":"game/front.css?v=6c9c81a73261"},{"href":"game/command-shell.css?v=73562b1c4e7e"},{"href":"game/recruit.css?v=0669338b1f30"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=b2c2d7788fb1"},{"href":"game/battle-result.css?v=41ca11fd970d"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/chiba-pickup.css?v=7e5e6612647f"},{"href":"game/gacha-use.css?v=72a170ca8de8"}],"attributes":[{"name":"class","value":"play-page"}],"html":"\n<header class=\"mast\" data-screen=\"battle\"></header>\n\n<main id=\"main\" class=\"wrap landscape-main\">\n  <header class=\"intro\">\n    <div class=\"battle-heading\"><p id=\"battle-subtitle\">10レーン</p><h1 id=\"battle-title\">拠点戦</h1></div>\n    <div class=\"tools\" role=\"group\" aria-label=\"バトルの操作\">\n      <button class=\"button primary\" id=\"pause\" aria-keyshortcuts=\"Space\" data-key-start=\"\" type=\"button\" disabled=\"\">一時停止</button>\n      <label id=\"speed-label\">速度 <select id=\"speed\"><option value=\".5\">0.5×</option><option value=\"1\" selected=\"\">1×</option><option value=\"2\">2×</option><option value=\"4\">4×</option></select></label>\n      <button class=\"button\" id=\"reset\" type=\"button\" disabled=\"\">最初から</button>\n      <button class=\"button\" id=\"show-battle-details\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\">戦況・設定</button>\n      <button class=\"button\" id=\"show-battle-guide\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">操作</button>\n    </div>\n  </header>\n  <section class=\"stage\" aria-label=\"戦場\">\n    <div class=\"hud\">\n      <div class=\"side enemy\">\n        <div class=\"side-head\"><h2>左上の敵拠点<small id=\"reserve-counter\" hidden=\"\"></small></h2><output id=\"enemy-hp\" aria-label=\"敵拠点のHP\"></output></div>\n        <div class=\"enemy-health-track\"><progress id=\"enemy-bar\" aria-label=\"敵拠点の残り体力\" aria-describedby=\"reserve-counter\"></progress><span id=\"reserve-marks\" aria-hidden=\"true\"></span></div>\n      </div>\n      <div class=\"line-status\"><strong id=\"phase\">準備中</strong><time id=\"time\">00:00</time></div>\n      <div class=\"side ally\">\n        <div class=\"side-head\"><h2>右下の味方拠点</h2><output id=\"ally-hp\" aria-label=\"味方拠点のHP\"></output></div>\n        <progress id=\"ally-bar\" aria-label=\"味方拠点の残り体力\"></progress>\n      </div>\n    </div>\n    <figure class=\"arena\">\n      <canvas id=\"field\" width=\"1280\" height=\"535\" aria-label=\"クオータービューの戦場\"></canvas>\n      <div class=\"field-message\" id=\"field-message\" role=\"status\" hidden=\"\"></div>\n      <div class=\"countdown\" id=\"countdown\" hidden=\"\"><output id=\"count-number\" aria-label=\"出撃までの秒数\"></output></div>\n    </figure>\n    <div class=\"caption\"><span id=\"line-caption\">会敵すると全レーンの前線が固定</span><span id=\"army-count\">敵 0体 ／ 味方 0体</span></div>\n    <section class=\"type-console\" id=\"type-console\" aria-label=\"タイピング・号令・出撃戦略\" hidden=\"\">\n      <div class=\"input-module\">\n        <div class=\"transmit-head\"><strong><i aria-hidden=\"true\"></i> 指令入力</strong></div>\n        <div class=\"prompt-block\">\n          <div class=\"prompt-title\"><span id=\"typing-reading\"></span><h2 id=\"typing-word\"></h2></div>\n          <code aria-label=\"ローマ字入力ガイド\"><b id=\"typed\"></b><span id=\"to-type\"><em id=\"next-key\"></em><span id=\"type-tail\"></span></span></code>\n          <div class=\"prompt-meters\">\n            <div class=\"typing-status\" id=\"chain\" role=\"meter\" aria-label=\"ミスなし連続ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"3\" aria-valuenow=\"0\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <span id=\"chain-gems\" aria-hidden=\"true\" hidden=\"\">\n                <svg viewBox=\"0 0 20 20\"><use href=\"#chain-stone\"></use></svg>\n                <svg viewBox=\"0 0 20 20\"><use href=\"#chain-stone\"></use></svg>\n              </span>\n            </div>\n            <div id=\"sight-counter\" role=\"status\" hidden=\"\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n            </div>\n          </div>\n        </div>\n      </div>\n      <div class=\"command-block\">\n        <div class=\"command-head\"><strong>指揮ゲージ</strong><span id=\"charge-text\">0 / 6</span></div>\n        <div class=\"charge-meter\" id=\"charge-meter\" role=\"meter\" aria-label=\"指揮ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"6\" aria-valuenow=\"0\"><i></i><i></i><i></i><i></i><i></i><i></i></div>\n        <div class=\"command-directions\">\n          <button class=\"order-action\" id=\"assault\" aria-keyshortcuts=\"ArrowUp\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>\n          <button class=\"order-action\" id=\"supply\" aria-keyshortcuts=\"ArrowDown\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>\n        </div>\n      </div>\n    </section>\n  </section>\n  <section id=\"touch-board\" hidden=\"\" aria-label=\"タッチキーボード\"></section>\n  <div class=\"below\">\n    <section class=\"panel\" aria-labelledby=\"deploy-title\">\n      <div class=\"deploy-head\">\n        <h2 id=\"deploy-title\">味方の出撃</h2>\n        <button class=\"button\" id=\"toggle-keys\" aria-pressed=\"false\" type=\"button\" hidden=\"\">画面キー</button>\n        <button class=\"button auto-toggle\" id=\"auto-summon\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+H\" disabled=\"\">オート召喚 <strong id=\"auto-state\">ON</strong><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+H</kbd></button>\n        <p class=\"bank\"><span>コスト</span> <output id=\"ally-cost\"></output> <span id=\"income\"></span></p>\n        <div class=\"auto-strategy\" id=\"auto-strategy\" role=\"group\" aria-label=\"オート召喚の出撃戦略\">\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"-1\" aria-label=\"低コスト側へ\" aria-keyshortcuts=\"ArrowLeft\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">←</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"low\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+J\" disabled=\"\"><span>低コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+J</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"balanced\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+K\" disabled=\"\"><span>バランス</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+K</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"high\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+L\" disabled=\"\"><span>高コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+L</kbd></button>\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"1\" aria-label=\"高コスト側へ\" aria-keyshortcuts=\"ArrowRight\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">→</kbd></button>\n        </div>\n      </div>\n      <ul class=\"deck\" id=\"ally-deck\"></ul>\n    </section>\n  </div>\n  <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>\n</main>\n<dialog id=\"recruit-reveal\" data-bgm=\"recruit\" aria-labelledby=\"join-title join-name\" aria-describedby=\"join-description\">\n  <div class=\"join-room\">\n    <div class=\"join-rays\" aria-hidden=\"true\"></div>\n    <div class=\"join-frame\">\n      <div class=\"join-mast\"><span id=\"join-origin\"></span><span class=\"join-call\">部隊通信</span></div>\n      <h2 id=\"join-title\">新たな仲間が加入！</h2>\n      <div class=\"join-stage\" aria-hidden=\"true\">\n        <div class=\"join-orbit\"></div><div class=\"join-beam\"></div>\n        <div class=\"join-platform\"></div><canvas id=\"join-actor\" width=\"200\" height=\"145\"></canvas>\n    <canvas id=\"spark\" width=\"420\" height=\"264\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"prize\" width=\"224\" height=\"224\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"watchers\" width=\"560\" height=\"320\"></canvas>\n        <div class=\"join-sparks\" id=\"join-sparks\"></div>\n      </div>\n      <div class=\"join-identity\"><div id=\"join-tags\"></div><p id=\"join-name\"></p><p id=\"join-description\"></p></div>\n      <footer class=\"join-actions\">\n        <form method=\"dialog\"><button type=\"submit\" aria-keyshortcuts=\"F\">戦闘結果に戻る</button></form>\n        <a id=\"join-map\" aria-keyshortcuts=\"2\">地図へ</a>\n        <a id=\"join-team\" aria-keyshortcuts=\"3\">この仲間を編成</a>\n        <button type=\"button\" id=\"join-again\" aria-keyshortcuts=\"H\">再挑戦</button>\n        <a id=\"join-next\" aria-keyshortcuts=\"S\"></a>\n      </footer>\n    </div>\n  </div>\n</dialog>\n<dialog class=\"play-dialog\" id=\"outcome\" aria-labelledby=\"winner\" closedby=\"none\">\n  <div class=\"result-intro\" id=\"result-intro\" tabindex=\"-1\" hidden=\"\"></div>\n  <section class=\"mission-result\" id=\"mission-result\" hidden=\"\" aria-labelledby=\"mission-result-title\">\n    <div>\n      <p id=\"mission-result-place\"></p>\n      <h2 id=\"mission-result-title\">レベル上限解放</h2>\n      <p id=\"mission-result-name\"></p>\n      <p id=\"mission-result-level\"></p>\n    </div>\n    <canvas id=\"mission-result-actor\" aria-hidden=\"true\"></canvas>\n  </section>\n  <header class=\"result-hero\">\n    <div class=\"result-sky\" aria-hidden=\"true\"><i class=\"result-wave\"></i></div>\n    <div class=\"result-heading\">\n      <p class=\"result-stage\" id=\"result-stage\"></p>\n      <div class=\"result-verdict\"><span class=\"result-emblem\" aria-hidden=\"true\"></span><h2 id=\"winner\">戦闘結果</h2></div>\n      <p id=\"result-kind\"></p>\n    </div>\n    <ul id=\"result-squad\" aria-label=\"編成した味方キャラ\"></ul>\n  </header>\n  <div class=\"play-dialog-body\" id=\"result-report\" role=\"region\" aria-label=\"今回の戦績\">\n    <div class=\"battle-summary\">\n      <dl class=\"result-metrics battle-metrics\">\n        <div><dt>戦闘時間</dt><dd id=\"result-time\"></dd></div>\n        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id=\"result-deployed\"></dd></div>\n        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id=\"result-defeats\"></dd></div>\n        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id=\"result-damage\"></dd></div>\n      </dl>\n      <nav class=\"review-pages\" aria-label=\"交戦記録のページ\" hidden=\"\">\n        <button type=\"button\" aria-label=\"前の記録\" aria-keyshortcuts=\"A\">‹</button><output aria-live=\"polite\"></output><button type=\"button\" aria-label=\"次の記録\" aria-keyshortcuts=\"D\">›</button>\n      </nav>\n    </div>\n    <div class=\"result-review\">\n      <section class=\"review-good\"><h3 id=\"favorable-title\">有利だったタイプ相性</h3><ul id=\"review-favorable\" aria-labelledby=\"favorable-title\"></ul></section>\n      <section class=\"review-bad\"><h3 id=\"adverse-title\">不利だったタイプ相性</h3><ul id=\"review-adverse\" aria-labelledby=\"adverse-title\"></ul></section>\n      <section class=\"review-pressure\"><h3 id=\"pressure-title\">前列・拠点を攻めた敵の役割</h3><ul id=\"review-pressure\" aria-labelledby=\"pressure-title\"></ul></section>\n    </div>\n    <div class=\"typing-summary\" id=\"typing-result\" hidden=\"\">\n      <dl class=\"result-metrics\" aria-label=\"タイピング成績\">\n        <div><dt>正確率</dt><dd id=\"result-accuracy\"></dd></div>\n        <div><dt>打鍵速度</dt><dd><span id=\"result-kpm\"></span> 打/分</dd></div>\n        <div><dt>最長ノーミス</dt><dd id=\"result-chain\"></dd></div>\n      </dl>\n      <div class=\"typing-awards\">\n        <p>完了 <span id=\"result-words\"></span>　／　発令 <span id=\"result-orders\"></span></p>\n        <p class=\"award-strip\" id=\"result-medals\" aria-label=\"今回の勲章\"></p>\n      </div>\n    </div>\n    <p id=\"result-advice\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <p class=\"result-xp\" id=\"result-reward\" hidden=\"\">獲得経験値 <strong id=\"result-xp\"></strong></p>\n    <button class=\"play-button\" id=\"result-join\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"recruit-reveal\" aria-keyshortcuts=\"S\" hidden=\"\">新しい仲間を迎える</button>\n    <div class=\"result-destinations\" id=\"result-destinations\">\n      <a class=\"play-button\" id=\"result-map\" aria-keyshortcuts=\"2\" href=\"japan-stage-map.html\">地図へ</a>\n      <a class=\"play-button\" id=\"result-team\" aria-keyshortcuts=\"3\" href=\"formation.html\">編成を見直す</a>\n      <button class=\"play-button\" id=\"again\" aria-keyshortcuts=\"H\" type=\"button\">再挑戦</button>\n      <button class=\"play-button\" id=\"mission-stats\" aria-expanded=\"false\" aria-controls=\"result-report\" type=\"button\" hidden=\"\">戦績を見る</button>\n      <button class=\"play-button primary\" id=\"strategy-open\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"strategy-dialog\" aria-keyshortcuts=\"G\" hidden=\"\">攻略のおすすめ</button>\n      <a class=\"play-button primary\" id=\"result-next\" aria-keyshortcuts=\"S\" hidden=\"\">次の県へ</a>\n    </div>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"medal-dialog\" aria-labelledby=\"medal-title\" aria-describedby=\"medal-condition\">\n  <header class=\"play-dialog-head\"><h2 id=\"medal-title\"></h2></header>\n  <div class=\"play-dialog-body\"><p id=\"medal-condition\"></p></div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" type=\"submit\" aria-keyshortcuts=\"F\" autofocus=\"\">閉じる</button>\n  </form>\n</dialog>\n<dialog id=\"mission-evolution\" class=\"mission-evolution\" data-bgm=\"evolution\" aria-labelledby=\"mission-evolution-name\">\n  <div class=\"mission-evolution-stage\">\n    <canvas width=\"960\" height=\"540\" aria-hidden=\"true\"></canvas>\n    <header><p id=\"mission-evolution-place\"></p><p>故郷の特別ミッション</p></header>\n    <div class=\"mission-evolution-caption\" aria-live=\"polite\" aria-atomic=\"true\">\n      <h2 id=\"mission-evolution-name\"></h2><p id=\"mission-evolution-level\"></p>\n    </div>\n  </div>\n  <div class=\"mission-whiteout\" aria-hidden=\"true\"></div>\n  <button class=\"play-button\" type=\"button\" autofocus=\"\">演出をスキップ</button>\n</dialog>\n<dialog class=\"play-dialog\" id=\"strategy-dialog\" aria-labelledby=\"strategy-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"strategy-title\">攻略のおすすめ</h2></header>\n  <div class=\"play-dialog-body\">\n    <div id=\"strategy-types\"></div>\n    <div id=\"strategy-roles\"></div>\n    <div id=\"strategy-pick\"></div>\n    <p id=\"strategy-action\"></p>\n  </div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" aria-keyshortcuts=\"F\" autofocus=\"\">戦闘結果に戻る</button>\n    <a class=\"play-button primary\" id=\"strategy-team\" aria-keyshortcuts=\"3\" hidden=\"\">編成を見直す</a>\n    <button class=\"play-button primary\" id=\"strategy-retry\" type=\"button\" aria-keyshortcuts=\"H\">再挑戦</button>\n  </form>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-guide\" data-bgm=\"briefing\" aria-labelledby=\"battle-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-guide-title\">拠点攻略の指令</h2></header>\n  <div class=\"play-dialog-body\">\n    <ol class=\"guide-notes\">\n      <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>\n      <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>\n      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>\n      <li><strong>5問連続でチバシンカ</strong><p>通常戦で対応する石を持つ第3形態の味方を編成すると、4問目と5問目に結晶が1つずつ点灯します。5問目から毎問、出撃中の対象からランダムに1体がチバシンカします。対象がいない間は毎問1回分を予約し、次の対象が出撃するたびに1体ずつ変身します。ミスしても予約は残ります。</p></li>\n      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>\n    </ol>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <button class=\"play-button\" id=\"guide-auto\" aria-keyshortcuts=\"A\" type=\"button\">画面キーで始める</button>\n    <button class=\"play-button primary\" id=\"guide-type\" aria-keyshortcuts=\"S\" type=\"button\" autofocus=\"\">タイピングで始める</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-details\" data-bgm=\"pause\" aria-labelledby=\"battle-details-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-details-title\">戦況・設定</h2><form method=\"dialog\"><button class=\"play-button\" type=\"submit\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <div class=\"detail-tabs\" role=\"group\" aria-label=\"表示する項目\">\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-options\" aria-pressed=\"true\">対戦設定</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-log\" aria-pressed=\"false\">戦況</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-effects\" aria-pressed=\"false\">相性演出</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-roles\" aria-pressed=\"false\">能力値</button>\n    </div>\n    <section class=\"panel settings\" id=\"battle-options\" aria-label=\"対戦条件\">\n      <div class=\"plans\">\n        <label id=\"ally-plan-label\">味方の編成<select id=\"ally-plan\" disabled=\"\"></select></label>\n        <label id=\"enemy-plan-label\">敵の編成<select id=\"enemy-plan\" disabled=\"\"></select></label>\n        <label id=\"mode-label\"><span id=\"battle-mode-label\">味方の出撃</span><select id=\"deploy-mode\" disabled=\"\"><option value=\"auto\">自動</option><option value=\"manual\">手動</option></select></label>\n        <label>ゲーム音量 <input id=\"battle-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"60\"></label>\n        <label id=\"guide-position-label\" hidden=\"\">指令の位置 <select id=\"guide-position\"><option value=\"field\">戦場の左下</option><option value=\"side\">右サイドパネル</option></select></label>\n      </div>\n      <button class=\"play-button\" type=\"button\" data-player-switch=\"\" aria-keyshortcuts=\"U\" aria-haspopup=\"dialog\" hidden=\"\">ユーザー切替</button>\n      <details class=\"custom\" id=\"sandbox-custom\">\n        <summary>味方の編成をカスタマイズ</summary>\n        <div class=\"custom-fields\" id=\"custom-fields\"></div>\n        <p id=\"custom-error\" role=\"status\" hidden=\"\"></p>\n      </details>\n      <div class=\"enemy-deck\"><h2 id=\"enemy-deck-label\">敵の編成</h2><ul class=\"deck\" id=\"enemy-deck\"></ul></div>\n    </section>\n    <section class=\"panel\" id=\"battle-log\" aria-labelledby=\"log-title\" hidden=\"\">\n      <div class=\"panel-head\"><h2 id=\"log-title\">戦況</h2><p class=\"bank\"><span>敵コスト</span> <output id=\"enemy-cost\"></output></p></div>\n      <p id=\"supply-effects\" hidden=\"\"></p>\n      <p id=\"last-hit\" class=\"last-hit\">会敵すると最新の一撃がここに表示されます。</p>\n      <p id=\"role-usage\" class=\"role-usage\"></p>\n      <ul class=\"log\" id=\"events\"></ul>\n    </section>\n    <section class=\"panel effects\" id=\"battle-effects\" aria-labelledby=\"effects-title\" hidden=\"\">\n      <h2 id=\"effects-title\">相性エフェクトの見本</h2>\n      <div id=\"impact-buttons\" role=\"group\" aria-label=\"相性ごとのエフェクトを再生\"></div>\n    </section>\n    <section class=\"panel role-table\" id=\"battle-roles\" aria-labelledby=\"battle-roles-title\" hidden=\"\">\n      <h2 id=\"battle-roles-title\">10役割の能力値</h2>\n      <div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"10役割の能力値\">\n        <table>\n          <thead><tr><th scope=\"col\">役割</th><th scope=\"col\">体力</th><th scope=\"col\">威力</th><th scope=\"col\">射程</th><th scope=\"col\">移動速度</th><th scope=\"col\">初撃 / 最短周期</th><th scope=\"col\">出撃費</th><th scope=\"col\">再出撃</th><th scope=\"col\">特徴</th></tr></thead>\n          <tbody id=\"roles\"></tbody>\n        </table>\n      </div>\n    </section>\n  </div>\n</dialog>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n  <symbol id=\"sight-reticle\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M6 2h8v1h2v1h1v2h1v8h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M6 3h8v1h2v2h1v8h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M7 5h6v1h1v1h1v6h-1v1h-1v1H7v-1H6v-1H5V7h1V6h1z\"></path>\n    <path fill=\"var(--mark)\" d=\"M9 0h2v7H9zM9 13h2v7H9zM0 9h7v2H0zM13 9h7v2h-7zM9 9h2v2H9z\"></path>\n  </symbol>\n  <symbol id=\"ember\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M9 0h2v2h2v2h1v4h1V6h2v3h1v2h1v5h-2v2h-3v2H6v-2H3v-2H1v-6h2V7h1V5h2v4h1V6h2z\"></path>\n    <path fill=\"var(--base)\" d=\"M10 2h1v2h2v6h2V9h1v2h2v4h-2v2h-3v2H7v-2H4v-2H2v-4h2V9h1v2h3V7h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z\"></path>\n    <path fill=\"var(--spark)\" d=\"M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z\"></path>\n  </symbol>\n  <symbol id=\"chain-stone\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--edge)\" d=\"M8 0h4v2h3v2h2v2h2v7h-2v2h-2v2h-3v2H8v-2H5v-2H3v-2H1V6h2V4h2V2h3z\"></path>\n    <path fill=\"var(--shade)\" d=\"M8 2h4v2h3v2h2v6h-2v2h-2v1h-2v2H9v-2H7v-1H5v-2H3V6h2V4h3z\"></path>\n    <path fill=\"var(--cut)\" d=\"M10 2h2v2h3v2h2v2h-5v5h-2v4H9v-2H7v-1H5v-2H3V8h5V4h2z\"></path>\n    <path fill=\"var(--face)\" d=\"M8 2h2v2h2v2h2v2h-2v4h-1v3H9v-3H8V8H3V6h2V4h3z\"></path>\n    <path fill=\"var(--shine)\" d=\"M9 2h2v2H9zM7 4h2v2H7zM5 6h2v2H5zM8 8h4v1H8zM10 9h1v3h-1z\"></path>\n    <path fill=\"var(--star)\" d=\"M16 0h1v2h2v1h-2v2h-1V3h-2V2h2zM2 15h1v1h1v1H3v1H2v-1H1v-1h1z\"></path>\n  </symbol>\n</svg>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<script id=\"typing-rules\" type=\"application/json\">{\"schemaVersion\":\"1.0.0\",\"inputRuleVersion\":\"romaji-1.0.0\",\"title\":\"ことば便 ローマ字受理規則\",\"normalization\":{\"input\":\"ascii_lowercase\",\"reading\":\"none\"},\"tables\":{\"basic\":{\"あ\":[\"a\"],\"い\":[\"i\",\"yi\"],\"う\":[\"u\",\"wu\",\"whu\"],\"え\":[\"e\"],\"お\":[\"o\"],\"か\":[\"ka\",\"ca\"],\"き\":[\"ki\"],\"く\":[\"ku\",\"cu\",\"qu\"],\"け\":[\"ke\"],\"こ\":[\"ko\",\"co\"],\"さ\":[\"sa\"],\"し\":[\"si\",\"shi\",\"ci\"],\"す\":[\"su\"],\"せ\":[\"se\",\"ce\"],\"そ\":[\"so\"],\"た\":[\"ta\"],\"ち\":[\"ti\",\"chi\"],\"つ\":[\"tu\",\"tsu\"],\"て\":[\"te\"],\"と\":[\"to\"],\"な\":[\"na\"],\"に\":[\"ni\"],\"ぬ\":[\"nu\"],\"ね\":[\"ne\"],\"の\":[\"no\"],\"は\":[\"ha\"],\"ひ\":[\"hi\"],\"ふ\":[\"hu\",\"fu\"],\"へ\":[\"he\"],\"ほ\":[\"ho\"],\"ま\":[\"ma\"],\"み\":[\"mi\"],\"む\":[\"mu\"],\"め\":[\"me\"],\"も\":[\"mo\"],\"や\":[\"ya\"],\"ゆ\":[\"yu\"],\"よ\":[\"yo\"],\"ら\":[\"ra\"],\"り\":[\"ri\"],\"る\":[\"ru\"],\"れ\":[\"re\"],\"ろ\":[\"ro\"],\"わ\":[\"wa\"],\"を\":[\"wo\"],\"が\":[\"ga\"],\"ぎ\":[\"gi\"],\"ぐ\":[\"gu\"],\"げ\":[\"ge\"],\"ご\":[\"go\"],\"ざ\":[\"za\"],\"じ\":[\"zi\",\"ji\"],\"ず\":[\"zu\"],\"ぜ\":[\"ze\"],\"ぞ\":[\"zo\"],\"だ\":[\"da\"],\"ぢ\":[\"di\"],\"づ\":[\"du\"],\"で\":[\"de\"],\"ど\":[\"do\"],\"ば\":[\"ba\"],\"び\":[\"bi\"],\"ぶ\":[\"bu\"],\"べ\":[\"be\"],\"ぼ\":[\"bo\"],\"ぱ\":[\"pa\"],\"ぴ\":[\"pi\"],\"ぷ\":[\"pu\"],\"ぺ\":[\"pe\"],\"ぽ\":[\"po\"],\"ゔ\":[\"vu\"],\"ー\":[\"-\"],\"ぁ\":[\"xa\",\"la\"],\"ぃ\":[\"xi\",\"li\"],\"ぅ\":[\"xu\",\"lu\"],\"ぇ\":[\"xe\",\"le\"],\"ぉ\":[\"xo\",\"lo\"],\"ゃ\":[\"xya\",\"lya\"],\"ゅ\":[\"xyu\",\"lyu\"],\"ょ\":[\"xyo\",\"lyo\"],\"っ\":[\"xtu\",\"ltu\",\"xtsu\",\"ltsu\"]},\"yoon\":{\"きゃ\":[\"kya\"],\"きゅ\":[\"kyu\"],\"きょ\":[\"kyo\"],\"ぎゃ\":[\"gya\"],\"ぎゅ\":[\"gyu\"],\"ぎょ\":[\"gyo\"],\"にゃ\":[\"nya\"],\"にゅ\":[\"nyu\"],\"にょ\":[\"nyo\"],\"ひゃ\":[\"hya\"],\"ひゅ\":[\"hyu\"],\"ひょ\":[\"hyo\"],\"びゃ\":[\"bya\"],\"びゅ\":[\"byu\"],\"びょ\":[\"byo\"],\"ぴゃ\":[\"pya\"],\"ぴゅ\":[\"pyu\"],\"ぴょ\":[\"pyo\"],\"みゃ\":[\"mya\"],\"みゅ\":[\"myu\"],\"みょ\":[\"myo\"],\"りゃ\":[\"rya\"],\"りゅ\":[\"ryu\"],\"りょ\":[\"ryo\"],\"しゃ\":[\"sya\",\"sha\"],\"しゅ\":[\"syu\",\"shu\"],\"しょ\":[\"syo\",\"sho\"],\"ちゃ\":[\"tya\",\"cya\",\"cha\"],\"ちゅ\":[\"tyu\",\"cyu\",\"chu\"],\"ちょ\":[\"tyo\",\"cyo\",\"cho\"],\"じゃ\":[\"zya\",\"jya\",\"ja\"],\"じゅ\":[\"zyu\",\"jyu\",\"ju\"],\"じょ\":[\"zyo\",\"jyo\",\"jo\"],\"ぢゃ\":[\"dya\"],\"ぢゅ\":[\"dyu\"],\"ぢょ\":[\"dyo\"]},\"foreign\":{\"いぇ\":[\"ye\"],\"うぃ\":[\"wi\"],\"うぇ\":[\"we\"],\"うぉ\":[\"who\"],\"しぇ\":[\"sye\",\"she\"],\"じぇ\":[\"zye\",\"je\",\"jye\"],\"ちぇ\":[\"tye\",\"che\",\"cye\"],\"てぃ\":[\"thi\"],\"てゅ\":[\"thu\"],\"でぃ\":[\"dhi\"],\"でゅ\":[\"dhu\"],\"ふぁ\":[\"fa\"],\"ふぃ\":[\"fi\"],\"ふぇ\":[\"fe\"],\"ふぉ\":[\"fo\"],\"ふゅ\":[\"fyu\"],\"ゔぁ\":[\"va\"],\"ゔぃ\":[\"vi\"],\"ゔぇ\":[\"ve\"],\"ゔぉ\":[\"vo\"],\"ゔゅ\":[\"vyu\"]}},\"nasal\":{\"kana\":\"ん\",\"always\":[\"nn\",\"n'\",\"xn\"],\"contextPrefix\":\"n\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"y\"]},\"sokuon\":{\"kana\":\"っ\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"n\"],\"tPrefixBefore\":[\"chi\",\"cha\",\"chu\",\"cho\",\"che\"],\"tPrefix\":\"t\"},\"composition\":{\"allowSeparateKanaInput\":true,\"preSplitByLongestMatch\":false,\"contextRuleAppliesToFollowingEdge\":true},\"contentRestrictions\":{\"forbiddenReadingChars\":[\"ゐ\",\"ゑ\",\"ゎ\",\"ヵ\",\"ヶ\",\"ゝ\",\"ゞ\",\"々\"],\"forbidConsecutiveSokuon\":true,\"forbidTerminalSokuon\":true,\"relaxedForbiddenChars\":[\"ん\",\"っ\",\"ぁ\",\"ぃ\",\"ぅ\",\"ぇ\",\"ぉ\",\"ゃ\",\"ゅ\",\"ょ\",\"ー\"]},\"tagOrder\":[\"n\",\"sokuon\",\"yoon\",\"long_mark\",\"foreign\"],\"tagDescriptions\":{\"n\":\"読み内の「ん」の出現\",\"sokuon\":\"読み内の「っ」の出現\",\"yoon\":\"tables.yoonにある基本拗音ペアの出現\",\"long_mark\":\"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。\",\"foreign\":\"tables.foreignにある外来音ペアの出現\"},\"canonicalLengthDefinition\":\"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。\",\"guideDefinition\":\"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。\"}</script>\n\n\n\n<template id=\"campaign-screen\" data-players=\"battle\"></template>\n\n\n\n"}, function* (screenLife) {
+GameApp.register("game/battle.html", {"title":"拠点戦 | 打鍵戦線","styles":[{"href":"game/play-layout.css?v=444d240df6f1"},{"css":"\n  :root {\n    color-scheme: light;\n    --paper: #f7f6f1;\n    --sheet: #fffefa;\n    --ink: #25223a;\n    --muted: #61596e;\n    --rule: #dfd9e7;\n    --purple: #4a36ba;\n    --soft: #ece6ff;\n    --mono: \"Cascadia Mono\", \"Consolas\", monospace;\n    font-family: \"BIZ UDPGothic\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic UI\", \"Meiryo\", sans-serif;\n    color: var(--ink);\n    background: var(--paper);\n  }\n  * { box-sizing: border-box; }\n  body, h1, h2, h3, p, figure, ol, ul, dl, dd { margin: 0; }\n  [hidden] { display: none !important; }\n  button, select { font: inherit; color: inherit; }\n  button:not(:disabled), select:not(:disabled) { cursor: pointer; }\n  caption, label, output { color: inherit; }\n  :focus-visible { outline: 3px solid #7258e2; outline-offset: 3px; }\n  .wrap { max-width: 1430px; margin: 0 auto; padding-inline: clamp(14px, 3.2vw, 46px); }\n  main.wrap { padding-bottom: 30px; }\n  .intro { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding-block: 22px 15px; }\n  h1 { font-size: clamp(31px, 4vw, 52px); letter-spacing: -.055em; line-height: 1.07; font-weight: 800; }\n  .intro p { color: var(--muted); margin-top: 7px; font-size: 13px; }\n  .tools { display: flex; align-items: end; gap: 6px; flex-wrap: wrap; }\n  .tools label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .button, .tools select, .plans select, .custom select {\n    min-height: 38px; border: 1px solid #ddd5e5; border-radius: 8px;\n    padding-inline: 11px; color: var(--ink); background: var(--sheet); font-size: 12px; font-weight: 700;\n  }\n  .button:hover, .tools select:hover { border-color: #ac9ad5; color: var(--purple); }\n  .button:disabled { cursor: default; opacity: .5; }\n  .button.primary { color: #fff; background: var(--purple); border-color: var(--purple); }\n  .button.primary:hover { background: #3b299f; }\n  .button.primary:focus-visible { outline-offset: 2px; }\n  .settings { margin-bottom: 11px; }\n  .plans, .custom-fields { display: flex; align-items: end; gap: 7px 12px; flex-wrap: wrap; }\n  .plans label, .custom label { display: grid; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .plans select { min-width: 116px; }\n  .custom { margin-top: 9px; color: var(--muted); font-size: 12px; }\n  .custom summary { cursor: pointer; font-weight: 700; }\n  .custom-fields { margin-top: 7px; }\n  .custom label { min-width: 0; flex: 1 1 138px; }\n  .custom select { width: 100%; }\n  #custom-error { color: #833c42; margin-top: 5px; }\n  .stage { overflow: hidden; border: 1px solid #4a4560; border-radius: 16px; background: #24253e; }\n  .hud { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 12px 19px; background: #29253e; color: #fff6ec; border-bottom: 1px solid #474057; }\n  .side { display: grid; gap: 4px; align-items: start; }\n  .side-head { display: flex; align-items: baseline; gap: 5px 12px; justify-content: space-between; flex-wrap: wrap; }\n  .side h2 { font-size: 14px; font-weight: 800; color: var(--flag); white-space: nowrap; }\n  .side output { font: 700 13px/1.3 var(--mono); color: #fff4ed; white-space: nowrap; }\n  .side progress { width: 100%; height: 7px; border: none; border-radius: 8px; overflow: hidden; appearance: none; color: var(--flag); background: #4a435a; }\n  .side progress::-webkit-progress-bar { background: #4a435a; }\n  .side progress::-webkit-progress-value { background: var(--flag); }\n  .side progress::-moz-progress-bar { background: var(--flag); }\n  .side.enemy { --flag: #ffad8b; }\n  .side.ally { --flag: #b9b6ff; }\n  .enemy-health-track { position: relative; display: grid; align-items: center; }\n  #reserve-marks { position: absolute; inset: -2px 0; pointer-events: none; }\n  #reserve-marks i { position: absolute; height: 100%; width: 4px; transform: translateX(-50%); border: 1px solid #352a28; border-radius: 2px; background: #fff3bb; }\n  #reserve-counter { margin-left: .5em; color: #ffe1a3; font-size: .85em; }\n  .line-status { display: grid; justify-items: center; gap: 3px; }\n  #phase { display: block; padding: 4px 9px; color: #e4d9fc; background: #40375b; border-radius: 6px; white-space: nowrap; font-size: 11px; font-weight: 800; }\n  #phase.engaged { background: #f3d67f; color: #402d3a; }\n  #time { font: 700 13px/1.25 var(--mono); color: #e3dced; }\n  .arena { position: relative; min-width: 0; isolation: isolate; background: #212436; }\n  #field { width: 100%; height: auto; display: block; image-rendering: pixelated; }\n  .caption { display: flex; gap: 7px 13px; flex-wrap: wrap; justify-content: space-between; padding: 8px 15px; align-items: center; background: #2a2741; border-top: 1px solid #4b465b; color: #e4ddeb; font-size: 11px; line-height: 1.45; }\n  .caption span:first-child { color: #fae2a1; font-weight: 700; }\n  .below { margin-top: 10px; }\n  .panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 13px; padding: 12px; min-width: 0; }\n  .panel h2 { font-size: 16px; font-weight: 800; }\n  .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 8px; }\n  .deploy-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 5px; }\n  .deploy-head .bank { margin-inline-start: auto; }\n  .summon-hint { font-size: 12px; color: var(--muted); }\n  .auto-toggle { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }\n  .auto-toggle[aria-pressed=\"true\"] { border-color: #a993da; background: var(--soft); color: var(--purple); }\n  .auto-strategy { display: grid; grid-template-columns: 28px repeat(3, minmax(0, 1fr)) 28px; gap: 3px; }\n  .deploy-head .auto-strategy { width: min(100%, 274px); margin-inline-start: auto; }\n  .auto-strategy button { position: relative; display: grid; place-content: center; justify-items: center; gap: 2px; min-width: 0; min-height: 48px;\n    padding: 3px 1px; border: 2px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink);\n    font: inherit; font-size: 11px; line-height: 1.1; font-weight: 700; white-space: nowrap; }\n  .auto-strategy button[aria-pressed=\"true\"] { border-color: currentColor; background: var(--soft); color: var(--purple); }\n  .auto-strategy button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }\n  .auto-strategy button:disabled { opacity: .65; }\n  .auto-strategy button[aria-pressed=\"true\"]::before { content: \"\"; position: absolute; top: 0; left: 50%; width: 12px; height: 3px;\n    border-radius: 0 0 2px 2px; transform: translateX(-50%); background: currentColor; }\n  .auto-strategy .summon-key { font-size: 9px; padding-inline: 2px; }\n  .auto-strategy .strategy-step { align-self: center; min-height: 44px; }\n  .auto-strategy .strategy-step kbd { font-size: 16px; border: 0; padding: 0; }\n  .summon-key { flex: none; padding: 1px 4px; border: 1px solid #ded3f0; border-radius: 4px; background: #f1ebf9; color: #533e76; font: 750 10px/1.2 var(--mono); white-space: nowrap; }\n  .bank { color: #4a3b72; font: 700 13px/1.4 var(--mono); white-space: nowrap; }\n  .bank span { color: var(--muted); font: 700 11px/1.4 \"Yu Gothic UI\", \"Meiryo\", sans-serif; }\n  .deck { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; }\n  .card { min-width: 0; }\n  .unit-card {\n    display: grid; grid-template-columns: clamp(36px, 4vw, 48px) minmax(0, 1fr); gap: 7px; align-items: center;\n    width: 100%; height: 100%; min-height: 62px; border: 1px solid #e8dfef; border-radius: 8px;\n    background: #fbf8fd; padding: 5px 6px; text-align: left;\n  }\n  button.unit-card:not(:disabled):hover { border-color: #9074c9; background: #f2eafa; }\n  .unit-card.ready { border-color: #9173d1; }\n  .portrait {\n    display: block; width: 100%; aspect-ratio: 1;\n    background: radial-gradient(circle, #7a629a40 1px, transparent 1.25px) center / 11px 11px, var(--tint, #f0eaf7);\n    border-radius: 5px; position: relative;\n  }\n  .portrait canvas { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; image-rendering: pixelated; pointer-events: none; }\n  .card-copy { display: grid; gap: 2px; min-width: 0; }\n  .card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; }\n  .card-name { font-size: 12px; overflow-wrap: anywhere; line-height: 1.3; }\n  .cost { border-radius: 4px; padding: 1px 4px; background: #f4ead9; color: #68491e; font: 700 11px/1.3 var(--mono); }\n  .card-meta { display: flex; flex-wrap: wrap; gap: 0 6px; color: #5a4a74; font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }\n  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }\n  .card-status { color: var(--muted); font-size: 11px; line-height: 1.3; }\n  .unit-card.ready .card-status { color: #4a36ba; font-weight: 800; }\n  .enemy-deck { margin-top: 8px; }\n  .enemy-deck summary { cursor: pointer; color: var(--muted); font-size: 11px; font-weight: 700; }\n  .enemy-deck .deck { margin-top: 6px; }\n  .log { list-style: none; padding: 0; display: grid; gap: 4px; }\n  .log li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 2px; color: #554e66; font-size: 11px; line-height: 1.4; }\n  .log time { color: var(--muted); font: 700 11px/1.4 var(--mono); }\n  .log .enemy-event span { color: #895043; }\n  .log .ally-event span { color: #4c3897; }\n  .last-hit { min-height: 39px; margin: 0 0 8px; padding: 7px 8px; background: #f6f1fa; color: #4c405d; border-radius: 6px; font-size: 11px; line-height: 1.5; }\n  .last-hit b { color: var(--ink); font-weight: 800; }\n  .role-usage { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 7px; }\n  .role-table { margin-top: 11px; }\n  .table-wrap { overflow: auto; }\n  table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; text-align: left; }\n  th, td { padding: 6px; border-bottom: 1px solid #e8e0ed; white-space: nowrap; }\n  th { color: #504366; background: #f4eef9; }\n  .effects { margin-top: 10px; display: flex; align-items: center; gap: 7px 11px; flex-wrap: wrap; padding-block: 8px; }\n  .effects h2 { font-size: 14px; }\n  #impact-buttons { display: flex; flex-wrap: wrap; gap: 4px; }\n  .impact { border: 1px solid #e4dce9; border-radius: 7px; padding: 4px 7px; background: #faf7fc; min-height: 31px; color: #4d4162; font-size: 11px; font-weight: 700; white-space: nowrap; }\n  .impact:hover { border-color: #a894cf; color: var(--purple); }\n  .impact i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--trace); transform: rotate(45deg); border: 1px solid #544363; }\n  .type-console {\n    position: absolute; left: clamp(9px, 2vw, 25px); bottom: clamp(6px, 2vh, 20px); z-index: 1;\n    max-width: calc(100% - 32px); display: grid; gap: 3px; pointer-events: none;\n    color: #fff8ef; text-shadow: 0 1px 3px #151024, -1px 0 #211939, 1px 0 #211939;\n  }\n  .prompt-word { display: flex; align-items: baseline; gap: 8px; font-size: clamp(16px, 2.6vw, 29px); line-height: 1.12; }\n  .prompt-word span { font-size: .6em; }\n  .type-console p { font-size: clamp(11px, 1.35vw, 15px); }\n  .type-console code { font: 800 clamp(23px, 4.7vw, 54px)/1.08 var(--mono); letter-spacing: .035em; overflow-wrap: anywhere; }\n  .type-console code b { color: #98ffd0; }\n  .type-console.fault :is(code span, p) { color: #ffd0c1; }\n  .countdown { display: grid; place-items: center; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #1c183c54; }\n  .countdown output { color: #fff4d7; font: 850 clamp(44px, 12vh, 96px)/1 var(--mono); text-shadow: 0 4px 16px #170f35; }\n  .detail-tabs { display: flex; flex-wrap: wrap; gap: 5px; }\n  .detail-tabs button[aria-pressed=\"true\"] { background: var(--soft); color: var(--purple); }\n  #battle-details { width: min(900px, calc(100vw - 32px)); }\n  #battle-details .play-dialog-body { padding-block: 12px; gap: 9px; }\n  .guide-notes { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }\n  .guide-notes li { padding-left: 4px; }\n  .guide-notes strong { display: block; margin-bottom: 2px; }\n  .guide-word { padding: 2px 5px; border-radius: 3px; background: var(--soft); color: #3d2c84; font-weight: 800; }\n  @media (min-width: 900px) and (min-height: 550px) and (orientation: landscape) {\n    main.landscape-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding-bottom: 10px; }\n    .intro { padding-block: 8px 0; align-items: center; }\n    .battle-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 11px; }\n    .intro h1 { font-size: clamp(24px, 2.6vw, 34px); }\n    .intro p { margin-top: 0; }\n    .button, .tools select, .plans select, .custom select { min-height: 44px; }\n    .stage { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }\n    .hud { padding-block: 7px; }\n    .line-status { display: flex; align-items: center; gap: 7px; }\n    .arena { min-height: 0; }\n    #field { height: 100%; object-fit: contain; }\n    .caption { padding-block: 5px; }\n    .below { margin-top: 0; }\n    .below .panel { padding: 7px 10px; }\n    .table-wrap { overflow: visible; }\n    th, td { white-space: normal; padding: 4px; }\n  }\n  @media (max-width: 850px) {\n    .intro { align-items: start; }\n    .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }\n  }\n  @media (max-width: 555px) {\n    .intro { flex-wrap: wrap; padding-block: 14px 11px; }\n    .intro p { font-size: 12px; }\n    .plans { gap: 5px; }\n    .plans label { flex: 1 1 100px; min-width: 0; }\n    .plans select { min-width: 0; width: 100%; padding-inline: 5px; font-size: 11px; }\n    .hud { gap: 7px; padding: 8px 8px; }\n    .side h2 { font-size: 11px; }\n    .side output { font-size: 11px; }\n    .side-head { display: grid; gap: 2px; }\n    .caption { padding-inline: 7px; gap: 4px 7px; }\n    .panel { padding: 8px; }\n    .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n"},{"href":"game/front.css?v=6c9c81a73261"},{"href":"game/command-shell.css?v=73562b1c4e7e"},{"href":"game/recruit.css?v=0669338b1f30"},{"href":"game/players.css?v=85fbd2d5bc4d"},{"href":"game/keyboard.css?v=b2c2d7788fb1"},{"href":"game/battle-result.css?v=41ca11fd970d"},{"href":"game/hometown-mission.css?v=2efb07ecfe0c"},{"href":"game/chiba-pickup.css?v=efc628780251"},{"href":"game/gacha-use.css?v=72a170ca8de8"}],"attributes":[{"name":"class","value":"play-page"}],"html":"\n<header class=\"mast\" data-screen=\"battle\"></header>\n\n<main id=\"main\" class=\"wrap landscape-main\">\n  <header class=\"intro\">\n    <div class=\"battle-heading\"><p id=\"battle-subtitle\">10レーン</p><h1 id=\"battle-title\">拠点戦</h1></div>\n    <div class=\"tools\" role=\"group\" aria-label=\"バトルの操作\">\n      <button class=\"button primary\" id=\"pause\" aria-keyshortcuts=\"Space\" data-key-start=\"\" type=\"button\" disabled=\"\">一時停止</button>\n      <label id=\"speed-label\">速度 <select id=\"speed\"><option value=\".5\">0.5×</option><option value=\"1\" selected=\"\">1×</option><option value=\"2\">2×</option><option value=\"4\">4×</option></select></label>\n      <button class=\"button\" id=\"reset\" type=\"button\" disabled=\"\">最初から</button>\n      <button class=\"button\" id=\"show-battle-details\" aria-keyshortcuts=\"S\" type=\"button\" aria-haspopup=\"dialog\">戦況・設定</button>\n      <button class=\"button\" id=\"show-battle-guide\" aria-keyshortcuts=\"H\" type=\"button\" aria-haspopup=\"dialog\" hidden=\"\">操作</button>\n    </div>\n  </header>\n  <section class=\"stage\" aria-label=\"戦場\">\n    <div class=\"hud\">\n      <div class=\"side enemy\">\n        <div class=\"side-head\"><h2>左上の敵拠点<small id=\"reserve-counter\" hidden=\"\"></small></h2><output id=\"enemy-hp\" aria-label=\"敵拠点のHP\"></output></div>\n        <div class=\"enemy-health-track\"><progress id=\"enemy-bar\" aria-label=\"敵拠点の残り体力\" aria-describedby=\"reserve-counter\"></progress><span id=\"reserve-marks\" aria-hidden=\"true\"></span></div>\n      </div>\n      <div class=\"line-status\"><strong id=\"phase\">準備中</strong><time id=\"time\">00:00</time></div>\n      <div class=\"side ally\">\n        <div class=\"side-head\"><h2>右下の味方拠点</h2><output id=\"ally-hp\" aria-label=\"味方拠点のHP\"></output></div>\n        <progress id=\"ally-bar\" aria-label=\"味方拠点の残り体力\"></progress>\n      </div>\n    </div>\n    <figure class=\"arena\">\n      <canvas id=\"field\" width=\"1280\" height=\"535\" aria-label=\"クオータービューの戦場\"></canvas>\n      <div class=\"field-message\" id=\"field-message\" role=\"status\" hidden=\"\"></div>\n      <div class=\"countdown\" id=\"countdown\" hidden=\"\"><output id=\"count-number\" aria-label=\"出撃までの秒数\"></output></div>\n    </figure>\n    <div class=\"caption\"><span id=\"line-caption\">会敵すると全レーンの前線が固定</span><span id=\"army-count\">敵 0体 ／ 味方 0体</span></div>\n    <section class=\"type-console\" id=\"type-console\" aria-label=\"タイピング・号令・出撃戦略\" hidden=\"\">\n      <div class=\"input-module\">\n        <div class=\"transmit-head\"><strong><i aria-hidden=\"true\"></i> 指令入力</strong></div>\n        <div class=\"prompt-block\">\n          <div class=\"prompt-title\"><span id=\"typing-reading\"></span><h2 id=\"typing-word\"></h2></div>\n          <code aria-label=\"ローマ字入力ガイド\"><b id=\"typed\"></b><span id=\"to-type\"><em id=\"next-key\"></em><span id=\"type-tail\"></span></span></code>\n          <div class=\"prompt-meters\">\n            <div class=\"typing-status\" id=\"chain\" role=\"meter\" aria-label=\"ミスなし連続ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"3\" aria-valuenow=\"0\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#ember\"></use></svg>\n              <span id=\"chain-gems\" aria-hidden=\"true\" hidden=\"\">\n                <svg viewBox=\"0 0 20 20\"><use href=\"#chain-stone\"></use></svg>\n                <svg viewBox=\"0 0 20 20\"><use href=\"#chain-stone\"></use></svg>\n              </span>\n            </div>\n            <div id=\"sight-counter\" role=\"status\" hidden=\"\">\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n              <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><use href=\"#sight-reticle\"></use></svg>\n            </div>\n          </div>\n        </div>\n      </div>\n      <div class=\"command-block\">\n        <div class=\"command-head\"><strong>指揮ゲージ</strong><span id=\"charge-text\">0 / 6</span></div>\n        <div class=\"charge-meter\" id=\"charge-meter\" role=\"meter\" aria-label=\"指揮ゲージ\" aria-valuemin=\"0\" aria-valuemax=\"6\" aria-valuenow=\"0\"><i></i><i></i><i></i><i></i><i></i><i></i></div>\n        <div class=\"command-directions\">\n          <button class=\"order-action\" id=\"assault\" aria-keyshortcuts=\"ArrowUp\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↑</kbd><strong>総攻撃</strong><small>6秒間 威力×1.5</small></button>\n          <button class=\"order-action\" id=\"supply\" aria-keyshortcuts=\"ArrowDown\" type=\"button\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">↓</kbd><strong>補給</strong><small>HP+120 <span>コスト+90</span></small></button>\n        </div>\n      </div>\n    </section>\n  </section>\n  <section id=\"touch-board\" hidden=\"\" aria-label=\"タッチキーボード\"></section>\n  <div class=\"below\">\n    <section class=\"panel\" aria-labelledby=\"deploy-title\">\n      <div class=\"deploy-head\">\n        <h2 id=\"deploy-title\">味方の出撃</h2>\n        <button class=\"button\" id=\"toggle-keys\" aria-pressed=\"false\" type=\"button\" hidden=\"\">画面キー</button>\n        <button class=\"button auto-toggle\" id=\"auto-summon\" type=\"button\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+H\" disabled=\"\">オート召喚 <strong id=\"auto-state\">ON</strong><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+H</kbd></button>\n        <p class=\"bank\"><span>コスト</span> <output id=\"ally-cost\"></output> <span id=\"income\"></span></p>\n        <div class=\"auto-strategy\" id=\"auto-strategy\" role=\"group\" aria-label=\"オート召喚の出撃戦略\">\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"-1\" aria-label=\"低コスト側へ\" aria-keyshortcuts=\"ArrowLeft\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">←</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"low\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+J\" disabled=\"\"><span>低コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+J</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"balanced\" aria-pressed=\"true\" aria-keyshortcuts=\"Shift+K\" disabled=\"\"><span>バランス</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+K</kbd></button>\n          <button type=\"button\" data-auto-strategy=\"high\" aria-pressed=\"false\" aria-keyshortcuts=\"Shift+L\" disabled=\"\"><span>高コスト</span><kbd class=\"summon-key\" aria-hidden=\"true\">Shift+L</kbd></button>\n          <button class=\"strategy-step\" type=\"button\" data-strategy-step=\"1\" aria-label=\"高コスト側へ\" aria-keyshortcuts=\"ArrowRight\" disabled=\"\"><kbd class=\"order-key\" aria-hidden=\"true\">→</kbd></button>\n        </div>\n      </div>\n      <ul class=\"deck\" id=\"ally-deck\"></ul>\n    </section>\n  </div>\n  <noscript><p>戦場の表示にはJavaScriptが必要です。</p></noscript>\n</main>\n<dialog id=\"recruit-reveal\" data-bgm=\"recruit\" aria-labelledby=\"join-title join-name\" aria-describedby=\"join-description\">\n  <div class=\"join-room\">\n    <div class=\"join-rays\" aria-hidden=\"true\"></div>\n    <div class=\"join-frame\">\n      <div class=\"join-mast\"><span id=\"join-origin\"></span><span class=\"join-call\">部隊通信</span></div>\n      <h2 id=\"join-title\">新たな仲間が加入！</h2>\n      <div class=\"join-stage\" aria-hidden=\"true\">\n        <div class=\"join-orbit\"></div><div class=\"join-beam\"></div>\n        <div class=\"join-platform\"></div><canvas id=\"join-actor\" width=\"200\" height=\"145\"></canvas>\n    <canvas id=\"spark\" width=\"420\" height=\"264\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"prize\" width=\"224\" height=\"224\" aria-hidden=\"true\"></canvas>\n    <canvas id=\"watchers\" width=\"560\" height=\"320\"></canvas>\n        <div class=\"join-sparks\" id=\"join-sparks\"></div>\n      </div>\n      <div class=\"join-identity\"><div id=\"join-tags\"></div><p id=\"join-name\"></p><p id=\"join-description\"></p></div>\n      <footer class=\"join-actions\">\n        <form method=\"dialog\"><button type=\"submit\" aria-keyshortcuts=\"F\">戦闘結果に戻る</button></form>\n        <a id=\"join-map\" aria-keyshortcuts=\"2\">地図へ</a>\n        <a id=\"join-team\" aria-keyshortcuts=\"3\">この仲間を編成</a>\n        <button type=\"button\" id=\"join-again\" aria-keyshortcuts=\"H\">再挑戦</button>\n        <a id=\"join-next\" aria-keyshortcuts=\"S\"></a>\n      </footer>\n    </div>\n  </div>\n</dialog>\n<dialog class=\"play-dialog\" id=\"outcome\" aria-labelledby=\"winner\" closedby=\"none\">\n  <div class=\"result-intro\" id=\"result-intro\" tabindex=\"-1\" hidden=\"\"></div>\n  <section class=\"mission-result\" id=\"mission-result\" hidden=\"\" aria-labelledby=\"mission-result-title\">\n    <div>\n      <p id=\"mission-result-place\"></p>\n      <h2 id=\"mission-result-title\">レベル上限解放</h2>\n      <p id=\"mission-result-name\"></p>\n      <p id=\"mission-result-level\"></p>\n    </div>\n    <canvas id=\"mission-result-actor\" aria-hidden=\"true\"></canvas>\n  </section>\n  <header class=\"result-hero\">\n    <div class=\"result-sky\" aria-hidden=\"true\"><i class=\"result-wave\"></i></div>\n    <div class=\"result-heading\">\n      <p class=\"result-stage\" id=\"result-stage\"></p>\n      <div class=\"result-verdict\"><span class=\"result-emblem\" aria-hidden=\"true\"></span><h2 id=\"winner\">戦闘結果</h2></div>\n      <p id=\"result-kind\"></p>\n    </div>\n    <ul id=\"result-squad\" aria-label=\"編成した味方キャラ\"></ul>\n  </header>\n  <div class=\"play-dialog-body\" id=\"result-report\" role=\"region\" aria-label=\"今回の戦績\">\n    <div class=\"battle-summary\">\n      <dl class=\"result-metrics battle-metrics\">\n        <div><dt>戦闘時間</dt><dd id=\"result-time\"></dd></div>\n        <div><dt>出撃数 <small>味方 / 敵</small></dt><dd id=\"result-deployed\"></dd></div>\n        <div><dt>撃破数 <small>味方 / 敵</small></dt><dd id=\"result-defeats\"></dd></div>\n        <div><dt>対キャラ与ダメージ <small>味方 / 敵</small></dt><dd id=\"result-damage\"></dd></div>\n      </dl>\n      <nav class=\"review-pages\" aria-label=\"交戦記録のページ\" hidden=\"\">\n        <button type=\"button\" aria-label=\"前の記録\" aria-keyshortcuts=\"A\">‹</button><output aria-live=\"polite\"></output><button type=\"button\" aria-label=\"次の記録\" aria-keyshortcuts=\"D\">›</button>\n      </nav>\n    </div>\n    <div class=\"result-review\">\n      <section class=\"review-good\"><h3 id=\"favorable-title\">有利だったタイプ相性</h3><ul id=\"review-favorable\" aria-labelledby=\"favorable-title\"></ul></section>\n      <section class=\"review-bad\"><h3 id=\"adverse-title\">不利だったタイプ相性</h3><ul id=\"review-adverse\" aria-labelledby=\"adverse-title\"></ul></section>\n      <section class=\"review-pressure\"><h3 id=\"pressure-title\">前列・拠点を攻めた敵の役割</h3><ul id=\"review-pressure\" aria-labelledby=\"pressure-title\"></ul></section>\n    </div>\n    <div class=\"typing-summary\" id=\"typing-result\" hidden=\"\">\n      <dl class=\"result-metrics\" aria-label=\"タイピング成績\">\n        <div><dt>正確率</dt><dd id=\"result-accuracy\"></dd></div>\n        <div><dt>打鍵速度</dt><dd><span id=\"result-kpm\"></span> 打/分</dd></div>\n        <div><dt>最長ノーミス</dt><dd id=\"result-chain\"></dd></div>\n      </dl>\n      <div class=\"typing-awards\">\n        <p>完了 <span id=\"result-words\"></span>　／　発令 <span id=\"result-orders\"></span></p>\n        <p class=\"award-strip\" id=\"result-medals\" aria-label=\"今回の勲章\"></p>\n      </div>\n    </div>\n    <p id=\"result-advice\"></p>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <p class=\"result-xp\" id=\"result-reward\" hidden=\"\">獲得経験値 <strong id=\"result-xp\"></strong></p>\n    <button class=\"play-button\" id=\"result-join\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"recruit-reveal\" aria-keyshortcuts=\"S\" hidden=\"\">新しい仲間を迎える</button>\n    <div class=\"result-destinations\" id=\"result-destinations\">\n      <a class=\"play-button\" id=\"result-map\" aria-keyshortcuts=\"2\" href=\"japan-stage-map.html\">地図へ</a>\n      <a class=\"play-button\" id=\"result-team\" aria-keyshortcuts=\"3\" href=\"formation.html\">編成を見直す</a>\n      <button class=\"play-button\" id=\"again\" aria-keyshortcuts=\"H\" type=\"button\">再挑戦</button>\n      <button class=\"play-button\" id=\"mission-stats\" aria-expanded=\"false\" aria-controls=\"result-report\" type=\"button\" hidden=\"\">戦績を見る</button>\n      <button class=\"play-button primary\" id=\"strategy-open\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"strategy-dialog\" aria-keyshortcuts=\"G\" hidden=\"\">攻略のおすすめ</button>\n      <a class=\"play-button primary\" id=\"result-next\" aria-keyshortcuts=\"S\" hidden=\"\">次の県へ</a>\n    </div>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"medal-dialog\" aria-labelledby=\"medal-title\" aria-describedby=\"medal-condition\">\n  <header class=\"play-dialog-head\"><h2 id=\"medal-title\"></h2></header>\n  <div class=\"play-dialog-body\"><p id=\"medal-condition\"></p></div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" type=\"submit\" aria-keyshortcuts=\"F\" autofocus=\"\">閉じる</button>\n  </form>\n</dialog>\n<dialog id=\"dig\" class=\"mission-evolution\" aria-label=\"チバニアン地層の発掘\">\n  <div class=\"mission-evolution-stage\">\n    <canvas width=\"960\" height=\"540\" aria-hidden=\"true\"></canvas>\n    <header><p id=\"dig-place\"></p><p>チバニアン地層</p></header>\n  </div>\n  <button class=\"play-button\" type=\"button\" autofocus=\"\">演出をスキップ</button>\n</dialog>\n<dialog id=\"mission-evolution\" class=\"mission-evolution\" data-bgm=\"evolution\" aria-labelledby=\"mission-evolution-name\">\n  <div class=\"mission-evolution-stage\">\n    <canvas width=\"960\" height=\"540\" aria-hidden=\"true\"></canvas>\n    <header><p id=\"mission-evolution-place\"></p><p>故郷の特別ミッション</p></header>\n    <div class=\"mission-evolution-caption\" aria-live=\"polite\" aria-atomic=\"true\">\n      <h2 id=\"mission-evolution-name\"></h2><p id=\"mission-evolution-level\"></p>\n    </div>\n  </div>\n  <div class=\"mission-whiteout\" aria-hidden=\"true\"></div>\n  <button class=\"play-button\" type=\"button\" autofocus=\"\">演出をスキップ</button>\n</dialog>\n<dialog class=\"play-dialog\" id=\"strategy-dialog\" aria-labelledby=\"strategy-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"strategy-title\">攻略のおすすめ</h2></header>\n  <div class=\"play-dialog-body\">\n    <div id=\"strategy-types\"></div>\n    <div id=\"strategy-roles\"></div>\n    <div id=\"strategy-pick\"></div>\n    <p id=\"strategy-action\"></p>\n  </div>\n  <form class=\"play-dialog-actions\" method=\"dialog\">\n    <button class=\"play-button\" aria-keyshortcuts=\"F\" autofocus=\"\">戦闘結果に戻る</button>\n    <a class=\"play-button primary\" id=\"strategy-team\" aria-keyshortcuts=\"3\" hidden=\"\">編成を見直す</a>\n    <button class=\"play-button primary\" id=\"strategy-retry\" type=\"button\" aria-keyshortcuts=\"H\">再挑戦</button>\n  </form>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-guide\" data-bgm=\"briefing\" aria-labelledby=\"battle-guide-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-guide-title\">拠点攻略の指令</h2></header>\n  <div class=\"play-dialog-body\">\n    <ol class=\"guide-notes\">\n      <li><strong>文字を打って出撃</strong><p>お題のローマ字を入力。正しい1打でコストが18増え、オート召喚で味方が出撃します。敵拠点のHPを0にすると勝利です。</p></li>\n      <li><strong>正確に打って号令を出す</strong><p>指揮ゲージは1語で＋1、ノーミスで＋2。満タンで ↑ を押すと総攻撃、↓ を押すと補給を発令できます。</p></li>\n      <li><strong>3問連続ノーミスでスーパー攻撃</strong><p>炎が3つ点灯すると、ミスするまで毎問発動！ 攻撃できる味方からランダムに1体が選ばれ、タメ中は無敵です。狙った敵や拠点に通常の2倍、周りの敵にも通常の1回分のダメージを与えます。接敵前なら発動を予約します。</p></li>\n      <li><strong>5問連続でチバシンカ</strong><p>通常戦で対応する石を持つ第3形態の味方を編成すると、4問目と5問目に結晶が1つずつ点灯します。5問目から毎問、出撃中の対象からランダムに1体がチバシンカします。対象がいない間は毎問1回分を予約し、次の対象が出撃するたびに1体ずつ変身します。ミスしても予約は残ります。</p></li>\n      <li><strong>送り出す部隊を選ぶ</strong><p>指揮ゲージの下にある3マス、←・→、または Shift＋J・K・L で出撃戦略を選べます。バランスは前列が整うと高コスト寄りになります。オート召喚のオン・オフは Shift＋H。味方のカードからは個別に召喚できます。</p></li>\n    </ol>\n  </div>\n  <footer class=\"play-dialog-actions\">\n    <button class=\"play-button\" id=\"guide-auto\" aria-keyshortcuts=\"A\" type=\"button\">画面キーで始める</button>\n    <button class=\"play-button primary\" id=\"guide-type\" aria-keyshortcuts=\"S\" type=\"button\" autofocus=\"\">タイピングで始める</button>\n  </footer>\n</dialog>\n<dialog class=\"play-dialog\" id=\"battle-details\" data-bgm=\"pause\" aria-labelledby=\"battle-details-title\">\n  <header class=\"play-dialog-head\"><h2 id=\"battle-details-title\">戦況・設定</h2><form method=\"dialog\"><button class=\"play-button\" type=\"submit\" autofocus=\"\">閉じる</button></form></header>\n  <div class=\"play-dialog-body\">\n    <div class=\"detail-tabs\" role=\"group\" aria-label=\"表示する項目\">\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-options\" aria-pressed=\"true\">対戦設定</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-log\" aria-pressed=\"false\">戦況</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-effects\" aria-pressed=\"false\">相性演出</button>\n      <button class=\"play-button\" type=\"button\" aria-controls=\"battle-roles\" aria-pressed=\"false\">能力値</button>\n    </div>\n    <section class=\"panel settings\" id=\"battle-options\" aria-label=\"対戦条件\">\n      <div class=\"plans\">\n        <label id=\"ally-plan-label\">味方の編成<select id=\"ally-plan\" disabled=\"\"></select></label>\n        <label id=\"enemy-plan-label\">敵の編成<select id=\"enemy-plan\" disabled=\"\"></select></label>\n        <label id=\"mode-label\"><span id=\"battle-mode-label\">味方の出撃</span><select id=\"deploy-mode\" disabled=\"\"><option value=\"auto\">自動</option><option value=\"manual\">手動</option></select></label>\n        <label>ゲーム音量 <input id=\"battle-volume\" type=\"range\" min=\"0\" max=\"100\" value=\"60\"></label>\n        <label id=\"guide-position-label\" hidden=\"\">指令の位置 <select id=\"guide-position\"><option value=\"field\">戦場の左下</option><option value=\"side\">右サイドパネル</option></select></label>\n      </div>\n      <button class=\"play-button\" type=\"button\" data-player-switch=\"\" aria-keyshortcuts=\"U\" aria-haspopup=\"dialog\" hidden=\"\">ユーザー切替</button>\n      <details class=\"custom\" id=\"sandbox-custom\">\n        <summary>味方の編成をカスタマイズ</summary>\n        <div class=\"custom-fields\" id=\"custom-fields\"></div>\n        <p id=\"custom-error\" role=\"status\" hidden=\"\"></p>\n      </details>\n      <div class=\"enemy-deck\"><h2 id=\"enemy-deck-label\">敵の編成</h2><ul class=\"deck\" id=\"enemy-deck\"></ul></div>\n    </section>\n    <section class=\"panel\" id=\"battle-log\" aria-labelledby=\"log-title\" hidden=\"\">\n      <div class=\"panel-head\"><h2 id=\"log-title\">戦況</h2><p class=\"bank\"><span>敵コスト</span> <output id=\"enemy-cost\"></output></p></div>\n      <p id=\"supply-effects\" hidden=\"\"></p>\n      <p id=\"last-hit\" class=\"last-hit\">会敵すると最新の一撃がここに表示されます。</p>\n      <p id=\"role-usage\" class=\"role-usage\"></p>\n      <ul class=\"log\" id=\"events\"></ul>\n    </section>\n    <section class=\"panel effects\" id=\"battle-effects\" aria-labelledby=\"effects-title\" hidden=\"\">\n      <h2 id=\"effects-title\">相性エフェクトの見本</h2>\n      <div id=\"impact-buttons\" role=\"group\" aria-label=\"相性ごとのエフェクトを再生\"></div>\n    </section>\n    <section class=\"panel role-table\" id=\"battle-roles\" aria-labelledby=\"battle-roles-title\" hidden=\"\">\n      <h2 id=\"battle-roles-title\">10役割の能力値</h2>\n      <div class=\"table-wrap\" tabindex=\"0\" role=\"region\" aria-label=\"10役割の能力値\">\n        <table>\n          <thead><tr><th scope=\"col\">役割</th><th scope=\"col\">体力</th><th scope=\"col\">威力</th><th scope=\"col\">射程</th><th scope=\"col\">移動速度</th><th scope=\"col\">初撃 / 最短周期</th><th scope=\"col\">出撃費</th><th scope=\"col\">再出撃</th><th scope=\"col\">特徴</th></tr></thead>\n          <tbody id=\"roles\"></tbody>\n        </table>\n      </div>\n    </section>\n  </div>\n</dialog>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n  <symbol id=\"sight-reticle\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M6 2h8v1h2v1h1v2h1v8h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M6 3h8v1h2v2h1v8h-1v2h-2v1H6v-1H4v-2H3V6h1V4h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M7 5h6v1h1v1h1v6h-1v1h-1v1H7v-1H6v-1H5V7h1V6h1z\"></path>\n    <path fill=\"var(--mark)\" d=\"M9 0h2v7H9zM9 13h2v7H9zM0 9h7v2H0zM13 9h7v2h-7zM9 9h2v2H9z\"></path>\n  </symbol>\n  <symbol id=\"ember\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--rim)\" d=\"M9 0h2v2h2v2h1v4h1V6h2v3h1v2h1v5h-2v2h-3v2H6v-2H3v-2H1v-6h2V7h1V5h2v4h1V6h2z\"></path>\n    <path fill=\"var(--base)\" d=\"M10 2h1v2h2v6h2V9h1v2h2v4h-2v2h-3v2H7v-2H4v-2H2v-4h2V9h1v2h3V7h2z\"></path>\n    <path fill=\"var(--body)\" d=\"M10 2h1v2h1v5h1v3h2v-2h1v5h-2v2H6v-1H4v-4h2v1h2V9h2z\"></path>\n    <path fill=\"var(--core)\" d=\"M10 9h1v3h2v2h1v2h-2v2H8v-1H6v-3h2v1h1v-3h1z\"></path>\n    <path fill=\"var(--spark)\" d=\"M4 1h2v2H4zM16 2h2v2h-2zM1 6h1v2H1z\"></path>\n  </symbol>\n  <symbol id=\"chain-stone\" viewBox=\"0 0 20 20\">\n    <path fill=\"var(--edge)\" d=\"M8 0h4v2h3v2h2v2h2v7h-2v2h-2v2h-3v2H8v-2H5v-2H3v-2H1V6h2V4h2V2h3z\"></path>\n    <path fill=\"var(--shade)\" d=\"M8 2h4v2h3v2h2v6h-2v2h-2v1h-2v2H9v-2H7v-1H5v-2H3V6h2V4h3z\"></path>\n    <path fill=\"var(--cut)\" d=\"M10 2h2v2h3v2h2v2h-5v5h-2v4H9v-2H7v-1H5v-2H3V8h5V4h2z\"></path>\n    <path fill=\"var(--face)\" d=\"M8 2h2v2h2v2h2v2h-2v4h-1v3H9v-3H8V8H3V6h2V4h3z\"></path>\n    <path fill=\"var(--shine)\" d=\"M9 2h2v2H9zM7 4h2v2H7zM5 6h2v2H5zM8 8h4v1H8zM10 9h1v3h-1z\"></path>\n    <path fill=\"var(--star)\" d=\"M16 0h1v2h2v1h-2v2h-1V3h-2V2h2zM2 15h1v1h1v1H3v1H2v-1H1v-1h1z\"></path>\n  </symbol>\n</svg>\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n<script id=\"typing-rules\" type=\"application/json\">{\"schemaVersion\":\"1.0.0\",\"inputRuleVersion\":\"romaji-1.0.0\",\"title\":\"ことば便 ローマ字受理規則\",\"normalization\":{\"input\":\"ascii_lowercase\",\"reading\":\"none\"},\"tables\":{\"basic\":{\"あ\":[\"a\"],\"い\":[\"i\",\"yi\"],\"う\":[\"u\",\"wu\",\"whu\"],\"え\":[\"e\"],\"お\":[\"o\"],\"か\":[\"ka\",\"ca\"],\"き\":[\"ki\"],\"く\":[\"ku\",\"cu\",\"qu\"],\"け\":[\"ke\"],\"こ\":[\"ko\",\"co\"],\"さ\":[\"sa\"],\"し\":[\"si\",\"shi\",\"ci\"],\"す\":[\"su\"],\"せ\":[\"se\",\"ce\"],\"そ\":[\"so\"],\"た\":[\"ta\"],\"ち\":[\"ti\",\"chi\"],\"つ\":[\"tu\",\"tsu\"],\"て\":[\"te\"],\"と\":[\"to\"],\"な\":[\"na\"],\"に\":[\"ni\"],\"ぬ\":[\"nu\"],\"ね\":[\"ne\"],\"の\":[\"no\"],\"は\":[\"ha\"],\"ひ\":[\"hi\"],\"ふ\":[\"hu\",\"fu\"],\"へ\":[\"he\"],\"ほ\":[\"ho\"],\"ま\":[\"ma\"],\"み\":[\"mi\"],\"む\":[\"mu\"],\"め\":[\"me\"],\"も\":[\"mo\"],\"や\":[\"ya\"],\"ゆ\":[\"yu\"],\"よ\":[\"yo\"],\"ら\":[\"ra\"],\"り\":[\"ri\"],\"る\":[\"ru\"],\"れ\":[\"re\"],\"ろ\":[\"ro\"],\"わ\":[\"wa\"],\"を\":[\"wo\"],\"が\":[\"ga\"],\"ぎ\":[\"gi\"],\"ぐ\":[\"gu\"],\"げ\":[\"ge\"],\"ご\":[\"go\"],\"ざ\":[\"za\"],\"じ\":[\"zi\",\"ji\"],\"ず\":[\"zu\"],\"ぜ\":[\"ze\"],\"ぞ\":[\"zo\"],\"だ\":[\"da\"],\"ぢ\":[\"di\"],\"づ\":[\"du\"],\"で\":[\"de\"],\"ど\":[\"do\"],\"ば\":[\"ba\"],\"び\":[\"bi\"],\"ぶ\":[\"bu\"],\"べ\":[\"be\"],\"ぼ\":[\"bo\"],\"ぱ\":[\"pa\"],\"ぴ\":[\"pi\"],\"ぷ\":[\"pu\"],\"ぺ\":[\"pe\"],\"ぽ\":[\"po\"],\"ゔ\":[\"vu\"],\"ー\":[\"-\"],\"ぁ\":[\"xa\",\"la\"],\"ぃ\":[\"xi\",\"li\"],\"ぅ\":[\"xu\",\"lu\"],\"ぇ\":[\"xe\",\"le\"],\"ぉ\":[\"xo\",\"lo\"],\"ゃ\":[\"xya\",\"lya\"],\"ゅ\":[\"xyu\",\"lyu\"],\"ょ\":[\"xyo\",\"lyo\"],\"っ\":[\"xtu\",\"ltu\",\"xtsu\",\"ltsu\"]},\"yoon\":{\"きゃ\":[\"kya\"],\"きゅ\":[\"kyu\"],\"きょ\":[\"kyo\"],\"ぎゃ\":[\"gya\"],\"ぎゅ\":[\"gyu\"],\"ぎょ\":[\"gyo\"],\"にゃ\":[\"nya\"],\"にゅ\":[\"nyu\"],\"にょ\":[\"nyo\"],\"ひゃ\":[\"hya\"],\"ひゅ\":[\"hyu\"],\"ひょ\":[\"hyo\"],\"びゃ\":[\"bya\"],\"びゅ\":[\"byu\"],\"びょ\":[\"byo\"],\"ぴゃ\":[\"pya\"],\"ぴゅ\":[\"pyu\"],\"ぴょ\":[\"pyo\"],\"みゃ\":[\"mya\"],\"みゅ\":[\"myu\"],\"みょ\":[\"myo\"],\"りゃ\":[\"rya\"],\"りゅ\":[\"ryu\"],\"りょ\":[\"ryo\"],\"しゃ\":[\"sya\",\"sha\"],\"しゅ\":[\"syu\",\"shu\"],\"しょ\":[\"syo\",\"sho\"],\"ちゃ\":[\"tya\",\"cya\",\"cha\"],\"ちゅ\":[\"tyu\",\"cyu\",\"chu\"],\"ちょ\":[\"tyo\",\"cyo\",\"cho\"],\"じゃ\":[\"zya\",\"jya\",\"ja\"],\"じゅ\":[\"zyu\",\"jyu\",\"ju\"],\"じょ\":[\"zyo\",\"jyo\",\"jo\"],\"ぢゃ\":[\"dya\"],\"ぢゅ\":[\"dyu\"],\"ぢょ\":[\"dyo\"]},\"foreign\":{\"いぇ\":[\"ye\"],\"うぃ\":[\"wi\"],\"うぇ\":[\"we\"],\"うぉ\":[\"who\"],\"しぇ\":[\"sye\",\"she\"],\"じぇ\":[\"zye\",\"je\",\"jye\"],\"ちぇ\":[\"tye\",\"che\",\"cye\"],\"てぃ\":[\"thi\"],\"てゅ\":[\"thu\"],\"でぃ\":[\"dhi\"],\"でゅ\":[\"dhu\"],\"ふぁ\":[\"fa\"],\"ふぃ\":[\"fi\"],\"ふぇ\":[\"fe\"],\"ふぉ\":[\"fo\"],\"ふゅ\":[\"fyu\"],\"ゔぁ\":[\"va\"],\"ゔぃ\":[\"vi\"],\"ゔぇ\":[\"ve\"],\"ゔぉ\":[\"vo\"],\"ゔゅ\":[\"vyu\"]}},\"nasal\":{\"kana\":\"ん\",\"always\":[\"nn\",\"n'\",\"xn\"],\"contextPrefix\":\"n\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"y\"]},\"sokuon\":{\"kana\":\"っ\",\"blockedNextInitials\":[\"a\",\"i\",\"u\",\"e\",\"o\",\"n\"],\"tPrefixBefore\":[\"chi\",\"cha\",\"chu\",\"cho\",\"che\"],\"tPrefix\":\"t\"},\"composition\":{\"allowSeparateKanaInput\":true,\"preSplitByLongestMatch\":false,\"contextRuleAppliesToFollowingEdge\":true},\"contentRestrictions\":{\"forbiddenReadingChars\":[\"ゐ\",\"ゑ\",\"ゎ\",\"ヵ\",\"ヶ\",\"ゝ\",\"ゞ\",\"々\"],\"forbidConsecutiveSokuon\":true,\"forbidTerminalSokuon\":true,\"relaxedForbiddenChars\":[\"ん\",\"っ\",\"ぁ\",\"ぃ\",\"ぅ\",\"ぇ\",\"ぉ\",\"ゃ\",\"ゅ\",\"ょ\",\"ー\"]},\"tagOrder\":[\"n\",\"sokuon\",\"yoon\",\"long_mark\",\"foreign\"],\"tagDescriptions\":{\"n\":\"読み内の「ん」の出現\",\"sokuon\":\"読み内の「っ」の出現\",\"yoon\":\"tables.yoonにある基本拗音ペアの出現\",\"long_mark\":\"読み内の長音記号「ー」の入力を対象とし、音声学上の長さを表さない。\",\"foreign\":\"tables.foreignにある外来音ペアの出現\"},\"canonicalLengthDefinition\":\"読み位置を節点とする全受理辺のDAGで、末端までの最短ASCII打鍵数を求める。\",\"guideDefinition\":\"ガイドは受理経路の一例。語のデータに単一の正解ローマ字列を保存しない。\"}</script>\n\n\n\n<template id=\"campaign-screen\" data-players=\"battle\"></template>\n\n\n\n"}, function* (screenLife) {
 "use strict";
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
@@ -5491,13 +5491,781 @@ if (typeof screenLife === "undefined") GamePlayers.boot(document.getElementById(
 
 yield GamePlayers;
 "use strict";
+function createChibaDig({dialog,cards,volume,beginFrame,drawUnit,onFinish,drawRoutes,
+  roll=new Audio("media/sfx/chiba-roll.wav"),syncRoll=()=>true}){
+  const screen=dialog.querySelector("canvas").getContext("2d");
+  screen.setTransform(2,0,0,2,0,0);
+  screen.imageSmoothingEnabled=false;
+  const canvas=(w=480,h=270)=>Object.assign(document.createElement("canvas"),{width:w,height:h});
+  const {sin,cos,PI,round}=Math, tau=2*PI;
+  const sat=x=>Math.max(0,Math.min(1,x)), ease=x=>1-(1-sat(x))**3;
+  let seed=489;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  const pick=a=>a[Math.floor(rand()*a.length)];
+  const scene=canvas();
+  let g=scene.getContext("2d");
+  function box(x,y,w,h,color){
+    g.fillStyle=color;
+    g.fillRect(round(x),round(y),round(w),round(h));
+  }
+  function oval(x,y,w,h,color){
+    g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fillStyle=color;g.fill();
+  }
+  function path(points,color,width=0){
+    g.beginPath();
+    for(const [x,y] of points)g.lineTo(x,y);
+    if(width){g.strokeStyle=color;g.lineWidth=width;g.stroke();}
+    else {g.fillStyle=color;g.fill();}
+  }
+  function light(x,y,r,c){
+    const grad=g.createRadialGradient(x,y,0,x,y,r);
+    grad.addColorStop(0,c);grad.addColorStop(1,c.slice(0,7)+"00");
+    box(x-r,y-r,2*r,2*r,grad);
+  }
+  function cluster(x,y,size,colors){
+    for(let i=0;i<25;i++){
+      const s=rand()*size*.6+2;
+      box(x+(rand()-.6)*size*2,y+(rand()-.5)*size-i*.35,s,s*.7,colors[Math.floor(i/9)]);
+    }
+  }
+  const pitch=battleArt.camera.pitch;
+  function terrain(){
+    box(0,0,480,270,"#537448");
+    for(let i=0;i<5000;i++){
+      const x=rand()*480,y=rand()*270;
+      box(x,y,rand()*15,rand()*6,pick(["#405f40","#668741","#799746","#8da54d"]));
+    }
+    for(let i=0;i<220;i++){
+      const x=rand()*480,y=rand()*270;
+      if(y>55+x*.09&&y<225+x*.13)continue;
+      cluster(x,y,12,["#22463b","#39643d","#67903c"]);
+    }
+    // 砂礫の広場
+    for(let x=0;x<480;x++){
+      const start=44+x*.118+10*sin(.044*x)+rand()*7;
+      const end=207+x*.21+9*cos(x*.09)+rand()*9;
+      box(x,start,1,end-start,"#b98758");
+      box(x,start+6,1,end-start-12,"#d5ab71");
+    }
+    for(let i=0;i<4300;i++){
+      const x=rand()*480,y=rand()*270;
+      if(y<52+x*.118+10*sin(.044*x)||y>201+x*.21+9*cos(x*.09))continue;
+      const w=rand()**3*17+1;
+      path([[x,y],[x+w,y+w*.35],[x+w-3,y+w*.35+2],[x-3,y+2]],pick(["#efc88688","#85584439","#b6754440","#fff0a951"]));
+      if(rand()<.023)rock(x,y,rand()*3+1);
+    }
+    for(let i=0;i<280;i++){
+      const x=rand()*480,y=51+x*.118+10*sin(.044*x)-rand()*22;
+      rock(x,y,rand()*9+1);
+      if(i%4===0)cluster(x,y-3,7,["#275234","#4c822e","#89ae34"]);
+    }
+    for(let i=0;i<68;i++){
+      const x=rand()*480,y=rand()*28;
+      box(x,y-42,6,55,"#473735");box(x,y-42,2,55,"#79513a");
+      cluster(x,y,21,["#163c35","#25583f","#497b38"]);
+    }
+    for(let i=0;i<110;i++){
+      const x=rand()*480,y=233+x*.25+rand()*35;
+      cluster(x,y,20,["#153839","#28563d","#49803e"]);
+      if(i%5===0)cluster(475+rand()*18,235+rand()*54,19,["#153839","#28563d","#49803e"]);
+    }
+    for(let i=0;i<14;i++){
+      const x=rand()*480;
+      path([[x,0],[x+rand()*35,0],[x-170,270],[x-220,270]],"#fffaa20c");
+    }
+  }
+  function rock(x,y,r){
+    path([[x-r,y],[x-r*.5,y-r],[x+r*.6,y-r*.86],[x+r,y],[x,y+r*.25]],"#433a40");
+    path([[x-r,y],[x-r*.5,y-r],[x+r*.6,y-r*.86],[x,y-r*.52]],"#bc946e");
+    path([[x,y-r*.52],[x+r*.6,y-r*.86],[x+r,y],[x,y+r*.25]],"#74574e");
+  }
+  terrain();
+  // 露頭の横断面を奥から手前へ分け、打点に近い外層だけを先に剥がす。
+  // x は投影後の横座標。奥行きは戦場と同じ pitch で圧縮する。
+  function bankEdge(x){
+    return round(239-.415*x+6*sin(x*.057)+4*sin(x*.113)+2*sin(x*.29));
+  }
+  const launch=.24;
+  const landings=[.69,1.17,1.49,1.70];
+  const whiteAt=landings.at(-1)+.54;
+  const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const digX=220, digY=bankEdge(digX), baseRadius=104;
+  let radius=baseRadius;
+  const wallRim=x=>239-.415*x+1.4*sin(.13*x)+sin(x*.52);
+  // 岩壁に沿った幅と壁の奥行きで半円を切り、奥行きだけ戦場の投影率で縮める。
+  function pitDepth(x){
+    return Math.min(80,pitch*1.23*Math.sqrt(Math.max(0,radius**2-(x-digX)**2)));
+  }
+  function retreatAt(x){
+    const cut=pitDepth(x);
+    return Math.max(0,cut+(bankEdge(x)-wallRim(x))*Math.min(1,cut/22));
+  }
+  function buildWall(){
+    const parts=[];
+    const beds=["#483643","#5c4544","#805c4c","#926451","#ab7958","#bf8960","#7d5341",
+      "#654940","#765246","#9e674d","#c79368","#f1cf91","#fff0ba","#bb9069",
+      "#84594a","#ae795b","#a97555","#ce9464","#926247","#644539","#916338","#617933","#97ad38"];
+    const shades=beds.map(hex=>Array.from({length:9},(_,i)=>{
+      const rgb=parseInt(hex.slice(1),16);
+      const c=n=>Math.min(255,round((n&255)*(.62+i*.078)));
+      return (255<<24)|(c(rgb)<<16)|(c(rgb>>8)<<8)|c(rgb>>16);
+    }));
+    // 割れ目は隣り合う岩塊で共有する。
+    const depth=[0,30,60,90,120,214,261,308,356,404,452,500,548,600];
+    for(let row=depth.length-2;row>=0;row--){
+      for(let level=0;level<4;level++){
+        for(let col=-1;col<21;col++){
+          const left=col*25,base=bankEdge(left);
+          const y0=base-round(depth[row+1]*pitch)-136;
+          const h=base-round(depth[row]*pitch)+(row<=4?94:32)-y0;
+          if(y0+h<level*23-15)continue;
+          const tile=canvas(48,h),ctx=tile.getContext("2d");
+          const img=ctx.createImageData(48,h),pixels=new Uint32Array(img.data.buffer);
+          let minX=48,maxX=0,minY=h,maxY=0;
+          const seam=(i,z)=>i*25+round(4*sin(i*17+z*.13)+2*sin(z*.35+i)+sin(i+z*1.9));
+          // 水平スライスの各列を手前の縁まで塗り、積むごとに1px持ち上げる。
+          for(let z=Math.max(0,level*23-19);z<(level===3?114:level*23+33);z++){
+            const end=seam(col+1,z),start=seam(col,z);
+            for(let x=start;x<end;x++){
+              const strata=z+round(5*sin(.033*x)+2*sin(.137*x)+.019*x+sin(x*.66));
+              const height=86+round(5*sin(x*.078)+2*sin(x*.18)+4*cos(x*.025));
+              if(strata>height||Math.min(3,Math.max(0,Math.floor(strata/23)))!==level)continue;
+              const edge=bankEdge(x)+round(2*sin(z*.23+x*.05)-z*.041+sin(z*1.34+x*.21));
+              const retreat=retreatAt(x);
+              const limit=n=>{
+                if(n>4)return edge-round(depth[n]*pitch+3*sin(x*.071+n*13+z*.11));
+                return edge-round(retreat*n/4);
+              };
+              const front=limit(row),back=limit(row+1);
+              const px=x-left+10;
+              const band=strata>=height-4?21+(strata>=height-1?1:0):Math.max(0,Math.min(20,Math.floor(strata/4)));
+              const shade=round(4.6+sin(x*.12)*1.1+sin(x*.47)*.6+sin(strata*1.3)*.9+rand()*2-1);
+              for(let y=back;y<front;y++){
+                const py=y-z-y0;
+                const exposed=strata===height||strata===level*23+22;
+                const tone=exposed
+                  ? round(3.7+1.25*sin(.25*x+.54*y)+.9*cos(y*.8-x*.11)+2.6*(rand()-.5))
+                  : Math.max(0,Math.min(8,shade+(y<front-1?1:0)-(x===start?1:0)-(row>0?1:0)));
+                pixels[py*48+px]=shades[band][tone];
+                minX=Math.min(minX,px);maxX=Math.max(maxX,px);
+                minY=Math.min(minY,py);maxY=Math.max(maxY,py);
+              }
+            }
+          }
+          if(minX>maxX||y0+maxY<0)continue;
+          ctx.putImageData(img,0,0);
+          const cx=round((minX+maxX)/2),cy=round((minY+maxY)/2);
+          if(level===3&&row>0){
+            if(row===4){
+              g=ctx;
+              for(let j=0;j<18;j++){
+                const px=minX+round(rand()*(maxX-minX));
+                let py=minY;
+                while(py<=maxY&&!pixels[py*48+px])py++;
+                if(py<=maxY)cluster(px,py+rand()*Math.max(4,maxY-py-19),7,["#365b30","#588338","#85a73a"]);
+              }
+            }
+            g=ctx;
+            for(let i=0;i<6;i++){
+              const px=minX+round(rand()*(maxX-minX));
+              let py=minY;
+              while(py<=maxY&&!pixels[py*48+px])py++;
+              if(py<=maxY)cluster(px,py+rand()*12,5+rand()*6,["#365b30","#588338","#85a73a"]);
+            }
+          }
+          if(level===3&&(row===0||row===4&&pitDepth(left+12)===0)){
+            g=ctx;
+            for(let i=0;i<18;i++){
+              const px=minX+round(rand()*(maxX-minX));
+              let y=maxY;
+              while(y>minY&&!pixels[y*48+px])y--;
+              if(y<=minY)continue;
+              if(i<4)cluster(px,y-15,5,["#475b24","#74912f","#b9c53c"]);
+              const len=rand()**3*24;
+              box(px,y-4,2,len+4,"#465e27");
+              for(let k=0;k<len;k+=3)box(px+sin(k)*2,y+k,3,2,k<6?"#94ad39":"#647f28");
+            }
+          }
+          const x=left-10+cx,y=y0+cy;
+          parts.push({tile,x,y,cx,cy,row,level,left,roll:rand()*5-2.5,dx:rand()*46-14,
+            floor:Math.min(259,bankEdge(x)-pitDepth(x)*row/4+rand()*14),
+            lift:6+rand()*12,lag:rand()*.086});
+        }
+      }
+    }
+    return parts;
+  }
+  const wallSeed=seed;
+  const back=canvas();
+  let face;
+  function rebuildWall(){
+    seed=wallSeed;
+    const wall=buildWall();
+    g=back.getContext("2d");
+    g.drawImage(scene,0,0);
+    // 崩落後に露出する地面まで砂礫を延ばす。
+    for(let x=0;x<480;x++){
+      if(!pitDepth(x))continue;
+      const top=Math.max(0,bankEdge(x)-Math.ceil(retreatAt(x))-6);
+      const height=Math.ceil(65+x*.118)-top;
+      if(height>0)g.drawImage(scene,x,114,1,height,x,top,1,height);
+    }
+    for(const p of wall)if(p.row>=4)g.drawImage(p.tile,p.x-p.cx,p.y-p.cy);
+    face=wall.filter(p=>p.row<4);
+    // 回転した岩の一番下の画素を接地点に合わせる。
+    for(const p of face){
+      const {width,height}=p.tile;
+      const rgba=p.tile.getContext("2d").getImageData(0,0,width,height).data;
+      const s=sin(p.roll),c=cos(p.roll);
+      let bottom=0;
+      for(let i=3;i<rgba.length;i+=4){
+        if(!rgba[i])continue;
+        const j=i>>2;
+        bottom=Math.max(bottom,(j%width-p.cx)*s+(Math.floor(j/width)-p.cy)*c);
+      }
+      p.ground=Math.max(p.floor,p.y+bottom+2);
+      p.bottom=bottom;
+    }
+    g=screen;
+  }
+  // 進路上の各地点で、足元の楕円と岩壁の間に必要な空間を求める。
+  function fitWall(){
+    const path=[];
+    let required=baseRadius;
+    for(const a of actors){
+      const count=Math.ceil(frontTravel);
+      for(let i=0;i<=count;i++){
+        const progress=i/count;
+        const x=a.x+frontTravel*progress*sin(direction);
+        const y=a.y-frontTravel*progress*cos(direction)*pitch;
+        const clearance=11+21*progress;
+        for(let u=Math.ceil(x-26);u<=x+26;u++){
+          const edge=y-5-clearance*Math.sqrt(Math.max(0,1-((u-x)/26)**2));
+          if(bankEdge(u)+3<edge)continue;
+          const depth=Math.max(0,wallRim(u)-edge+6);
+          required=Math.max(required,Math.hypot(u-digX,depth/(pitch*1.23))+20);
+          path.push({u,edge,progress});
+        }
+      }
+    }
+    const next=Math.ceil(required);
+    if(!face||next!==radius){
+      radius=next;
+      rebuildWall();
+    }
+    // 同じ列の上層もまとめて退け、足を踏み入れる時点で岩が残らないようにする。
+    for(const p of face){
+      p.clearBy=Infinity;
+      for(const {u,edge,progress} of path){
+        if(u<p.left-8||u>p.left+33||progress>=p.clearBy)continue;
+        if(bankEdge(u)-round(retreatAt(u)*p.row/4)+3>=edge)p.clearBy=progress;
+      }
+    }
+  }
+  function scheduleWall(){
+    // 内側から順に小さく剥がし、半円の外周と奥の岩盤を最後の崩落に残す。
+    const order=face.map(p=>({p,rank:Math.hypot((p.x-digX)/radius,(p.row+.2)/4)
+      +.05*(3-p.level)+p.lag})).sort((a,b)=>a.rank-b.rank);
+    const loose=Math.floor(order.length*.44);
+    const opening=beats.filter(b=>!b.cast.final);
+    const cleared=opening.map(()=>0);
+    order.forEach(({p,rank},i)=>{
+      const index=Math.floor(i*(beats.length-1)/loose);
+      const deadline=Math.max(0,Math.floor(p.clearBy*opening.length)-1);
+      const hit=Math.min(index,deadline);
+      p.drop=hit<beats.length-1?beats[hit].at+p.lag:finish+p.lag+.23*sat(rank-.56)+.013*(3-p.level);
+      if(hit<opening.length)cleared[hit]=Math.max(cleared[hit],p.drop);
+    });
+    // 同時に当たった攻撃でも、それ以前の岩が全て剥がれてから該当区間へ進む。
+    let latest=0;
+    frontDrops=cleared.map(time=>latest=Math.max(latest,time));
+    for(const a of actors)planAdvance(a);
+  }
+  // 落下と一度の跳ね返りに同じ重力を使い、再着地後はその場で消す。
+  function debris(age,drop,velocity){
+    const gravity=1120;
+    const speed=Math.sqrt(velocity*velocity+2*gravity*drop);
+    const impact=(speed-velocity)/gravity;
+    const bounce=2*speed*.32/gravity;
+    const elapsed=age-impact;
+    const flight=sat(age/impact),hop=sat(elapsed/bounce);
+    const y=elapsed<0?velocity*age+gravity*age*age/2:
+      drop-gravity*bounce*bounce*hop*(1-hop)/2;
+    return {flight,hop,y,elapsed,opacity:1-smooth((elapsed-bounce*.78)/.19)};
+  }
+  function cliff(t){
+    for(const p of face){
+      const age=t-p.drop;
+      if(age<=0){
+        g.drawImage(p.tile,p.x-p.cx,p.y-p.cy);
+        continue;
+      }
+      const m=debris(age,p.ground-p.bottom-p.y,-Math.sqrt(2240*p.lift));
+      if(!m.opacity)continue;
+      const x=p.x+p.dx*(m.flight+.16*m.hop);
+      g.save();
+      g.globalAlpha=m.opacity;
+      if(m.elapsed>=0)oval(x,p.ground,11,3,"#38251f66");
+      g.translate(round(x),round(p.y+m.y));
+      g.rotate(p.roll*m.flight);
+      g.drawImage(p.tile,-p.cx,-p.cy);g.restore();
+      if(m.elapsed>=0&&m.elapsed<.23){
+        const life=m.elapsed/.23;
+        g.save();g.globalAlpha=(1-life)*.38;
+        oval(p.x+p.dx,p.ground-11*life,6+life*14,4+life*9,"#fff0bf");g.restore();
+      }
+    }
+  }
+  let actors,beats,finish;
+  const {camera}=battleArt;
+  const direction=camera.heading*PI/180;
+  const approach=1.32;
+  // 岩壁の傾斜と戦場の投影を使い、掘り進んだ奥行きを進行軸の距離に直す。
+  const frontTravel=baseRadius*pitch*1.23*.44/(pitch*cos(direction)-.415*sin(direction));
+  let frontDrops=[];
+  let casts=[];
+  function placeSquad(cards){
+    // 本編の射程は進行方向の距離。横方向だけを調整し、味方同士の重なりを避ける。
+    const ordered=[...cards].sort((a,b)=>a.range-b.range||a.id-b.id);
+    const factor=Math.min(1,196/ordered.at(-1).range,122/ordered[Math.floor(ordered.length/2)].range);
+    const placed=[];
+    const uniform=ordered.at(-1).range-ordered[0].range<=35;
+    for(const card of ordered){
+      const forward=card.range*factor;
+      let best;
+      for(let lane=-180;lane<=180;lane+=4){
+        const x=digX-forward*sin(direction)-lane*cos(direction);
+        const y=digY+(forward*cos(direction)-lane*sin(direction))*pitch;
+        if(x>405||y>236||y<99)continue;
+        const gap=Math.min(70,...placed.map(p=>Math.hypot(p.x-x,p.y-y)));
+        const slot=placed.length-(ordered.length-1)/2;
+        const score=uniform?-Math.abs(lane-slot*75):gap-Math.abs(lane)*.21;
+        if(!best||score>best.score)best={x,y,forward,score,card};
+      }
+      placed.push(best);
+    }
+    return cards.map(card=>placed.find(p=>p.card===card));
+  }
+  const facingAtEntry=(camera.heading+180)%360;
+  function aimAt(x,y,depth){
+    const target=impactPoint({x,y},depth);
+    return (round(Math.atan2(x-target.x,(target.y+19-y)/pitch)*180/PI)+360)%360;
+  }
+  const turnRenderer=createCharacterSprites(pitch);
+  function orientedPose(card){
+    // 本編の歩行・待機の断面を再利用し、方向を変える間だけ必要なコマを描き直す。
+    const unit=CharacterCatalog.units[card.id-1];
+    const model=evolvedModel(unit,CharacterEvolution.stageAt(card.id,card.level),turnRenderer.spriteFor(unit));
+    const clips=turnRenderer.bakeClips(model);
+    const cache=new Map();
+    const pose=card.poses[1];
+    return (angle,step)=>{
+      if(angle===facingAtEntry)return pose;
+      const key=angle+"/"+step;
+      if(!cache.has(key)){
+        const sprite=step<0?clips.idle[0]:clips.walk[step];
+        const c=canvas();
+        turnRenderer.drawStack(c,sprite,angle);
+        cache.set(key,[0,0,c.width,c.height,sprite.frameHalf,sprite.floor,c]);
+      }
+      const frame=cache.get(key);
+      if(step<0)return {...pose,idle:frame};
+      const walk=pose.walk.slice();
+      walk[step]=frame;
+      return {...pose,walk};
+    };
+  }
+  function prepare(){
+    const squad=placeSquad(cards);
+    actors=squad.map(({card,x,y,forward})=>{
+      const actor={card,team:1,hp:card.hp,born:0,slowedUntil:0};
+      const pose=orientedPose(card);
+      actor.card={...card,poses:card.poses.slice()};
+      const route=approachArc(x,y,card.speed);
+      return {actor,x,y,forward,pose,route};
+    });
+    casts=[];beats=[];frontDrops=[];finish=5;
+    fitWall();
+    for(const p of face)p.drop=Infinity;
+  }
+  function scheduleAttacks(){
+    beats=[];casts=[];
+    function add(a,start,final){
+      const card=a.actor.card;
+      const move=SuperAttacks.create(card.type[0]);
+      const cast={a,start,move,final};
+      casts.push(cast);
+      for(const h of move.hits)beats.push({at:start+h,cast});
+      return start+move.hits.at(-1);
+    }
+    let last=0;
+    for(const a of actors){
+      last=Math.max(last,add(a,approach+Math.random()*.94,false));
+    }
+    const release=last+.2+Math.max(...actors.map(a=>strideTime(a,frontTravel)));
+    for(const a of actors){
+      add(a,release+Math.random()*.56,true);
+    }
+    beats.sort((a,b)=>a.at-b.at);
+    finish=beats.at(-1).at;
+    scheduleWall();
+    for(const b of beats){
+      const target=impactPoint(b.cast.a,penetration(b.at));
+      b.final=b===beats.at(-1);
+      b.x=target.x;b.y=target.y;
+    }
+  }
+  function impactPoint(a,advance){
+    return {x:digX+(a.x-digX-60)*.23+advance*sin(direction),
+      y:digY-19+(a.y-digY-32)*.21-advance*cos(direction)*pitch};
+  }
+  function penetration(t){
+    if(!frontDrops.length)return 0;
+    let sum=0;
+    for(const drop of frontDrops){
+      if(drop>=t)break;
+      sum+=smooth((t-drop)/.1);
+    }
+    return frontTravel*sum/frontDrops.length;
+  }
+  // 足場が広がるのを待ち、攻撃の合間に一度で踏み込む。
+  function strideTime(a,distance){
+    return Math.max(.34,distance/a.actor.card.speed);
+  }
+  function planAdvance(a){
+    const [first,final]=casts.filter(c=>c.a===a);
+    const duration=strideTime(a,frontTravel);
+    // 各区間の岩が剥がれる前に足が入らないよう、通過時刻から歩き始めを逆算する。
+    let start=first.start+first.move.hits.at(-1)+.08;
+    frontDrops.forEach((drop,i)=>{
+      start=Math.max(start,drop+.1-duration*i/frontDrops.length);
+    });
+    start=Math.max(start,final.start-duration-.55);
+    a.steps=[{start,end:start+duration,from:0,to:frontTravel}];
+  }
+  function burst(b,t,last){
+    const d=t-b.at;
+    if(d<0||d>1.4)return;
+    seed=913+round(b.at*100);
+    const r=last?1.2:.38;
+    g.save();g.translate(b.x,b.y);
+    if(last&&d<.24){
+      g.globalAlpha=1-d/.24;
+      light(0,0,64*r,"#fff49bff");
+      g.strokeStyle="#fff4b9";g.lineWidth=2;
+      g.beginPath();g.arc(0,0,44*r*ease(d/.24),0,tau);g.stroke();
+      for(let i=0;i<13;i++){
+        g.rotate(.483);
+        path([[0,0],[18,-3],[(20+rand()*41)*r*ease(d/.08),0],[17,3]],i%2?"#fffde0":"#ffbc3a");
+      }
+    }
+    seed=1543+round(b.at*100);
+    for(let i=0;i<27*r;i++){
+      const a=rand()*tau,v=(34+rand()*119)*r;
+      const x=cos(a)*v*d,y=(sin(a)*v-80)*d+310*d*d;
+      const size=rand()*5*r+1;
+      if(i%4===0){
+        g.globalAlpha=sat(1-d*1.7)*.48;
+        oval(x*.8,y*.45,6+d*19,4+d*13,"#ffdda0");
+      }else if(i%3){
+        const m=debris(d,26+i%9*4,sin(a)*v-105);
+        if(!m.opacity)continue;
+        g.globalAlpha=m.opacity;
+        g.save();g.translate(cos(a)*v*(d-Math.max(0,m.elapsed)+.07*m.hop),m.y);
+        g.rotate(a+12*Math.min(d,d-m.elapsed));
+        rock(0,0,size);
+        g.restore();
+      }else if(d<.32){
+        g.globalAlpha=1-d/.32;
+        g.save();g.translate(x,y);g.rotate(a+d*12);
+        box(0,0,size,1.6,"#fff6a8");
+        g.restore();
+      }
+    }
+    g.restore();
+  }
+  // 進入方向と発掘面の角度差が小さければ、最初から発掘面に向かって直進する。
+  function approachArc(x,y,speed){
+    const facing=aimAt(x,y,0);
+    const delta=(facing-facingAtEntry+540)%360-180;
+    const end=facing*PI/180;
+    const bend=Math.abs(delta)<=5?0:delta*PI/180;
+    const start=end-bend;
+    const shiftX=bend?(cos(start)-cos(end))/bend:sin(end);
+    const shiftY=pitch*(bend?(sin(start)-sin(end))/bend:-cos(end));
+    const length=Math.min(speed*approach,122,
+      (shiftX>0?448-x:x-32)/Math.abs(shiftX||.001),
+      (shiftY>0?246-y:y-54)/Math.abs(shiftY||.001));
+    return {end,bend,length};
+  }
+  function onArc(a,f){
+    const {end,bend,length}=a.route;
+    const angle=end-bend*(1-f);
+    const remaining=length*(1-f);
+    return {
+      x:a.x+(bend?length*(cos(angle)-cos(end))/bend:remaining*sin(end)),
+      y:a.y+pitch*(bend?length*(sin(angle)-sin(end))/bend:-remaining*cos(end)),
+      angle:(360+round(angle*180/PI))%360
+    };
+  }
+  function position(a,t){
+    const distance=Math.min(a.route.length,Math.max(0,approach-Math.max(0,t))*a.actor.card.speed);
+    const fraction=1-distance/a.route.length;
+    const p=onArc(a,fraction);
+    let advance=0,moving=distance>0&&distance<a.route.length;
+    for(const step of a.steps??[]){
+      if(step.start>t)break;
+      if(t<step.end){
+        advance=step.from+(step.to-step.from)*(t-step.start)/(step.end-step.start);
+        moving=true;
+        break;
+      }
+      advance=step.to;
+    }
+    return {...p,x:p.x+advance*sin(direction),y:p.y-advance*cos(direction)*pitch,
+      advance,moving,distance,fraction};
+  }
+  function drawCast(c,t,back){
+    const time=t-c.start;
+    if(time<=0||time>=c.move.duration)return;
+    const caster=position(c.a,t);
+    const target=impactPoint(c.a,penetration(t));
+    const scale=c.final?.57:.45;
+    g.save();
+    g.translate(target.x,target.y);g.scale(scale,scale);
+    c.move.draw(g,{time,target:{x:-5,y:22},caster:{
+      x:(caster.x-target.x)/scale+5,y:(caster.y-target.y-19)/scale+23
+    }},back);
+    g.restore();
+  }
+  function drawSquad(t){
+    beginFrame(g);
+    const squad=actors.map(a=>({a,...position(a,t)})).sort((a,b)=>a.y-b.y);
+    for(const {a,x,y,distance,advance,moving,angle:travelAngle} of squad){
+      const unit=a.actor;
+      const cast=casts.find(c=>c.a===a&&t>=c.start&&t<c.start+c.move.hits.at(-1));
+      unit.superCast=cast?{...cast,released:t>=cast.start+cast.move.charge}:null;
+      unit.moving=t>=0&&moving&&!cast;
+      unit.u=500+a.forward-(x-a.x)*sin(direction)+(y-a.y)*cos(direction)/pitch;
+      const aim=aimAt(a.x,a.y,penetration(t)-advance);
+      const angle=distance>0?travelAngle:aim;
+      const step=unit.moving?Math.floor(t*battleArt.fps)%unit.card.poses[1].walk.length:-1;
+      unit.card.poses[1]=a.pose(angle,step);
+      g.save();
+      g.translate(round(x),round(y));
+      // 発掘画面の表示倍率だけを全員に一律適用する。
+      g.scale(.75,.75);
+      drawUnit(g,unit,Math.max(0,t),angle);
+      g.restore();
+    }
+  }
+  function smooth(value){
+    const f=sat(value);
+    return f*f*(3-2*f);
+  }
+  // 発掘跡から手前の地面へ飛び出し、同じ重力で反発するたびに滞空時間を短くする。
+  const moteRadius=2.5;
+  function moteAt(age){
+    const t=Math.max(0,age);
+    const stops=[0,...landings];
+    const distance=[0,.54,.81,.95,1];
+    let i=landings.findIndex(end=>t<end);
+    if(i<0)i=landings.length-1;
+    const span=stops[i+1]-stops[i],f=sat((t-stops[i])/span);
+    const travel=distance[i]+(distance[i+1]-distance[i])*f;
+    const ground=digY-21+101*travel;
+    const height=(i===0?30*(1-f):0)+470*span*span*f*(1-f);
+    return {x:digX+122*travel,y:ground-height-moteRadius,ground,height};
+  }
+  function glowMote(age,m){
+    if(age<0)return;
+    const flare=smooth((age-landings.at(-1))/.54);
+    const pulse=Math.exp(-Math.min(...landings.map(at=>Math.abs(age-at)))*22);
+    g.save();
+    oval(m.x,m.ground,3.5+1.5*pulse,1,"#65372785");
+    light(m.x,m.ground,9+5*pulse,"#ffbe44aa");
+    for(const at of landings){
+      const q=(age-at)/.26;
+      if(q<0||q>1)continue;
+      const p=moteAt(at);
+      g.globalAlpha=1-q;
+      g.beginPath();g.ellipse(p.x,p.ground,4+20*q,2+8*q,0,0,tau);
+      g.strokeStyle="#fff9b6";g.lineWidth=1;g.stroke();
+      for(let i=0;i<8;i++){
+        const a=i*tau/8;
+        box(p.x+cos(a)*q*21,p.ground+sin(a)*q*8-28*q*(1-q),1.5,1.5,"#fffad2");
+      }
+    }
+    g.globalCompositeOperation="lighter";
+    for(let i=1;i<=17&&age<landings.at(-1)+.26;i++){
+      const past=age-i*.015;
+      if(past<0)break;
+      const p=moteAt(past);
+      g.globalAlpha=(1-i/18)*.65;
+      oval(p.x+sin(i*32)*i*.12,p.y+cos(i*24)*i*.125,1.5-i*.07,1.5-i*.07,"#ffab32");
+    }
+    g.globalAlpha=1;
+    const r=moteRadius*(1+.3*pulse+.1*sin(age*14))+flare**3*93;
+    light(m.x,m.y,r*5,"#ffa229ec");
+    light(m.x,m.y,r*2.4,"#fff89aff");
+    g.globalCompositeOperation="source-over";
+    oval(m.x,m.y,r,r,"#fffefa");
+    g.restore();
+  }
+  function paint(t){
+    const d=t-finish;
+    const shake=d>=0&&!reducedMotion.matches?5*sat(1-d/.21):0;
+    g.save();g.translate(240+sin(172*t)*shake,135+cos(201*t)*shake);
+    const age=d-launch,m=moteAt(age);
+    const follow=reducedMotion.matches?0:smooth(age/1.23);
+    const push=reducedMotion.matches||!frontDrops.length?0:
+      smooth((t-frontDrops[0])/(finish-frontDrops[0]))*(1-follow);
+    const zoom=1.044+.19*push+follow*(.93+1.5*smooth((age-1.04)/1.17));
+    // カメラを地面に追従させ、高い跳躍だけ画面内で動かす。
+    const center=(v,half)=>half+Math.max(-1,Math.min(1,(v-half)*follow/(half-half/zoom)))*(half-half/zoom);
+    g.scale(zoom,zoom);
+    g.translate(-center(m.x,240)+20*push,-center(m.y+.66*m.height,135)-5*push);
+    g.drawImage(back,0,0);
+    cliff(t);
+    for(let i=0;i<35;i++)box((i*157+t*7)%480,112+sin(i*16+t*.48)*105,1.5,1.5,"#fff8b4aa");
+    box(-10,-10,500,300,"rgba(4,14,32,"+(.3*sat((d+.65)/.6)*(1-ease(d/.2)))+")");
+    drawRoutes?.({g,t,actors,approach,smooth,position,onArc,oval,path});
+    for(const c of casts)drawCast(c,t,true);
+    drawSquad(t);
+    for(const c of casts)drawCast(c,t,false);
+    for(const b of beats)burst(b,t,b.final);
+    glowMote(age,m);
+    g.restore();
+    dialog.style.setProperty("--whiteout",smooth((age-whiteAt+.36)/.36));
+  }
+  const muted=volume===0;
+  let audio,noise,start=0,animation=0,next=0;
+  function unlock(){
+    if(!window.AudioContext)return;
+    if(!audio){
+      audio=GameApp.audioContext();
+      noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+      const samples=noise.getChannelData(0);
+      for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+    }
+    audio.resume().catch(()=>{});
+  }
+  function sound(hz,end,length,level,rough=false){
+    if(muted||!audio)return;
+    const now=audio.currentTime,gain=audio.createGain();
+    const source=rough?audio.createBufferSource():audio.createOscillator();
+    let node=source;
+    if(rough){
+      source.buffer=noise;node=audio.createBiquadFilter();source.connect(node);
+    }
+    node.frequency.setValueAtTime(hz,now);
+    node.frequency.exponentialRampToValueAtTime(end,now+length);
+    gain.gain.setValueAtTime(level*volume,now);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+length);
+    node.connect(gain).connect(audio.destination);
+    voices.add(source);source.onended=()=>voices.delete(source);
+    source.start();source.stop(now+length);
+  }
+  const voices=new Set(),buffers=new Map();
+  function playSupers(){
+    if(!audio||muted)return;
+    for(const c of casts){
+      const type=c.move.type;
+      if(!buffers.has(type)){
+        const bytes=Uint8Array.from(atob(superAttackSounds[type]),v=>v.charCodeAt(0));
+        buffers.set(type,audio.decodeAudioData(bytes.buffer).catch(()=>null));
+      }
+      buffers.get(type).then(buffer=>{
+        if(!buffer||!casts.includes(c)||!dialog.open)return;
+        const delay=c.start-(performance.now()-start)/1000;
+        const offset=Math.max(0,-delay);
+        if(offset>=buffer.duration)return;
+        const source=audio.createBufferSource(),gain=audio.createGain();
+        source.buffer=buffer;
+        gain.gain.value=volume*.24;
+        source.connect(gain).connect(audio.destination);
+        voices.add(source);source.onended=()=>voices.delete(source);
+        source.start(audio.currentTime+Math.max(0,delay),offset);
+      });
+    }
+  }
+  function tick(now){
+    const t=(now-start)/1000;
+    if(!dialog.open)return;
+    while(next<beats.length&&t>=beats[next].at){
+      const last=beats[next++].final;
+      if(last)next=beats.length;
+      sound(last?125:195,33,last?.85:.27,last?.42:.18);
+      sound(5500,160,last?.97:.32,last?.44:.23,true);
+    }
+    if(t>=finish-.62&&t<finish&&!charged){
+      sound(180,1140,.68,.145);sound(450,5900,.78,.28,true);charged=true;
+    }
+    if(next===beats.length&&t>=finish+.49){
+      next++;sound(96,28,.67,.33);sound(2000,140,.74,.34,true);
+    }
+    const age=t-finish-launch;
+    if(!rolled&&age>=0&&age<whiteAt){
+      rolled=true;
+      if(!muted){
+        roll.currentTime=age;
+        roll.volume=volume;
+        roll.play().catch(()=>{});
+      }
+    }
+    // 水晶の接地は音源の再生位置に合わせる。音が止まった場合も映像は進める。
+    let frameTime=t;
+    if(rolled&&syncRoll()&&!roll.paused&&roll.readyState>=2){
+      const drift=roll.currentTime-age;
+      if(Math.abs(drift)<.15)frameTime+=drift;
+    }
+    if(frameTime>=finish+launch+whiteAt+.08){finishDig(true);return;}
+    paint(frameTime);animation=requestAnimationFrame(tick);
+  }
+  let charged=false,rolled=false;
+  function play(){
+    if(dialog.open)return;
+    if(!muted)unlock();
+    scheduleAttacks();
+    roll.pause();
+    charged=false;next=0;rolled=false;
+    dialog.showModal();
+    SceneMusic.setScene("battle","chiba");
+    start=performance.now();
+    playSupers();
+    tick(start);
+  }
+  function stop(){
+    cancelAnimationFrame(animation);
+    roll.pause();
+    for(const voice of voices)voice.stop();
+    voices.clear();
+    if(dialog.open){
+      dialog.close();
+      SceneMusic.setScene(null);
+    }
+  }
+  function finishDig(whiteout=false){
+    if(!dialog.open)return;
+    stop();
+    onFinish(whiteout);
+  }
+  prepare();
+  dialog.querySelector("button").onclick=()=>finishDig();
+  dialog.oncancel=event=>{event.preventDefault();finishDig();};
+  return {play,stop,paint};
+}
+
+;
+"use strict";
 function showChibaPickup(stone,place,volume,ready){
   const dialog=document.getElementById("recruit-reveal");
   const gem=dialog.querySelector("#prize"),name=dialog.querySelector(".join-identity");
   const ctx=dialog.querySelector("#spark").getContext("2d");
   const audience=dialog.querySelector("#watchers"),renderer=createCharacterSprites(.55);
-  const audio=new Audio("media/sfx/chiba-crystal.wav");
-  audio.volume=volume*.4;
+  const audio=new Audio("media/sfx/chiba-crystal.wav?v=quartz");
+  audio.volume=volume*.8;
+  let chimeTimer;
   let frame;
   const tau=2*Math.PI;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -5579,15 +6347,32 @@ function showChibaPickup(stone,place,volume,ready){
   dialog.querySelector("#join-name").textContent=stone.name;
   dialog.querySelector("#join-description").textContent=stone.names[0]+"のチバストーン";
   showResultWeather(dialog.querySelector(".join-room"),true);
-  dialog.addEventListener("close",function stop(){
-    if(dialog.open)return;
+  const signal=typeof screenLife==="undefined"?null:screenLife.signal;
+  function stop(){
+    if(dialog.open&&!signal?.aborted)return;
     dialog.removeEventListener("close",stop);
+    signal?.removeEventListener("abort",stop);
     cancelAnimationFrame(frame);
+    clearTimeout(chimeTimer);
     audio.pause();
-  });
+  }
+  dialog.addEventListener("close",stop);
+  signal?.addEventListener("abort",stop,{once:true});
   dialog.showModal();
   function play(){
     const start=performance.now();
+    if(volume>0){
+      // 再生機器が起動するまでの遅れは、打音の前に緩やかに吸収する。
+      chimeTimer=setTimeout(()=>{
+        const elapsed=(performance.now()-start)/1000;
+        const remaining=1.1-elapsed;
+        if(!audio.paused&&remaining>.35&&Math.abs(elapsed-audio.currentTime)>.02){
+          audio.playbackRate=Math.min(1.2,Math.max(.95,(1.1-audio.currentTime)/remaining));
+          chimeTimer=setTimeout(()=>{audio.playbackRate=1;},remaining*1000);
+        }
+      },350);
+      audio.play().catch(()=>{});
+    }
     let stopped=false;
     function tick(now) {
       if(!dialog.open || !dialog.isConnected) return;
@@ -5603,7 +6388,6 @@ function showChibaPickup(stone,place,volume,ready){
       if(!stopped) {
         ChibaStones.draw(gem,stone.id,t>=1.25?0:turns*360,1.08);
         stopped=t>=1.25;
-        if(stopped) audio?.play().catch(()=>{});
       }
       gem.style.transform="scale(" + (.24+.76*(1-(1-clamp(t/.58))**3)+burst*.15) + ")";
       gem.style.filter="brightness("+(1+burst*1.65)+") drop-shadow(0 5px 10px #0c1b2977)";
@@ -6314,6 +7098,10 @@ function drawFront(ctx, reserveOffset) {
 }
 
 function drawActor(ctx, actor, x, y, collapseTime, poison) {
+  drawActorFrame(ctx, actor, x, y, collapseTime, poison, battle, collapse, stage, art.camera.heading);
+}
+
+function drawActorFrame(ctx, actor, x, y, collapseTime, poison, battle, collapse, stage, heading) {
   const {card, hp, u, recoil, attack, team} = actor;
   const pose = card.poses[team];
   const scale = (compact.matches ? 1.19 : .99) + .22 * u / 1000;
@@ -6332,7 +7120,7 @@ function drawActor(ctx, actor, x, y, collapseTime, poison) {
   const frame = actionTime >= 0 && actionTime < card.frames
     ? actor.chiba ? actor.chiba.attack[attackTick(card,actionTime)]
       : assignedAttacks.frame(card, CharacterEvolution.stageAt(card.id,card.level),
-        (art.camera.heading + team * 180) % 360, actionTime)
+        (heading + team * 180) % 360, actionTime)
     : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   const entrance = battle.time - actor.born;
   const ringRadius = Math.ceil(Math.max(12 * scale + 2, stage && entrance < .55 ? 9 + entrance * 30 : 0));
@@ -6981,13 +7769,33 @@ function showExerciseScore(won, stats) {
 }
 
 let joinFrame = 0;
-let pendingStone=null, pendingMember=false;
+let pendingStone=null, pendingMember=false, excavation=null;
+const digDialog=get("dig");
 function receiveStone() {
+  if(!pendingStone||digDialog.open)return;
   if(reveal.open)reveal.close();
   radio.stop("scene");
   pendingMember=false;
-  reveal.dataset.bgm="chiba-stone";
   reveal.classList.remove("stone-next");
+  get("dig-place").textContent=stage.name+"　制圧報酬";
+  if(!excavation){
+    // 終戦時の倒壊・交戦状態を持ち込まず、出撃カードの形態と射程を使う。
+    const digBattle={time:0,front:null,teams:[null,{assaultUntil:0}]};
+    excavation=createChibaDig({
+      dialog:digDialog,cards:battle.teams[1].cards,volume:session.state.volume??.6,
+      beginFrame:ctx=>fortOcclusion.begin(ctx,null),
+      drawUnit(ctx,unit,time,angle){
+        digBattle.time=time;
+        drawActorFrame(ctx,unit,0,0,0,null,digBattle,null,null,(angle+180)%360);
+      },
+      onFinish:revealStone,
+    });
+  }
+  excavation.play();
+}
+function revealStone(whiteout){
+  reveal.dataset.bgm="chiba-stone";
+  reveal.classList.toggle("from-white",whiteout);
   reveal.classList.add("pickup");
   reveal.style.setProperty("--type-glow","#ffc26b");
   get("join-title").textContent="チバストーンを入手！";
@@ -7101,7 +7909,7 @@ reveal.addEventListener("close", () => {
   if(reveal.open)return;
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
-  if (outcome.open && resultShown && !loading) {
+  if (!digDialog.open && outcome.open && resultShown && !loading) {
     showResultWeather(outcome.querySelector(".result-hero"), true);
     get("result-next").focus({preventScroll: true});
     playResultMusic({musicOnly: true});
@@ -7236,12 +8044,20 @@ function finishBattleHistory(outcome) {
     eligibleForTypingPace: outcome !== "abandoned" && estimatesTypingPace() && activeSeconds >= typingPaceMinSeconds});
 }
 
-const leaveBattle = () => finishBattleHistory("abandoned");
+const leaveBattle = () => {
+  excavation?.stop();
+  excavation=null;
+  finishBattleHistory("abandoned");
+};
 const setBattleActive = active => typeof screenLife === "undefined" || screenLife.setBattleActive(active);
 screenListen(window, "pagehide", leaveBattle);
 if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", leaveBattle);
 
 function prepareResult() {
+  pendingStone=null;
+  pendingMember=false;
+  reveal.classList.remove("pickup","stone-next","from-white");
+  reveal.dataset.bgm="recruit";
   const won = battle.winner === 1;
   finishBattleHistory(won ? "win" : timeout ? "timeout" : "loss");
   const missionVictory = Boolean(mission && won);

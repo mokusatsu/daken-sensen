@@ -399,6 +399,10 @@ function drawFront(ctx, reserveOffset) {
 }
 
 function drawActor(ctx, actor, x, y, collapseTime, poison) {
+  drawActorFrame(ctx, actor, x, y, collapseTime, poison, battle, collapse, stage, art.camera.heading);
+}
+
+function drawActorFrame(ctx, actor, x, y, collapseTime, poison, battle, collapse, stage, heading) {
   const {card, hp, u, recoil, attack, team} = actor;
   const pose = card.poses[team];
   const scale = (compact.matches ? 1.19 : .99) + .22 * u / 1000;
@@ -417,7 +421,7 @@ function drawActor(ctx, actor, x, y, collapseTime, poison) {
   const frame = actionTime >= 0 && actionTime < card.frames
     ? actor.chiba ? actor.chiba.attack[attackTick(card,actionTime)]
       : assignedAttacks.frame(card, CharacterEvolution.stageAt(card.id,card.level),
-        (art.camera.heading + team * 180) % 360, actionTime)
+        (heading + team * 180) % 360, actionTime)
     : !collapse && actor.moving && !recoil ? pose.walk[anim % pose.walk.length] : pose.idle;
   const entrance = battle.time - actor.born;
   const ringRadius = Math.ceil(Math.max(12 * scale + 2, stage && entrance < .55 ? 9 + entrance * 30 : 0));
@@ -1066,13 +1070,33 @@ function showExerciseScore(won, stats) {
 }
 
 let joinFrame = 0;
-let pendingStone=null, pendingMember=false;
+let pendingStone=null, pendingMember=false, excavation=null;
+const digDialog=get("dig");
 function receiveStone() {
+  if(!pendingStone||digDialog.open)return;
   if(reveal.open)reveal.close();
   radio.stop("scene");
   pendingMember=false;
-  reveal.dataset.bgm="chiba-stone";
   reveal.classList.remove("stone-next");
+  get("dig-place").textContent=stage.name+"　制圧報酬";
+  if(!excavation){
+    // 終戦時の倒壊・交戦状態を持ち込まず、出撃カードの形態と射程を使う。
+    const digBattle={time:0,front:null,teams:[null,{assaultUntil:0}]};
+    excavation=createChibaDig({
+      dialog:digDialog,cards:battle.teams[1].cards,volume:session.state.volume??.6,
+      beginFrame:ctx=>fortOcclusion.begin(ctx,null),
+      drawUnit(ctx,unit,time,angle){
+        digBattle.time=time;
+        drawActorFrame(ctx,unit,0,0,0,null,digBattle,null,null,(angle+180)%360);
+      },
+      onFinish:revealStone,
+    });
+  }
+  excavation.play();
+}
+function revealStone(whiteout){
+  reveal.dataset.bgm="chiba-stone";
+  reveal.classList.toggle("from-white",whiteout);
   reveal.classList.add("pickup");
   reveal.style.setProperty("--type-glow","#ffc26b");
   get("join-title").textContent="チバストーンを入手！";
@@ -1186,7 +1210,7 @@ reveal.addEventListener("close", () => {
   if(reveal.open)return;
   cancelAnimationFrame(joinFrame);
   radio.stop("scene");
-  if (outcome.open && resultShown && !loading) {
+  if (!digDialog.open && outcome.open && resultShown && !loading) {
     showResultWeather(outcome.querySelector(".result-hero"), true);
     get("result-next").focus({preventScroll: true});
     playResultMusic({musicOnly: true});
@@ -1321,12 +1345,20 @@ function finishBattleHistory(outcome) {
     eligibleForTypingPace: outcome !== "abandoned" && estimatesTypingPace() && activeSeconds >= typingPaceMinSeconds});
 }
 
-const leaveBattle = () => finishBattleHistory("abandoned");
+const leaveBattle = () => {
+  excavation?.stop();
+  excavation=null;
+  finishBattleHistory("abandoned");
+};
 const setBattleActive = active => typeof screenLife === "undefined" || screenLife.setBattleActive(active);
 screenListen(window, "pagehide", leaveBattle);
 if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", leaveBattle);
 
 function prepareResult() {
+  pendingStone=null;
+  pendingMember=false;
+  reveal.classList.remove("pickup","stone-next","from-white");
+  reveal.dataset.bgm="recruit";
   const won = battle.winner === 1;
   finishBattleHistory(won ? "win" : timeout ? "timeout" : "loss");
   const missionVictory = Boolean(mission && won);

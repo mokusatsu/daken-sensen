@@ -399,6 +399,13 @@
     <button class="play-button" type="submit" aria-keyshortcuts="F" autofocus>閉じる</button>
   </form>
 </dialog>
+<dialog id="dig" class="mission-evolution" aria-label="チバニアン地層の発掘">
+  <div class="mission-evolution-stage">
+    <canvas width="960" height="540" aria-hidden="true"></canvas>
+    <header><p id="dig-place"></p><p>チバニアン地層</p></header>
+  </div>
+  <button class="play-button" type="button" autofocus>演出をスキップ</button>
+</dialog>
 <dialog id="mission-evolution" class="mission-evolution" data-bgm="evolution" aria-labelledby="mission-evolution-name">
   <div class="mission-evolution-stage">
     <canvas width="960" height="540" aria-hidden="true"></canvas>
@@ -538,7 +545,7 @@
 %%SIMULATION%%
 </script>
 <script src="supply-items.js"></script><script src="gacha-item-models.js"></script><script src="supply-picker.js"></script>
-<template id="campaign-screen" %%ENTRY_MODE%%><script src="chiba-pickup.js"></script><script src="chiba-battle.js"></script><script>
+<template id="campaign-screen" %%ENTRY_MODE%%><script src="chiba-dig.js"></script><script src="chiba-pickup.js"></script><script src="chiba-battle.js"></script><script>
 const battleFields = %%BATTLE_FIELDS%%;
 %%BATTLE_REVIEW%%
 %%VIEW%%

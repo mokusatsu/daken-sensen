@@ -198,7 +198,8 @@
       isWater() { return false; },
       build(renderer, camera) {
         const grid = createFieldTerrainGrid(412, 3.5);
-        const {cell, half, width, area} = grid, origin = 28;
+        // 堀底の下限は -103。壁の6段周期を保ちつつ、最低段が負にならないようにする。
+        const {cell, half, width, area} = grid, origin = 34;
         const palette = {}, values = {}, names = [];
         for (const [name, hex] of Object.entries(colors)) {
           const rgb = Number.parseInt(hex.slice(1), 16), channels = [rgb >> 16, rgb >> 8 & 255, rgb & 255];

@@ -4,8 +4,9 @@ function showChibaPickup(stone,place,volume,ready){
   const gem=dialog.querySelector("#prize"),name=dialog.querySelector(".join-identity");
   const ctx=dialog.querySelector("#spark").getContext("2d");
   const audience=dialog.querySelector("#watchers"),renderer=createCharacterSprites(.55);
-  const audio=new Audio("media/sfx/chiba-crystal.wav");
-  audio.volume=volume*.4;
+  const audio=new Audio("media/sfx/chiba-crystal.wav?v=quartz");
+  audio.volume=volume*.8;
+  let chimeTimer;
   let frame;
   const tau=2*Math.PI;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -87,15 +88,32 @@ function showChibaPickup(stone,place,volume,ready){
   dialog.querySelector("#join-name").textContent=stone.name;
   dialog.querySelector("#join-description").textContent=stone.names[0]+"のチバストーン";
   showResultWeather(dialog.querySelector(".join-room"),true);
-  dialog.addEventListener("close",function stop(){
-    if(dialog.open)return;
+  const signal=typeof screenLife==="undefined"?null:screenLife.signal;
+  function stop(){
+    if(dialog.open&&!signal?.aborted)return;
     dialog.removeEventListener("close",stop);
+    signal?.removeEventListener("abort",stop);
     cancelAnimationFrame(frame);
+    clearTimeout(chimeTimer);
     audio.pause();
-  });
+  }
+  dialog.addEventListener("close",stop);
+  signal?.addEventListener("abort",stop,{once:true});
   dialog.showModal();
   function play(){
     const start=performance.now();
+    if(volume>0){
+      // 再生機器が起動するまでの遅れは、打音の前に緩やかに吸収する。
+      chimeTimer=setTimeout(()=>{
+        const elapsed=(performance.now()-start)/1000;
+        const remaining=1.1-elapsed;
+        if(!audio.paused&&remaining>.35&&Math.abs(elapsed-audio.currentTime)>.02){
+          audio.playbackRate=Math.min(1.2,Math.max(.95,(1.1-audio.currentTime)/remaining));
+          chimeTimer=setTimeout(()=>{audio.playbackRate=1;},remaining*1000);
+        }
+      },350);
+      audio.play().catch(()=>{});
+    }
     let stopped=false;
     function tick(now) {
       if(!dialog.open || !dialog.isConnected) return;
@@ -111,7 +129,6 @@ function showChibaPickup(stone,place,volume,ready){
       if(!stopped) {
         ChibaStones.draw(gem,stone.id,t>=1.25?0:turns*360,1.08);
         stopped=t>=1.25;
-        if(stopped) audio?.play().catch(()=>{});
       }
       gem.style.transform="scale(" + (.24+.76*(1-(1-clamp(t/.58))**3)+burst*.15) + ")";
       gem.style.filter="brightness("+(1+burst*1.65)+") drop-shadow(0 5px 10px #0c1b2977)";

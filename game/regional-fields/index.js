@@ -1489,7 +1489,7 @@ const regionalFieldIndex = {
       "place": "シリア",
       "name": "カラアト・サラーフ・アッディーンの岩堀",
       "landmark": "アユーブ朝期宮殿の入口ポルティコとモスクの角形ミナレット",
-      "version": "30300aec9271",
+      "version": "bfc4053e832f",
       "fortName": "サラーフ・アッディーン城",
       "fortDescription": "岩を深く掘った堀が、森の尾根を切り分けています。城内では宮殿の入口のそばに、モスクの四角い塔が立っています。"
     },
@@ -1899,11 +1899,11 @@ const regionalFieldIndex = {
       "place": "中国",
       "name": "慕田峪長城、正関台と山稜の女牆",
       "landmark": "中央大塔と両脇の小塔が連なる正関台、両側女牆、灰色の山稜",
-      "version": "d14ffeced28c",
+      "version": "63e5f4268434",
       "fortName": "慕田峪長城の正関台",
       "fortDescription": "山の尾根をたどる長城の上に、三つの見張り塔が連なっています。中央の大きな塔の両側に、小さな塔が一つずつ寄り添います。"
     }
   ]
 };
-const regionalFieldVersions = {"japan":"afebf2e4f8f6","usa":"a8e361f190e3","eu":"7802dc3ad38d","asia":"d45403ac3259"};
+const regionalFieldVersions = {"japan":"afebf2e4f8f6","usa":"a8e361f190e3","eu":"7802dc3ad38d","asia":"fedb83be982f"};
 const japanFieldIndex = regionalFieldIndex.japan;
