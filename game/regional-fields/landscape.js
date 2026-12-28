@@ -210,10 +210,110 @@ function withJapanFortEntrance(definition, forwardDistance, lateralDistance = 0)
 // 全戦区で同じ入口を使い、地形図形式も独自の地形関数も同じ描画契約に変換する。
 function defineRegionalField(source) {
   const {country,id,terrain,fort,props,build}=source;
-  if (!["japan","usa","eu","asia"].includes(country) || !Number.isInteger(id) || id<1 ||
+  if (!["japan","usa","eu","asia","africa"].includes(country) || !Number.isInteger(id) || id<1 ||
       (typeof build!=="function" && (!terrain || !fort?.length || !Array.isArray(props))))
     throw new Error(country+"/"+id+" の戦場定義が不正です");
   return {...source, formatVersion:2, place:source.place ?? source.prefecture,
     walkableMaterials:terrain?.walkableMaterials && new Set(terrain.walkableMaterials),
     build:build ?? function(art,kit) { return buildJapanField(art,kit,this); }};
+}
+
+// 波の位置は画面座標で計算し、地形と同じ幅のマスの中心で色を拾う。
+// 岩や船をまたぐマスは描かない。丸めはマス幅ではなく各境界に対して行う。
+const fieldSeaGrids=new WeakMap();
+function fieldSeaPixel(view,water){
+  const cached=fieldSeaGrids.get(water);
+  if(cached)return cached;
+  const {width,height}=view,step=3.5*view.scale;
+  const cells=new Uint8Array(width*height);
+  for(let row=0,y=0;y<height;row++){
+    const bottom=Math.min(height,Math.round((row+1)*step));
+    for(let col=0,x=0;x<width;col++){
+      const right=Math.min(width,Math.round((col+1)*step));
+      const mid=((y+bottom)>>1)*width+((x+right)>>1);
+      if(water[mid]){
+        let clear=true;
+        for(let j=y;j<bottom&&clear;j++)for(let i=x;i<right;i++){
+          if(!water[j*width+i]){clear=false;break;}
+        }
+        if(clear)cells[mid]=(bottom-y)*16+right-x;
+      }
+      x=right;
+    }
+    y=bottom;
+  }
+  const paint=(ctx,x,y)=>{
+    const cell=cells[y*width+x];
+    if(!cell)return;
+    const w=cell&15,h=cell>>4;
+    ctx.fillRect(x-(w>>1),y-(h>>1),w,h);
+  };
+  fieldSeaGrids.set(water,paint);
+  return paint;
+}
+
+const fieldShapes={
+  box:(x,y,z,rx,ry,rz,m,r=0)=>`b ${x} ${y} ${z} ${rx} ${ry} ${rz} ${r} ${m}`,
+  oval:(x,y,z,rx,ry,rz,m)=>`e ${x} ${y} ${z} ${rx} ${ry} ${rz} ${m}`,
+  rod:(x,y,z,ex,ey,ez,r,m)=>`l ${x} ${y} ${z} ${ex} ${ey} ${ez} ${r} ${m}`,
+  taper:(x,y,z,h,lo,hi,d,m)=>`t ${x} ${y} ${z} ${h} ${lo} ${hi} ${d} ${m}`,
+};
+
+// 地点別の高さ・素材を共通の地形スタックへ変換する。各地点は sample(u,v) と配色を定義する。
+function bakeRegionalSurface(renderer,camera,{sample,colors},half,origin,shades,wet,channel){
+  const grid=createFieldTerrainGrid(half,3.5);
+  const {cell,width,area}=grid;
+  const names=[],palette={},waterColors=new Set();
+  for(const [name,hex] of Object.entries(colors)){
+    const rgb=Number.parseInt(hex.slice(1),16);
+    const tones=shades.map(k=>[rgb>>16,rgb>>8&255,rgb&255].reduce((n,c)=>(n<<8)|Math.min(255,Math.round(c*k)),0));
+    const offset=palette[name]=grid.ramp(...tones);
+    tones.forEach((_,i)=>names[offset+i]=name);
+    if(wet?.has(name))waterColors.add(tones[3]);
+  }
+  const heights=new Uint8Array(area),tops=new Uint8Array(area),sides=new Uint8Array(area);
+  let highest=origin;
+  for(let row=0;row<width;row++)for(let col=0;col<width;col++){
+    const i=row*width+col;
+    const {z,material}=sample(500+(row-half)*cell,(half-col)*cell);
+    heights[i]=origin+Math.round(z/cell);
+    highest=Math.max(highest,heights[i]);
+    tops[i]=palette[material]+3;
+    sides[i]=palette[wet?.has(material)?channel:material]+1;
+  }
+  const surface={...renderer,drawStack(canvas,volume,angle,options){
+    return renderer.drawStack(canvas,volume,angle,{...options,surface:true});
+  }};
+  const ground=bakeFieldTerrain(surface,camera,grid,origin,heights,tops,highest,(_r,_c,i)=>sides[i]);
+  ground.materialAt=(u,v)=>{
+    const r=Math.round((u-500)/cell)+half,c=half-Math.round(v/cell);
+    return r>=0&&r<width&&c>=0&&c<width?names[tops[r*width+c]]:null;
+  };
+  if(wet){
+    const masks=new WeakMap();
+    ground.waterMask=(ctx,view)=>{
+      if(masks.has(view))return masks.get(view);
+      const px=ctx.getImageData(0,0,view.width,view.height).data;
+      const mask=new Uint8Array(px.length/4);
+      for(let j=0;j<px.length;j+=4){
+        if(waterColors.has(px[j]<<16|px[j+1]<<8|px[j+2]))mask[j/4]=1;
+      }
+      masks.set(view,mask);
+      return mask;
+    };
+  }
+  return ground;
+}
+
+// 路線の起点と +u からの角度を共有し、道の描画と沿道の正面を一致させる。
+// 道の左岸（offset < 0）ならモデル +y を路線の法線方向、反対岸なら逆に向ける。
+function fieldStreet(u0,v0,degrees){
+  const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return {
+    along:(u,v)=>(u-u0)*c+(v-v0)*s,
+    across:(u,v)=>(v-v0)*c-(u-u0)*s,
+    lot(distance,offset,size){
+      return [u0+distance*c-offset*s,v0+distance*s+offset*c,size,degrees+(offset>0?-90:90)];
+    }
+  };
 }

@@ -32,6 +32,8 @@ function createCharacterSprites(pitch = .65) {
     berry: ["#813857", "#b55274", "#e4819a"],
     tan: ["#996d64", "#ca9e7c", "#efd2a7"],
     glass: ["#80c4e8", "#a4e1fa", "#c5f2ff"],
+    charcoal: ["#211e1c", "#393532", "#61584d"],
+    umber: ["#36271e", "#594130", "#896447"],
   };
 
   function rgba(hex, alpha = 255) {
@@ -305,7 +307,7 @@ function createCharacterSprites(pitch = .65) {
     return spriteCache.get(key);
   }
 
-  function drawStack(canvas, sprite, angle, {depth = false, surface = false, removeBottom = 0} = {}) {
+  function drawStack(canvas, sprite, angle, {depth = false, surface = false, shadow = true, removeBottom = 0} = {}) {
     const {width, area, halfWidth, halfDepth, data, radii, count, frameHalf, frameHeight, floor, scale = 1} = sprite;
     const coarse = scale < 1;
     const colors = sprite.pixelColors ?? pixelColors;
@@ -405,7 +407,7 @@ function createCharacterSprites(pitch = .65) {
               if (silhouette[neighbor]) depths[i] = Math.max(depths[i], depths[neighbor]);
             }
           }
-        } else if (((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - scale) / shadowHeight) ** 2 <= 1) {
+        } else if (shadow && ((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - scale) / shadowHeight) ** 2 <= 1) {
           output[i] = shadowInk;
         }
       }

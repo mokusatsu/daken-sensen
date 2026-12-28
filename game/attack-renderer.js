@@ -1,5 +1,5 @@
 "use strict";
-function createAttackRenderer(renderer, pitch) {
+function createAttackRenderer(renderer, pitch, { faceAtImpact = false } = {}) {
   const temp = spriteCanvas();
   // 空中でモデルの断面を回転。出力側から元のボクセルを参照し、回転時の穴を防ぐ。
   function tumble(sp, forward, roll) {
@@ -70,6 +70,7 @@ function createAttackRenderer(renderer, pitch) {
       timing.impactFrames,
       timing.frames,
       side,
+      faceAtImpact,
     );
     ctx.save();
     const groundX = x + dx * Math.cos(rad) - dy * Math.sin(rad),
@@ -95,8 +96,8 @@ function attackTick(card, time) {
   return time <= hits[0] - 4.5 || time >= hits.at(-1) + 4 ? 0 : Math.floor(time * 6 + 1e-6);
 }
 
-function createAssignedAttacks(renderer, pitch, withDepth = false) {
-  const draw = createAttackRenderer(renderer, pitch);
+function createAssignedAttacks(renderer, pitch, withDepth = false, options) {
+  const draw = createAttackRenderer(renderer, pitch, options);
   const sprites = new Map(), frames = new Map();
   let pixels = 0;
   function spriteFor(unit, stage) {

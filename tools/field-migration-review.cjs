@@ -10,6 +10,17 @@ function fieldMigrationBase(root, before, after) {
   const dir = path.join(root, ".codex-temp", "grid35-original");
   const read = file => fs.readFileSync(path.join(dir,file));
   const result = {...before};
+  // 同じ番号の試作が消え、作業開始時の内容が実戦検査と一致した場合だけ移設元にする。
+  for (const file of Object.keys(after)) {
+    const id = /^game\/regional-fields\/africa\/([1-9]\d?)\.js$/.exec(file)?.[1];
+    if (!id || before[file]) continue;
+    const source = "preview/overseas-fields/africa/"+id+".js";
+    if (!before[source] || after[source]) continue;
+    const report = JSON.parse(fs.readFileSync(path.join(root,".codex-temp","field-review","africa-"+id,"result.json"),"utf8"));
+    if (report.incomplete || report.key !== "africa/"+id || report.sha256 !== before[source].hash)
+      throw Error("移行前の実戦検査と不一致 " + source);
+    result[file] = before[source];
+  }
   const prefix = "game/regional-fields/";
   const consumed = new Set();
   function original(file) {

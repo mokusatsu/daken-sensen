@@ -20,6 +20,11 @@
     return Math.min(Math.max(upstream,u-45),Math.max(fall,v+35,-v-327),Math.max(downstream,16-u));
   }
   const inStream=(u,v)=>course(u,v)<0;
+  const ridge=v=>29+Math.max(0,v-182)**2*.00195;
+  const towerV=448, towerU=ridge(towerV);
+  const tilt=Math.atan((ridge(towerV+1)-ridge(towerV-1))/2);
+  const westWall=u=>416+22*Math.sin(u/105);
+  const wallTurn=u=>Math.atan((westWall(u+50)-westWall(u-50))/100)*180/Math.PI;
 
   function hwaseongTerrain() {
     const colors = {
@@ -42,7 +47,11 @@
       }
       if(edge<23)return {z:edge<11&&!(u>39&&Math.abs(v)<205)?-8:0,material:edge<11?"wall":"bank"};
       // 城壁は水門の西の袂から稜線へ曲がり、南西の街区を回り込む。
-      const axis=29+Math.max(0,v-182)**2*.00195;
+      const axis=ridge(v);
+      // 曲がり角の櫓台は壁の接線に揃え、胸壁を台の両端で止める。
+      const du=u-towerU,dv=v-towerV;
+      if(Math.abs(du*Math.sin(tilt)+dv*Math.cos(tilt))<53&&
+         Math.abs(du*Math.cos(tilt)-dv*Math.sin(tilt))<49)return {z:44,material:"wall"};
       const parapet=Math.abs(u-axis);
       if(v>51&&u<680&&(u<45||v>272)&&parapet<29){
         const merlon=Math.floor((v+u*.32)/23)%2;
@@ -69,9 +78,9 @@
       }
       if(v<197&&v>-201&&u>=57&&u<972)return {z:0,material:n>.54?"lawn":"leaf"};
       if(v>=200&&v<499&&u>180&&u<1176){
-        const base=v-416-22*Math.sin(u/105);
+        const base=v-westWall(u);
         if(u>292&&Math.abs(base)<17)return {z:24,material:"wall"};
-        if(u>341&&base>-91&&base<=-17)return {z:0,material:"slab"};
+        if(u>341&&base>-138&&base<=-17)return {z:0,material:"slab"};
         if(Math.abs(u-740)<20||Math.abs(u-553)<17||Math.abs(u-949)<20)return {z:0,material:v%24<6?"bank":"slab"};
       }
       const field=clamp((Math.abs(v)-205)/205,0,1);
@@ -183,16 +192,18 @@
         b(-5,0,32,17,10,2,"deep"),b(-8,0,35,14,5,1,"steel"),
         ...[-21,-9,5,20].flatMap(x=>[-16,16].map(y=>b(x,y,14,1,1,7,"wood"))),
         rod(18,16,24,33,25,28,1.5,"deep"),rod(-18,16,24,-33,25,28,1.5,"deep")]);
-      add("guard-walk",170,448,1.63,35,[b(0,0,6,24,22,6,"slate"),b(0,0,14,20,20,2,"ash"),
+      add("guard-walk",towerU,towerV,1.63,-tilt*180/Math.PI,[b(0,0,6,24,22,6,"slate"),b(0,0,14,20,20,2,"ash"),
         b(0,0,20,17,17,4,"tea"),b(-17,0,20,1,9,3,"deep"),b(0,0,26,24,24,2,"deep"),
         taper(0,0,28,13,25,3,1,"slate"),rod(0,0,39,0,0,45,1,"gold")]);
       add("west-pines",361,427,1.66,0,[rod(-12,0,0,-14,0,23,2,"tea"),rod(13,4,0,20,8,29,3,"wood"),
         oval(-12,0,24,18,15,11,"moss"),oval(14,7,31,19,19,10,"moss"),oval(12,-6,38,15,12,7,"lime")]);
-      add("courtyard",596,374,2.04,0,[b(0,0,10,32,20,10,"iv"),b(-32,1,11,1,12,6,"tan"),
+      add("courtyard",626,westWall(626)-76,1.83,wallTurn(626)-90,[b(0,0,10,32,20,10,"iv"),b(-32,1,11,1,12,6,"tan"),
+        b(0,-20,15,32,1,1,"tea"),b(-12,-20,10,7,1,4,"wood"),b(11,-20,10,7,1,4,"wood"),
+        b(0,-20,9,1,1,9,"tea"),b(32,0,11,1,7,4,"tan"),
         b(0,20,10,27,1,7,"wood"),b(0,0,21,35,23,1,"deep"),b(0,0,24,31,17,2,"slate"),
         b(0,0,28,26,11,2,"deep"),b(0,0,31,22,5,1,"steel"),b(-17,25,8,9,5,8,"tan"),
         b(-17,24,18,12,8,2,"deep")]);
-      add("west-alley",890,390,2.13,0,[b(0,0,10,22,28,10,"tan"),b(-22,0,10,1,21,5,"wood"),
+      add("west-alley",890,westWall(890)-78,2.13,wallTurn(890),[b(0,0,10,22,28,10,"tan"),b(-22,0,10,1,21,5,"wood"),
         b(0,28,8,6,1,8,"deep"),b(0,0,21,25,32,1,"slate"),b(0,0,24,18,28,2,"deep"),
         b(0,0,28,11,23,2,"slate"),b(0,0,31,5,20,1,"steel")]);
       add("willow",634,-604,1.74,0,[rod(0,0,-4,-5,0,25,3,"wood"),oval(-5,0,31,22,17,15,"moss"),
@@ -201,9 +212,9 @@
         oval(-15,6,23,18,17,13,"red"),oval(16,2,31,18,21,12,"sun"),oval(3,0,34,15,18,11,"clay")]);
       add("west-lane-tree",731,448,1.5,0,[rod(0,0,0,6,2,21,2,"wood"),oval(-7,0,24,12,14,11,"lime"),
         oval(12,4,28,16,12,14,"moss")]);
-      add("river-kiosk",1120,387,1.54,10,[b(0,0,5,13,14,5,"wood"),b(0,0,12,19,18,2,"slate"),
+      add("river-kiosk",1140,westWall(1140)-57,1.54,wallTurn(1140),[b(0,0,5,13,14,5,"wood"),b(0,0,12,19,18,2,"slate"),
         taper(0,0,14,12,17,2,1,"deep")]);
-      add("tile-roofed-passage",1037,394,1.4,0,[b(0,0,8,11,35,8,"tan"),b(-11,0,9,1,31,4,"wood"),
+      add("tile-roofed-passage",1037,westWall(1037)-54,1.4,wallTurn(1037),[b(0,0,8,11,35,8,"tan"),b(-11,0,9,1,31,4,"wood"),
         b(0,0,17,14,35,1,"deep"),b(0,0,20,9,35,2,"slate"),b(0,0,23,4,35,1,"deep")]);
       const waterMotion = (ctx,view,time) => {
         if (time === null) return;

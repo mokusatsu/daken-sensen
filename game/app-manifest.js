@@ -7,28 +7,28 @@ const gameRoutes = {
       "game/bgm-plan.js?v=d2fd61089390",
       "game/scene-music.js?v=8967f3b1e25a",
       "game/media/sfx/bank.js?v=41b68123aeee",
-      "game/character-sprites.js?v=c8929d58af46",
+      "game/character-sprites.js?v=a82e2e749bc6",
       "game/gacha-item-models.js?v=076c9aee547f",
       "game/gacha-stage-models.js?v=56fd28e4f973",
       "game/gacha-twilight.models.js?v=2d65e0209718",
       "game/supply-items.js?v=e42bbda451ec",
       "game/supply-samples.js?v=5a9300b352f1"
     ],
-    "chunk": "game/views/supply.js?v=a7739c57d632"
+    "chunk": "game/views/supply.js?v=a0c350814f3d"
   },
   "index.html": {
     "assets": [
       "game/bgm-picks.js?v=0035c4069478",
       "game/bgm-audio.js?v=126d4f44255b",
       "game/command-data.js?v=34926dff5f5e",
-      "game/regional-fields/index.js?v=50b48641c832",
+      "game/regional-fields/index.js?v=6eeffd24800f",
       "game/character-evolution.js?v=ec823994d667",
       "game/media/evolution/portrait-bounds.js?v=b9858414b443",
       "game/bgm-plan.js?v=d2fd61089390",
       "game/scene-music.js?v=8967f3b1e25a",
       "game/media/sfx/bank.js?v=41b68123aeee"
     ],
-    "chunk": "game/views/index.js?v=47bd51b508c0"
+    "chunk": "game/views/index.js?v=ff3b538a88d3"
   },
   "game/field-guide.html": {
     "assets": [
@@ -39,23 +39,23 @@ const gameRoutes = {
       "game/scene-music.js?v=8967f3b1e25a",
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/character-catalog.js?v=b105c51983e9",
-      "game/character-sprites.js?v=c8929d58af46",
-      "game/attack-poses.js?v=829edc576e52",
+      "game/character-sprites.js?v=a82e2e749bc6",
+      "game/attack-poses.js?v=891644750464",
       "game/attack-assignments.js?v=8a204250b66d",
-      "game/attack-renderer.js?v=ee4e679afeda",
+      "game/attack-renderer.js?v=85d0ee50e895",
       "game/character-evolution.js?v=ec823994d667",
       "game/evolution-bodies.js?v=34e20ebcb7e6",
       "game/evolution-models.js?v=0d9fd6877216",
       "game/media/evolution/portrait-bounds.js?v=b9858414b443",
       "game/chiba-stones.js?v=108cf9169270",
       "game/battle-art.js?v=80dae8ea7613",
-      "game/regional-fields/index.js?v=50b48641c832",
+      "game/regional-fields/index.js?v=6eeffd24800f",
       "game/regional-fields/field-terrain.js?v=a74316f3ee0f",
-      "game/regional-fields/landscape.js?v=4e548d6a696c",
+      "game/regional-fields/landscape.js?v=d9bb23282b6e",
       "game/regional-fields/regional-battlefield.js?v=3b8cdb3ad57f",
       "game/guide-fields.js?v=0a9c6a085e16"
     ],
-    "chunk": "game/views/field-guide.js?v=b42568772341"
+    "chunk": "game/views/field-guide.js?v=41180a907d7b"
   },
   "debug/index.html": {
     "assets": [
@@ -83,21 +83,21 @@ const gameRoutes = {
       "game/media/sfx/attack-bank.js?v=7c0ed05edce2",
       "game/attack-audio.js?v=89e87624c5c7",
       "game/battle-art.js?v=80dae8ea7613",
-      "game/hit-sparks.js?v=04c498b7a42a",
+      "game/hit-sparks.js?v=0cc05bfbf287",
       "game/strategy-text.js?v=13fdaa2e9f04",
       "game/character-catalog.js?v=b105c51983e9",
-      "game/character-sprites.js?v=c8929d58af46",
-      "game/attack-poses.js?v=829edc576e52",
+      "game/character-sprites.js?v=a82e2e749bc6",
+      "game/attack-poses.js?v=891644750464",
       "game/attack-assignments.js?v=8a204250b66d",
-      "game/attack-renderer.js?v=ee4e679afeda",
-      "game/particle-stacks.js?v=aab938da8c81",
+      "game/attack-renderer.js?v=85d0ee50e895",
+      "game/particle-stacks.js?v=e9f30b48865f",
       "game/super-attacks.js?v=9d6686f66e72",
       "game/media/sfx/super-bank.js?v=7aec85bf765e",
       "game/fort-collapse.js?v=2c128d3dafaa",
       "game/fort-occlusion.js?v=57f744dc8b7f",
-      "game/regional-fields/index.js?v=50b48641c832",
+      "game/regional-fields/index.js?v=6eeffd24800f",
       "game/regional-fields/field-terrain.js?v=a74316f3ee0f",
-      "game/regional-fields/landscape.js?v=4e548d6a696c",
+      "game/regional-fields/landscape.js?v=d9bb23282b6e",
       "game/regional-fields/regional-battlefield.js?v=3b8cdb3ad57f",
       "game/character-evolution.js?v=ec823994d667",
       "game/evolution-bodies.js?v=34e20ebcb7e6",
@@ -109,20 +109,20 @@ const gameRoutes = {
       "game/supply-items.js?v=e42bbda451ec",
       "game/gacha-item-models.js?v=076c9aee547f"
     ],
-    "chunk": "game/views/battle.js?v=2dcbd4e14e6d"
+    "chunk": "game/views/battle.js?v=72ec8dc869d2"
   },
   "game/formation.html": {
     "assets": [
       "game/bgm-picks.js?v=0035c4069478",
       "game/bgm-audio.js?v=126d4f44255b",
       "game/command-data.js?v=34926dff5f5e",
-      "game/regional-fields/index.js?v=50b48641c832",
+      "game/regional-fields/index.js?v=6eeffd24800f",
       "game/bgm-plan.js?v=d2fd61089390",
       "game/scene-music.js?v=8967f3b1e25a",
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/media/sfx/scenes.js?v=0f21d9c8ec85",
       "game/character-catalog.js?v=b105c51983e9",
-      "game/character-sprites.js?v=c8929d58af46",
+      "game/character-sprites.js?v=a82e2e749bc6",
       "game/character-evolution.js?v=ec823994d667",
       "game/media/evolution/portrait-bounds.js?v=b9858414b443",
       "game/evolution-bodies.js?v=34e20ebcb7e6",
@@ -135,14 +135,14 @@ const gameRoutes = {
       "game/supply-items.js?v=e42bbda451ec",
       "game/gacha-item-models.js?v=076c9aee547f"
     ],
-    "chunk": "game/views/formation.js?v=f4a5a15bfcf0"
+    "chunk": "game/views/formation.js?v=dacb03c27b7a"
   },
   "game/japan-stage-map.html": {
     "assets": [
       "game/bgm-picks.js?v=0035c4069478",
       "game/bgm-audio.js?v=126d4f44255b",
       "game/command-data.js?v=34926dff5f5e",
-      "game/regional-fields/index.js?v=50b48641c832",
+      "game/regional-fields/index.js?v=6eeffd24800f",
       "game/character-catalog.js?v=b105c51983e9",
       "game/character-evolution.js?v=ec823994d667",
       "game/bgm-plan.js?v=d2fd61089390",
@@ -150,7 +150,7 @@ const gameRoutes = {
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/japan-stage-map.js?v=444fa6b0b3d8"
+    "chunk": "game/views/japan-stage-map.js?v=8db7c96a1f59"
   },
   "game/usa-stage-map.html": {
     "assets": [
@@ -164,7 +164,7 @@ const gameRoutes = {
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/usa-stage-map.js?v=0e8f1ecc5c9e"
+    "chunk": "game/views/usa-stage-map.js?v=cdf5eb3c574e"
   },
   "game/eu-stage-map.html": {
     "assets": [
@@ -178,7 +178,7 @@ const gameRoutes = {
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/eu-stage-map.js?v=e0b9d2b29467"
+    "chunk": "game/views/eu-stage-map.js?v=a423b0a74e79"
   },
   "game/asia-stage-map.html": {
     "assets": [
@@ -192,7 +192,7 @@ const gameRoutes = {
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/asia-stage-map.js?v=ff5bdefae131"
+    "chunk": "game/views/asia-stage-map.js?v=ebadabebbf21"
   },
   "game/africa-stage-map.html": {
     "assets": [
@@ -206,7 +206,7 @@ const gameRoutes = {
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/africa-stage-map.js?v=2a19e0085df5"
+    "chunk": "game/views/africa-stage-map.js?v=36e1b9584679"
   },
   "game/chiba-stage-map.html": {
     "assets": [
@@ -215,13 +215,13 @@ const gameRoutes = {
       "game/command-data.js?v=34926dff5f5e",
       "game/character-catalog.js?v=b105c51983e9",
       "game/character-evolution.js?v=ec823994d667",
-      "game/character-sprites.js?v=c8929d58af46",
+      "game/character-sprites.js?v=a82e2e749bc6",
       "game/chiba-stones.js?v=108cf9169270",
       "game/bgm-plan.js?v=d2fd61089390",
       "game/scene-music.js?v=8967f3b1e25a",
       "game/media/sfx/bank.js?v=41b68123aeee",
       "game/map-medals.js?v=d24e53448594"
     ],
-    "chunk": "game/views/chiba-stage-map.js?v=e69d4447fff4"
+    "chunk": "game/views/chiba-stage-map.js?v=02ff480b95de"
   }
 };

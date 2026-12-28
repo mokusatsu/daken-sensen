@@ -2,6 +2,7 @@
 
 // 水平断面を下から重ねて描画する。合成後の粒をキャッシュし、透明度は粒全体に掛ける。
 const ParticleStacks=(()=>{
+  const canvas=()=>typeof document==="undefined"?new OffscreenCanvas(1,1):document.createElement("canvas");
   const {abs,cos,sin,PI,round,min,max,sqrt}=Math;
   const profiles={
     N:["衝撃片",7,(x,y,z)=>abs(x)+.69*abs(y)+.53*abs(z)<1],
@@ -115,7 +116,7 @@ const ParticleStacks=(()=>{
     const key=[shape,p[0],k,turn,pitch,frame].join("/");
     if(cache.has(key))return cache.get(key);
     const layers=model(shape,frame),h=layers.length-1,sz=44;
-    const sheet=document.createElement("canvas");
+    const sheet=canvas();
     sheet.width=sz;sheet.height=sz+h;
     const ctx=sheet.getContext("2d"),a=turn*PI/12,ca=cos(a),sa=sin(a);
     const base=p[k],deep=mix(p[max(0,k-1)],base,.45),light=mix(base,p[min(3,k+1)],.64);
@@ -184,7 +185,7 @@ const ParticleStacks=(()=>{
   // 隣の粒と接した部分には縁を付けず、流れ全体の表面だけを照らす。
   function waterSurface(){
     const size=288,center=size/2;
-    const surface=document.createElement("canvas");
+    const surface=canvas();
     surface.width=surface.height=size;
     const ctx=surface.getContext("2d"),image=ctx.createImageData(size,size);
     const depth=new Float32Array(size*size),kernels=new Map();
@@ -313,7 +314,7 @@ const ParticleStacks=(()=>{
     }
   }
   // 敵の姿勢に追従する毒液を、スプライトの輪郭で切り抜く。
-  const film=document.createElement("canvas"),ink=film.getContext("2d");
+  const film=canvas(),ink=film.getContext("2d");
   function coat(g,sheet,frame,dx,dy,width,height,time,hits){
     const [sx,sy,w,h,ox,oy]=frame;
     if(time<hits[0]||time>=hits[1]+.92)return;

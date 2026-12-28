@@ -20,7 +20,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CONFIG = json.loads((HERE / "maps.json").read_bytes())
-for key in ("eu", "asia", "africa", "chiba"):
+for key in ("eu", "asia", "africa", "chiba", "south-america"):
     CONFIG[key] = json.loads((HERE / f"{key}.json").read_bytes())
 TILE_SIZE = 256
 

@@ -418,7 +418,13 @@ const AttackPoses = (() => {
       lateral ? turn * d : 0,
     ];
   }
-  function pose(key, time, hits, frames, side = 1) {
+  function keyValue(point, channel, faceAtImpact) {
+    const value = point[channel] || 0;
+    // 打点の向きだけ正面に揃え、前後のキーと回転数を保つ。
+    return faceAtImpact && channel === 4 && point[0] === 0 ? Math.round(value / 360) * 360 : value;
+  }
+
+  function pose(key, time, hits, frames, side = 1, faceAtImpact = false) {
     const [, , keys, end = 0] = motions[key];
     let i = 0;
     while (i + 1 < hits.length && time >= (hits[i] + hits[i + 1]) / 2) i++;
@@ -456,7 +462,9 @@ const AttackPoses = (() => {
       direction = side * (i % 2 ? -1 : 1);
     return [1, 2, 3, 4, 5, 6].map((k) => {
       const t = k === 4 && end ? f : k === 3 && b[0] === 0 && a[3] > 0 ? f * f : smooth;
-      return ((a[k] || 0) * (1 - t) + (b[k] || 0) * t) * ([1, 4, 6].includes(k) ? direction : 1);
+      const from = keyValue(a, k, faceAtImpact);
+      const to = keyValue(b, k, faceAtImpact);
+      return (from * (1 - t) + to * t) * ([1, 4, 6].includes(k) ? direction : 1);
     });
   }
   return { motions, pose, groups };

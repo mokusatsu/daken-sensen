@@ -67,12 +67,46 @@ function changedLines(file, bytes, before, after) {
     : lines.map((_,i) => i);
   const changes = new Set(changed);
   return selected.flatMap(i => {
+    const context = changed.length > 0 && !changes.has(i);
+    const label = file + ":" + (i + 1);
+    const mapAssets = embeddedMapAssets(file, lines[i], label, context);
+    const line = mapAssets?.text ?? lines[i];
     const parts = [];
-    for (let offset=0; offset<lines[i].length; offset+=6000) {
-      parts.push({label:file + ":" + (i+1) + "+" + offset, text:lines[i].slice(offset,offset+6000), context:changed.length > 0 && !changes.has(i)});
+    for (let offset=0; offset<line.length; offset+=6000) {
+      parts.push({label:label + "+" + offset, text:line.slice(offset,offset+6000), context});
     }
-    return parts;
+    return mapAssets ? [...parts, ...mapAssets.images] : parts;
   });
+}
+
+function embeddedMapAssets(file, line, label, context) {
+  if (!/^(?:game|preview)\/[\w-]+-stage-map\.html$/.test(file)) return;
+  const match = line.match(/^<script id="map-assets" type="application\/json">(.+)<\/script>$/);
+  if (!match) return;
+
+  const assets = JSON.parse(match[1]);
+  const images = [];
+  function extractPng(record, field, name) {
+    const value = record[field];
+    if (typeof value !== "string") throw Error("地図の画像がありません " + label + " " + name);
+    const encoded = value.match(/^data:image\/png;base64,([\w+/]+={0,2})$/)?.[1];
+    if (!encoded) throw Error("未対応の地図画像 " + label + " " + name);
+    const bytes = Buffer.from(encoded, "base64");
+    const png = execFileSync("ffmpeg", ["-v","error","-nostdin","-f","png_pipe","-i","pipe:0",
+      "-vf","scale=768:768:force_original_aspect_ratio=decrease","-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],
+      {input:bytes, timeout:60000, maxBuffer:8000000, stdio:["pipe","pipe","pipe"]});
+    if (!png.length) throw Error("地図画像の変換失敗 " + label + " " + name);
+    record[field] = {format:"png", bytes:bytes.length, sha256:digest(bytes)};
+    images.push({label:label + "/" + name + ".png", image:"data:image/png;base64," + png.toString("base64"),
+      context, primaryOnly:true});
+  }
+
+  extractPng(assets, "guardAtlas", "guard-atlas");
+  for (const region of assets.regions) {
+    extractPng(region, "sheet", region.id + "-sheet");
+    extractPng(region, "index", region.id + "-index");
+  }
+  return {text:JSON.stringify(assets), images};
 }
 
 function render(file, bytes, sheet=false) {
@@ -89,7 +123,8 @@ function render(file, bytes, sheet=false) {
     "-i",local(file),"-filter_complex",filter,"-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],
     {timeout:60000, maxBuffer:8000000, stdio:["ignore","pipe","pipe"]});
   if (!png.length || digest(fs.readFileSync(local(file))) !== digest(bytes)) throw Error("変換失敗または審査中の変更 " + file);
-  return {label:file, image:"data:image/png;base64," + png.toString("base64")};
+  return {label:file, image:"data:image/png;base64," + png.toString("base64"),
+    ...(movie.test(file) ? {timeline:{columns:4,rows:3}} : {})};
 }
 
 const rules = {
@@ -203,11 +238,24 @@ function independentInputs(items, changedSites, category, signature, characters=
       inputs.get(kind).samples.push({...item,text});
     }
   }
-  for (const item of items.filter(x=>x.image)) {
+  for (const item of items.filter(x=>x.image && !x.primaryOnly)) {
     const type = audio.test(item.label)?"音声":movie.test(item.label)?"動画":"画像";
     // マップ画像や演出動画はその区分でも扱える。無関係な画像でモデル見本を代用しない。
     const target = inputs.get(type) ?? (type==="画像" ? inputs.get("マップ") : type==="動画" && inputs.get("演出"));
     if (!target) throw Error("独立審査の区分に"+type+"が必要です "+item.label);
+    if (target === inputs.get("マップ")) {
+      const sheet = item.label.match(/^(?:game|preview)\/([\w-]+)-map-sprites\/([\w-]+)\.png$/);
+      if (sheet) {
+        // 積層PNGは一次審査に残し、地方を組み立てた表示を完成品として比較する。
+        const sample = "マップ/" + sheet[1] + "-" + sheet[2] + ".png";
+        const assembled = target.samples.find(entry => entry.label === sample && !entry.context && entry.image);
+        if (!assembled) {
+          throw Error("積層地図の完成見本が必要です " + target.dir + "/" + sample.split("/")[1]);
+        }
+        assembled.stageMap = true;
+        continue;
+      }
+    }
     target.samples.push(item);
   }
   if (changedSites.length) {
@@ -298,15 +346,38 @@ async function review({before,hashes,characterState}, after, category, request, 
   if (changedSites.length) {
     await require("./order-review.cjs").reviewSites(changedSites,category,decide,key,request);
   }
+  // 生成コードが複数の組に分かれても、各組に該当面の全景と拠点を併記する。
+  const inputs = category==="実装のみ" ? new Map() : independentInputs(items,changedSites,category,signature,characters);
+  for (const {samples} of inputs.values()) checkSecrets(samples,key);
+  const fields = new Map();
+  for (const kind of ["マップ","モデル"]) {
+    for (const sample of inputs.get(kind)?.samples ?? []) {
+      const match = sample.label.match(/^(?:マップ|モデル)\/([a-z]+)-(\d+)\.png$/);
+      if (!match || sample.context || !sample.image) continue;
+      const name = match[1]+"/"+match[2]+".js";
+      const file = after["game/regional-fields/"+name] ? "game/regional-fields/"+name : "preview/overseas-fields/"+name;
+      if (!fields.has(file)) fields.set(file,[]);
+      fields.get(file).push(sample);
+    }
+  }
+  // 同一面の修正前は差分の照合用。完成品同士の独立比較には加えない。
+  for (const sample of inputs.has("マップ") ? samplesAt(signature,"マップ変更前").samples : []) {
+    const match=sample.label.match(/^マップ変更前\/ref-([a-z]+)-(\d+)\.png$/);
+    const file=match && "game/regional-fields/"+match[1]+"/"+match[2]+".js";
+    if (!sample.context || !sample.image || !before[file] || !fields.has(file))
+      throw Error("修正前の画像には変更後の同一戦場が必要です "+sample.label);
+    fields.get(file).unshift(sample);
+  }
   for (const group of batches(items)) {
-    const issues = await decide(key,category,group,request);
+    const sources = new Set(group.map(item=>item.label.split(":")[0]));
+    const evidence = [...sources].flatMap(file=>fields.get(file) ?? []);
+    const issues = await decide(key,category,[...group,...evidence],request);
     if (issues.length) throw Error("却下 " + issues.join(" ") + " 審査範囲 " + group[0].label + " ～ " + group.at(-1).label);
   }
   if (category==="実装のみ") return;
   const {compare} = require("./asset-independence.cjs");
   const reports = [];
-  for (const [kind,{dir,samples}] of independentInputs(items,changedSites,category,signature,characters)) {
-    checkSecrets(samples,key);
+  for (const [kind,{dir,samples}] of inputs) {
     try {
       reports.push({kind,...await compare(key,kind,samples,request)});
     } catch (error) {
@@ -323,12 +394,23 @@ function save(file,data) {
   fs.renameSync(tmp,file);
 }
 
-async function run(mode, category, event, request, fieldMigration=false) {
+function batchFile(id) {
+  if (!/^[a-f0-9]{64}$/.test(id)) throw Error("作業単位の開始ハッシュが不正です");
+  return path.join(stateDir,digest("asset-batch-"+id)+".json");
+}
+
+async function run(mode, category, event, request, fieldMigration=false, batch=null) {
   const session = event?.session_id || process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID || "manual";
   const file = path.join(stateDir,digest(session) + ".json");
   const state = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,"utf8")) : null;
   if (mode === "begin" || event?.hook_event_name === "UserPromptSubmit") {
     if (!state) save(file,startReview());
+    if (mode==="begin" && batch===true) {
+      const initial=startReview(), id=digest(JSON.stringify(initial.before));
+      const record=batchFile(id);
+      if (!fs.existsSync(record)) save(record,initial);
+      return id;
+    }
     return;
   }
   const stop = event?.hook_event_name === "Stop";
@@ -344,16 +426,21 @@ async function run(mode, category, event, request, fieldMigration=false) {
     return;
   }
   let reports = state.reports;
-  if (state.reviewVersion!==2 || state.approved !== signature || category !== state.category) {
+  if (state.reviewVersion!==2 || state.approved !== signature || category !== state.category || (state.batch??null)!==batch) {
     if (state.approved) save(file,{before:state.before,hashes:state.hashes,characterState:state.characterState});
-    const baseline = fieldMigration
-      ? {...state,before:require("./field-migration-review.cjs").fieldMigrationBase(root,state.before,after)}
-      : state;
+    let baseline = state;
+    if (batch!==null) {
+      baseline=JSON.parse(fs.readFileSync(batchFile(batch),"utf8"));
+      if (digest(JSON.stringify(baseline.before))!==batch || batch===signature)
+        throw Error("作業単位の開始記録が一致しないか、新しい変更がありません");
+    }
+    if (fieldMigration)
+      baseline={...baseline,before:require("./field-migration-review.cjs").fieldMigrationBase(root,baseline.before,after)};
     reports = await review(baseline,after,category,request,signature);
     if (digest(JSON.stringify(snapshot())) !== signature) throw Error("審査中に変更されました。再実行してください");
   }
   if (session === "manual" && !event) fs.unlinkSync(file);
-  else save(file,{...state, approved:signature,category,reviewVersion:2,reports});
+  else save(file,{...state, approved:signature,category,reviewVersion:2,reports,batch});
   return reports;
 }
 
@@ -365,7 +452,10 @@ async function main() {
       event = JSON.parse(fs.readFileSync(0,"utf8"));
       if (!event.session_id) throw Error("セッションIDがありません");
     }
-    const reports = await run(mode,category,event,undefined,mode==="check" && process.argv.includes("--field-migration"));
+    const index=process.argv.indexOf("--batch");
+    const batch=index<0?null:mode==="begin"?true:process.argv[index+1]??"";
+    const reports = await run(mode,category,event,undefined,mode==="check" && process.argv.includes("--field-migration"),batch);
+    if(mode==="begin" && batch) return console.log(reports);
     if (mode==="samples") return console.log(reports);
     for (const {kind,samples,groups} of reports || []) console.log("Luna 独立審査 合格 "+kind+" "+samples+"件 "+groups+"組");
     if (mode === "check") console.log("合格 " + category);

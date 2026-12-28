@@ -2696,6 +2696,7 @@ function sortieSweep(context, motion, duration) {
 }
 
 function fieldRadio(volume, attacks, superSounds) {
+  const listen = typeof screenListen === "function" ? screenListen : (target, ...args) => target.addEventListener(...args);
   let context, master, battlefield, hitLevel, collapseMix, resume;
   let generation = 0, sceneNumber = 0, warming = false;
   const buffers = typeof screenLife === "undefined" ? new Map() : screenLife.soundBuffers;
@@ -2952,9 +2953,9 @@ function fieldRadio(volume, attacks, superSounds) {
       started++;
     }
   }
-  for (const event of ["pointerdown","keydown","click"]) screenListen(document, event, unlock, {capture:true,passive:true});
-  screenListen(document, "visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
-  screenListen(window, "pagehide", () => stop());
+  for (const event of ["pointerdown","keydown","click"]) listen(document, event, unlock, {capture:true,passive:true});
+  listen(document, "visibilitychange", () => { if (document.hidden) suspendAudio(); else resumeAudio(); });
+  listen(window, "pagehide", () => stop());
   if (typeof screenLife !== "undefined") screenLife.signal.addEventListener("abort", () => {
     stop();
     master?.disconnect();

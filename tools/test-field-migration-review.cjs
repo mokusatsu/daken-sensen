@@ -50,3 +50,19 @@ test("戦場の移行元は消えたファイルだけを一度ずつ照合す�
   save(report,JSON.stringify({key:"asia/3",sha256,incomplete:true}));
   assert.throws(()=>fieldMigrationBase(root,before,{[trial]:{}}),/実戦検査/);
 });
+test("アフリカの同番号の移設は開始時の実戦検査と照合し、変更行を残す",t=>{
+  const root=fs.mkdtempSync(path.resolve(__dirname,"../.codex-temp/africa-move-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,".codex-temp/field-review/africa-1");
+  fs.mkdirSync(dir,{recursive:true});
+  const p="preview/overseas-fields/africa/1.js",q="game/regional-fields/africa/1.js";
+  const before={[p]:{hash:"old",lines:["a","b"]}},after={[q]:{hash:"new",lines:["a","c"]}};
+  const save=changes=>fs.writeFileSync(path.join(dir,"result.json"),JSON.stringify({key:"africa/1",sha256:"old",...changes}));
+  save({});
+  assert.deepEqual(fieldMigrationBase(root,before,after)[q],before[p]);
+  assert.equal(fieldMigrationBase(root,before,{...after,[p]:before[p]})[q],undefined);
+  for(const changes of [{incomplete:true},{key:"africa/2"},{sha256:"different"}]){
+    save(changes);
+    assert.throws(()=>fieldMigrationBase(root,before,after),/実戦検査と不一致/);
+  }
+});

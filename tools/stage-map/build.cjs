@@ -3,7 +3,14 @@ const {execFileSync} = require("node:child_process");
 const {mkdir, readFile, writeFile} = require("node:fs/promises");
 const {resolve} = require("node:path");
 const {parseArgs} = require("node:util");
-const configs = {...require("./maps.json"), eu: require("./eu.json"), asia: require("./asia.json"), africa: require("./africa.json"), chiba: require("./chiba.json")};
+const configs = {
+  ...require("./maps.json"),
+  eu: require("./eu.json"),
+  asia: require("./asia.json"),
+  africa: require("./africa.json"),
+  chiba: require("./chiba.json"),
+  "south-america": require("./south-america.json"),
+};
 const {prepareGeometry} = require("./geometry.cjs");
 const {bake} = require("./bake.cjs");
 const {campaignCountries} = require("../../game/campaign.js");

@@ -34,11 +34,22 @@ const HitSparks = (() => {
   };
   const {frameSize, frameCount, origin, rows} = layout;
   const rowByType = new Map(rows.map((type, row) => [type, row]));
-  const atlas = new Image();
-  atlas.src = new URL("media/hit-sparks.png", document.currentScript.src).href;
-  const ready = atlas.decode().then(() =>
-    atlas.naturalWidth === frameSize * frameCount && atlas.naturalHeight === frameSize * rows.length
-  ).catch(() => false);
+  let atlas;
+  async function loadAtlas() {
+    if (typeof document === "undefined") {
+      const response = await fetch(globalThis.dungeonHitAtlas);
+      if (!response.ok) return false;
+      atlas = await createImageBitmap(await response.blob());
+    } else {
+      const script = document.currentScript;
+      const image = new Image();
+      image.src = script.dataset.atlas || new URL("media/hit-sparks.png", script.src).href;
+      await image.decode();
+      atlas = image;
+    }
+    return atlas.width === frameSize * frameCount && atlas.height === frameSize * rows.length;
+  }
+  const ready = loadAtlas().catch(() => false);
 
   function drawTrail(ctx, {type, role}, time, x, y, fromX, fromY) {
     if (time >= .38 || !["l", "h", "c"].includes(role)) return;
@@ -55,7 +66,7 @@ const HitSparks = (() => {
   }
 
   function draw(ctx, {type, team}, x, y, radius, rank, time, sizeScale = 1, angle = team === 0 ? Math.PI : 0) {
-    if (!rank || time >= 1 || !atlas.complete || !atlas.naturalWidth) return;
+    if (!rank || time >= 1 || !atlas) return;
     const row = rowByType.get(type);
     const column = Math.min(frameCount - 1, Math.floor(Math.max(0, time) * frameCount));
     const scale = radius * sizeScale / 27;

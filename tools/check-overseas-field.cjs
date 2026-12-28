@@ -1,4 +1,4 @@
-// node tools/check-overseas-field.cjs usa/23 [--details] [--overlaps] [--facing-only]
+// node tools/check-overseas-field.cjs usa/23 [--details] [--overlaps] [--roads] [--facing-only]
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
@@ -7,8 +7,9 @@ const {camera} = require("../game/battle-art.js");
 const key = process.argv[2];
 const facingOnly = process.argv.includes("--facing-only");
 const details = process.argv.includes("--details");
+const roads = process.argv.includes("--roads");
 const overlaps = process.argv.includes("--overlaps");
-if (!/^(usa|eu|asia)\/[1-9]\d?$/.test(key)) throw new Error("戦区と拠点番号を指定してください。例 usa/23");
+if (!/^(usa|eu|asia|africa)\/[1-9]\d?$/.test(key)) throw new Error("戦区と拠点番号を指定してください。例 usa/23");
 const root = path.resolve(__dirname,"..");
 const scope = vm.createContext({Math,Uint8Array,Uint32Array,Float32Array,battleArt:{camera,fieldLayout:rules},
   document:{createElement:()=>({})}});
@@ -20,8 +21,8 @@ run("game/regional-fields/field-terrain.js");
 run("game/regional-fields/landscape.js");
 let definition;
 scope.registerRegionalField = field => { definition=field; };
-const gameFile="game/regional-fields/"+key+".js";
-run(fs.existsSync(path.join(root,gameFile)) ? gameFile : "preview/overseas-fields/"+key+".js");
+
+run("game/regional-fields/"+key+".js");
 const allowed = new Set(definition.terrain.walkableMaterials);
 if (!allowed.size) throw new Error("歩ける地表素材を定義してください");
 
@@ -102,7 +103,7 @@ scope.createFieldScenery=ground=>{
     const height=ground.elevation(u,v);
     let physical=false, visible=false;
     let wetBase=null;
-    const baseCells=overlaps ? new Set() : null;
+    const baseCells=overlaps || roads ? new Set() : null;
     for(const [x,y,z,atBase] of footprint(name,stretch)) {
       const side=(x*dx-y*dy)*size, depth=(x*dy+y*dx)*size;
       const baseU=u-side*sin+depth*cos,baseV=v-side*cos-depth*sin;
@@ -120,9 +121,21 @@ scope.createFieldScenery=ground=>{
       const enter=Math.max(low,along[0],across[0]);
       const leave=Math.min(high,along[1],across[1]);
       if(enter<=leave) visible=true;
-      if(physical&&visible && !details && !overlaps) break;
+      if(physical&&visible && !details && !overlaps && !roads) break;
     }
-    if (baseCells) recordBase(name,u,v,baseCells);
+    if (overlaps) recordBase(name,u,v,baseCells);
+    // 道の色を使った広場や車両も含まれるため、地表と底面の交差は目視確認の候補として出力する。
+    if (roads && baseCells.size) {
+      const counts=new Map();
+      for(const cell of baseCells) {
+        const [x,y]=cell.split(",").map(Number);
+        const material=ground.materialAt(x*3,y*3);
+        if(/road|street|trail|path|lane|alley|route|track|pave|avenue|drive|asphalt/i.test(material))
+          counts.set(material,(counts.get(material)??0)+1);
+      }
+      for(const [material,hits] of counts) if(hits>=3)
+        console.log("ROAD",key,name,Math.round(u),Math.round(v),material,Math.round(hits*100/baseCells.size)+"%");
+    }
     if(wetBase) {
       const entry=wetBases.get(name) ?? {count:0,examples:[]};
       entry.count++;

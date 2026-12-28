@@ -8,7 +8,7 @@ const regionalFieldIndex = {
       "name": "今帰仁のグスク",
       "landmark": "首里城正殿",
       "region": "九州・沖縄",
-      "version": "273dce0b5d4b",
+      "version": "6d8e8bd91752",
       "fortDescription": "琉球王国の政治と儀式の中心だった宮殿です。発掘調査から、最初の正殿は14世紀末ごろに建てられたと考えられています。国王の座は「御差床（うさすか）」と呼ばれました。"
     },
     {
@@ -19,7 +19,7 @@ const regionalFieldIndex = {
       "name": "磯庭園と桜島",
       "landmark": "旧鹿児島紡績所技師館",
       "region": "九州・沖縄",
-      "version": "cc2075c685a8",
+      "version": "b7791dea8af0",
       "fortDescription": "1867年、鹿児島紡績所で糸をつくる技術を教えるために、イギリスから招かれた技師たちの宿舎です。洋風のベランダを備えながら、設計には日本の寸法が使われました。"
     },
     {
@@ -30,7 +30,7 @@ const regionalFieldIndex = {
       "name": "青島と鬼の洗濯板",
       "landmark": "青島神社",
       "region": "九州・沖縄",
-      "version": "9ccccd2d9fa9",
+      "version": "b53a17ca96b2",
       "fortDescription": "山幸彦と、その妻の豊玉姫をまつる神社です。なくした釣り針を探しに海へ出た山幸彦が、海の神の娘と出会い結ばれた神話にちなみ、縁結びの願いを込めた人々が訪れます。"
     },
     {
@@ -41,7 +41,7 @@ const regionalFieldIndex = {
       "name": "別府の湯けむり",
       "landmark": "ビーコンプラザ グローバルタワー",
       "region": "九州・沖縄",
-      "version": "c3a6a4f16628",
+      "version": "1bd00f243adf",
       "fortDescription": "別府の国際会議場、ビーコンプラザの展望塔です。1995年に開館した施設を手がけたのは建築家の磯崎新。地上100メートルの展望台からは、温泉街のあちこちで湯けむりが上がる様子を見渡せます。"
     },
     {
@@ -52,7 +52,7 @@ const regionalFieldIndex = {
       "name": "坪井川と銀杏城",
       "landmark": "熊本城天守閣",
       "region": "九州・沖縄",
-      "version": "4609c33d47d9",
+      "version": "ddc3678d0b17",
       "fortDescription": "加藤清正が1607年に完成させた熊本城の中心に立つ天守です。西南戦争の直前に起きた火災で、大小の天守も本丸御殿も焼け落ちました。今の天守が再建されたのは1960年です。"
     },
     {
@@ -63,7 +63,7 @@ const regionalFieldIndex = {
       "name": "南山手と長崎港",
       "landmark": "大浦天主堂",
       "region": "九州・沖縄",
-      "version": "3bd317cf1aa5",
+      "version": "597785569684",
       "fortDescription": "長崎の大浦に建つカトリックの教会です。1865年、浦上から訪れた人々が神父に、ひそかに信仰を守ってきたことを打ち明けました。「信徒発見」と呼ばれる出来事の舞台です。"
     },
     {
@@ -74,7 +74,7 @@ const regionalFieldIndex = {
       "name": "吉野ヶ里の環壕集落",
       "landmark": "南内郭の物見櫓",
       "region": "九州・沖縄",
-      "version": "e6430a82cf20",
+      "version": "d9d4eaf81ffb",
       "fortName": "吉野ヶ里遺跡 南内郭の物見櫓",
       "fortDescription": "弥生時代の吉野ヶ里で、外から近づく敵を見張ったと考えられる塔です。建物の跡をもとに復元されました。遠くからでも見える高さには、集落の力を示す意味もあったといわれます。"
     },
@@ -86,7 +86,7 @@ const regionalFieldIndex = {
       "name": "水郷柳川の掘割",
       "landmark": "鶴味噌並倉",
       "region": "九州・沖縄",
-      "version": "18526666c09b",
+      "version": "dbe3d4f651a3",
       "fortDescription": "柳川でみそを仕込むために使われてきた三棟の蔵です。水辺に並ぶ姿を、地元ゆかりの詩人・北原白秋も詩に残しました。2000年には三棟そろって国の登録有形文化財になりました。"
     },
     {
@@ -97,7 +97,7 @@ const regionalFieldIndex = {
       "name": "錦川の五連橋",
       "landmark": "岩国城",
       "region": "中国",
-      "version": "3cfef91f62c7",
+      "version": "647c8c535310",
       "fortDescription": "吉川広家が岩国を治めるため、1608年に横山の山頂に築いた城です。ところが、幕府が一国に城を一つしか認めない命令を出したため、わずか7年で取り壊されました。"
     },
     {
@@ -108,7 +108,7 @@ const regionalFieldIndex = {
       "name": "稲佐の浜と出雲の社",
       "landmark": "出雲大社御本殿",
       "region": "中国",
-      "version": "4cefcd7c7921",
+      "version": "09fc1867c3b6",
       "fortDescription": "大国主大神をまつる出雲大社の中心のお社です。現在の本殿が建てられたのは江戸時代の1744年。1952年には国宝に指定されました。"
     },
     {
@@ -119,7 +119,7 @@ const regionalFieldIndex = {
       "name": "馬の背の砂丘",
       "landmark": "タカハマカフェ",
       "region": "中国",
-      "version": "01d37c74445a",
+      "version": "95b09a72cd87",
       "fortDescription": "鳥取砂丘を訪れた人がひと息つける、2022年開店のカフェです。設計は隈研吾。照明のかさには、地元の手仕事に敬意を込めて、和紙に砂丘の砂をまぶす工夫が施されています。"
     },
     {
@@ -130,7 +130,7 @@ const regionalFieldIndex = {
       "name": "倉敷川の白壁",
       "landmark": "大原美術館本館",
       "region": "中国",
-      "version": "a4a6b0f560a1",
+      "version": "143e2dca2a93",
       "fortDescription": "倉敷の実業家、大原孫三郎が1930年に開いた西洋美術を中心とする美術館です。開館のきっかけは、前年に亡くなった画家・児島虎次郎の仕事を後世に伝えたいという思いでした。"
     },
     {
@@ -141,7 +141,7 @@ const regionalFieldIndex = {
       "name": "宮島の潮だまり",
       "landmark": "嚴島神社 祓殿",
       "region": "中国",
-      "version": "dea751423439",
+      "version": "bfc25009c05a",
       "fortDescription": "嚴島神社で、おはらいを行うための社殿です。船の上で音楽を奏でる管絃祭では、神様をお乗せするみこしがここに置かれます。雨の日には舞楽を奉納する舞台にもなります。"
     },
     {
@@ -152,7 +152,7 @@ const regionalFieldIndex = {
       "name": "宇和島の段畑",
       "landmark": "宇和島城天守",
       "region": "四国",
-      "version": "5cb11d746f74",
+      "version": "acab4bd35a13",
       "fortDescription": "江戸時代に宇和島を治めた伊達家の城の天守です。二代藩主の伊達宗利が1666年ごろに建てたもので、江戸時代からの天守が残る全国十二の城の一つです。"
     },
     {
@@ -163,7 +163,7 @@ const regionalFieldIndex = {
       "name": "室戸岬",
       "landmark": "室戸岬灯台",
       "region": "四国",
-      "version": "b8bca4cc329c",
+      "version": "41cadc7d1638",
       "fortDescription": "太平洋を行く船に、室戸岬の位置を光で知らせる灯台です。1899年に初めて明かりがともりました。光を遠くまで届けるレンズは、直径がおよそ2.6メートルもあります。"
     },
     {
@@ -174,7 +174,7 @@ const regionalFieldIndex = {
       "name": "屋島の台地",
       "landmark": "やしまーる",
       "region": "四国",
-      "version": "69bff99a691f",
+      "version": "99a751939a90",
       "fortDescription": "屋島を訪れる人が、展望や交流を楽しめるようにと2022年に開かれた施設です。全長およそ200メートルの回廊は、山上の地形に合わせて、歩くうちに足もとの高さが変わります。"
     },
     {
@@ -185,7 +185,7 @@ const regionalFieldIndex = {
       "name": "東祖谷の谷あい",
       "landmark": "長岡家住宅",
       "region": "四国",
-      "version": "eb644c38fcba",
+      "version": "cb496cc41adb",
       "fortDescription": "東祖谷の落合集落で、山あいの暮らしを伝える民家です。家を建てた時の記録を残す「棟札」から、1901年の建築と分かりました。祖谷のほかの家と比べて土間がとても小さいのが特徴です。"
     },
     {
@@ -196,7 +196,7 @@ const regionalFieldIndex = {
       "name": "姫路の白鷺城",
       "landmark": "姫路城の連立天守",
       "region": "近畿",
-      "version": "51bdb372a1fb",
+      "version": "6f764a26e18a",
       "fortDescription": "関ヶ原の戦いの後、姫路城主となった池田輝政が城の守りの中心に築いた天守群です。1609年に完成しました。大天守と小天守をつないだ造りを「連立式」と呼びます。"
     },
     {
@@ -207,7 +207,7 @@ const regionalFieldIndex = {
       "name": "新世界の通天閣",
       "landmark": "通天閣",
       "region": "近畿",
-      "version": "f3bb1c28117e",
+      "version": "8b5e34baaddc",
       "fortDescription": "大阪の新世界を見渡す展望塔です。1912年に誕生した初代のモデルは、パリのエッフェル塔。戦時中に解体された後、地元の人々の働きかけで1956年に二代目が建ちました。"
     },
     {
@@ -218,7 +218,7 @@ const regionalFieldIndex = {
       "name": "那智の滝と三重塔",
       "landmark": "那智山青岸渡寺の三重塔",
       "region": "近畿",
-      "version": "adae5e3b7087",
+      "version": "16cb3df58c74",
       "fortDescription": "那智山の青岸渡寺に建つ、三層の仏塔です。かつての姿は、那智へのお参りを描いた古い絵にも登場します。1581年の戦火で失われ、今の塔は1972年に再建されました。"
     },
     {
@@ -229,7 +229,7 @@ const regionalFieldIndex = {
       "name": "奈良公園と若草山",
       "landmark": "東大寺大仏殿",
       "region": "近畿",
-      "version": "6b5664d04a5e",
+      "version": "1092996b9aa9",
       "fortDescription": "「奈良の大仏」として親しまれる盧舎那仏をまつる、東大寺の中心のお堂です。1709年に完成を祝った今のお堂は三代目。これほど大きくても、横幅は創建当時のおよそ三分の二です。"
     },
     {
@@ -240,7 +240,7 @@ const regionalFieldIndex = {
       "name": "音羽の舞台",
       "landmark": "清水寺 本堂と舞台",
       "region": "近畿",
-      "version": "5fb1d7557b1c",
+      "version": "4b9cb4adf0e5",
       "fortDescription": "観音さまをまつる清水寺の本堂と、神仏に芸をささげるための舞台です。1633年に再建された舞台では、能や狂言、歌舞伎まで演じられてきました。"
     },
     {
@@ -251,7 +251,7 @@ const regionalFieldIndex = {
       "name": "湖畔の彦根城",
       "landmark": "彦根城天守・附櫓",
       "region": "近畿",
-      "version": "cb4d8f5700bb",
+      "version": "06799a1519f8",
       "fortDescription": "代々の井伊家が彦根を治めた城の天守と、そこにつながる櫓です。城づくりは1603年に始まり、天守は数年後に姿を現しました。城全体がほぼ完成したのは、工事が始まってからおよそ20年後です。"
     },
     {
@@ -262,7 +262,7 @@ const regionalFieldIndex = {
       "name": "五十鈴川と宇治橋",
       "landmark": "伊勢神宮 内宮 正殿",
       "region": "近畿",
-      "version": "9d006de197ab",
+      "version": "41e58b1015ff",
       "fortDescription": "天照大御神をまつる、伊勢神宮の内宮で最も大切なお社です。20年に一度、建物を造り替えて神様に移っていただく「式年遷宮」では、神様の衣服や道具も新しくします。"
     },
     {
@@ -273,7 +273,7 @@ const regionalFieldIndex = {
       "name": "常滑の窯坂",
       "landmark": "登窯（陶榮窯）",
       "region": "中部",
-      "version": "237d49d179ef",
+      "version": "9173511ebfe1",
       "fortDescription": "常滑の焼き物を焼くため、1887年ごろに築かれた窯です。斜面に沿っていくつもの部屋をつなぎ、下から上へ昇る熱を利用しました。1974年まで火が入りました。"
     },
     {
@@ -284,7 +284,7 @@ const regionalFieldIndex = {
       "name": "白川郷の合掌造り",
       "landmark": "和田家住宅",
       "region": "中部",
-      "version": "ef61e03c0044",
+      "version": "5d3e4eafec11",
       "fortDescription": "白川郷で村のまとめ役を務めた和田家の住まいです。江戸時代には人の出入りを調べる番所の役人も務め、火薬の原料になる「焔硝（えんしょう）」の取引で栄えました。"
     },
     {
@@ -295,7 +295,7 @@ const regionalFieldIndex = {
       "name": "東尋坊の断崖",
       "landmark": "東尋坊タワー",
       "region": "中部",
-      "version": "a5aa58ddd1e7",
+      "version": "6732d51b604c",
       "fortDescription": "東尋坊の断崖を上から眺められる、福井県坂井市の展望塔です。1964年に開業しました。展望台は海抜100メートル。海岸を歩いている時とは違う角度から、岩場の入り組んだ形をたどれます。"
     },
     {
@@ -306,7 +306,7 @@ const regionalFieldIndex = {
       "name": "兼六園の霞ヶ池",
       "landmark": "内橋亭",
       "region": "中部",
-      "version": "c2806d0b2210",
+      "version": "4a8fb1a3a01a",
       "fortDescription": "兼六園の霞ヶ池のほとりで食事やお茶を楽しめる休みどころです。もとは1776年に造られた庭園のあずまやの一つ。池の上の座敷と岸の部屋を橋で結んだことが、名前の由来です。"
     },
     {
@@ -317,7 +317,7 @@ const regionalFieldIndex = {
       "name": "雨晴海岸と立山連峰",
       "landmark": "道の駅 雨晴",
       "region": "中部",
-      "version": "c172ef634728",
+      "version": "b78db9e21184",
       "fortDescription": "雨晴海岸を訪れた人が休憩したり、観光情報を集めたりできる道の駅です。2018年にオープン。展望デッキからは、海を背景に氷見線の列車が走る瞬間を楽しめます。"
     },
     {
@@ -328,7 +328,7 @@ const regionalFieldIndex = {
       "name": "星峠の棚田",
       "landmark": "まつだい「農舞台」",
       "region": "中部",
-      "version": "6007325e6485",
+      "version": "073928bf017b",
       "fortDescription": "雪国の農業と現代アートを一緒に体験できる文化施設です。芸術家のカバコフがこの土地の暮らしから着想した作品「棚田」を眺められるよう、建物の設計に展望台が組み込まれました。"
     },
     {
@@ -339,7 +339,7 @@ const regionalFieldIndex = {
       "name": "松本城の内堀",
       "landmark": "松本城天守",
       "region": "中部",
-      "version": "9cb501919848",
+      "version": "f6ac90945ef6",
       "fortDescription": "戦いに備えて築かれた松本城の中心が、黒い大天守です。世の中が平和になると、月を眺めて楽しむための月見櫓が加わりました。一つの城に、二つの時代の過ごし方が残っています。"
     },
     {
@@ -350,7 +350,7 @@ const regionalFieldIndex = {
       "name": "忍野八海の湧き水",
       "landmark": "榛の木林資料館",
       "region": "中部",
-      "version": "f806b510a40c",
+      "version": "05f668e46bd9",
       "fortDescription": "18世紀後半に建てられた渡邉家の住まいを公開する資料館です。忍野村に残る最古の茅葺き民家で、座敷には戦国時代の北条氏が赤い印を押した文書も伝わります。"
     },
     {
@@ -361,7 +361,7 @@ const regionalFieldIndex = {
       "name": "富士宮の湧玉池",
       "landmark": "富士山本宮浅間大社本殿",
       "region": "中部",
-      "version": "59fc509d9180",
+      "version": "e476ec7b553b",
       "fortDescription": "富士山を敬い、祈りをささげてきた浅間大社の中心のお社です。徳川家康の支援で1604年に造営が始まり、1606年に神様を新しい本殿へお迎えしました。"
     },
     {
@@ -372,7 +372,7 @@ const regionalFieldIndex = {
       "name": "横浜港の赤レンガ",
       "landmark": "横浜赤レンガ倉庫2号館",
       "region": "関東",
-      "version": "d626cccd23a2",
+      "version": "d55143b27014",
       "fortDescription": "横浜港で海外から届いた荷物を、関税を納める前に保管した倉庫です。2号館の完成は1911年。番号は「2」ですが、実は1号館よりも先に建てられました。"
     },
     {
@@ -383,7 +383,7 @@ const regionalFieldIndex = {
       "name": "芝公園の鉄塔",
       "landmark": "東京タワー",
       "region": "関東",
-      "version": "71ef6fff4f57",
+      "version": "63b290aed072",
       "fortDescription": "テレビ局などの電波をまとめて送るため、1958年に建てられた電波塔です。高さは333メートル。放送を支える役目とともに、東京の街を一望する観光名所として親しまれてきました。"
     },
     {
@@ -394,7 +394,7 @@ const regionalFieldIndex = {
       "name": "犬吠埼の白い灯台",
       "landmark": "犬吠埼灯台",
       "region": "関東",
-      "version": "8328118f783b",
+      "version": "802940c3ca59",
       "fortDescription": "太平洋を航海する船の目印として、銚子の岬に建てられた灯台です。明治政府が招いたイギリスの技師ブラントンの指導を受け、1874年に完成しました。"
     },
     {
@@ -405,7 +405,7 @@ const regionalFieldIndex = {
       "name": "筑波の双峰と梅林",
       "landmark": "筑波山神社 拝殿",
       "region": "関東",
-      "version": "e999b701dad0",
+      "version": "2f3b02273eab",
       "fortDescription": "筑波山にまつられる夫婦の神様に、人々が祈りをささげる建物です。二柱が筑波山で夫婦になったという伝説にちなみ、ここで結婚式を挙げる人もいます。"
     },
     {
@@ -416,7 +416,7 @@ const regionalFieldIndex = {
       "name": "川越の時の鐘",
       "landmark": "時の鐘",
       "region": "関東",
-      "version": "d954d6e3b8c5",
+      "version": "aa159a7ffc71",
       "fortDescription": "城下町の人々に時刻を知らせる鐘楼です。始まりは17世紀、川越城主の酒井忠勝が建てた鐘。今は機械が一日に四度、鐘を鳴らしています。"
     },
     {
@@ -427,7 +427,7 @@ const regionalFieldIndex = {
       "name": "鏑川と赤れんが",
       "landmark": "富岡製糸場 東置繭所",
       "region": "関東",
-      "version": "23f87a0b5fef",
+      "version": "51398ab9b070",
       "fortDescription": "生糸の原料になる、乾燥させた繭を蓄えた倉庫です。繭を置いたのは二階で、一階は事務所や作業場でした。入口のアーチには、製糸場の創業年「明治五年」が刻まれています。"
     },
     {
@@ -438,7 +438,7 @@ const regionalFieldIndex = {
       "name": "大谷の石切り場",
       "landmark": "大谷寺 観音堂",
       "region": "関東",
-      "version": "2d71edc3474e",
+      "version": "1097a89033eb",
       "fortDescription": "岩壁に直接彫られた千手観音をおまつりするお堂です。高さ約4メートルの「大谷観音」をはじめ、全部で十体の石仏が残り、国の特別史跡に指定されています。"
     },
     {
@@ -449,7 +449,7 @@ const regionalFieldIndex = {
       "name": "雪あかりの大内宿",
       "landmark": "大内宿町並み展示館（復元本陣）",
       "region": "東北",
-      "version": "110dcdc8faac",
+      "version": "90aa0662bd83",
       "fortDescription": "江戸時代に大名が休んだ宿「本陣」を復元し、宿場の暮らしを伝える展示館にしたものです。会津藩の初代と二代の藩主が、江戸へ向かう途中で昼食をとったという記録が残っています。"
     },
     {
@@ -460,7 +460,7 @@ const regionalFieldIndex = {
       "name": "松島の透かし橋",
       "landmark": "瑞巌寺 五大堂",
       "region": "東北",
-      "version": "9c6695fb770c",
+      "version": "0e1ba953ae35",
       "fortDescription": "五大明王の像を納めるお堂で、今の建物は伊達政宗が1604年に建てました。仏像を拝めるのは33年に一度。正面の額には、よく見ると「五太堂」と書かれています。"
     },
     {
@@ -471,7 +471,7 @@ const regionalFieldIndex = {
       "name": "銀山温泉",
       "landmark": "能登屋旅館本館",
       "region": "東北",
-      "version": "13692e98a9e4",
+      "version": "8be5fa30f6a4",
       "fortDescription": "銀山温泉で湯治客や旅人を迎えてきた温泉宿です。本館は大正時代の建物。川と急な山の斜面に挟まれた狭い敷地に、木造三階建ての宿が建っています。"
     },
     {
@@ -482,7 +482,7 @@ const regionalFieldIndex = {
       "name": "角館の武家屋敷通り",
       "landmark": "青柳家薬医門",
       "region": "東北",
-      "version": "dad06ee19086",
+      "version": "c9e858b2144b",
       "fortDescription": "角館の武士、青柳家の屋敷に入る正門で、板に1860年の日付が残ります。中級武士の青柳家に、上級武士と同じ格式の門を建てる許しが出たのは、藩がその功績を認めたためと伝わります。"
     },
     {
@@ -493,7 +493,7 @@ const regionalFieldIndex = {
       "name": "小岩井の一本桜",
       "landmark": "小岩井農場第一号牛舎",
       "region": "東北",
-      "version": "4ff68c941c0e",
+      "version": "d5bdb999f985",
       "fortDescription": "小岩井農場で牛を飼うために建てられた牛舎です。農場の始まりは1891年。「小岩井」は、開設に力を合わせた小野・岩崎・井上の三人の名字から、一文字ずつ取った名前です。"
     },
     {
@@ -504,7 +504,7 @@ const regionalFieldIndex = {
       "name": "青森港のねぶた",
       "landmark": "ねぶたの家 ワ・ラッセ",
       "region": "東北",
-      "version": "44e556984db2",
+      "version": "c07c5c889ccb",
       "fortDescription": "青森ねぶた祭の歴史やねぶたの迫力を、一年中楽しめる展示施設です。祭りの時期を過ぎてもねぶたに会える「家」をつくろうと、2011年に青森駅の海側に開館しました。"
     },
     {
@@ -515,7 +515,7 @@ const regionalFieldIndex = {
       "name": "五稜郭",
       "landmark": "箱館奉行所",
       "region": "北海道",
-      "version": "c9aad7c4ab5e",
+      "version": "3fef449c79ea",
       "fortDescription": "幕末、外国との交渉や北の守りを担った幕府の役所です。五稜郭の中にあった当時の庁舎の約三分の一を、昔ながらの工法を使って2010年に復元しました。"
     }
   ],
@@ -526,7 +526,7 @@ const regionalFieldIndex = {
       "place": "メイン州",
       "name": "カスコ湾のポートランド・ヘッド灯台",
       "landmark": "ポートランド・ヘッド灯台と灯台守宿舎",
-      "version": "8001aaf4784f",
+      "version": "12e0f6b5ca71",
       "fortDescription": "ポートランド港に出入りする船を導く灯台と、明かりを守る灯台守の住まいです。灯台が建ったのは1791年。そのちょうど100年後に建てられた二世帯用の宿舎は、今は博物館になっています。"
     },
     {
@@ -535,7 +535,7 @@ const regionalFieldIndex = {
       "place": "ニューハンプシャー州",
       "name": "スウィフト川の屋根付き橋",
       "landmark": "オールバニ屋根付き橋",
-      "version": "5f3ffa9973cf",
+      "version": "1f2dcac80842",
       "fortDescription": "スウィフト川に架かる、車が通れる木造の屋根付き橋です。1857年に架けた最初の橋は、翌年の暴風で壊れてしまいました。その年のうちに、町は新しい橋を架け直しました。"
     },
     {
@@ -544,7 +544,7 @@ const regionalFieldIndex = {
       "place": "バーモント州",
       "name": "シェルバーン・ファームズの牧草地",
       "landmark": "シェルバーン・ファームズのファーム・バーン",
-      "version": "d77db8f2d8ee",
+      "version": "1a24cb162bfa",
       "fortDescription": "農場の仕事場や事務所を一つに集めた大きな納屋です。1886年から1890年にかけて、農機具の置き場や馬小屋まで一緒に造られました。今は子どもたちが農業を学ぶ場としても、チーズをつくる工房としても使われています。"
     },
     {
@@ -553,7 +553,7 @@ const regionalFieldIndex = {
       "place": "マサチューセッツ州",
       "name": "ボストン・コモンと金のドーム",
       "landmark": "マサチューセッツ州議事堂",
-      "version": "fc5d5f5dffa7",
+      "version": "349390f6e9d4",
       "fortDescription": "マサチューセッツ州の議員たちが集まり、法律を話し合う議事堂です。1798年に完成した部分には、当時はまだ同じ州の一部だったメイン地方の木材が多く使われています。"
     },
     {
@@ -562,7 +562,7 @@ const regionalFieldIndex = {
       "place": "ニューヨーク州",
       "name": "タイムズスクエアの広告塔",
       "landmark": "ワン・タイムズ・スクエア",
-      "version": "5a2caafdf451",
+      "version": "23179989cf63",
       "fortDescription": "1904年に新聞社ニューヨーク・タイムズの本社として建てられたビルです。大みそかに屋上の大きな球を下ろして新年を迎える行事は、1907年の年末に始まりました。"
     },
     {
@@ -571,7 +571,7 @@ const regionalFieldIndex = {
       "place": "ロードアイランド州",
       "name": "ブラックストーン川とスレーター工場",
       "landmark": "オールド・スレーター・ミル",
-      "version": "305320411cab",
+      "version": "aa113124660c",
       "fortDescription": "水の力で機械を動かし、綿から糸をつくった工場です。1793年、アメリカで初めて水力を使った綿糸づくりを事業として成功させ、工場で大量に糸をつくる時代を開きました。"
     },
     {
@@ -580,7 +580,7 @@ const regionalFieldIndex = {
       "place": "コネチカット州",
       "name": "イェール大学のクロス・キャンパス",
       "landmark": "スターリング記念図書館",
-      "version": "3d407e7856fe",
+      "version": "f5e57a555335",
       "fortDescription": "イェール大学の図書館で、卒業生スターリングが遺した資金で建てられました。開館は1931年。大聖堂を思わせる空間には、学問を大切にする気持ちが込められています。"
     },
     {
@@ -589,7 +589,7 @@ const regionalFieldIndex = {
       "place": "ニュージャージー州",
       "name": "アトランティックシティの遊歩道",
       "landmark": "ボードウォーク・ホール",
-      "version": "6993710f9d7e",
+      "version": "d1f51456ce54",
       "fortDescription": "アトランティックシティで大きな催しを開くためのホールです。1929年に開館した時、館内では巨大なパイプオルガンをつくる作業が始まったばかり。完成までに三年余りを要しました。"
     },
     {
@@ -598,7 +598,7 @@ const regionalFieldIndex = {
       "place": "ペンシルベニア州",
       "name": "三つの川が出会うポイント州立公園",
       "landmark": "フォート・ピット・ブロックハウス",
-      "version": "0b976a02a8aa",
+      "version": "01813613d8e2",
       "fortDescription": "1764年、イギリス軍がピット砦の守りを固めるために築いた小さな防御施設です。北アメリカでも有数の規模を誇った砦で、当時から建物として残っているのはここだけです。"
     },
     {
@@ -607,7 +607,7 @@ const regionalFieldIndex = {
       "place": "オハイオ州",
       "name": "水盤を見渡すユニオン・ターミナル",
       "landmark": "シンシナティ・ユニオン・ターミナル",
-      "version": "3e3bf4f5ac95",
+      "version": "32dd4cf4f279",
       "fortDescription": "いくつもの鉄道路線を迎えるシンシナティの玄関口として、1933年に開業した駅です。第二次世界大戦から帰ってきた兵士たちもここに降り立ちました。今では三つの博物館が旅人を迎えます。"
     },
     {
@@ -616,7 +616,7 @@ const regionalFieldIndex = {
       "place": "インディアナ州",
       "name": "パゴダとレンガのフィニッシュライン",
       "landmark": "インディアナポリス・モーター・スピードウェイのパゴダ",
-      "version": "2cb187fc69d0",
+      "version": "deec8ab283f7",
       "fortDescription": "カーレースの進行を見守るため、スタートとゴールの位置に設けた管制塔です。初代が建ったのは1913年。インディ500の競技中、係員がコース全体を見渡せるようにしたのが始まりです。"
     },
     {
@@ -625,7 +625,7 @@ const regionalFieldIndex = {
       "place": "ミシガン州",
       "name": "マキノー島のグランドホテルとティーガーデン",
       "landmark": "グランドホテル",
-      "version": "158cfe8cc91d",
+      "version": "244ea2f4d1be",
       "fortDescription": "マキノー島で休暇を過ごす旅人を迎えるリゾートホテルです。鉄道会社と汽船会社が手を組み、1887年に開業しました。長い玄関ポーチは、散歩や待ち合わせを楽しむ社交の場にもなりました。"
     },
     {
@@ -634,7 +634,7 @@ const regionalFieldIndex = {
       "place": "イリノイ州",
       "name": "シカゴ川と白い時計塔",
       "landmark": "リグレー・ビル",
-      "version": "18c17d66dc09",
+      "version": "47b83d3b66e5",
       "fortDescription": "チューインガムの事業で成功したウィリアム・リグレー・ジュニアが、会社の本社として建てたビルです。1924年までに完成し、シカゴ川の北側にビルが次々と建つきっかけになりました。"
     },
     {
@@ -643,7 +643,7 @@ const regionalFieldIndex = {
       "place": "ウィスコンシン州",
       "name": "タリアセン邸の丘と中庭",
       "landmark": "タリアセン邸（タリアセンIII）",
-      "version": "b157d2547c37",
+      "version": "e7dde3b50ba7",
       "fortDescription": "建築家フランク・ロイド・ライトが暮らし、設計の仕事をした家です。1925年、寝室から出た火で住居部分が再び焼けてしまいました。その後に再建された三代目の住まいが「タリアセンIII」です。"
     },
     {
@@ -652,7 +652,7 @@ const regionalFieldIndex = {
       "place": "ミネソタ州",
       "name": "フォート・スネリングの演習広場",
       "landmark": "フォート・スネリング司令官邸",
-      "version": "d246afeab8ae",
+      "version": "8dde75ee9a5f",
       "fortDescription": "スネリング砦を指揮する司令官のための住まいです。砦の名に残るジョサイア・スネリング大佐は、1820年代にここで兵士たちを指揮しました。"
     },
     {
@@ -661,7 +661,7 @@ const regionalFieldIndex = {
       "place": "アイオワ州",
       "name": "アイオワ・ステートフェアの大通り",
       "landmark": "アイオワ・ステートフェア農業館",
-      "version": "9fb6d746e51e",
+      "version": "eda734eb4aec",
       "fortDescription": "アイオワ州の農業祭で農産物などを展示する農業館です。名物は、本物のバターを使ってつくる牛の像。1911年に初めて登場して以来、作り手が代々その技を受け継いできました。"
     },
     {
@@ -670,7 +670,7 @@ const regionalFieldIndex = {
       "place": "ミズーリ州",
       "name": "ゲートウェイ・アーチの河岸公園",
       "landmark": "セントルイス旧裁判所",
-      "version": "53371faa84a3",
+      "version": "79528e7bffe0",
       "fortDescription": "セントルイスで多くの裁判が行われた旧裁判所です。奴隷とされていたドレッド・スコットと妻ハリエットが自由を求めた裁判も、1847年と1850年にここで開かれました。"
     },
     {
@@ -679,7 +679,7 @@ const regionalFieldIndex = {
       "place": "カンザス州",
       "name": "オールド・カウタウンの土の大通り",
       "landmark": "サザンホテル",
-      "version": "4b28242e67b3",
+      "version": "b2991c477dfc",
       "fortDescription": "かつてウィチタの町で旅人を迎えたホテルを、野外博物館で再現した建物です。1871年にできた元のホテルは、客室が15もある豪華な宿でしたが、わずか4年後に火災で失われました。"
     },
     {
@@ -688,7 +688,7 @@ const regionalFieldIndex = {
       "place": "ネブラスカ州",
       "name": "スコッツ・ブラフのミッチェル峠",
       "landmark": "スコッツ・ブラフ・ビジターセンター（旧オレゴン・トレイル博物館）",
-      "version": "477e0140a3a8",
+      "version": "96aa6ae04d38",
       "fortDescription": "西部へ向かった人々の道「オレゴン・トレイル」の歴史を紹介する案内所です。1935年、国立公園局と、若者たちが働く市民保全部隊が協力して、街道の博物館を建てたのが始まりです。"
     },
     {
@@ -697,7 +697,7 @@ const regionalFieldIndex = {
       "place": "サウスダコタ州",
       "name": "ラシュモア山国立記念公園",
       "landmark": "彫刻家のアトリエ（Sculptor’s Studio）",
-      "version": "86aa129afca9",
+      "version": "772501c6a31f",
       "fortDescription": "ラシュモア山に大統領の顔を彫った彫刻家、ボーグラムの仕事場です。1939年に建てられたこのアトリエには、巨大な岩の彫刻のもとになった石こう模型が残っています。"
     },
     {
@@ -706,7 +706,7 @@ const regionalFieldIndex = {
       "place": "ノースダコタ州",
       "name": "ナイフ川インディアン村落国定史跡",
       "landmark": "復元ヒダツァ・アースロッジ",
-      "version": "76f399dbfdf9",
+      "version": "b39de70dbd2d",
       "fortDescription": "北アメリカの大平原に暮らすヒダツァの人々の住居を復元したものです。木を組んで土と草をかぶせる家は、何世代もの工夫から生まれました。伝統的に家を所有し、手入れしたのは女性たちです。"
     },
     {
@@ -715,7 +715,7 @@ const regionalFieldIndex = {
       "place": "デラウェア州",
       "name": "ウィンタートゥール邸と水鏡の庭",
       "landmark": "ウィンタートゥール邸（旧デュポン邸）",
-      "version": "0a6712c29806",
+      "version": "e56dabbd1dba",
       "fortDescription": "アメリカの家具や陶器などを集めた博物館です。もとはデュポン家が暮らした175室の大邸宅。1951年、収集家のヘンリー・フランシス・デュポンが自宅を博物館として公開しました。"
     },
     {
@@ -724,7 +724,7 @@ const regionalFieldIndex = {
       "place": "メリーランド州",
       "name": "ネイビー・ポイントの灯台と船大工の港",
       "landmark": "フーパー海峡灯台（1879年建造、1966年に移築）",
-      "version": "e8ba7a3281db",
+      "version": "d4cfe4020c78",
       "fortName": "フーパー海峡灯台",
       "fortDescription": "浅瀬が多いフーパー海峡で船を導くため、1879年に建てられた灯台です。明かりの自動化が進み、傷んだ建物は取り壊される予定でしたが、1966年に博物館へ移されて残りました。"
     },
@@ -734,7 +734,7 @@ const regionalFieldIndex = {
       "place": "ウェストバージニア州",
       "name": "グレイド・クリークの水車と渓谷",
       "landmark": "グレイド・クリーク製粉所",
-      "version": "5390f1350557",
+      "version": "5e93dedd1c7d",
       "fortDescription": "水車の力でトウモロコシを粉にひく製粉所です。州内にあった三つの製粉所から部品を集め、1976年に完成しました。水の流れに恵まれた日には、ここでひいた粉を買うこともできます。"
     },
     {
@@ -743,7 +743,7 @@ const regionalFieldIndex = {
       "place": "バージニア州",
       "name": "ウィリアムズバーグの旧議会議事堂と商いの通り",
       "landmark": "旧バージニア植民地議会議事堂（現地の復元建物）",
-      "version": "c7cf42d7484b",
+      "version": "f3f49387930b",
       "fortName": "旧バージニア植民地議会議事堂",
       "fortDescription": "植民地時代のバージニアで、議員たちが地域の決まりを話し合った議事堂です。今の建物は、1705年から1747年まで使われた議事堂の姿をもとに、かつての土台の上に復元されました。"
     },
@@ -753,7 +753,7 @@ const regionalFieldIndex = {
       "place": "ノースカロライナ州",
       "name": "キルデビルヒルズのライト兄弟国立記念公園",
       "landmark": "ライト兄弟国立記念公園ビジターセンター（ミッション66）",
-      "version": "216ef1b78236",
+      "version": "8486ec4b4554",
       "fortName": "ライト兄弟国立記念公園ビジターセンター",
       "fortDescription": "ライト兄弟の飛行実験を紹介する記念公園の案内所です。全米の国立公園の施設を整える「ミッション66」という事業の一環で、1960年に開館しました。"
     },
@@ -763,7 +763,7 @@ const regionalFieldIndex = {
       "place": "サウスカロライナ州",
       "name": "チャールストン旧取引所と港の街路",
       "landmark": "旧取引所とプロヴォスト地下牢（オールド・エクスチェンジ）",
-      "version": "1717f3b81cad",
+      "version": "b6962763f172",
       "fortName": "旧取引所とプロヴォスト地下牢",
       "fortDescription": "商人たちが取引をする場所として、1771年に建てられました。アメリカ独立戦争のさなか、イギリス軍が下の階を軍の牢獄に変えました。一つの建物に二つの名前が残る理由です。"
     },
@@ -773,7 +773,7 @@ const regionalFieldIndex = {
       "place": "ジョージア州",
       "name": "オキフェノキー湿地のチェッサー島",
       "landmark": "チェッサー家の主屋（チェッサー島ホームステッド）",
-      "version": "f98e098209b0",
+      "version": "993e639ecdb9",
       "fortDescription": "オキーフェノーキー湿地で暮らしたチェッサー家の住まいです。1927年、一家が最初に家を構えた場所の近くに建てられました。母屋のほかに、肉をいぶす小屋やシロップをつくる小屋も残っています。"
     },
     {
@@ -782,7 +782,7 @@ const regionalFieldIndex = {
       "place": "フロリダ州",
       "name": "ケネディ宇宙センターのロケット・ガーデン",
       "landmark": "スペースシャトル・アトランティス展示館の玄関",
-      "version": "157d8bb7cc11",
+      "version": "367f2d852dea",
       "fortName": "スペースシャトル・アトランティス展示館",
       "fortDescription": "宇宙を飛んだスペースシャトル「アトランティス」の実機に会える展示館です。1985年10月に初めて飛び立った機体は、引退するまでに33回、宇宙へ向かいました。"
     },
@@ -792,7 +792,7 @@ const regionalFieldIndex = {
       "place": "アラバマ州",
       "name": "スロス・ファーネシズの野外博物館",
       "landmark": "スロス・ファーネシズ・ビジターセンター",
-      "version": "e1d64dfcc3a1",
+      "version": "bb4a992244d7",
       "fortDescription": "スロス製鉄所の跡地で、鉄づくりの歴史を紹介する案内所です。1880年に会社を設立したスロスは、二年後に高炉に火を入れました。かつての工場では、鉄を使った芸術にも出会えます。"
     },
     {
@@ -801,7 +801,7 @@ const regionalFieldIndex = {
       "place": "テネシー州",
       "name": "ナッシュビルのセンテニアル・パーク",
       "landmark": "パルテノン館の東玄関",
-      "version": "e0cc29f2c217",
+      "version": "125c86d598c1",
       "fortName": "ナッシュビルのパルテノン館",
       "fortDescription": "ギリシャのアテネにある神殿を再現した、ナッシュビルの美術館です。始まりは1897年、テネシー州の誕生100年を祝う博覧会のために造られたパルテノン神殿でした。"
     },
@@ -811,7 +811,7 @@ const regionalFieldIndex = {
       "place": "ケンタッキー州",
       "name": "チャーチルダウンズの双塔とパドック",
       "landmark": "双塔を持つ歴史スタンドのパドック側回廊口",
-      "version": "41061e670099",
+      "version": "8f0852bb2eb4",
       "fortName": "チャーチルダウンズ競馬場の双塔スタンド",
       "fortDescription": "ケンタッキーダービーの舞台、チャーチルダウンズ競馬場の観客席です。1895年に完成した二つの尖塔は、最初の設計図にはありませんでした。24歳の製図技師が、建物の目印にと描き加えたものです。"
     },
@@ -821,7 +821,7 @@ const regionalFieldIndex = {
       "place": "ミシシッピ州",
       "name": "ナチェズのロザリー邸と川岸",
       "landmark": "ロザリー邸の北正玄関",
-      "version": "8550415e718b",
+      "version": "694cabfbbee1",
       "fortName": "ロザリー邸",
       "fortDescription": "ミシシッピ川沿いの町ナチェズで、1823年に完成した邸宅です。家族の住まいとして建てられましたが、南北戦争で北軍が町を占領すると、軍の司令部にも使われました。"
     },
@@ -831,7 +831,7 @@ const regionalFieldIndex = {
       "place": "ルイジアナ州",
       "name": "ジャクソン広場とセントルイス大聖堂",
       "landmark": "セントルイス大聖堂",
-      "version": "1b2ea6f280e9",
+      "version": "5cdd1e4431c3",
       "fortDescription": "ニューオーリンズでカトリックの人々が礼拝に集まる大聖堂です。1727年に建てられた教会は、1788年の大火で焼失しました。新しい教会が完成し、大聖堂として祝福を受けたのは1794年です。"
     },
     {
@@ -840,7 +840,7 @@ const regionalFieldIndex = {
       "place": "アーカンソー州",
       "name": "ホットスプリングスの浴場街",
       "landmark": "フォーダイス浴場",
-      "version": "47a02423684d",
+      "version": "f7a789d908c8",
       "fortDescription": "温泉を利用して人々が体を休めた、ホットスプリングスの浴場です。1915年から1962年まで営業し、長く空き家になった後、1989年に国立公園の案内所として再出発しました。"
     },
     {
@@ -849,7 +849,7 @@ const regionalFieldIndex = {
       "place": "オクラホマ州",
       "name": "アーケイディアのルート66",
       "landmark": "アーケイディア円形納屋",
-      "version": "65201cf68908",
+      "version": "0da98c2d1fc0",
       "fortDescription": "干し草や穀物をしまい、家畜を飼うために1898年に建てられた丸い納屋です。建った当初から町の集会所も兼ねていて、ダンスの夜には楽器を手にした音楽家たちも集まりました。"
     },
     {
@@ -858,7 +858,7 @@ const regionalFieldIndex = {
       "place": "テキサス州",
       "name": "ミッション・サン・ホセ",
       "landmark": "ミッション・サン・ホセ教会の西玄関",
-      "version": "c8b654aa8987",
+      "version": "1f8311ba43d3",
       "fortName": "ミッション・サン・ホセ教会",
       "fortDescription": "サンアントニオで1720年に始まった、キリスト教を伝えるための拠点にある教会です。規模と美しさから「伝道所の女王」と呼ばれたこの場所では、1930年代に教会の一部や穀倉が修復されました。"
     },
@@ -868,7 +868,7 @@ const regionalFieldIndex = {
       "place": "ニューメキシコ州",
       "name": "バンデリアのフリホーレス渓谷",
       "landmark": "バンデリア国定公園ビジターセンターの南東玄関",
-      "version": "222b7b79b880",
+      "version": "af9fb3dc1748",
       "fortName": "バンデリア国定公園ビジターセンター",
       "fortDescription": "バンデリアで、先住民の住居跡や見学路を紹介する案内所です。1930年代、世界恐慌の時代に仕事を求める若者たちが参加した市民保全部隊によって建てられました。"
     },
@@ -878,7 +878,7 @@ const regionalFieldIndex = {
       "place": "コロラド州",
       "name": "パイクス・ピーク山頂",
       "landmark": "パイクス・ピーク山頂ビジターセンターの上階玄関",
-      "version": "e98016f3bbe6",
+      "version": "4b8e4fcb1d47",
       "fortName": "パイクス・ピーク山頂ビジターセンター",
       "fortDescription": "山の歴史や気候を学べる、パイクス・ピークの頂上の案内所です。2021年に新しい施設がオープンしました。山の成り立ちを学ぶ展示を、館内と屋外の両方で楽しめます。"
     },
@@ -888,7 +888,7 @@ const regionalFieldIndex = {
       "place": "ワイオミング州",
       "name": "オールド・フェイスフル",
       "landmark": "オールド・フェイスフル・インの北玄関",
-      "version": "e2d91e06a7e4",
+      "version": "715c01165500",
       "fortName": "オールド・フェイスフル・イン",
       "fortDescription": "イエローストーン国立公園で旅人を迎える丸太造りのホテルです。1903年から翌年にかけての冬に建てられ、1915年と1927年に、さらに客を迎えられるよう棟が増やされました。"
     },
@@ -898,7 +898,7 @@ const regionalFieldIndex = {
       "place": "モンタナ州",
       "name": "アンセルモ鉱山跡",
       "landmark": "アンセルモ鉱山・主巻上機棟の南玄関",
-      "version": "1ef769d6ba9e",
+      "version": "065c91dd8887",
       "fortName": "アンセルモ鉱山・主巻上機棟",
       "fortDescription": "鉱山の地下と地上を結ぶ、巨大な巻き上げ機を収めた建物です。1887年に坑道を掘り始めたアンセルモ鉱山では銅や亜鉛、銀などを採掘し、800人を超える人々が働きました。"
     },
@@ -908,7 +908,7 @@ const regionalFieldIndex = {
       "place": "アイダホ州",
       "name": "クレーターズ・オブ・ザ・ムーン",
       "landmark": "ロバート・リンバート・ビジターセンターの東の副玄関",
-      "version": "c4697503eda7",
+      "version": "aeca53a771a9",
       "fortName": "ロバート・リンバート・ビジターセンター",
       "fortDescription": "溶岩が広がるクレーターズ・オブ・ザ・ムーンを訪れる人のための案内所です。名前の由来は探検家のロバート・リンバート。この土地を歩いて地図をつくり、写真でその姿を広めた人です。"
     },
@@ -918,7 +918,7 @@ const regionalFieldIndex = {
       "place": "ユタ州",
       "name": "フルータの谷",
       "landmark": "ギフォード旧農家の東玄関",
-      "version": "4039a9e92cf9",
+      "version": "890c9d389496",
       "fortName": "ギフォード旧農家",
       "fortDescription": "フルータで農家の暮らしを伝える、1908年築の住宅です。ギフォード一家は1929年から40年にわたってここで暮らしました。地区で最後まで人が住んでいた民家です。"
     },
@@ -928,7 +928,7 @@ const regionalFieldIndex = {
       "place": "アリゾナ州",
       "name": "レッドヒルズのサワロ群落",
       "landmark": "レッドヒルズ・ビジターセンターの来訪者用玄関",
-      "version": "b20c3eb46bfe",
+      "version": "066e8220b0d9",
       "fortName": "レッドヒルズ・ビジターセンター",
       "fortDescription": "巨大なサボテンで知られるサワロ国立公園の西地区を案内する施設です。サボテンを守るための保護区ができたのは1933年。この案内所があるツーソン山地は、1961年に保護区に加わりました。"
     },
@@ -938,7 +938,7 @@ const regionalFieldIndex = {
       "place": "ネバダ州",
       "name": "ラスベガス・Sphereの東広場",
       "landmark": "Sphereの地上玄関 Plaza Entry",
-      "version": "50fc4b9b3adb",
+      "version": "e8dc68c58cd3",
       "fortName": "スフィア（Sphere）",
       "fortDescription": "ラスベガスで音楽や映像を楽しめる、巨大な球形の会場です。2023年9月29日、ロックバンドU2のコンサートで幕を開けました。その公演は映画にもなり、同じ会場で上映されました。"
     },
@@ -948,7 +948,7 @@ const regionalFieldIndex = {
       "place": "カリフォルニア州",
       "name": "グリフィス天文台と尾根の前庭",
       "landmark": "グリフィス天文台の北玄関",
-      "version": "c00b052fb0ce",
+      "version": "5b9d7b755906",
       "fortName": "グリフィス天文台",
       "fortDescription": "ロサンゼルスの市民に星空を身近に感じてもらうためにつくられた天文台です。1935年の開館以来、入館は無料。天文学者だけでなく、訪れた人も望遠鏡をのぞいて宇宙を観察できます。"
     },
@@ -958,7 +958,7 @@ const regionalFieldIndex = {
       "place": "オレゴン州",
       "name": "マルトノマ滝とロッジ",
       "landmark": "マルトノマ・フォールズ・ロッジの北側の売店戸",
-      "version": "bbedefc3d3f7",
+      "version": "2bf88359fdbe",
       "fortName": "マルトノマ・フォールズ・ロッジ",
       "fortDescription": "マルトノマ滝を訪れる旅人のために、1925年に建てられた山荘です。滝のそばまで道路が通じて観光客が増えると、食事も宿泊もできるこの建物が旅の途中の休み場所になりました。"
     },
@@ -968,7 +968,7 @@ const regionalFieldIndex = {
       "place": "ワシントン州",
       "name": "シアトル水族館とウォーターフロント",
       "landmark": "水族館オーシャン・パビリオン南面の主玄関",
-      "version": "cff8a7d22c6d",
+      "version": "52beb1f3c234",
       "fortName": "シアトル水族館 オーシャン・パビリオン",
       "fortDescription": "シアトル水族館で、熱帯の海の生き物に出会える展示館です。2024年8月に開館しました。館内に再現されたのは、多くの種類のサンゴが育つ海域「コーラル・トライアングル」の生態系です。"
     },
@@ -978,7 +978,7 @@ const regionalFieldIndex = {
       "place": "アラスカ州",
       "name": "ケネコット銅鉱山町と氷河の谷",
       "landmark": "旧ブラックバーン校の南南東の戸",
-      "version": "ea6b4a9715b0",
+      "version": "2519d105beeb",
       "fortName": "旧ブラックバーン校",
       "fortDescription": "銅山の町ケネコットで初めての学校となった、一教室だけの校舎です。1914年にブラックバーンから移されました。1920年には昼に学ぶ子どもが8人、夜に学ぶ生徒は23か国から126人もいました。"
     },
@@ -988,7 +988,7 @@ const regionalFieldIndex = {
       "place": "ハワイ州",
       "name": "ハレアカラ国立公園・キーパフル海岸",
       "landmark": "キーパフル案内所の北妻面の戸",
-      "version": "e08cbfe5fb5e",
+      "version": "10f81ea721dc",
       "fortName": "キーパフル案内所",
       "fortDescription": "マウイ島のハレアカラ国立公園で、キーパフル地区の散策を案内する施設です。何百年も前からハワイの人々が暮らしてきたこの地区の一部は、1969年に国立公園に加わりました。"
     }
@@ -1000,7 +1000,7 @@ const regionalFieldIndex = {
       "place": "アイルランド",
       "name": "キルケニー城とパレード広場",
       "landmark": "キルケニー城のパレード側の公開門",
-      "version": "9f6100c21695",
+      "version": "71ea27a1bd3a",
       "fortName": "キルケニー城",
       "fortDescription": "キルケニー城は12世紀に築かれ、バトラー家が約600年暮らした城です。ノア川を見下ろす庭園を歩き、19世紀のピクチャー・ギャラリーで絵画も楽しめます。"
     },
@@ -1010,7 +1010,7 @@ const regionalFieldIndex = {
       "place": "イギリス",
       "name": "タイタニック・ベルファストと造船所",
       "landmark": "タイタニック・ベルファストの船台側（北）の自動引き戸",
-      "version": "7c748ee1a433",
+      "version": "a817a59b3fac",
       "fortName": "タイタニック・ベルファスト",
       "fortDescription": "タイタニック号とオリンピック号が造られ、海へ送り出された船台のそばに立つ博物館です。広場の地面には二つの船の実物大の輪郭が光で描かれています。"
     },
@@ -1020,7 +1020,7 @@ const regionalFieldIndex = {
       "place": "アイスランド",
       "name": "ハキズの案内所とアルマンナギャー",
       "landmark": "ハキズ案内所の南西玄関",
-      "version": "26ec44616f83",
+      "version": "91b8cc2867fd",
       "fortName": "ハキズ案内所",
       "fortDescription": "シンクヴェトリル国立公園の自然と歴史を、さわって学べる展示で紹介する案内所です。展望台のすぐそばから、アルマンナギャーの裂け目へ続く道に出られます。"
     },
@@ -1030,7 +1030,7 @@ const regionalFieldIndex = {
       "place": "ポルトガル",
       "name": "ボンフィン農園とドウロの段畑",
       "landmark": "ボンフィン農園の外門と旧貯蔵棟",
-      "version": "d9ed03a46a12",
+      "version": "aa2e4d619b67",
       "fortName": "キンタ・ド・ボンフィン",
       "fortDescription": "1896年にドウズ社が手に入れた、ドウロ川を望むワイン農園です。南向きのぶどう畑の見学路を歩き、昔の貯蔵棟で農園の歩みを知ることができます。"
     },
@@ -1040,7 +1040,7 @@ const regionalFieldIndex = {
       "place": "スペイン",
       "name": "サン・パウ旧病院とガウディ通り",
       "landmark": "サン・パウ旧病院の街路側の公開鉄門",
-      "version": "045b40275cc2",
+      "version": "79a4e2320421",
       "fortName": "サン・パウ旧病院",
       "fortDescription": "カタルーニャの建築家リュイス・ドメネク・イ・モンタネールが設計した、色鮮やかな元病院です。庭に囲まれた病棟や地下通路をめぐり、建物の工夫を見学できます。"
     },
@@ -1050,7 +1050,7 @@ const regionalFieldIndex = {
       "place": "アンドラ",
       "name": "メリチェイ新聖堂と東バリラの谷",
       "landmark": "メリチェイ新聖堂の西の戸",
-      "version": "6da1dfc2052e",
+      "version": "928003d1be44",
       "fortName": "メリチェイ新聖堂",
       "fortDescription": "アンドラの守護聖人メリチェイの聖母をまつる、白いアーチが連なる聖堂です。1972年の火事の後、建築家リカルド・ボフィルの設計で1976年に新しくなりました。"
     },
@@ -1060,7 +1060,7 @@ const regionalFieldIndex = {
       "place": "フランス",
       "name": "アルク＝エ＝スナン王立製塩所",
       "landmark": "門衛棟の中庭側中央の鉄格子戸",
-      "version": "aa9c8729611f",
+      "version": "54daf921c007",
       "fortName": "アルク＝エ＝スナン王立製塩所",
       "fortDescription": "ルイ15世の命令で1775年から1779年に造られた、塩を作るための工場です。半円形に並ぶ住まいと作業場を歩けば、昔の塩づくりの町のようすに出会えます。"
     },
@@ -1070,7 +1070,7 @@ const regionalFieldIndex = {
       "place": "ベルギー",
       "name": "C-mineと旧ウィンテルスラフ炭鉱",
       "landmark": "エネルギー棟の南正面、黒い鋼製ポータルの中央ガラス戸",
-      "version": "b756602669d2",
+      "version": "9f157f9aa83e",
       "fortName": "C-mine",
       "fortDescription": "かつてのウィンテルスラフ炭鉱を、アートやデザインが集まる場所へ生まれ変わらせた施設です。高い二つの立坑櫓や赤煉瓦の建物に、炭鉱だったころの面影が残ります。"
     },
@@ -1080,7 +1080,7 @@ const regionalFieldIndex = {
       "place": "オランダ",
       "name": "キンデルダイクの風車と干拓地",
       "landmark": "ブロクウェール博物館風車の木門",
-      "version": "9f88a258b70f",
+      "version": "96ffe8302434",
       "fortName": "ブロクウェール博物館風車",
       "fortDescription": "1630年に建てられたキンデルダイク最古の風車で、風を受けるために建物の上半分が丸ごと回ります。外には水をくみ出す大きな水車があり、中では1950年代の暮らしを見学できます。"
     },
@@ -1090,7 +1090,7 @@ const regionalFieldIndex = {
       "place": "ルクセンブルク",
       "name": "ノイミュンスター修道院とアルゼットの谷",
       "landmark": "ロベール・ブルッフ棟の石アーチ戸",
-      "version": "685f900b68ff",
+      "version": "6de159749159",
       "fortName": "ノイミュンスター修道院文化センター",
       "fortDescription": "17世紀の修道院を生かした、音楽会や展示が開かれる文化センターです。石造りの中庭から、アルゼット川の谷と古い城壁の景色を楽しめます。"
     },
@@ -1100,7 +1100,7 @@ const regionalFieldIndex = {
       "place": "モナコ",
       "name": "海洋博物館とロシェの海岸",
       "landmark": "海洋博物館北西面の公開アーチ戸",
-      "version": "1ef53269353c",
+      "version": "6c24dcb8cd31",
       "fortName": "モナコ海洋博物館",
       "fortDescription": "モナコの海を研究したアルベール1世がつくり、1910年に開館した博物館です。古くから親しまれる水族館で、地中海から熱帯までの生きものを観察できます。"
     },
@@ -1110,7 +1110,7 @@ const regionalFieldIndex = {
       "place": "ドイツ",
       "name": "ヴッパータール中央駅と懸垂鉄道",
       "landmark": "中央駅の下段正面、北北西を向く公開出口1のガラス戸",
-      "version": "962b43761c9c",
+      "version": "486eb3925f26",
       "fortName": "ヴッパータール中央駅",
       "fortDescription": "街の玄関口となるヴッパータール中央駅の前には、広い広場と歩行者橋があります。橋の下を通る大通りのそばで、空中を走る青い懸垂鉄道も見られます。"
     },
@@ -1120,7 +1120,7 @@ const regionalFieldIndex = {
       "place": "デンマーク",
       "name": "イェリングの二つの墳丘",
       "landmark": "イェリング集会所の東を向くガラス戸",
-      "version": "67911a03b6da",
+      "version": "35276ccc4709",
       "fortName": "イェリング集会所",
       "fortDescription": "赤茶色の瓦が壁から屋根までを包む、2016年に開かれた町の集会所です。向かいの記念公園には、約千年前の王たちの墳丘とルーン石碑が残っています。"
     },
@@ -1130,7 +1130,7 @@ const regionalFieldIndex = {
       "place": "ノルウェー",
       "name": "ボルグンのスターヴ教会と谷",
       "landmark": "ボルグン・スターヴ教会の南ポーチ",
-      "version": "41926a567198",
+      "version": "cb3eb6bbdac5",
       "fortName": "ボルグン・スターヴ教会",
       "fortDescription": "12世紀ごろに建てられた、柱で支える木造の教会です。何段にも重なる屋根と竜の頭の飾り、細かな彫刻が、中世の職人の技を今に伝えます。今も谷あいで大切に守られています。"
     },
@@ -1140,7 +1140,7 @@ const regionalFieldIndex = {
       "place": "スウェーデン",
       "name": "ラポニア自然案内所とラーンガス湖",
       "landmark": "ラポニア自然案内所（Naturum Laponia）の南口",
-      "version": "70bbf00b0efe",
+      "version": "68911623a3e2",
       "fortName": "ラポニア自然案内所",
       "fortDescription": "ラポニア世界遺産の山、森、湿地やサーミの文化を紹介する案内所です。ここから四つの国立公園へ向かう旅の準備をして、ラーンガス湖のそばを歩けます。"
     },
@@ -1150,7 +1150,7 @@ const regionalFieldIndex = {
       "place": "フィンランド",
       "name": "ヴァプリッキ博物館とタンメルコスキ",
       "landmark": "ヴァプリッキ博物館（Museokeskus Vapriikki）主ホールの来館口",
-      "version": "3c4db083d7ba",
+      "version": "d8a6726b29b6",
       "fortName": "ヴァプリッキ博物館",
       "fortDescription": "赤れんがの旧タンペッラ工場を利用した博物館です。かつて工場の機械が動いていた場所に、自然史やスポーツなど、テーマの異なる展示室が集まっています。"
     },
@@ -1160,7 +1160,7 @@ const regionalFieldIndex = {
       "place": "エストニア",
       "name": "タリン歌の広場",
       "landmark": "歌の広場の合唱舞台（Tallinna laululava）",
-      "version": "b98060e09c3d",
+      "version": "85e058465e8f",
       "fortName": "タリン歌の広場の合唱舞台",
       "fortDescription": "大きな合唱祭で歌い手たちが集まる、タリンの野外舞台です。二本のアーチに支えられた屋根は音を客席へ届け、舞台脇には高さ42メートルの聖火塔も立っています。"
     },
@@ -1170,7 +1170,7 @@ const regionalFieldIndex = {
       "place": "ラトビア",
       "name": "クルディーガのバンゲルト邸とヴェンタ川",
       "landmark": "クルディーガ地区博物館・バンゲルト邸の側戸",
-      "version": "246e892886ba",
+      "version": "f53a2d744785",
       "fortName": "クルディーガ地区博物館・バンゲルト邸",
       "fortDescription": "バンゲルト邸は、クルディーガの歴史を伝える地区博物館です。20世紀初めの裕福な住民の部屋を再現した展示で、当時の町の暮らしをのぞくことができます。"
     },
@@ -1180,7 +1180,7 @@ const regionalFieldIndex = {
       "place": "リトアニア",
       "name": "ケルナヴェの木柵門と丘砦",
       "landmark": "復元された職人屋敷の北東にある公開門",
-      "version": "d916d244e003",
+      "version": "034e0916b7a6",
       "fortName": "ケルナヴェ野外展示の職人屋敷",
       "fortDescription": "ケルナヴェの谷に、13～14世紀の職人の家を考古学の成果から復元した野外展示です。木の家や作業小屋を巡ると、中世の人々の暮らしや仕事を想像できます。"
     },
@@ -1190,7 +1190,7 @@ const regionalFieldIndex = {
       "place": "ポーランド",
       "name": "ヴィエリチカの塩水濃縮塔と聖キンガ公園",
       "landmark": "塩水濃縮塔の北北東の公開アーチ",
-      "version": "8bcd46f29069",
+      "version": "0e870302d0e8",
       "fortName": "ヴィエリチカ塩水濃縮塔",
       "fortDescription": "ヴィエリチカ塩水濃縮塔は、塩水を枝の壁に流しながら、散歩を楽しめる木造の施設です。八角形の展望塔に上がれば、世界遺産の岩塩坑の町と公園を見渡せます。"
     },
@@ -1200,7 +1200,7 @@ const regionalFieldIndex = {
       "place": "チェコ",
       "name": "ドルニー・ヴィートコヴィツェ",
       "landmark": "旧ガスホルダーを転用した多目的ホールGong",
-      "version": "7b11d1666e98",
+      "version": "2f05822eec66",
       "fortName": "多目的ホールGong",
       "fortDescription": "Gongは、かつて製鉄所のガスをためた大きなタンクを改装した多目的ホールです。コンサートや展覧会が開かれ、昔の鉄骨と新しい舞台が同じ建物で出会います。"
     },
@@ -1210,7 +1210,7 @@ const regionalFieldIndex = {
       "place": "スロバキア",
       "name": "チェルヴェニー・クラシュトルの修道院とドゥナイェツ川",
       "landmark": "旧修道院の第一中庭へ通じる西門",
-      "version": "5914871f2c28",
+      "version": "67f83e2665dd",
       "fortName": "チェルヴェニー・クラシュトル修道院",
       "fortDescription": "チェルヴェニー・クラシュトルは、14世紀にカルトゥジオ会の修道士が築き始めた修道院です。石とれんがの建物の中庭を歩くと、修道士が静かに暮らした部屋や庭を見つけられます。"
     },
@@ -1220,7 +1220,7 @@ const regionalFieldIndex = {
       "place": "オーストリア",
       "name": "グロースグロックナーを望む展望広場",
       "landmark": "国立公園案内所の緑の入口",
-      "version": "47fde9ec9158",
+      "version": "58f6998a6712",
       "fortName": "カイザー・フランツ・ヨーゼフス・ヘーエ案内所",
       "fortDescription": "カイザー・フランツ・ヨーゼフス・ヘーエは、オーストリア最高峰グロースグロックナーを望む展望地です。標高2,369メートルの案内所には、山や氷河を知る展示もあります。"
     },
@@ -1230,7 +1230,7 @@ const regionalFieldIndex = {
       "place": "スイス",
       "name": "ヴヴェイの市場広場とレマン湖",
       "landmark": "グルネット南正面の公開柱廊",
-      "version": "b72dbce40c5b",
+      "version": "b4c3587f1bab",
       "fortName": "グルネット",
       "fortDescription": "グルネットは、ヴヴェイの市場広場の北側に建つ、かつての穀物倉庫です。1808～1809年に建てられ、石の柱が支える屋根の下は、市場や催しの会場として使われています。"
     },
@@ -1240,7 +1240,7 @@ const regionalFieldIndex = {
       "place": "リヒテンシュタイン",
       "name": "バルツァースの教会とグーテンベルク城丘",
       "landmark": "Pfarrkirche St. Nikolaus（聖ニコラウス教会）",
-      "version": "78689d2c860a",
+      "version": "3d031a466942",
       "fortName": "聖ニコラウス教会",
       "fortDescription": "バルツァースの聖ニコラウス教会は、グーテンベルク城の丘を望む村の教会です。城へ続く散策路とあわせて歩けば、岩丘とブドウ畑に囲まれた町の景色を楽しめます。"
     },
@@ -1250,7 +1250,7 @@ const regionalFieldIndex = {
       "place": "ハンガリー",
       "name": "エステルハージ宮殿とフランス式公園",
       "landmark": "エステルハージ宮殿南側の中央サラ・テレナ庭園門",
-      "version": "6c2b97d9216c",
+      "version": "d4bead55c3db",
       "fortName": "エステルハージ宮殿",
       "fortDescription": "エステルハージ宮殿は、華やかなバロックとロココの部屋、フランス式庭園をもつ宮殿です。作曲家ハイドンが音楽をつくった場所としても知られ、音楽と庭園を一緒に楽しめます。"
     },
@@ -1260,7 +1260,7 @@ const regionalFieldIndex = {
       "place": "スロベニア",
       "name": "タルティーニ広場とピラン旧市庁舎",
       "landmark": "ピラン旧市庁舎南西正面のアーケード中央開口",
-      "version": "c45a1becf395",
+      "version": "2acc0e8ae49e",
       "fortName": "ピラン市庁舎",
       "fortDescription": "タルティーニ広場に面した市庁舎は、1879年に建て替えられました。正面を飾るのは本を開いたヴェネツィアのライオンです。中庭には、取引の際に寸法を確かめた石が残ります。"
     },
@@ -1270,7 +1270,7 @@ const regionalFieldIndex = {
       "place": "クロアチア",
       "name": "カメルレンゴ要塞東門とリヴァ",
       "landmark": "カメルレンゴ要塞東正面の石造アーチ城門",
-      "version": "b20df446a34d",
+      "version": "8d6777120100",
       "fortName": "カメルレンゴ要塞",
       "fortDescription": "カメルレンゴ要塞は、ヴェネツィアの時代に1420年から1437年にかけて築かれた海辺の要塞です。四隅の塔をもつ石の城壁は、夏になるとコンサートや劇の舞台にもなります。"
     },
@@ -1280,7 +1280,7 @@ const regionalFieldIndex = {
       "place": "サンマリノ",
       "name": "プッブリコ宮殿と自由広場",
       "landmark": "プッブリコ宮殿北西正面の3連尖頭アーチ中央開口",
-      "version": "68a9c57b8838",
+      "version": "ecc5fd4cabfa",
       "fortName": "プッブリコ宮殿",
       "fortDescription": "プッブリコ宮殿は、サンマリノ共和国の大切な式典や議会が開かれる建物です。自由広場に面した石造りの宮殿を訪ねれば、小さな共和国の政治の中心に触れられます。"
     },
@@ -1290,7 +1290,7 @@ const regionalFieldIndex = {
       "place": "バチカン",
       "name": "サン・ピエトロ大聖堂とサン・ピエトロ広場",
       "landmark": "サン・ピエトロ大聖堂東正面の中央ポルティコ開口",
-      "version": "589e250074ea",
+      "version": "fc89e28e428d",
       "fortName": "サン・ピエトロ大聖堂",
       "fortDescription": "広場から大聖堂の正面を見上げると、キリスト、洗礼者ヨハネ、11人の使徒の像が並んでいます。聖堂の名になった聖ペトロの像は建物の中にあります。"
     },
@@ -1300,7 +1300,7 @@ const regionalFieldIndex = {
       "place": "イタリア",
       "name": "カゼルタ宮殿と王立公園パルテール",
       "landmark": "カゼルタ宮殿北側の中央馬車通しアーチ門",
-      "version": "820220999bed",
+      "version": "9265a1db86f4",
       "fortName": "カゼルタ宮殿",
       "fortDescription": "ブルボン家の王のために建てられた宮殿です。北側の門からは、王立公園の奥へ向かっておよそ3キロにわたって延びる水路と、木立の間に連なる噴水を見渡せます。"
     },
@@ -1310,7 +1310,7 @@ const regionalFieldIndex = {
       "place": "マルタ",
       "name": "聖エルモ砦閲兵広場",
       "landmark": "聖エルモ内堡・マルタ十字紋下のアーチ門",
-      "version": "bc08d49bbd0c",
+      "version": "389b98774374",
       "fortName": "聖エルモ砦",
       "fortDescription": "聖エルモ砦は二つの港を見渡せる半島の先端にあり、1552年に星形の要塞として築かれました。現在は砦の中にマルタの歴史をたどる国立戦争博物館があります。"
     },
@@ -1320,7 +1320,7 @@ const regionalFieldIndex = {
       "place": "ルーマニア",
       "name": "アルバ・カロリナ星形要塞第3門",
       "landmark": "第3門・カロル6世騎馬彫像下のバロック凱旋アーチ門",
-      "version": "3af4ee058ecd",
+      "version": "8b1cd8d45bb2",
       "fortName": "アルバ・カロリナ要塞第3門",
       "fortDescription": "18世紀に築かれた星形要塞の第3門には、中央に車が通る大きなアーチ、両側に歩行者用の小さなアーチがあります。門の上で馬に乗っているのは皇帝カール6世です。"
     },
@@ -1330,7 +1330,7 @@ const regionalFieldIndex = {
       "place": "ブルガリア",
       "name": "リラの僧院とリルスカ川渓谷",
       "landmark": "リラの僧院西側・木骨チャルダク下のドゥプニツァ門",
-      "version": "cfa369f29840",
+      "version": "295562809b29",
       "fortName": "リラ僧院",
       "fortDescription": "10世紀に聖イヴァン・リルスキが開いた山あいの僧院です。19世紀の火災後に再建された聖堂や回廊には、当時のブルガリアの建築や美術の特徴がよく表れています。"
     },
@@ -1340,7 +1340,7 @@ const regionalFieldIndex = {
       "place": "ボスニア・ヘルツェゴビナ",
       "name": "ヴィシェグラード・ソコロヴィッチ橋とドリナ川",
       "landmark": "ドリナ川右岸橋詰・クルス監視塔を背負うキャラバン石門",
-      "version": "c789227766b8",
+      "version": "80da679a33f5",
       "fortName": "ソコロヴィッチ橋のたもとの石門",
       "fortDescription": "白い壁と赤茶色の瓦屋根が目印の石門です。門から続く石畳の先には、16世紀末に建築家ミマール・スィナンが手がけたソコロヴィッチ橋の11のアーチが並びます。"
     },
@@ -1350,7 +1350,7 @@ const regionalFieldIndex = {
       "place": "セルビア",
       "name": "ベオグラード要塞とカルメグダン",
       "landmark": "上城のサハト門とサハト塔（時計塔）",
-      "version": "429fe068c083",
+      "version": "855c956cadb0",
       "fortName": "ベオグラード要塞のサハト門と時計塔",
       "fortDescription": "サハト塔は、ベオグラード要塞の上城に立つ時計塔です。18世紀半ばに建てられ、アーチ形のサハト門とともに城への入口を飾っています。高さは約28メートルあります。"
     },
@@ -1360,7 +1360,7 @@ const regionalFieldIndex = {
       "place": "モンテネグロ",
       "name": "コトル旧市街と海の門",
       "landmark": "海の門（旧市街の西門）",
-      "version": "b6a2daf0f382",
+      "version": "12fd46aac416",
       "fortName": "コトル旧市街の海の門",
       "fortDescription": "海の門は、コトル旧市街の西側に開く大きな入口です。現在の姿は1555年のもので、石造りの門をくぐると武器広場へ出ます。近くの時計塔とともに、旧市街を歩く人の目印です。"
     },
@@ -1370,7 +1370,7 @@ const regionalFieldIndex = {
       "place": "アルバニア",
       "name": "ベラトの千の窓とオスム川",
       "landmark": "ベラト城アクロポリス東門とバービカン",
-      "version": "5c65cdb17dc6",
+      "version": "67b12701ea6e",
       "fortName": "ベラト城の東門",
       "fortDescription": "ベラト城は、丘の上に城壁と家並みが広がる歴史ある城です。多くは13世紀に造られ、城内にはビザンツ時代の教会も残ります。東門を通ると、石畳の道が続きます。"
     },
@@ -1380,7 +1380,7 @@ const regionalFieldIndex = {
       "place": "北マケドニア",
       "name": "オフリド湖と聖ヨハネ・カネオ教会",
       "landmark": "聖ヨハネ神学者カネオ教会",
-      "version": "6b845c7246b0",
+      "version": "ade89555ed54",
       "fortDescription": "聖ヨハネ神学者カネオ教会は、オフリド湖を見下ろす岩場に建つ教会です。13世紀の建物で、赤い瓦屋根と石の壁が青い湖によく映えます。ビザンツとアルメニアの建築の工夫を合わせた姿も特徴です。"
     },
     {
@@ -1389,7 +1389,7 @@ const regionalFieldIndex = {
       "place": "ギリシャ",
       "name": "アクロポリスの西登坂とプロピュライア",
       "landmark": "プロピュライア",
-      "version": "0ad26e98143c",
+      "version": "a5a33dcd5b90",
       "fortDescription": "プロピュライアは、アテネのアクロポリスに入るための大きな門です。紀元前437年から432年に造られ、大理石の柱が並びます。門の向こうには神殿が並ぶ丘の上の広場が広がります。"
     },
     {
@@ -1398,7 +1398,7 @@ const regionalFieldIndex = {
       "place": "キプロス",
       "name": "パフォス旧港と中世の城",
       "landmark": "パフォス城",
-      "version": "ea30bd04888b",
+      "version": "07dd5c8491d1",
       "fortDescription": "パフォス城は、旧港の入口を守る石造りの小さな城です。いま残る建物は1592年にオスマン帝国が再建したもので、港を見渡せます。唯一の入口の上には、再建を伝える銘板が残ります。"
     },
     {
@@ -1407,7 +1407,7 @@ const regionalFieldIndex = {
       "place": "モルドバ",
       "name": "オルヘイ・ベキのラウト川と洞窟修道院",
       "landmark": "ペシュテラ洞窟修道院の入口と鐘楼",
-      "version": "763a6dcfce06",
+      "version": "647525ce74ad",
       "fortName": "ペシュテラ洞窟修道院",
       "fortDescription": "ペシュテラ洞窟修道院は、石灰岩の崖を掘って造られた礼拝の場所です。鐘楼のそばの入口から石段を下ると、岩の中の小さな教会へ進めます。この地域には、修道士が祈りに使った洞窟も多く残ります。"
     },
@@ -1417,7 +1417,7 @@ const regionalFieldIndex = {
       "place": "ウクライナ",
       "name": "キーウの聖ソフィア大聖堂と広場",
       "landmark": "聖ソフィア大聖堂の鐘楼と門",
-      "version": "b9d5e0936b62",
+      "version": "fd8a78268376",
       "fortName": "聖ソフィア大聖堂の鐘楼",
       "fortDescription": "聖ソフィア大聖堂は、11世紀に建てられたキーウの大聖堂です。鐘楼は17世紀末から18世紀初めに造られ、広場に面した華やかな入口になっています。"
     },
@@ -1427,7 +1427,7 @@ const regionalFieldIndex = {
       "place": "ベラルーシ",
       "name": "ミール城の門塔と庭園",
       "landmark": "ミール城の西門塔",
-      "version": "829d3c3c146e",
+      "version": "6d061b9f6c56",
       "fortName": "ミール城",
       "fortDescription": "ミール城は、15世紀末から16世紀初めに築かれたベラルーシの城です。五つの塔を持ち、ゴシックを土台に、ルネサンスとバロックの建築が重なります。"
     },
@@ -1437,7 +1437,7 @@ const regionalFieldIndex = {
       "place": "ロシア",
       "name": "モスクワの赤の広場",
       "landmark": "スパスカヤ塔の赤の広場側の門",
-      "version": "4b6345726ddb",
+      "version": "b621594550f5",
       "fortName": "スパスカヤ塔",
       "fortDescription": "1491年に建てられた、モスクワのクレムリンの東壁にある門塔です。赤の広場から見上げると、黒い文字盤に金色の針が映える大時計と、尖塔の先の赤い星が目に入ります。"
     }
@@ -1449,7 +1449,7 @@ const regionalFieldIndex = {
       "place": "トルコ",
       "name": "イスタンブールのトプカプ宮殿・敬礼の門",
       "landmark": "トプカプ宮殿の敬礼の門（Bab-üs Selâm）",
-      "version": "20075b536375",
+      "version": "d18e3f65211e",
       "fortName": "敬礼の門",
       "fortDescription": "トプカプ宮殿の第一中庭と第二中庭を結ぶ門です。プラタナスの木々の間から、とがった屋根の塔が左右に一つずつ見えます。"
     },
@@ -1459,7 +1459,7 @@ const regionalFieldIndex = {
       "place": "ジョージア",
       "name": "トビリシ・アバノトゥバニの硫黄浴場",
       "landmark": "オルベリアニ浴場（チェレリ・アバノ）の彩色正面と低い煉瓦ドーム",
-      "version": "6a5e5bab2f52",
+      "version": "ce91b6fc4b57",
       "fortName": "オルベリアニ浴場",
       "fortDescription": "トビリシの温泉街でひときわ目を引くのが、色鮮やかなタイルで飾られた浴場です。周りには、れんがを丸く積んだ低い屋根が並びます。"
     },
@@ -1469,7 +1469,7 @@ const regionalFieldIndex = {
       "place": "アルメニア",
       "name": "セヴァン湖の修道院",
       "landmark": "セヴァナヴァンクのアラケロツ教会とアストヴァツァツィン教会",
-      "version": "6c289e55ea96",
+      "version": "ee69d5ab4c41",
       "fortName": "セヴァナヴァンク修道院",
       "fortDescription": "セヴァン湖に突き出た半島の丘に、二つの教会が寄り添っています。暗い玄武岩の壁の上に、明るい色の石で造った塔が立っています。"
     },
@@ -1479,7 +1479,7 @@ const regionalFieldIndex = {
       "place": "アゼルバイジャン",
       "name": "シェキ・ハーン宮殿の庭園テラス",
       "landmark": "シェキ・ハーン宮殿の南正面、シェベケとムカルナス状の入口",
-      "version": "949b4ce1f835",
+      "version": "67d4a3f0d20f",
       "fortName": "シェキ・ハーン宮殿",
       "fortDescription": "庭の池に面した夏の離宮です。正面の窓を飾る「シェベケ」は、小さな色ガラスを組み合わせて模様を描いたものです。"
     },
@@ -1489,7 +1489,7 @@ const regionalFieldIndex = {
       "place": "シリア",
       "name": "カラアト・サラーフ・アッディーンの岩堀",
       "landmark": "アユーブ朝期宮殿の入口ポルティコとモスクの角形ミナレット",
-      "version": "bfc4053e832f",
+      "version": "3b3078d3517d",
       "fortName": "サラーフ・アッディーン城",
       "fortDescription": "岩を深く掘った堀が、森の尾根を切り分けています。城内では宮殿の入口のそばに、モスクの四角い塔が立っています。"
     },
@@ -1499,7 +1499,7 @@ const regionalFieldIndex = {
       "place": "レバノン",
       "name": "バールベック、バッカス神殿の東側前庭",
       "landmark": "バッカス神殿の東面ポルティコ、中央の巨大な門と石段",
-      "version": "e8651388ecc2",
+      "version": "94a7b37445e3",
       "fortName": "バッカス神殿",
       "fortDescription": "バールベックの主な聖域から少し南に離れた神殿です。東側の石段を上がると、太い柱の列の奥に大きな門が現れます。"
     },
@@ -1509,7 +1509,7 @@ const regionalFieldIndex = {
       "place": "イスラエル",
       "name": "ハイファ、バハイー庭園の下段テラス",
       "landmark": "バーブ廟外苑の白い門柱・黒金の門扉と金色ドーム",
-      "version": "d2d91821e063",
+      "version": "d6575b164b78",
       "fortName": "バーブ廟",
       "fortDescription": "カルメル山の斜面に続く十九段の庭園に、金色のドームが輝きます。ふもとの門は白い柱と黒と金の扉が目印です。"
     },
@@ -1519,7 +1519,7 @@ const regionalFieldIndex = {
       "place": "パレスチナ",
       "name": "ベツレヘム、降誕教会とマンガー広場",
       "landmark": "降誕教会ナルテックス西正面の謙遜の門と石灰岩の控え壁",
-      "version": "7c7f611211b9",
+      "version": "c636e0df52ed",
       "fortName": "降誕教会",
       "fortDescription": "ベツレヘムのマンガー広場に面した教会です。大きな石の壁に開いた小さな入口は「謙遜の門」と呼ばれています。"
     },
@@ -1529,7 +1529,7 @@ const regionalFieldIndex = {
       "place": "ヨルダン",
       "name": "ペトラ、アル＝ハズネとシクの出口",
       "landmark": "アル＝ハズネの二層の岩窟正面、中央戸口、トロスと壺",
-      "version": "0d51918d401e",
+      "version": "dedc55797353",
       "fortName": "アル＝ハズネ",
       "fortDescription": "ペトラの細い岩の道を抜けると、砂岩の壁に彫られた二階建てのような正面が見えてきます。上段の中央には壺の飾りがあります。"
     },
@@ -1539,7 +1539,7 @@ const regionalFieldIndex = {
       "place": "イラク",
       "name": "ウル、ナンナの大ジッグラトと聖域",
       "landmark": "大ジッグラトの三連階段、控壁、傾斜した二段の泥煉瓦テラス",
-      "version": "6fbe2ecbd7de",
+      "version": "9b6241606bdf",
       "fortName": "ウルの大ジッグラト",
       "fortDescription": "平野に日干しれんがを積み上げて造った、階段状の大きな建物です。三方向から上る階段が、正面の高い所で一つに集まります。"
     },
@@ -1549,7 +1549,7 @@ const regionalFieldIndex = {
       "place": "クウェート",
       "name": "クウェート・タワーズと湾岸プロムナード",
       "landmark": "クウェート・タワーズ主塔の二つの青緑色の球体、第二塔、照明塔と地上入口",
-      "version": "1d89bcfda0c5",
+      "version": "04df38aa1dcc",
       "fortName": "クウェート・タワーズ",
       "fortDescription": "湾岸に立つ三本の塔は、形がそれぞれ違います。青緑色の球が上下に二つ付いた主塔の隣には、球が一つの塔と細い照明塔があります。"
     },
@@ -1559,7 +1559,7 @@ const regionalFieldIndex = {
       "place": "バーレーン",
       "name": "マナーマ、アル・ファテフ大モスクの中庭",
       "landmark": "主礼拝堂の中央尖頭アーチ、大ドーム、対のミナレットと両翼のアーケード",
-      "version": "34f942fdcb46",
+      "version": "27bbe674f6f2",
       "fortName": "アル・ファテフ大モスク",
       "fortDescription": "マナーマのモスクを見上げると、白く丸い屋根の両側に細い塔が伸びています。礼拝堂の正面には先のとがったアーチがあります。"
     },
@@ -1569,7 +1569,7 @@ const regionalFieldIndex = {
       "place": "カタール",
       "name": "アル・ズバラ、砦の南門と考古遺跡",
       "landmark": "奥まった南門、三つの丸塔、南東の角塔と胸壁",
-      "version": "95f5d24d3b6c",
+      "version": "72b307bacca4",
       "fortName": "アル・ズバラ砦",
       "fortDescription": "砦の四隅を見比べてみましょう。三つの塔は丸く、南東の一つだけが角ばっています。南の入口は壁の奥に引っ込んでいます。"
     },
@@ -1579,7 +1579,7 @@ const regionalFieldIndex = {
       "place": "アラブ首長国連邦",
       "name": "シャルジャ、アル・ヌール島のバタフライ・ハウス",
       "landmark": "片端まで下がる金色の花柄レース屋根、青緑のガラス壁、入口の暗いくぼみ、葉形の空隙を囲む白い歩行者橋",
-      "version": "40ee82c46acd",
+      "version": "a2b35c683b62",
       "fortName": "バタフライ・ハウス",
       "fortDescription": "アル・ヌール島にある、チョウのための建物です。花模様のレースのような金色の屋根が、青緑のガラスの壁を包んでいます。"
     },
@@ -1589,7 +1589,7 @@ const regionalFieldIndex = {
       "place": "オマーン",
       "name": "ワディ・バニ・ハーリド、主池の東岸歩道橋",
       "landmark": "小岩島の石積み、木柱の寄棟屋根、金属欄干の短い歩道橋と東岸の乾いた橋台",
-      "version": "d952ffc6ee75",
+      "version": "105addd4901a",
       "fortName": "ワディ・バニ・ハーリドのあずまや",
       "fortDescription": "池の小さな岩島に、木の柱で屋根を支えた休み場所があります。東岸の岩場から短い歩道橋を渡って行けます。"
     },
@@ -1599,7 +1599,7 @@ const regionalFieldIndex = {
       "place": "イエメン",
       "name": "ワディ・ダハール、ダール・アル＝ハジャルの南門と岩柱",
       "landmark": "外柵門左の低い守衛棟、右の大樹、横縞の岩柱に載る七層の宮殿と白い窓縁",
-      "version": "870f364ffeb7",
+      "version": "3cda21426226",
       "fortName": "ダール・アル＝ハジャル",
       "fortDescription": "横しまの入った大きな岩の上に、七階建ての宮殿がそびえています。岩とよく似た色の外壁に、窓を囲む白い模様が浮かびます。"
     },
@@ -1609,7 +1609,7 @@ const regionalFieldIndex = {
       "place": "サウジアラビア",
       "name": "ジェッダ歴史地区アル＝バラドのナシーフ邸",
       "landmark": "北正面の彫刻木扉と短い階段、二段の濃い木製ローシャン、淡い珊瑚石の四層商家、屋上小室と小広場の大樹",
-      "version": "6d87931fabae",
+      "version": "fc9751e46e93",
       "fortName": "ナシーフ邸",
       "fortDescription": "ジェッダの古い商家です。サンゴの石でできた淡い色の壁から、「ローシャン」と呼ばれる濃い色の木の出窓が突き出ています。"
     },
@@ -1619,7 +1619,7 @@ const regionalFieldIndex = {
       "place": "トルクメニスタン",
       "name": "古代メルヴの大キズ・カラ",
       "landmark": "日干し煉瓦の邸宅を囲む縦ひだの壁、南面の小窓、東面のアーチ",
-      "version": "5dc0da3a9fc0",
+      "version": "5e6aef748c24",
       "fortName": "大キズ・カラ",
       "fortDescription": "古代メルヴの平野に残る、日干しれんがの邸宅です。外壁には太い柱を隙間なく並べたような、深い縦のひだがあります。"
     },
@@ -1629,7 +1629,7 @@ const regionalFieldIndex = {
       "place": "ウズベキスタン",
       "name": "サマルカンド、レギスタン広場",
       "landmark": "ティリャー・カーリーの深い中央ピシュターク、二層の尖頭アーチ、角塔、西側の青いモスクドーム",
-      "version": "bdbf74f9529d",
+      "version": "8ee86e45c778",
       "fortName": "ティリャー・カーリー",
       "fortDescription": "レギスタン広場の北側に立つ建物です。大きな門の左右に小さなアーチが二段に並び、西側にはモスクの青い丸屋根が見えます。"
     },
@@ -1639,7 +1639,7 @@ const regionalFieldIndex = {
       "place": "タジキスタン",
       "name": "イスカンダルクル、ファン・ナイアガラ展望デッキ",
       "landmark": "赤橙色の峡谷に張り出す格子床、細い金属手すり、デッキ下から手前の淵へ落ちる白い水柱",
-      "version": "07114ba1f147",
+      "version": "007fbcfd686d",
       "fortName": "ファン・ナイアガラ展望台",
       "fortDescription": "イスカンダルクルから流れ出した川が滝になる所に、格子の床が張り出しています。足元では赤い岩の裂け目を白い水が落ちていきます。"
     },
@@ -1649,7 +1649,7 @@ const regionalFieldIndex = {
       "place": "キルギス",
       "name": "ブラナ塔とバルバル石像園",
       "landmark": "八角形の煉瓦基部、上へ細くなる塔身と装飾帯、南面の高所入口へ上がる外階段、バルバル石像群",
-      "version": "d966a58a7867",
+      "version": "30e56c7c56ec",
       "fortName": "ブラナ塔",
       "fortDescription": "八角形の土台から上へ行くほど細くなる、れんがの塔です。入口は地面よりずっと高い所にあり、外の階段で上ります。"
     },
@@ -1659,7 +1659,7 @@ const regionalFieldIndex = {
       "place": "カザフスタン",
       "name": "アルマトイ、パンフィロフ公園の昇天大聖堂",
       "landmark": "黄と白の木造壁、中央鐘楼の西扉、緑の色屋根、金色のドーム、枝道が広がる石敷きの前庭",
-      "version": "46b637a8d216",
+      "version": "867b478ade79",
       "fortName": "昇天大聖堂",
       "fortDescription": "アルマトイの公園にある木造の大聖堂です。黄色と白の壁に緑の屋根が重なり、その上に金色のドームが輝きます。"
     },
@@ -1669,7 +1669,7 @@ const regionalFieldIndex = {
       "place": "イラン",
       "name": "ペルセポリス、諸国民の門と大階段",
       "landmark": "西口を守る二体の守護牛、石造の側柱、四本の柱と柱礎、二翼の大階段と踊り場",
-      "version": "7c712f9e25c1",
+      "version": "d3cb1edf0d03",
       "fortName": "諸国民の門",
       "fortDescription": "ペルセポリスの大階段を上った先にある門です。西の入口では、二頭の大きな石の牛が左右から通り道を守っています。"
     },
@@ -1679,7 +1679,7 @@ const regionalFieldIndex = {
       "place": "アフガニスタン",
       "name": "ジャームのミナレットと二つの川",
       "landmark": "八角の基壇、青緑の施釉煉瓦と張り出しを挟んで細くなる塔身、頂部の小亭",
-      "version": "0a27f43fc7a6",
+      "version": "e1ccf95f9402",
       "fortName": "ジャームのミナレット",
       "fortDescription": "二つの川が出会う谷に、れんがの塔が立っています。塔をぐるりと取り巻く青緑色の飾りと、てっぺんの小さな屋根が目印です。"
     },
@@ -1689,7 +1689,7 @@ const regionalFieldIndex = {
       "place": "パキスタン",
       "name": "モヘンジョ・ダロ、大浴場の南入口",
       "landmark": "沈んだ長方形水槽、北と南の階段、低い南外壁の西寄り入口、東側の井戸小室",
-      "version": "c13e00b0b180",
+      "version": "85de25a48196",
       "fortName": "モヘンジョ・ダロの大浴場",
       "fortDescription": "地面より低い所に長方形の水槽が造られています。北と南に水槽へ下りる階段があり、東側の小部屋には井戸があります。"
     },
@@ -1699,7 +1699,7 @@ const regionalFieldIndex = {
       "place": "ネパール",
       "name": "バクタプル、ダルバール広場のゴールデン・ゲート",
       "landmark": "暗い通り抜け開口を囲む金色のトラナ、赤煉瓦の門楼、木格子窓の帯、横長につながる宮殿の軒",
-      "version": "e9eaf9dd8ee4",
+      "version": "086629eec829",
       "fortName": "ゴールデン・ゲート",
       "fortDescription": "バクタプルの王宮にある門です。赤れんがの壁と木の格子窓に囲まれて、入口の上の金色の飾りが際立ちます。"
     },
@@ -1709,7 +1709,7 @@ const regionalFieldIndex = {
       "place": "ブータン",
       "name": "パロ・リンンプン・ゾンとニャマイ・ザム",
       "landmark": "赤帯の白壁から一段高くそびえるウツェ、橋側の外門と屋根付き木橋",
-      "version": "d104d417747d",
+      "version": "eed9365e2529",
       "fortName": "パロ・リンンプン・ゾン",
       "fortDescription": "屋根の付いた木の橋から見上げると、白い壁を横切る赤い帯が見えます。周りの屋根より一段高い中央の塔は「ウツェ」と呼ばれます。"
     },
@@ -1719,7 +1719,7 @@ const regionalFieldIndex = {
       "place": "バングラデシュ",
       "name": "バゲルハットの六十ドーム・モスク",
       "landmark": "東の十一連アーチと四隅の円塔、身廊を挟む小ドーム群",
-      "version": "92a390b0f2c5",
+      "version": "16b25ca94bdb",
       "fortName": "六十ドーム・モスク",
       "fortDescription": "バゲルハットにあるモスクの東側には、十一のアーチが並びます。屋根を覆う小さなドームの列を、四隅の丸い塔が囲んでいます。"
     },
@@ -1729,7 +1729,7 @@ const regionalFieldIndex = {
       "place": "スリランカ",
       "name": "シーギリヤの獅子の足テラス",
       "landmark": "三本の爪を持つ二つの前足とその間を上る階段",
-      "version": "3b63a8ea63eb",
+      "version": "c588b717c8e3",
       "fortName": "シーギリヤの獅子の足",
       "fortDescription": "岩山の途中に、巨大なライオンの前足が二つ残っています。それぞれに三本の爪があり、左右の足の間から階段が上へ続きます。"
     },
@@ -1739,7 +1739,7 @@ const regionalFieldIndex = {
       "place": "モルディブ",
       "name": "マアムナガウ島の白い灯台と桟橋",
       "landmark": "水上レストランの白い円塔と濃紺の尖り屋根",
-      "version": "b9a19066fc69",
+      "version": "dc6e2ed7d3a0",
       "fortName": "マアムナガウ島の白い灯台",
       "fortDescription": "桟橋の先に見える灯台のような白い塔は、海の上のレストランの一部です。丸い塔に濃い青のとがった屋根が載っています。"
     },
@@ -1749,7 +1749,7 @@ const regionalFieldIndex = {
       "place": "インド",
       "name": "アーグラのタージ・マハル南面と四分庭園",
       "landmark": "白大理石の大ドーム、四本のミナレット、南面の大アーチ",
-      "version": "30cafe6cad04",
+      "version": "b873e84e0cc3",
       "fortName": "タージ・マハル",
       "fortDescription": "四つに分かれた庭園の向こうに、白い大理石の建物が見えます。中央の大きな丸屋根を囲むように、四本の細い塔が立っています。"
     },
@@ -1759,7 +1759,7 @@ const regionalFieldIndex = {
       "place": "ミャンマー",
       "name": "バガンのダンマヤンヂー寺院",
       "landmark": "段状の赤褐色煉瓦テラス、四隅の小塔、深い東面のアーチ入口",
-      "version": "1753bc9e1618",
+      "version": "7d5353799124",
       "fortName": "ダンマヤンヂー寺院",
       "fortDescription": "バガンの平野に立つ、赤いれんがの寺院です。上へ行くほど小さくなる段が重なり、東の入口は深いアーチの奥にあります。"
     },
@@ -1769,7 +1769,7 @@ const regionalFieldIndex = {
       "place": "タイ",
       "name": "バンコクのワット・アルンとチャオプラヤー川",
       "landmark": "西門の中央開口、色磁器を散らした白い主プラーン、四隅の小プラーンと河岸庭園",
-      "version": "ef6b44df6a9c",
+      "version": "0b702e37c8d8",
       "fortName": "ワット・アルン",
       "fortDescription": "チャオプラヤー川の岸に立つ寺院です。中央の高い塔を色とりどりの磁器が飾り、四隅にも小さな塔が立っています。"
     },
@@ -1779,7 +1779,7 @@ const regionalFieldIndex = {
       "place": "ラオス",
       "name": "ビエンチャンのパー・タート・ルアン西門",
       "landmark": "パー・タート・ルアンの金色の主塔と内郭西門",
-      "version": "40f1a9be3efd",
+      "version": "d0425b9a9091",
       "fortName": "パー・タート・ルアン",
       "fortDescription": "ビエンチャンの白い門の向こうに、金色の仏塔がそびえます。三段の土台の上に伸びる先端は、ハスのつぼみの形をしています。"
     },
@@ -1789,7 +1789,7 @@ const regionalFieldIndex = {
       "place": "カンボジア",
       "name": "バイヨン東面の顔塔と石のテラス",
       "landmark": "東ゴープラ上の石の顔塔、獅子像、ナーガ欄干",
-      "version": "144c86d431b7",
+      "version": "8544104eed80",
       "fortName": "バイヨンの顔塔",
       "fortDescription": "東の石のテラスから門を見上げると、塔に彫られた大きな顔が見えます。通り道の両側には獅子の像や蛇の姿をした欄干があります。"
     },
@@ -1799,7 +1799,7 @@ const regionalFieldIndex = {
       "place": "ベトナム",
       "name": "フエ王宮の午門と五鳳楼",
       "landmark": "五つのアーチを持つ石・煉瓦台座、朱柱の五鳳楼、黄と緑の瓦屋根",
-      "version": "dff6a0159ddc",
+      "version": "221e346779ad",
       "fortName": "フエ王宮の午門",
       "fortDescription": "堀を渡った先に、五つのアーチが開いた王宮の門があります。上に載る五鳳楼は、朱色の柱と黄や緑の瓦屋根が特徴です。"
     },
@@ -1809,7 +1809,7 @@ const regionalFieldIndex = {
       "place": "マレーシア",
       "name": "クアラルンプールの独立広場",
       "landmark": "スルタン・アブドゥル・サマド庁舎",
-      "version": "9f22fb601e54",
+      "version": "6044536d2fa0",
       "fortName": "スルタン・アブドゥル・サマド庁舎",
       "fortDescription": "クアラルンプールの独立広場からラジャ通りを挟んで立つ庁舎です。高い時計塔を中心に、建物が左右に長く伸びています。"
     },
@@ -1819,7 +1819,7 @@ const regionalFieldIndex = {
       "place": "シンガポール",
       "name": "カンポン・グラムのサルタン・モスクとブッソラ通り",
       "landmark": "四柱の白い正面玄関、二つの金色ドーム、角の細いミナレット",
-      "version": "9b09f6d30a42",
+      "version": "478960a2a3c3",
       "fortName": "サルタン・モスク",
       "fortDescription": "ブッソラ通りの先に、四本の白い柱を持つ玄関が見えます。大きな金色のドームと角に立つ細い塔が、街並みの上に顔を出します。"
     },
@@ -1829,7 +1829,7 @@ const regionalFieldIndex = {
       "place": "ブルネイ",
       "name": "カンポン・アイールの水上集落",
       "landmark": "カンポン・アイール文化観光ギャラリー",
-      "version": "6b8c0f6ac865",
+      "version": "5658e2943680",
       "fortName": "カンポン・アイール文化観光ギャラリー",
       "fortDescription": "水上集落の木道につながる、三角屋根のギャラリーです。周りには川の上に柱を立てて床を支えた家々が並びます。"
     },
@@ -1839,7 +1839,7 @@ const regionalFieldIndex = {
       "place": "フィリピン",
       "name": "バタッド棚田とイフガオのバレ",
       "landmark": "石・土の畦壁を持つ棚田、急勾配の茅葺き高床家屋バレ、四本の木柱と石礎",
-      "version": "d042564b377f",
+      "version": "a432686dedad",
       "fortName": "イフガオのバレ",
       "fortDescription": "バタッドの棚田に建つ高床の家です。石の上に立てた四本の木の柱が床を支え、急な傾きのかやぶき屋根が家を覆っています。"
     },
@@ -1849,7 +1849,7 @@ const regionalFieldIndex = {
       "place": "東ティモール",
       "name": "ディリ、ファトゥカマ岬のクリスト・レイ",
       "landmark": "球体台座のクリスト・レイ像、南へ下る石段、ディリ湾とドロク・オアン側の岩棚",
-      "version": "ec8c4036294c",
+      "version": "a9c41a2cd408",
       "fortName": "クリスト・レイ像",
       "fortDescription": "ディリ湾を見渡す岬の上で、球形の台に立つ像が両腕を広げています。足元から南へ石段が続きます。"
     },
@@ -1859,7 +1859,7 @@ const regionalFieldIndex = {
       "place": "インドネシア",
       "name": "プランバナン、シヴァ寺院西口と石の内院",
       "landmark": "黒灰色の段状基壇、細い層塔、Kala-Makara 風の暗い西口",
-      "version": "862ef444aeff",
+      "version": "d38dc9fd1dd2",
       "fortName": "プランバナンのシヴァ寺院",
       "fortDescription": "黒っぽい石の段が何重にも重なり、高い塔へと続いています。北にヴィシュヌ寺院、南にブラフマー寺院が並びます。"
     },
@@ -1869,7 +1869,7 @@ const regionalFieldIndex = {
       "place": "モンゴル",
       "name": "エルデネ・ゾー僧院グルバン・ズーの南東前庭",
       "landmark": "中堂ゴル・ズーと両脇の重層堂、白い仏塔壁",
-      "version": "6cfa04abacc5",
+      "version": "4c6a08460951",
       "fortName": "エルデネ・ゾーのゴル・ズー",
       "fortDescription": "白い仏塔が連なる壁の内側に、三つのお堂が並びます。中央のゴル・ズーの扉は、草原に開けた南東の前庭を向いています。"
     },
@@ -1879,7 +1879,7 @@ const regionalFieldIndex = {
       "place": "北朝鮮",
       "name": "平壌の凱旋門と牡丹峰",
       "landmark": "白い花崗岩の凱旋門",
-      "version": "18466b339af6",
+      "version": "12c28de2d5d6",
       "fortName": "平壌の凱旋門",
       "fortDescription": "牡丹峰の近くで大通りをまたぐ、白い花崗岩の門です。大きなアーチを四つの太い脚が支えています。"
     },
@@ -1889,7 +1889,7 @@ const regionalFieldIndex = {
       "place": "韓国",
       "name": "水原華城・華虹門と水原川",
       "landmark": "七つの石造アーチ、中央の広い水門、石橋上の木造楼閣、両端の八角石柱",
-      "version": "349b0de5b98f",
+      "version": "66ab4bf823eb",
       "fortName": "華虹門",
       "fortDescription": "水原華城の城壁と水原川が交わる所にある水門です。七つの石のアーチのうち真ん中がいちばん広く、橋の上には木造の楼閣があります。"
     },
@@ -1899,11 +1899,563 @@ const regionalFieldIndex = {
       "place": "中国",
       "name": "慕田峪長城、正関台と山稜の女牆",
       "landmark": "中央大塔と両脇の小塔が連なる正関台、両側女牆、灰色の山稜",
-      "version": "63e5f4268434",
+      "version": "7f6573269599",
       "fortName": "慕田峪長城の正関台",
       "fortDescription": "山の尾根をたどる長城の上に、三つの見張り塔が連なっています。中央の大きな塔の両側に、小さな塔が一つずつ寄り添います。"
     }
+  ],
+  "africa": [
+    {
+      "country": "africa",
+      "id": 1,
+      "place": "エジプト",
+      "name": "ギザ台地、クフ王の大ピラミッドと東墓地",
+      "landmark": "クフ王の大ピラミッド北面の下降通路と石灰岩の段、東墓地のマスタバ",
+      "version": "6d77b52b852e",
+      "fortName": "クフ王の大ピラミッド",
+      "fortDescription": "ギザ台地に立つ大きな石のピラミッドです。北側の入口からは、内部へ下る通路が始まります。周りには、石の長方形の墓であるマスタバが並びます。"
+    },
+    {
+      "country": "africa",
+      "id": 2,
+      "place": "アルジェリア",
+      "name": "アルジェのカスバ、ケチャワ・モスク前の階段街",
+      "landmark": "ケチャワ・モスク正面の三連アーチ、二本の塔、海側広場へ下る石段",
+      "version": "a80f39128cfc",
+      "fortName": "ケチャワ・モスク",
+      "fortDescription": "アルジェのカスバの坂に立つモスクです。正面には三つのアーチが並び、両端には細い塔が立っています。石段を下ると海側の広場へ出ます。"
+    },
+    {
+      "country": "africa",
+      "id": 3,
+      "place": "リビア",
+      "name": "レプティス・マグナ、セプティミウス・セウェルス凱旋門とフォルム",
+      "landmark": "四面に開くセプティミウス・セウェルス凱旋門、石畳の交差路、列柱とフォルムの遺構",
+      "version": "e89370bbfc64",
+      "fortName": "セプティミウス・セウェルス凱旋門",
+      "fortDescription": "レプティス・マグナの交差点に建つ、四つの方向へ抜けられる凱旋門です。石畳の道と列柱が残る広場は、かつて港町の中心でした。"
+    },
+    {
+      "country": "africa",
+      "id": 4,
+      "place": "西サハラ",
+      "name": "ダフラ潟、白い砂丘とヴィラ・シスネロス砦",
+      "landmark": "四隅の円塔と中央アーチを持つヴィラ・シスネロス砦、潟に浮かぶ白い砂丘と浅瀬",
+      "version": "6840af756daf",
+      "fortName": "ヴィラ・シスネロス砦",
+      "fortDescription": "ダフラの潟を見渡す砦です。丸い四つの塔と中央のアーチを持つ石壁の外には、潮で姿を変える白い砂丘が広がります。"
+    },
+    {
+      "country": "africa",
+      "id": 5,
+      "place": "スーダン",
+      "name": "メロエ王墓群、クシュのピラミッドと砂の行列路",
+      "landmark": "東側の供物礼拝堂と双塔門、背後の急角度のヌビア式ピラミッド、風で埋まりかける砂岩の墓域",
+      "version": "d27ec60448e3",
+      "fortName": "メロエ王墓の供物礼拝堂",
+      "fortDescription": "メロエの王墓には、急な斜面を持つ小さなピラミッドが並びます。東側の礼拝堂は、王へ供え物をささげる場所として造られました。"
+    },
+    {
+      "country": "africa",
+      "id": 6,
+      "place": "チュニジア",
+      "name": "エル・ジェムの円形闘技場とオリーブ平原",
+      "landmark": "外周に三段のアーチを重ねた楕円形の観客席と、外壁の大きな出入口",
+      "version": "2979a27bc64c",
+      "fortName": "エル・ジェム円形闘技場",
+      "fortDescription": "チュニジアの平原に建つ大きな円形闘技場です。外壁には三段のアーチが積み重なり、たくさんの人が出入りする大きな門が開いています。"
+    },
+    {
+      "country": "africa",
+      "id": 7,
+      "place": "モロッコ",
+      "name": "アイト・ベン・ハッドゥのクサールとオウニラ川",
+      "landmark": "角塔と土壁に囲まれた主門、階段状に重なる粘土造りの家、川沿いのヤシ園",
+      "version": "c3a2ba6e1d4a",
+      "fortName": "アイト・ベン・ハッドゥの主門",
+      "fortDescription": "粘土で築かれたクサールへ入る門です。土壁の角には塔が立ち、家々は丘の斜面に段々と重なっています。"
+    },
+    {
+      "country": "africa",
+      "id": 8,
+      "place": "ベナン",
+      "name": "アボメイ王宮群の外庭と門",
+      "landmark": "赤土の外壁にまたがる門、彩色された浮彫面、草葺きの庇、奥へ続く中庭",
+      "version": "7e1ac37fab5e",
+      "fortName": "アボメイ王宮群の外庭門",
+      "fortDescription": "ベナンの王宮群には、土と木と草で造られた建物や中庭が続きます。この門は外庭から王宮へ入る場所で、壁には物語を伝える浮彫が残っています。"
+    },
+    {
+      "country": "africa",
+      "id": 9,
+      "place": "ブルキナファソ",
+      "name": "ボボ・ディウラッソの大モスクと旧市街",
+      "landmark": "木の梁が突き出す白い塔と、東の壁を支える列状の控え壁",
+      "version": "3e51250722c2",
+      "fortName": "ボボ・ディウラッソ大モスク",
+      "fortDescription": "土の壁から木の梁がたくさん突き出す大モスクです。白い塔と壁を支える柱の列が、日差しの強い町並みの中で目印になります。"
+    },
+    {
+      "country": "africa",
+      "id": 10,
+      "place": "コートジボワール",
+      "name": "グラン・バッサムの国立衣装博物館",
+      "landmark": "白い二層の回廊と中央の外階段を持つ旧総督邸",
+      "version": "89713b8acbd8",
+      "fortName": "グラン・バッサム国立衣装博物館",
+      "fortDescription": "海辺の町グラン・バッサムに残る、白い回廊の建物です。中央の外階段を上がると、二階のベランダから庭を見渡せます。"
+    },
+    {
+      "country": "africa",
+      "id": 11,
+      "place": "カーボベルデ",
+      "name": "シダーデ・ヴェーリャ、リベイラ・グランデ渓谷とサン・フィリペ王立要塞",
+      "landmark": "黒い玄武岩の稜堡、白壁のサン・フィリペ王立要塞の城門、渓谷の石道と旧市街の石積み",
+      "version": "359e6eb1691e",
+      "fortName": "サン・フィリペ王立要塞",
+      "fortDescription": "海と渓谷を見下ろす石の要塞です。黒い玄武岩で築いた角の張り出しと、白い壁の門が、旧市街を守るように立っています。"
+    },
+    {
+      "country": "africa",
+      "id": 12,
+      "place": "ガーナ",
+      "name": "エジス・ベセアセのアシャンティ伝統建築",
+      "landmark": "土壁の浮彫、急勾配の茅葺き、四棟で囲む中庭",
+      "version": "1a16de95449b",
+      "fortName": "エジス・ベセアセの祠",
+      "fortDescription": "アシャンティの伝統的な祠です。急な茅葺き屋根を持つ建物が中庭を囲み、土壁には動物や模様の浮彫が残されています。"
+    },
+    {
+      "country": "africa",
+      "id": 13,
+      "place": "ギニア",
+      "name": "ダラバ高原、円い集会所と丘の庭園",
+      "landmark": "草葺きの円形集会所、シリ邸の長いベランダと高原の森",
+      "version": "ce9721bd0f2d",
+      "fortName": "ダラバの円形集会所",
+      "fortDescription": "丸い屋根の下で、人々が集まって話をするための建物です。高原の木々に囲まれ、近くには長いベランダを持つシリ邸があります。"
+    },
+    {
+      "country": "africa",
+      "id": 14,
+      "place": "ガンビア",
+      "name": "クンタ・キンテ島、ガンビア川とフォート・ジェームズ",
+      "landmark": "中庭がのぞく石のアーチ、斜めに張り出した砲座、石壁の残る島、浅瀬の桟橋とマングローブ林",
+      "version": "01cf177affec",
+      "fortName": "フォート・ジェームズ",
+      "fortDescription": "ガンビア川の島に残る石の砦です。川を行く船を見張るため、壁から砲座が張り出し、岸にはマングローブが茂っています。"
+    },
+    {
+      "country": "africa",
+      "id": 15,
+      "place": "ギニアビサウ",
+      "name": "ビサウの国家英雄広場と大統領宮殿",
+      "landmark": "赤い屋根を持つ二階建ての大統領宮殿、中央の独立英雄記念塔、放射状の園路と並木、広場を囲む官庁建築",
+      "version": "b0da16dfd284",
+      "fortName": "ギニアビサウ大統領宮殿",
+      "fortDescription": "ビサウの国家英雄広場に面する宮殿です。赤い屋根の建物の前には記念塔が立ち、広場から園路と並木が放射状に伸びています。"
+    },
+    {
+      "country": "africa",
+      "id": 16,
+      "place": "リベリア",
+      "name": "メスラド岬、マンバポイントの灯台",
+      "landmark": "赤い灯室と黄色い円筒の灯台、デュコールホテルの連なるバルコニー",
+      "version": "580ea2977340",
+      "fortName": "マンバポイント灯台",
+      "fortDescription": "マンバポイントの丘に立つ塔は、初めから丸かったわけではありません。古い絵はがきには、初代の四角い石造りの灯台が残っています。"
+    },
+    {
+      "country": "africa",
+      "id": 17,
+      "place": "マリ",
+      "name": "バンディアガラ断崖、ドゴンのギンナと岩棚の村",
+      "landmark": "土壁に幾列ものくぼみが並ぶ二階建てのギンナ、岩棚の住居と丸い穀倉",
+      "version": "ea92e137ac23",
+      "fortName": "ドゴンのギンナ",
+      "fortDescription": "ドゴンの大家族が暮らしてきた大きな土の家です。壁のくぼみや木の扉が目印で、近くには穀物をしまう丸い穀倉が立っています。"
+    },
+    {
+      "country": "africa",
+      "id": 18,
+      "place": "モーリタニア",
+      "name": "オアダンのクサール、旧モスクとオアシスの耕地",
+      "landmark": "旧モスクの四角いミナレットと礼拝室の石柱、曲がる細い路地、囲われた中庭とオアシスの井戸",
+      "version": "8d6bd053435a",
+      "fortName": "オアダン旧モスク",
+      "fortDescription": "石の家が集まる古い町の中心に立つモスクです。四角いミナレットの周りには細い路地と中庭が続き、外れには井戸とナツメヤシ畑があります。"
+    },
+    {
+      "country": "africa",
+      "id": 19,
+      "place": "ニジェール",
+      "name": "ジンデル・ビルニのスルタン宮殿と花崗岩の旧市街",
+      "landmark": "白枠の大きな門、手塗り土壁の小孔、屋上の張り出しを持つスルタン宮殿",
+      "version": "57f03be6ffbf",
+      "fortName": "ジンデル・ビルニのスルタン宮殿",
+      "fortDescription": "厚い土壁でつくられたスルタンの宮殿です。白い縁取りの大きな門をくぐると、中庭と屋上の張り出しが見えてきます。"
+    },
+    {
+      "country": "africa",
+      "id": 20,
+      "place": "セネガル",
+      "name": "ダカール駅の時計と駅前広場",
+      "landmark": "白と赤の三連アーチ、中央の時計、近郊鉄道のホームと並木",
+      "version": "25e037dba95a",
+      "fortName": "ダカール駅",
+      "fortDescription": "古い駅舎を直して、新しい近郊鉄道の駅として使っています。実際の駅舎を上から見ると、中央の建物と左右の棟がカタカナの「コ」の形につながっています。"
+    },
+    {
+      "country": "africa",
+      "id": 21,
+      "place": "シエラレオネ",
+      "name": "フリータウンのマルーン教会と丘のクレオール街区",
+      "landmark": "白い木造教会の鐘楼、深いベランダを持つクレオール住宅、丘に沿う石段と擁壁",
+      "version": "a9d1a36b6d38",
+      "fortName": "セント・ジョンズ・マルーン教会",
+      "fortDescription": "教会の名前に残るマルーンは、ジャマイカからフリータウンに渡った人々のことです。この小さな白い教会は、礼拝の日以外にも町の人々が集まる場所でした。"
+    },
+    {
+      "country": "africa",
+      "id": 22,
+      "place": "トーゴ",
+      "name": "クタマクのタキヤンタと畑の水留め石垣",
+      "landmark": "丸い土塔と円錐形の屋根を結ぶタキヤンタ、低い水留め土手、穀倉と神聖な岩",
+      "version": "21579dd94fcc",
+      "fortName": "タキヤンタ",
+      "fortDescription": "丸い土の塔と、とがった屋根をつないだ家です。家族の住まい、穀倉、家畜の場所が一つになり、畑のそばには水をためる土手もあります。"
+    },
+    {
+      "country": "africa",
+      "id": 23,
+      "place": "ナイジェリア",
+      "name": "アブジャ国立モスクと首都の環状大通り",
+      "landmark": "金色の大ドーム、二本のミナレット、舗装された前庭、環状交差点と整然とした街路樹",
+      "version": "f4eeb0bb3d03",
+      "fortName": "アブジャ国立モスク",
+      "fortDescription": "ナイジェリアの首都アブジャにある大きなモスクです。金色のドームの両側に二本のミナレットが立ち、前庭は広い大通りに面しています。"
+    },
+    {
+      "country": "africa",
+      "id": 24,
+      "place": "アンゴラ",
+      "name": "ルバンゴ高原、クリスト・レイとレバ峠のつづら折り",
+      "landmark": "高原を向く白いキリスト像、幾重にも折れる山腹の道、赤い岩肌と草地",
+      "version": "4a946fc363a2",
+      "fortName": "ルバンゴのクリスト・レイ",
+      "fortDescription": "ルバンゴの高原を見渡す白いキリスト像です。足元の峠道は山腹を何度も折れ曲がりながら谷へ下ります。"
+    },
+    {
+      "country": "africa",
+      "id": 25,
+      "place": "中央アフリカ共和国",
+      "name": "バンギ中心部、共和国広場とウバンギ川岸",
+      "landmark": "円環大通りに面する共和国記念門、並木のある大通り、赤い屋根の大聖堂",
+      "version": "3c56dc3785d3",
+      "fortName": "バンギ共和国記念門",
+      "fortDescription": "バンギの大通りに面する記念の門です。円環の広場と並木道の近くには、赤い屋根の大聖堂や市場が集まっています。"
+    },
+    {
+      "country": "africa",
+      "id": 26,
+      "place": "カメルーン",
+      "name": "フンバン王宮と二頭蛇のバムン王博物館",
+      "landmark": "二頭蛇と蜘蛛紋を組み合わせた王博物館、赤い屋根の王宮、土壁の工芸工房",
+      "version": "098e5c61ad59",
+      "fortName": "バムン王博物館",
+      "fortDescription": "バムン王国の印を建物にした博物館です。屋上には大きな蜘蛛が脚を広げ、二つの頭を持つ蛇の口の中へ階段が続きます。"
+    },
+    {
+      "country": "africa",
+      "id": 27,
+      "place": "コンゴ共和国",
+      "name": "ブラザヴィル、サンタンヌ聖堂とエブエ競技場",
+      "landmark": "青緑色の長いヴォールト屋根、細い鐘塔、自然換気のために開いた高い三角窓",
+      "version": "304b8c5be272",
+      "fortName": "サンタンヌ聖堂",
+      "fortDescription": "ブラザヴィルにある、青緑色の長い屋根を持つ聖堂です。高い三角窓から風を通すように造られ、細い鐘塔が屋根の横に立っています。"
+    },
+    {
+      "country": "africa",
+      "id": 28,
+      "place": "ガボン",
+      "name": "ロペ・オカンダ、森林と古いサバンナの観察塔",
+      "landmark": "高床の観察塔、屋上の通信アンテナ、森林回廊と草原に露出する岩絵の石",
+      "version": "746b6a77fd4a",
+      "fortName": "ロペ・オカンダ観察塔",
+      "fortDescription": "森とサバンナが入り組むロペ・オカンダを見渡す観察塔です。塔の周りでは、深い木陰と開けた草原がすぐ隣り合っています。"
+    },
+    {
+      "country": "africa",
+      "id": 29,
+      "place": "赤道ギニア",
+      "name": "バタ、自由の塔と大西洋の遊歩道",
+      "landmark": "白い脚の上に円形の回転レストランを載せた自由の塔、海岸道路とヤシ並木",
+      "version": "d1ec2f16448c",
+      "fortName": "自由の塔",
+      "fortDescription": "自由の塔は、赤道ギニアが独立して43年を迎えるお祝いに合わせて建てられた記念塔です。バタの海沿いの遊歩道に立っています。"
+    },
+    {
+      "country": "africa",
+      "id": 30,
+      "place": "サントメ・プリンシペ",
+      "name": "アグア・イゼ農園の旧病院とカカオの乾燥場",
+      "landmark": "左右にカーブする旧病院の外階段とアーチ窓、農園鉄道のトロッコと日干しのカカオ豆",
+      "version": "313b45ccf657",
+      "fortName": "アグア・イゼ旧病院",
+      "fortDescription": "カカオ農園に残る旧病院の建物です。左右にカーブする外階段とアーチ窓の近くでは、カカオ豆を日差しで乾かしていました。"
+    },
+    {
+      "country": "africa",
+      "id": 31,
+      "place": "チャド",
+      "name": "エネディ山地、きのこ岩とアルシェイのグエルタ",
+      "landmark": "隊商の縞天幕と峡谷のきのこ岩、岩絵のある岩陰、ヤシに囲まれたグエルタ",
+      "version": "c2ffe574fbb3",
+      "fortName": "アルシェイの岩陰",
+      "fortDescription": "風と水が削った奇妙な岩が並ぶエネディ山地の岩陰です。谷の水場であるグエルタには、ヤシと旅をする人や動物が集まります。"
+    },
+    {
+      "country": "africa",
+      "id": 32,
+      "place": "コンゴ民主共和国",
+      "name": "ヴィルンガ国立公園、ニイラゴンゴ山の火口と溶岩湖",
+      "landmark": "黒い玄武岩の火口縁、火山観測小屋、溶岩洞の入口と山腹の森林",
+      "version": "1c72496f1cd0",
+      "fortName": "ニイラゴンゴ火口観測小屋",
+      "fortDescription": "ニイラゴンゴ山の火口のそばに置かれた観測小屋です。黒く固まった溶岩の板のすき間から、まだ熱い溶岩が見えることがあります。"
+    },
+    {
+      "country": "africa",
+      "id": 33,
+      "place": "ブルンジ",
+      "name": "ギショラ王宮、太鼓の聖域と丘の畑",
+      "landmark": "聖太鼓ルチテメとムリミルワをモチーフにした祭壇、半円に並ぶ王太鼓、聖なる木と葦の囲い",
+      "version": "9c08aa66b228",
+      "fortName": "ギショラの太鼓祭壇",
+      "fortDescription": "ブルンジの王太鼓をまつる場所を表した祭壇です。半円に並ぶ太鼓の中央で大太鼓が拍子を決め、踊り手と演奏者が息を合わせます。"
+    },
+    {
+      "country": "africa",
+      "id": 34,
+      "place": "ジブチ",
+      "name": "アッサル湖の塩原とタジュラの白モスク",
+      "landmark": "白い祈祷室と青い小ドームのモスク、白い塩の丘、黒い玄武岩、荷を積む木ぞり",
+      "version": "0fa723dcc59f",
+      "fortName": "タジュラの白モスク",
+      "fortDescription": "白い壁と青い小さなドームを持つモスクです。アッサル湖へ続く道では、白い塩の丘と黒い火山岩が並びます。"
+    },
+    {
+      "country": "africa",
+      "id": 35,
+      "place": "エリトリア",
+      "name": "アスマラのフィアット・タリエロとモダニズム街路",
+      "landmark": "中央塔から翼のような庇を張り出すフィアット・タリエロ、曲面の映画館、列柱アーケードと街路樹",
+      "version": "2f81398c07eb",
+      "fortName": "フィアット・タリエロ",
+      "fortDescription": "アスマラの街角に立つ、飛行機のような給油所です。中央塔から左右へ長い庇が伸びていますが、下を支える柱はありません。"
+    },
+    {
+      "country": "africa",
+      "id": 36,
+      "place": "ケニア",
+      "name": "ナイロビの円塔と草原のキリン",
+      "landmark": "レンガ色の円塔と円形劇場、アカシアの樹冠を越えて顔を出すキリン",
+      "version": "e02c85a2659c",
+      "fortName": "ケニヤッタ国際会議場",
+      "fortDescription": "ナイロビの街並みの中で目立つ、レンガ色の丸い塔です。近くの国立公園では、アカシアの木の向こうにキリンが見えることがあります。"
+    },
+    {
+      "country": "africa",
+      "id": 37,
+      "place": "モザンビーク",
+      "name": "モザンビーク島、サン・セバスチャン要塞と石灰の旧市街",
+      "landmark": "四隅の稜堡、海へ開くアーチ門、石灰壁の家と青い屋根、珊瑚砂の浜",
+      "version": "4956c40df509",
+      "fortName": "サン・セバスチャン要塞",
+      "fortDescription": "島の北端を守る要塞の地下には、丸く弧を描く天井の大きな貯水槽があります。地下水のないモザンビーク島では、平らな屋根に降った雨を集めて水を確保してきました。"
+    },
+    {
+      "country": "africa",
+      "id": 38,
+      "place": "マラウイ",
+      "name": "チョンゴニの岩絵とミオンボ林の花崗岩丘",
+      "landmark": "赤い動物と幾何模様の岩絵をイメージした一枚岩、重なった花崗岩、赤土の小道、ミオンボの疎林と湿った草地",
+      "version": "a52cb7ffbbba",
+      "fortName": "チョンゴニ岩絵の岩陰",
+      "fortDescription": "花崗岩の岩陰に、昔の人々が描いた絵が残る地域です。岩の間の赤土の道を進むと、ミオンボの森と湿った草地が交互に現れます。"
+    },
+    {
+      "country": "africa",
+      "id": 39,
+      "place": "ルワンダ",
+      "name": "ギサクラの茶畑とニュングウェの森",
+      "landmark": "斜面を巡る茶畝、摘んだ茶葉の計量所と集荷車、ギサクラの製茶工場をイメージした搬送ベルトと乾燥ドラム",
+      "version": "103023250e08",
+      "fortName": "ギサクラ製茶工場",
+      "fortDescription": "茶畑の近くで、摘み取った茶葉を計量して工場へ送る場所です。斜面に沿う茶畝と、深い緑のニュングウェの森が隣り合っています。"
+    },
+    {
+      "country": "africa",
+      "id": 40,
+      "place": "南スーダン",
+      "name": "ボルの草屋根の牛舎と水辺の牛群",
+      "landmark": "長角牛をモチーフにした牛囲いの門、ディンカの草屋根の牛舎ルアクとひょうたん掛け",
+      "version": "33ebe23a73fc",
+      "fortName": "ルアク",
+      "fortDescription": "ディンカの人々が牛のために造る草屋根の牛舎です。柱を立てて草で屋根をふき、牛の数に合わせて大きさを変えます。"
+    },
+    {
+      "country": "africa",
+      "id": 41,
+      "place": "ソマリア",
+      "name": "モガディシュ旧港、セコンド・リド灯台と海辺の市場",
+      "landmark": "石造の灯台と小さな灯室、船溜まりを囲む二本の突堤、青い舷の漁船、アーチのある海辺の商家",
+      "version": "ba7bf99974fc",
+      "fortName": "セコンド・リド灯台",
+      "fortDescription": "モガディシュ旧港の岩場に立つ石造りの灯台です。小さな灯室の明かりが、港へ戻る船を導きました。"
+    },
+    {
+      "country": "africa",
+      "id": 42,
+      "place": "タンザニア",
+      "name": "キリマンジャロ、ホロンボ小屋と高山湿原の登山道",
+      "landmark": "急なA字屋根の山小屋、石積みのケルン、火山礫の道、太い幹のジャイアント・セネシオとロベリア",
+      "version": "7c0d063f00f3",
+      "fortName": "ホロンボ小屋",
+      "fortDescription": "キリマンジャロを登る人が休む山小屋です。森林を抜けた高山湿原では、太い幹を持つジャイアント・セネシオやロベリアが育ちます。"
+    },
+    {
+      "country": "africa",
+      "id": 43,
+      "place": "ウガンダ",
+      "name": "カスビの王墓、茅のドームとバナナの丘",
+      "landmark": "大きな茅のドームを持つムジブ・アザラ・ムパンガ、低い入場門、樹皮布の柱、バナナ畑と赤土の小道",
+      "version": "4bf32e878c40",
+      "fortName": "ムジブ・アザラ・ムパンガ",
+      "fortDescription": "カスビの王墓で中心となる、大きな茅葺きの建物です。低い門をくぐると、樹皮布で包んだ柱と広い屋根の下が見えてきます。"
+    },
+    {
+      "country": "africa",
+      "id": 44,
+      "place": "ザンビア",
+      "name": "モシ・オ・トゥニャ、玄武岩峡谷とヴィクトリア滝橋",
+      "landmark": "ザンベジ川の広い落水帯と玄武岩峡谷、ヴィクトリア滝橋の鋼アーチ、展望デッキと飛沫帯の雨林",
+      "version": "8ac506bc65a0",
+      "fortName": "ヴィクトリア滝橋",
+      "fortDescription": "ザンベジ川の深い峡谷をまたぐ鋼のアーチ橋です。橋の近くでは、幅の広い滝から上がるしぶきで木々が育ちます。"
+    },
+    {
+      "country": "africa",
+      "id": 45,
+      "place": "ジンバブエ",
+      "name": "グレート・ジンバブエ、大囲壁と円すい塔",
+      "landmark": "先細りの塔とその脇の通路、花崗岩を積み上げた二重の壁、住居の丸い床跡",
+      "version": "1aad04bea6e6",
+      "fortName": "グレート・ジンバブエの円すい塔",
+      "fortDescription": "石を積み上げた大囲壁の内側に立つ、上ほど細くなる塔です。二重の石壁にはさまれた細い道を進むと、その姿が現れます。"
+    },
+    {
+      "country": "africa",
+      "id": 46,
+      "place": "エチオピア",
+      "name": "ラリベラ、岩窟教会と赤い凝灰岩の巡礼路",
+      "landmark": "十字形の屋根を持つ聖ギオルギス教会、掘り残した岩盤の礼拝堂、円い石の家と高原の小道",
+      "version": "cb445700316e",
+      "fortName": "聖ギオルギス教会",
+      "fortDescription": "ラリベラの岩を掘り下げて造られた教会です。上から見ると十字形の屋根が現れ、岩の通路がほかの礼拝堂へ続いています。"
+    },
+    {
+      "country": "africa",
+      "id": 47,
+      "place": "ボツワナ",
+      "name": "オカバンゴ・デルタ、ヤシ島の高床ロッジとモコロ",
+      "landmark": "島の木陰に浮く高床ロッジ、パピルスの水路、木舟モコロ、ヤシの砂州と浅瀬のレチュエ",
+      "version": "c67ab45c3303",
+      "fortName": "ヤシ島の高床ロッジ",
+      "fortDescription": "木の上の家を思わせる、シンデのロッジがモデルです。大きな木が日差しをさえぎり、食堂やたき火を囲むデッキから水辺の景色を楽しめます。"
+    },
+    {
+      "country": "africa",
+      "id": 48,
+      "place": "レソト",
+      "name": "カツェダム、山あいの湖と弓形の堤頂路",
+      "landmark": "取水ゲートの巻上機と側面の操作室、谷にせり出すコンクリートの堤体、点検クレーン、下流の減勢池",
+      "version": "f6fb96b0ea68",
+      "fortName": "カツェダム取水塔",
+      "fortDescription": "山あいの湖をせき止めるカツェダムの取水施設です。壁は上から見ると弓のように曲がり、湖の水は長いトンネルへ送られます。"
+    },
+    {
+      "country": "africa",
+      "id": 49,
+      "place": "ナミビア",
+      "name": "砂に埋もれるコールマンスコップ鉱山町",
+      "landmark": "鉱山長の家の切妻、赤褐色の窓枠、背の低いアーチ付きの張り出し",
+      "version": "6497da4e795e",
+      "fortName": "コールマンスコップ鉱山長の家",
+      "fortDescription": "ダイヤモンド鉱山の町に残る家です。人が去った後も、風が運んだ砂が窓や戸口から入り込み、部屋や道を覆っています。"
+    },
+    {
+      "country": "africa",
+      "id": 50,
+      "place": "エスワティニ",
+      "name": "ロバンバの双獅子と六角庭園",
+      "landmark": "記念公園の二頭の獅子をもとに、中央の盾と両脇の獅子を組み合わせたゲーム用の記念碑。",
+      "version": "e061278974f5",
+      "fortName": "ロバンバの双獅子記念碑",
+      "fortDescription": "ロバンバの記念公園にある獅子の像をもとにした、盾と二頭の獅子の記念碑です。六角形の庭園の中で、町の歴史を伝える目印になっています。"
+    },
+    {
+      "country": "africa",
+      "id": 51,
+      "place": "南アフリカ",
+      "name": "キンバリー、ビッグホールとダイヤモンド坑の櫓",
+      "landmark": "手掘り露天掘りの階段状の壁面と水をためた底、巻上げ車のある坑口櫓、線路・鉱車・鉱山博物館の建物",
+      "version": "ed8e7bc16822",
+      "fortName": "ビッグホール巻上げ櫓",
+      "fortDescription": "キンバリーの大きな露天掘りのそばに立つ鉱山の櫓です。巻上げ車を使い、地下へ人や道具を下ろしたり、鉱石を運び出したりしました。"
+    },
+    {
+      "country": "africa",
+      "id": 52,
+      "place": "コモロ",
+      "name": "モロニ旧港、金曜モスクと溶岩の入江",
+      "landmark": "海に面する金曜モスクの白いアーケードと緑のミナレット、石造メディナの路地、黒い溶岩護岸、ダウ船が停泊する入江",
+      "version": "9f095b51a90b",
+      "fortName": "モロニ金曜モスク",
+      "fortDescription": "モロニ旧港の海辺に立つモスクです。白いアーチの回廊と緑のミナレットのそばで、木造のダウ船が黒い溶岩の護岸に停泊します。"
+    },
+    {
+      "country": "africa",
+      "id": 53,
+      "place": "モーリシャス",
+      "name": "シャマレル七色の大地とサトウキビ蒸留所",
+      "landmark": "赤・黄・紫・青を帯状に見せる火山性の砂丘、見学棟の背後に見えるよう拡大した銅釜と蒸留塔、サトウキビ畑と見晴らし台",
+      "version": "c4c7d1fb1ba9",
+      "fortName": "シャマレル蒸留所",
+      "fortDescription": "七色の大地の近くで、サトウキビからラム酒をつくる蒸留所です。銅の釜と蒸留塔のそばから、色の違う火山性の土の丘を見渡せます。"
+    },
+    {
+      "country": "africa",
+      "id": 54,
+      "place": "セーシェル",
+      "name": "ラ・ディーグ島、花崗岩の浜とリュニオン農園",
+      "landmark": "白砂と浅い青緑の海、丸く削られた花崗岩、ココヤシとバニラ、コプラ搾油所、グラン・カズのベランダ",
+      "version": "1be1c9ed5b01",
+      "fortName": "リュニオン農園グラン・カズ",
+      "fortDescription": "ラ・ディーグ島のリュニオン農園にある古い邸宅です。周りにはココヤシやバニラが育ち、近くの浜には丸く削られた花崗岩が並びます。"
+    },
+    {
+      "country": "africa",
+      "id": 55,
+      "place": "マダガスカル",
+      "name": "アンブヒマンガの王丘と転がす石の扉",
+      "landmark": "アンバトゥミツァンガナ門の立石と円盤状の扉。屋根の両端で木を交差させた王宮と、森に刻まれた防御の溝。",
+      "version": "df58455bb3f7",
+      "fortName": "アンバトゥミツァンガナ門",
+      "fortDescription": "アンブヒマンガの王丘を守る石の門です。大きな円盤状の石を転がして通り道をふさぎ、周りの溝や森とともに王宮を守りました。"
+    }
   ]
 };
-const regionalFieldVersions = {"japan":"afebf2e4f8f6","usa":"a8e361f190e3","eu":"7802dc3ad38d","asia":"fedb83be982f"};
+const regionalFieldVersions = {"japan":"54cfcc7a05ac","usa":"3a0593e9bea4","eu":"b61deb51cd52","asia":"49ad08d39fd9","africa":"47bace3f9c8d"};
 const japanFieldIndex = regionalFieldIndex.japan;

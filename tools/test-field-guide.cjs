@@ -103,6 +103,7 @@ withPreviewPage("field-guide", async page => {
   assert.match(second, /^2 /);
   await click("#guide-maps");
   const descriptions = await page.evaluate(() => Object.values(regionalFieldIndex).flat().map(entry => entry.fortDescription));
+  assert.equal(descriptions.length, 243);
   assert.ok(descriptions.every(Boolean));
   assert.equal(new Set(descriptions).size, descriptions.length);
   assert.equal(Number(await text("#guide-count")), descriptions.length);
@@ -170,6 +171,16 @@ withPreviewPage("field-guide", async page => {
   assert.equal(await page.inputValue("#field-country"), "");
   await page.selectOption("#field-country", "eu");
   assert.equal(await text("#volume-found"), "45 件");
+  await page.selectOption("#field-country", "africa");
+  assert.equal(await text("#volume-found"), "55 件");
+  await search("マダガスカル");
+  await cards.click();
+  await page.waitForSelector("#paired-field:enabled");
+  assert.equal(await text("#plate-number"), "#243");
+  await click("#paired-field");
+  assert.match(await text("#book-name"), /アンブヒマンガ/);
+  await closeBook();
+  await search("");
   await page.selectOption("#field-country", "asia");
   assert.equal(await text("#volume-found"), "46 件");
   await search("正関台");
