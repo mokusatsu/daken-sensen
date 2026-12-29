@@ -19,9 +19,9 @@
   // 階ごとに軒を張り出し、壁の上端をラプセの赤い帯で囲う。
   function dzong(){
     const p=[];
-    function ridge(x,y,z,w,d) {
+    function ridge(x,y,z,w,d,tiles="redTile") {
       p.push(box(x,y,z,w+.5,d+.5,1,"wood"));
-      for(let i=0;i<6;i++) p.push(box(x,y,z+i+1,w-i,d*(1-i/6),.7,i===0?"tea":"slate"));
+      for(let i=0;i<6;i++) p.push(box(x,y,z+i+1,w-i,d*(1-i/6),.7,i===0?"tea":tiles));
       p.push(rod(x-w+2,y,z+7,x+w-2,y,z+7,.8,"gold"));
     }
     p.push(box(0,-14,9,32,8,9,"iv",1),box(0,-14,17,32,8,2,"red"),box(-26,-22,11,6,11,11,"iv"),box(28,-21,9,4,10,9,"iv"));
@@ -34,7 +34,7 @@
     p.push(box(5,-23,25,12,11,25,"iv"),box(5,-23,46,12,11,3,"red"));
     for(const y of [-26,-21,-16]) p.push(box(-7,y,38,1,1.4,3,"wood"));
     for(const x of [-9,-3,3,9]) p.push(box(x+5,-12,38,1.4,1,4,"wood"));
-    ridge(5,-23,49,16,12);
+    ridge(5,-23,49,16,12,"slate");
     p.push(taper(5,-23,56,6,2.5,.5,1,"gold"),box(0,-6,12,10,5,12,"wood"),
       box(0,-1,8,6,1,8,"deep"),box(0,-1,18,10,1,1,"gold"),box(0,-1,21,10,1,2,"red"));
     ridge(0,-8,23,14,7);
@@ -189,16 +189,16 @@
       model("paro-rubble",[box(0,0,4,11,8,4,"slate",3),box(6,4,7,7,6,4,"ash",3)]);
       // 門脇から山腹へ折れる白壁。木造の回廊と石垣の高さを分ける。
       const wing=[box(0,0,10,33,9,10,"iv"),box(0,0,19,33,10,3,"red"),
-        box(0,0,23,35,12,1,"wood"),box(0,0,25,34,8,1,"slate"),box(0,0,27,33,4,1,"slate")];
+        box(0,0,23,35,12,1,"wood"),box(0,0,25,34,8,1,"redTile"),box(0,0,27,33,4,1,"redTile")];
       for(const x of [-25,-15,-5,5,15,25]) wing.push(box(x,9,12,2,1,3,"wood"));
       model("paro-gallery",wing);
       scene.place("paro-gallery",20,115,1.62,heading);
       model("river-wing",[box(0,0,8,33,11,8,"iv"),box(0,0,18,33,11,2,"red"),
-        box(0,0,21,35,13,1,"wood"),box(0,0,23,33,8,1,"slate"),box(0,0,25,31,4,1,"slate"),
+        box(0,0,21,35,13,1,"wood"),box(0,0,23,33,8,1,"redTile"),box(0,0,25,31,4,1,"redTile"),
         box(19,9,11,5,3,5,"wood"),box(-10,11,9,3,1,4,"tea")]);
       scene.place("river-wing",20,-115,1.62,heading);
       model("paro-corner",[box(0,0,15,14,14,15,"iv"),box(0,0,30,14,14,3,"red"),
-        box(0,0,34,18,18,1,"wood"),taper(0,0,35,8,18,3,1,"slate"),taper(0,0,43,4,2,0,1,"gold")]);
+        box(0,0,34,18,18,1,"wood"),taper(0,0,35,8,18,3,1,"redTile"),taper(0,0,43,4,2,0,1,"gold")]);
       scene.place("paro-corner",20,191,1.5,heading);
       const {hash,noise}=createFieldTerrainGrid();
       scene.place("paro-pine",121,405,1.27,heading);

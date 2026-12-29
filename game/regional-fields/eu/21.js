@@ -32,13 +32,11 @@
     const u = -8, v = 0, unit = 1.65;
     const {parts, box} = piranModel(unit, u, v);
     const colors = {
-      terracotta: ["#a36a55", "#c98c71", "#dfa88d"],
       istrian: ["#ccc4b2", "#e8e0ce", "#faf4e6"],
       istrianShade: ["#afa694", "#ccc3b0", "#e2dac6"],
       roofTile: ["#824b3c", "#b06f53", "#ce9271"],
       oldTile: ["#795346", "#a1775f", "#c3977d"],
       eaves: ["#705040", "#92715b", "#ad8b71"],
-      creamTown: ["#b9aa8f", "#d3c4a6", "#e9dbbd"],
       inner: ["#2f2924", "#463d35", "#605449"],
       glass: ["#293a40", "#40575c", "#637d79"],
       lionGold: ["#b38d2e", "#d7ae44", "#f0cb66"],
@@ -59,79 +57,72 @@
     }
     function frontWindow(u, v, z, w, h) {
       box(u - 1, u + 1, v - w - 2, v + w + 2, z - 1.4, z + h + 2.2, "istrian");
-      box(u + .5, u + 1.9, v - w, v + w, z, z + h, "inner");
-      box(u + 1.5, u + 2.5, v - 1, v + 1, z, z + h, "glass");
+      box(u - 3.6, u + 2.4, v - w, v + w, z, z + h, "inner");
+      box(u - 2, u + 2.7, v - 1, v + 1, z, z + h, "glass");
       box(u + 1.6, u + 3, v - w - 2.5, v + w + 2.5, z - 1.6, z + .4, "istrianShade");
     }
 
-    // Street elevation and the clay roofs behind the town hall.
-    box(-112, -12, -182, 182, 0, 42, "creamTown");
-    box(-113, -11, -183, 183, 40.5, 43, "istrianShade");
+    // 広場側は白い三層。外側の窓列より中央の柱廊とバルコニーが手前に出る。
+    box(-2, 49, -99, 99, 0, 56, "istrianShade");
     for (const side of [-1, 1]) {
-      const edge = side * 182;
-      box(-112, -11, edge - 1.7, edge + 1.7, 0, 5, "istrianShade");
-      for (const x of [-97, -75, -53, -31]) {
-        for (const z of [9, 26]) {
-          box(x - 5.5, x + 5.5, edge - 1.3, edge + 1.3, z, z + 11, "istrianShade");
-          box(x - 3.8, x + 3.8, edge - 2.5, edge + 2.5, z + 1, z + 10, "inner");
-          box(x - .9, x + .9, edge - 3, edge + 3, z + 1, z + 10, "glass");
-        }
+      const edge = side * 99;
+      for (const z of [6, 24, 41]) for (const x of [8, 26, 44, 62]) {
+        box(x-3.4, x+3.4, edge-1.5, edge+1.5, z, z+10, "inner");
+        box(x-4, x+4, edge-2, edge+2, z-1, z+.6, "istrian");
       }
-      box(-111, -13, edge - 1, edge + 1, 21, 23.5, "istrianShade");
+      for (const z of [19, 37, 55]) box(-3, 68, edge-2, edge+2, z, z+2, "istrian");
     }
-    for (const [a, b] of [[-181, -60], [-61, 60], [59, 181]]) {
-      roof(-109, -15, a, b, 43, 2.2);
-      box(-78, -69, a + 18, a + 26, 51, 61, "istrianShade");
-      box(-79, -68, a + 17, a + 27, 59, 61, "eaves");
-    }
-
-    // 2. Symmetric NE (-v) & SW (+v) Neo-Renaissance Terracotta Wings with White Istrian Stone Cornices & Red Roofs
-    for (const [va, vb] of [[-194, -56], [56, 194]]) {
-      box(12, 74, va, vb, 0, 12, "istrianShade");    // Rusticated limestone ground arcade base
-      box(12, 74, va, vb, 12, 24, "terracotta");     // Lower terracotta facade
-      box(11, 75.5, va - 1, vb + 1, 24, 28, "istrian"); // Mid string-course cornice
-      box(12, 74, va, vb, 28, 46, "terracotta");     // Upper terracotta facade
-      box(11, 75.8, va - 1, vb + 1, 46, 50, "istrian"); // Eaves cornice
-      const start = va + 14;
-      for (let vw = start; vw <= vb - 14; vw += 21) {
-        frontWindow(74, vw, 3, 5.6, 8);
-        frontWindow(74, vw, 14, 4, 8);
-        frontWindow(74, vw, 32, 4.2, 11);
+    for (const [a,b] of [[-99,-49],[49,99]]) {
+      box(48, 66, a, b, 0, 56, "istrian");
+      box(49, 67, a, b, 0, 19, "istrianShade");
+      for (const z of [19,37,54]) box(47, 68, a-1, b+1, z, z+2.8, "istrian");
+      for (const center of [a+10, a+25, a+40]) {
+        frontWindow(66, center, 4, 3.6, 9);
+        frontWindow(66, center, 24, 4.1, 10);
+        frontWindow(66, center, 41, 3.7, 10);
       }
-      for (const edge of [va, vb]) {
-        for (let z = 1; z < 46; z += 6) {
-          box(72.3, 75.7, edge - 4, edge + 4, z, z + 4.3, "istrianShade");
-          box(13, 24 + (z % 12 ? 3 : 0), edge - 1.8, edge + 1.8, z, z + 4.3, "istrianShade");
-        }
-        for (const x of [33, 53]) for (const z of [14, 32]) {
-          box(x - 5, x + 5, edge - 1.2, edge + 1.2, z, z + 11, "istrianShade");
-          box(x - 3.6, x + 3.6, edge - 2, edge + 2, z + 1, z + 10, "inner");
-        }
+    }
+    for (const center of [-88,-68,-48,-27,0,27,48,68,88]) {
+      box(-4, 0, center-4, center+4, 8, 17, "glass");
+      box(-4, 0, center-4, center+4, 27, 38, "inner");
+      box(-4, 0, center-4, center+4, 43, 52, "glass");
+    }
+    roof(0,64,-98,98,56.8,1.75);
+
+    // 柱の間の奥行きと半円アーチ。敷居の中央は通路として開ける。
+    box(45, 50, -48, 48, 0, 30, "inner");
+    for (const [a,b] of [[-51,-44],[-27,-21],[21,27],[44,51]]) {
+      box(50, 75, a, b, 0, 29, "istrianShade");
+      for (const z of [1,5,9,13,17]) box(73, 76, a, b, z, z+3, "istrian");
+    }
+    for (const [center,radius] of [[-35.5,8.5],[0,21],[35.5,8.5]]) {
+      for (let i=-10; i<10; i++) {
+        const a=center+i*radius/10, b=a+radius/10;
+        const z=17+9*Math.sqrt(1-((i+.5)/10)**2);
+        box(50, 74, a, b+.1, z, 30, "istrianShade");
+        box(72, 76, a, b+.1, z, z+2.6, "istrian");
       }
-      roof(15, 72, va + 2, vb - 2, 50, 2.2);
     }
+    box(48, 71, -50, 50, 29, 66, "istrian");
+    box(49, 77, -52, 52, 28, 31, "istrianShade");
+    for (const center of [-33,0,33]) {
+      frontWindow(71, center, 33, 6, 13);
+      frontWindow(71, center, 51, 5.2, 9);
+    }
+    for (const v of [-47,-20,20,47]) {
+      box(71, 76, v-2.1, v+2.1, 30, 64, "istrianShade");
+      box(72, 77, v-3, v+3, 31, 34, "istrian");
+      box(72, 77, v-3, v+3, 61, 65, "istrian");
+    }
+    box(68, 78, -52, 52, 64, 68, "istrianShade");
+    box(14, 76, -51, 51, 67, 70, "istrian");
+    roof(15, 63, -49, 49, 70, 1.45);
+    box(68, 76, -30, 30, 70, 76, "istrianShade");
+    box(66, 77, -31, 31, 75, 77, "istrian");
+    box(72, 77, -9, 9, 71, 76, "lionGold");
+    box(71, 76, -3, 3, 77, 82, "istrian");
 
-    // 3. Central Projecting White Istrian Stone Portico & Gable Pediment (open center v=-20..+20, z=0..25)
-    box(-38, 22, -56, 56, 0, 30, "inner");
-    for (const [va, vb] of [[-58, -21], [21, 58]]) {
-      box(22, 76, va, vb, 0, 32, "istrian");
-    }
-    box(22, 76.2, -23, 23, 25, 32, "istrian");
-    box(8, 74, -56, 56, 32, 64, "istrian");
-    box(71, 76, -55, 55, 30, 33, "istrianShade");
-    box(71, 76, -56, 56, 60, 64, "istrianShade");
-    for (const vw of [-40, 0, 40]) frontWindow(74, vw, 36, vw ? 6 : 10, 13);
-    for (const side of [-1, 1]) {
-      const edge = side * 21;
-      for (let z = 2; z < 25; z += 5.5) box(72, 76, edge + side * 4 - 3, edge + side * 4 + 3, z, z + 3.8, "istrianShade");
-    }
-    box(74.4, 76.4, -7, 7, 50, 58, "lionGold"); // Winged Venetian St. Mark's Lion plaque & clock motif
-    // Triangular gable pediment + terracotta peak
-    for (let k = 0; k < 5; k++) {
-      box(12, 73, -46 + k * 8, 46 - k * 8, 64 + k * 2.4, 67 + k * 2.4, "roofTile");
-    }
-
-    return {parts, colors, unit, u, v, sill: piranSill, bounds: {radius: 170, height: 68}};
+    return {parts, colors, unit, u, v, sill: piranSill, bounds: {radius: 66, height: 54}};
   }
 
   function piranTerrain() {

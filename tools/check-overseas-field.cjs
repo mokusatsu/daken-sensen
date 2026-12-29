@@ -9,7 +9,7 @@ const facingOnly = process.argv.includes("--facing-only");
 const details = process.argv.includes("--details");
 const roads = process.argv.includes("--roads");
 const overlaps = process.argv.includes("--overlaps");
-if (!/^(usa|eu|asia|africa)\/[1-9]\d?$/.test(key)) throw new Error("戦区と拠点番号を指定してください。例 usa/23");
+if (!/^(usa|eu|asia|africa|chiba)\/[1-9]\d?$/.test(key)) throw new Error("戦区と拠点番号を指定してください。例 usa/23");
 const root = path.resolve(__dirname,"..");
 const scope = vm.createContext({Math,Uint8Array,Uint32Array,Float32Array,battleArt:{camera,fieldLayout:rules},
   document:{createElement:()=>({})}});

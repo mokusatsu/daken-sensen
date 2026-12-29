@@ -43,6 +43,11 @@ const GuideFields = (() => {
 
   // 出撃口から大きく張り出す翼棟も収めてから、透明な余白を切り取る。
   function building(canvas, field) {
+    if (field.drawGuideFort) {
+      const view = document.createElement("canvas");
+      field.drawGuideFort(view, 0);
+      return cropFort(canvas, view);
+    }
     const images = fortImages(field, 2);
     const x0 = Math.floor(Math.min(...images.map(i => i.x))) - 1;
     const y0 = Math.floor(Math.min(...images.map(i => i.y))) - 1;
@@ -52,7 +57,12 @@ const GuideFields = (() => {
     const ctx = buffer.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     for (const {source, x, y, width, height} of images) ctx.drawImage(source, x - x0, y - y0, width, height);
-    const data = ctx.getImageData(0, 0, w, h).data;
+    cropFort(canvas, buffer);
+  }
+
+  function cropFort(canvas, buffer) {
+    const {width: w, height: h} = buffer;
+    const data = buffer.getContext("2d").getImageData(0, 0, w, h).data;
     let left = w, top = h, right = -1, bottom = -1;
     for (let i = 3; i < data.length; i += 4) {
       if (!data[i]) continue;
@@ -105,6 +115,11 @@ const GuideFields = (() => {
         return renderer.drawStack(canvas, sprite, angle, options);
       },
     });
+    // 動く部品が複数の立体にまたがる場合は、戦場と同じ合成処理で回転させる。
+    if (field.drawGuideFort) {
+      models = null;
+      return {definition, field, drawFort: field.drawGuideFort};
+    }
     const layers = fortImages(field, 1).map(({source, x, y, width}) => {
       const model = models.get(source);
       if (!model) throw new Error("敵拠点の立体がありません " + definition.landmark);

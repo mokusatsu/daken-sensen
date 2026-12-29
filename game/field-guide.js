@@ -38,7 +38,7 @@
   let district = 0, shelfPage = 0, ownedForms = new Map();
   let selected = null, form = -1, clips = null;
   let opener = null, returning = null;
-  let motion = "idle", rotating = true, angle = 334, elapsed = 0;
+  let motion = "idle", rotating = true, angle = 334, elapsed = 0, fortSeconds = 0;
   let tick = 0, lastTime = 0, drawnFrame = null, drawnAngle = -1;
 
   function element(tag, className, text) {
@@ -443,7 +443,7 @@
       return;
     }
     facts(fort ? [["マップ", entry.name]] : [["取材地", definition.site], ["敵拠点", fortName]]);
-    if (fort) fieldView.drawFort(canvas, angle);
+    if (fort) fieldView.drawFort(canvas, angle, fortSeconds);
     else GuideFields.panorama(canvas, field, reduced.matches ? null : 0);
     frame = fort ? elapsed : -1;
     syncAnimation();
@@ -452,7 +452,7 @@
     if (document.querySelector("dialog:modal")) return;
     itemOpen = item;
     fieldView = selected = clips = null;
-    angle = elapsed = 0;
+    angle = elapsed = fortSeconds = 0;
     frame = -1;
     rotating = !reduced.matches;
     rotateButton.setAttribute("aria-pressed", String(rotating));
@@ -535,10 +535,12 @@
       drawModel();
     } else if (itemOpen?.stone || book.dataset.kind === "forts") {
       if (elapsed - frame >= 33) {
-        angle = (angle + Math.min(elapsed - frame, 100) * .034) % 360;
+        const step = Math.min(elapsed - frame, 100);
+        angle = (angle + step * .034) % 360;
+        fortSeconds += step / 1000;
         frame = elapsed;
         if (itemOpen.stone) ChibaStones.draw(canvas, itemOpen.stone.id, angle, 1.17);
-        else fieldView.drawFort(canvas, angle);
+        else fieldView.drawFort(canvas, angle, fortSeconds);
       }
     } else if (fieldView && frame !== Math.floor(elapsed * .012)) {
       frame = Math.floor(elapsed * .012);

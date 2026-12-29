@@ -845,7 +845,6 @@
 
   function kinderdijkMotion(camera) {
     const radians = degrees => degrees * Math.PI / 180;
-    const yaw = radians(camera.heading), sin = Math.sin(yaw), cos = Math.cos(yaw);
     const pitch = camera.pitch;
     const rgba = rgb => (0xff000000 | Number.parseInt(rgb.slice(4,6) + rgb.slice(2,4) + rgb.slice(0,2),16)) >>> 0;
     const ink = rgba("282137"), spar = rgba("514b45"), wood = rgba("836e59");
@@ -855,6 +854,7 @@
 
     // A centred sprite patch carries the real view depth of each moving pixel.
     function paint(ctx, project, axis, scale, body, ground, scene, draw) {
+      const yaw = radians(camera.heading), sin = Math.sin(yaw), cos = Math.cos(yaw);
       const anchor = point(axis.u,axis.v,axis.z);
       const reach = Math.ceil((axis.radius + 5) * scale * 1.22) + 2;
       const size = reach * 2 + 1, left = Math.round(anchor[0]) - reach, top = Math.round(anchor[1]) - reach;
@@ -1101,37 +1101,41 @@
     const models=new Map(assets.map(asset=>[asset.label,{
       ...asset,recipe:asset.parts.join(";"),palette:shades(asset.colors),frames:new Map(),
     }]));
-    return (label,angle,projectedSize,stretch=1)=>{
+    return (label,angle,projectedSize,stretch=1,turning=false)=>{
       const asset=models.get(label);
       if (!asset) return fallback(label,angle,projectedSize,stretch);
       const resolution=fieldSceneryResolution(projectedSize);
-      const key=[angle,resolution,stretch].join("/");
-      if (!asset.frames.has(key)) {
+      // 図鑑は角度ごとに画像を蓄積せず、同じ断面と描画先を使う。
+      const key=[turning?"guide":angle,resolution,stretch].join("/");
+      const last=asset.frames.get(key);
+      if (last?.angle!==angle) {
         const bounds=asset.bounds && {
           radius:Math.ceil(asset.bounds.radius*resolution*stretch)+2,
           height:Math.ceil(asset.bounds.height*resolution)+2,
         };
-        const volume=renderer.sculpt(asset.recipe,resolution,stretch,bounds);
-        const canvas=document.createElement("canvas");
+        const volume=last?.volume ?? renderer.sculpt(asset.recipe,resolution,stretch,bounds);
+        const canvas=last?.canvas ?? document.createElement("canvas");
         const depth=renderer.drawStack(canvas,{...volume,pixelColors:asset.palette},angle,
           {depth:true,surface:asset.surface});
         const pixels=canvas.getContext?.("2d").getImageData(0,0,canvas.width,canvas.height).data;
-        asset.frames.set(key,{canvas,depth,pixels,resolution,angle,x:volume.frameHalf,y:volume.floor});
+        asset.frames.set(key,{canvas,depth,pixels,resolution,angle,x:volume.frameHalf,y:volume.floor,
+          volume:turning ? volume : undefined});
       }
       return asset.frames.get(key);
     };
   }
 
-  function screenPart(prop,ground,camera,frames,project,scale) {
+  function screenPart(prop,ground,camera,frames,project,scale,turning=false) {
     const [[u,v,size,angle=309,,stretch=1,absolute]]=prop.at;
     const z=absolute ?? ground.elevation(u,v), yaw=camera.heading*Math.PI/180;
-    const [x,y]=project(u,v), frame=frames(prop.label,camera.heading===309 ? angle : camera.heading,size*scale,stretch);
+    const [x,y]=project(u,v), frame=frames(prop.label,camera.heading===309 ? angle : camera.heading,size*scale,stretch,turning);
     const unit=size/frame.resolution, step=unit*scale;
     const left=Math.round(x-frame.x*step), top=Math.round(y-z*scale-frame.y*step);
     const width=Math.max(1,Math.round(frame.canvas.width*step));
     const height=Math.max(1,Math.round(frame.canvas.height*step));
     const base=(u-500)*Math.cos(yaw)-v*Math.sin(yaw)+camera.pitch*z;
     return {
+      base,
       paint(ctx) {ctx.drawImage(frame.canvas,left,top,width,height);},
       depthAt(x,y) {
         if (x<left || x>=left+width || y<top || y>=top+height) return -Infinity;
@@ -1182,7 +1186,41 @@
       baseZ=undefined;
       const water=typeof kinderdijkWater==="function" ? kinderdijkWater(ground,camera) : null;
       const yaw=camera.heading*Math.PI/180, sin=Math.sin(yaw), cos=Math.cos(yaw);
+      const guideCamera={...camera};
+      let guideRotor;
+      function drawMill(ctx,view,motion,project,scale,seconds,turning) {
+        const body=screenPart(main,ground,view,frames,project,scale,turning);
+        const stand=screenPart(waterbed,ground,view,frames,project,scale,turning);
+        const gate=screenPart(yard.fort,ground,view,frames,project,scale,turning);
+        ctx.imageSmoothingEnabled=false;
+        if (turning) {
+          for (const part of [body,stand,gate].sort((a,b)=>a.base-b.base)) part.paint(ctx);
+        } else {
+          body.paint(ctx);
+          stand.paint(ctx);
+          gate.paint(ctx);
+        }
+        if (ctx.canvas) {
+          const fixed={depthAt:(x,y)=>Math.max(body.depthAt(x,y),stand.depthAt(x,y),gate.depthAt(x,y))};
+          motion.sails(ctx,project,mills.axes[0],scale,fixed,null,null,seconds,0);
+          motion.scoopWheel(ctx,project,mills.waterAxis,scale,fixed,seconds);
+        }
+      }
       return {...scenery,name:this.name,description:this.description,terrain:ground,hasMotion:true,hasFortMotion:true,
+        drawGuideFort(canvas,rotation,seconds=0) {
+          // 風車と門の中間を回転中心に取り、羽根の先まで一周分の余白を確保する。
+          const scale=2;
+          if (canvas.width!==504) canvas.width=504;
+          if (canvas.height!==404) canvas.height=404;
+          const ctx=canvas.getContext("2d");
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          guideCamera.heading=camera.heading+rotation;
+          guideRotor??=kinderdijkMotion(guideCamera);
+          const angle=guideCamera.heading*Math.PI/180, s=Math.sin(angle), c=Math.cos(angle);
+          const project=(u,v)=>[canvas.width/2-((u-46)*s+(v-29)*c)*scale,
+            302+((u-46)*c-(v-29)*s)*camera.pitch*scale];
+          drawMill(ctx,guideCamera,guideRotor,project,scale,seconds,true);
+        },
         paint(ctx,scene,project) {
           sceneProjection=project;
           scenery.paint(ctx,scene,project);
@@ -1199,18 +1237,7 @@
         },
         drawEnemyFort(ctx,x,y,scale,seconds=lastSeconds) {
           const project=(u,v)=>[x+(-(u-76)*sin-v*cos)*scale,y+((u-76)*cos-v*sin)*camera.pitch*scale];
-          const body=screenPart(main,ground,camera,frames,project,scale);
-          const stand=screenPart(waterbed,ground,camera,frames,project,scale);
-          const gate=screenPart(yard.fort,ground,camera,frames,project,scale);
-          ctx.imageSmoothingEnabled=false;
-          body.paint(ctx);
-          stand.paint(ctx);
-          gate.paint(ctx);
-          if (ctx.canvas) {
-            const fixed={depthAt:(x,y)=>Math.max(body.depthAt(x,y),stand.depthAt(x,y),gate.depthAt(x,y))};
-            rotor.sails(ctx,project,mills.axes[0],scale,fixed,null,null,seconds,0);
-            rotor.scoopWheel(ctx,project,mills.waterAxis,scale,fixed,seconds);
-          }
+          drawMill(ctx,camera,rotor,project,scale,seconds,false);
         },
       };
     },

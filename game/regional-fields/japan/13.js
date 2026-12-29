@@ -2,39 +2,37 @@
 
 (() => {
   const tower = [
-      "b 0 0 1.5 25 22 1.5 2 slate", "b 0 24 1 10 8 1 1 ash", "b 0 21 2 9 6 1 1 iv",
-      "b 0 -1 5 15 11 3 1 iv", "b 0 -1 8 16 12 1 1 steel", "b 0 10 5 12 .9 1.7 0 ice",
+      "b 0 0 1 18 17 1 2 steel", "b 0 22 1 6 10 1 1 ash", "b 0 19 2 6 6 1 1 iv",
+      "b 0 -1 5 10 11 3 1 iv", "b 0 -1 8 11 12 1 1 steel", "b 0 10 5 9 .9 1.7 0 ice",
       "b 0 12 4 3.8 1 2 0 deep", "b 0 13 6.7 5.3 2.5 .8 1 steel",
     ];
-    const levels = [[3, 20], [11, 15.2], [19, 11.6], [27, 8.2], [34, 6.4], [40, 4.8], [46, 3.5], [52, 2.1]];
+    // 下部の湾曲した四脚、展望台の上の細い鉄骨、放送用の支柱。
+    const levels = [[3,17],[10,12],[17,8.6],[24,6.2],[30,4.7],[35,3.9],[41,3.1],[47,2.2],[51,1.4]];
     for (let i = 1; i < levels.length; i++) {
-      const [floor, wide] = levels[i - 1];
-      const [top, narrow] = levels[i];
+      const [floor, wide] = levels[i - 1], [top, narrow] = levels[i];
       const color = i === 5 || i === 7 ? "iv" : "red";
-      const beam = i < 4 ? 1.65 : 1.28;
+      const beam = i < 4 ? 1.23 : .91;
       for (const direction of [-1, 1]) {
-        const y = wide * direction;
-        const nextY = narrow * direction;
+        const y = wide * direction, nextY = narrow * direction;
         tower.push(`a ${wide} ${y} ${floor} ${narrow} ${nextY} ${top} ${beam} ${color}`,
-          `a ${wide} ${y} ${floor} ${-narrow} ${nextY} ${top} .94 ${color}`,
-          `l ${y} ${wide} ${floor} ${nextY} ${-narrow} ${top} .94 ${color}`,
-          `l ${y} ${-wide} ${floor} ${nextY} ${narrow} ${top} .94 ${color}`,
-          `l ${-narrow} ${nextY} ${top} ${narrow} ${nextY} ${top} 1 ${color}`,
-          `l ${nextY} ${-narrow} ${top} ${nextY} ${narrow} ${top} 1 ${color}`);
+          `a ${wide} ${y} ${floor} ${-narrow} ${nextY} ${top} .66 ${color}`,
+          `l ${y} ${wide} ${floor} ${nextY} ${-narrow} ${top} .66 ${color}`,
+          `l ${y} ${-wide} ${floor} ${nextY} ${narrow} ${top} .66 ${color}`,
+          `l ${-narrow} ${nextY} ${top} ${narrow} ${nextY} ${top} .76 ${color}`,
+          `l ${nextY} ${-narrow} ${top} ${nextY} ${narrow} ${top} .76 ${color}`);
       }
     }
-
-    // 主展望台の二段の連窓と、細い塔体の上に載る特別展望台。
-    for (const z of [27, 30.5]) {
-      tower.push(`b 0 0 ${z} 9.2 9.2 1.7 1.3 steel`, `b 0 0 ${z + .4} 8.7 9.4 .9 0 ice`,
-        `a 9.3 -8.6 ${z + .4} 9.3 8.6 ${z + .4} .8 ice`, `b 0 0 ${z + 1.6} 9.6 9.6 .6 1 iv`);
-      for (const x of [-6, -2, 2, 6]) {
-        tower.push(`l ${x} 9.7 ${z - .5} ${x} 9.7 ${z + 1.4} .7 slate`,
-          `a 9.7 ${x} ${z - .5} 9.7 ${x} ${z + 1.4} .7 slate`);
+    for (const z of [25, 28]) {
+      tower.push(`b 0 0 ${z} 7.4 7.4 1.45 1 steel`, `b 0 0 ${z} 7.6 7.6 .78 .8 ice`,
+        `b 0 0 ${z+1.3} 8 8 .52 1 iv`);
+      for (const x of [-5,-2,2,5]) {
+        tower.push(`a ${x} 7.8 ${z-1} ${x} 7.8 ${z+1} .6 slate`,
+          `a 7.8 ${x} ${z-1} 7.8 ${x} ${z+1} .6 slate`);
       }
     }
-    tower.push("t 0 0 43 2 4.4 6.4 1 iv", "t 0 0 45 2.6 6.3 5.7 1 ice", "t 0 0 47.4 1.25 6.1 4.7 1 iv",
-      "l 0 0 52 0 0 55 1.5 red", "l 0 0 55 0 0 57.8 1.15 iv", "l 0 0 58 0 0 60.5 .72 red");
+    tower.push("t 0 0 44 1.5 2.8 4 1 iv", "t 0 0 45.5 2 4 3.7 1 ice", "t 0 0 47.5 1 3.9 2.6 1 iv",
+      "l 0 0 49 0 0 52 1.55 red", "l 0 0 53 0 0 55 1.25 iv",
+      "l 0 0 56 0 0 58 .98 red", "l 0 0 59 0 0 60 .84 iv", "l 0 0 61 0 0 62 .73 red");
 
     const templeGate = [
       "b 0 0 1 20 12 1 2 ash", "b 0 11 1 13 3 1 1 ash",

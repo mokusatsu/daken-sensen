@@ -23,16 +23,12 @@
     parts.push(taper(0,-18,0,3,17,17,.82,"ash"));
     parts.push(taper(0,-18,2,10,14,6,.9,"iv"));
     parts.push(box(0,-6,4.5,4.5,2,4.5,"ink",.7));
-    // 下球を大きく、上球を小さく離し、二球の間と上下に白い軸を残す。
-    parts.push(taper(0, -18, 7, 49, 7.2, 1.45, .8, "iv"));
-    parts.push(oval(0, -18, 27, 12.2, 9.6, 10.6, "sea"));
-    parts.push(oval(0, -18, 47.1, 7.25, 5.8, 6.55, "sky"));
-    for (const [x, z, color] of [[-6,26.2,"sky"],[0,27.1,"ash"],[6,26.2,"ice"]])
-      parts.push(oval(x, -8.45, z, 1.05, .45, 3.4, color));
-    for (const [x, z, color] of [[-3.2,46.7,"ash"],[0,47.25,"ice"],[3.2,46.7,"sea"]])
-      parts.push(oval(x, -12.05, z, .78, .38, 2.1, color));
-    parts.push(taper(0, -18, 53.8, 3.4, 1.7, .6, .8, "iv"));
-    parts.push(rod(0, -18, 56.7, 0, -18, 58, .55, "ash"));
+    // 球の見かけの縦幅には俯角による奥行きも含まれる。展望球の上下で塔身を露出させる。
+    parts.push(taper(0,-18,7,44,4.45,1.1,.88,"iv"));
+    parts.push(oval(0,-18,26,8.7,7.9,7.7,"sea"), oval(0,-18,46,5.6,5.2,4.9,"sky"));
+    parts.push(taper(0,-18,26,1.6,8.7,8.4,.94,"ice"),taper(0,-18,45,1.4,5.65,5.65,.96,"steel"));
+    for (const x of [-4,0,4]) parts.push(oval(x,-10.8,29,1.25,.58,1.1,"sky"));
+    parts.push(taper(0,-18,50,9,1.6,.7,.93,"iv"),rod(0,-18,58,0,-18,61,.72,"ash"));
 
     for(const side of [-1,1]) parts.push(box(side*9,-5,1,2,5,1,"ash",1));
     return parts;

@@ -16,25 +16,25 @@
   function bayonEastFace() {
     const b=box,o=oval;
     const parts=[
-      b(0,-8,9,34,10,9,"slate"),b(0,-7,19,35,12,1,"tan"),
-      b(0,-4,24,18,15,5,"slate",4),b(0,-4,28,18,16,2,"tan",5),
-      b(0,-4,39,15,14,10,"tan",6),b(0,-4,49,16,15,2,"wood",6),
-      b(0,-4,52,14,13,2,"tan",5),b(0,-4,55,10,10,2,"tea",4),
-      b(0,-4,58,8,7,1,"tan",3),o(0,-4,60,4,4,2,"slate"),
-      b(0,12,9,8,2,9,"ink"),b(0,9,20,16,6,2,"tan"),
-      b(0,7,23,13,6,1,"wood"),b(0,7,25,10,5,1,"tan"),
-      o(0,10,38,10,5,11,"tan"),o(-15,-4,38,5,10,11,"tan"),
-      b(0,16,33,6,1,1.4,"deep"),b(-21,-4,33,1,6,1.4,"deep"),
-      o(0,16,38,2.5,4,4,"tan"),o(-21,-4,38,4,2.5,4,"tan")
+      b(0,-8,9,34,10,9,"stoneShade"),b(0,-7,19,35,12,1,"sandstoneGray"),
+      b(0,-4,24,18,15,5,"stoneShade",4),b(0,-4,28,18,16,2,"sandstoneGray",5),
+      b(0,-4,39,15,14,10,"sandstoneGray",6),b(0,-4,49,16,15,2,"stoneShade",6),
+      b(0,-4,52,14,13,2,"sandstoneGray",5),b(0,-4,55,10,10,2,"sandstoneGray",4),
+      b(0,-4,58,8,7,1,"sandstoneGray",3),o(0,-4,60,4,4,2,"stoneShade"),
+      b(0,12,9,8,2,9,"ink"),b(0,9,20,16,6,2,"sandstoneGray"),
+      b(0,7,23,13,6,1,"stoneShade"),b(0,7,25,10,5,1,"sandstoneGray"),
+      o(0,10,38,10,5,11,"sandstoneGray"),o(-15,-4,38,5,10,11,"sandstoneGray"),
+      b(0,16,33,6,1,1.4,"charcoal"),b(-21,-4,33,1,6,1.4,"charcoal"),
+      o(0,16,38,2.5,4,4,"sandstoneGray"),o(-21,-4,38,4,2.5,4,"sandstoneGray")
     ];
     for(const d of [-1,1]){
-      parts.push(b(11*d,9,9,4,5,9,"tan"),b(11*d,9,3,5,6,3,"slate"),
-        b(d*26,-5,10,8,11,10,"tan"),b(d*26,6,10,4,1,6,"deep"),
-        b(d*26,-5,21,9,12,2,"wood"),b(d*26,-5,25,7,10,2,"tan",2),
-        b(d*26,-6,29,6,7,2,"slate",2),o(d*26,-6,32,4,5,3,"tan"),
+      parts.push(b(11*d,9,9,4,5,9,"sandstoneGray"),b(11*d,9,3,5,6,3,"stoneShade"),
+        b(d*26,-5,10,8,11,10,"sandstoneGray"),b(d*26,6,10,4,1,6,"charcoal"),
+        b(d*26,-5,21,9,12,2,"stoneShade"),b(d*26,-5,25,7,10,2,"sandstoneGray",2),
+        b(d*26,-6,29,6,7,2,"stoneShade",2),o(d*26,-6,32,4,5,3,"sandstoneGray"),
         o(d*6,16,41,3.6,2,1.9,"ink"),o(-21,-4+d*6,41,2,3.6,1.9,"ink"),
-        b(d*6,14,44,5,1,1,"tea"),b(-19,-4+d*6,44,1,5,1,"tea"),
-        o(11*d,10,38,2,2,7,"wood"),o(-15,-4+11*d,38,2,2,7,"wood"));
+        b(d*6,14,44,5,1,1,"sandstoneGray"),b(-19,-4+d*6,44,1,5,1,"sandstoneGray"),
+        o(11*d,10,38,2,2,7,"stoneShade"),o(-15,-4+11*d,38,2,2,7,"stoneShade"));
     }
     return parts;
   }

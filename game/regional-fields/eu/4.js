@@ -77,7 +77,7 @@
     const {block,bar,ell,slab}=fortShape;
 
     for(const sign of [-1,1]) {
-      const wing=[[-70,sign*93],[-55,sign*104],[1,sign*49],[-18,sign*27]];
+      const wing=[[-70,sign*93],[-55,sign*104],[1,sign*49],[-32,sign*28]];
       const [a,b,c,d]=wing;
       slab(wing,9.8,41,"brick");
       slab(wing,10,13.6,"sandstone");
@@ -110,56 +110,66 @@
       }
     }
 
-    block(-64,-31,-34,34,10,51.7,"brick");
+    block(-64,-31,-34,34,10,45,"brick");
+    block(-31,-23,-31,31,10,13,"sandstone");
     block(-65,-31,-35,35,10.1,14.1,"sandstone");
     for(let k=0;k<7;k++) {
       const t=k/7;
-      block(-65+t*13,-32-t*2,-34+t*33,34-t*33,51.1+k*1.7,53.5+k*1.63,"roof");
-      block(-31.85,-29.7,-34+t*32,34-t*32,51+k*1.35,52.7+k*1.35,"brick");
+      block(-65+t*13,-32-t*2,-34+t*33,34-t*33,44.5+k*1.46,46.7+k*1.48,"roof");
+      block(-31.85,-29.7,-34+t*32,34-t*32,44+k*1.24,46+k*1.25,"brick");
     }
     for(const v of [-23,0,23]) {
       const width=v===0?8.3:6.5;
       front(fortShape,-30,v,width,14,12.55,"cream","deep");
-      front(fortShape,-30,v,width,31.1,11.4,"cream","teal");
-      front(fortShape,-30,v,width-1,47.5,v?7.45:11.6,"cream","teal");
-      block(-30.85,-27.3,v-width-1,v+width+1,28.3,29.7,"ceramic");
-      block(-30.7,-27.95,v-width-1,v+width+1,43.6,45.7,"gold");
+      front(fortShape,-30,v,width,28,9.5,"cream","teal");
+      front(fortShape,-30,v,width-1,41,v?6:9,"cream","teal");
+      block(-30.85,-27.3,v-width-1,v+width+1,26.8,28,"ceramic");
+      block(-30.7,-27.95,v-width-1,v+width+1,38,40,"gold");
       for(const d of [-3.9,0,3.9])
-        ell(-27.95,v+d,44.55,.92,.65,1.15,"linen");
+        ell(-27.95,v+d,39,.92,.65,1.15,"linen");
     }
     for(const v of [-34,-13,13,34]) {
-      bar([-28.9,v,12],[-28.9,v,49.2],.96,"cream");
-      block(-30.25,-27.3,v-1.25,v+1.25,48.4,56.4,"terracotta");
-      block(-30.55,-26.8,v-1.7,v+1.7,53.5,55.2,"sandstone");
-      ell(-28.75,v,57.0,1,1,1.5,"gold");
+      bar([-28.9,v,12],[-28.9,v,42],.96,"cream");
+      block(-30.25,-27.3,v-1.25,v+1.25,41.6,49.2,"terracotta");
+      block(-30.55,-26.8,v-1.7,v+1.7,46.6,48.2,"sandstone");
+      ell(-28.75,v,49.6,1,1,1.5,"gold");
     }
     for(const s of [-1,1])
-      bar([-28.7,s*34.7,51.3],[-28.7,0,61.5],1.1,"cream");
-    ell(-27.65,0,44.5,1.06,5.08,2.7,"cream");
-    ell(-26.66,0,44.5,.95,2.0,1.65,"sandstone");
+      bar([-28.7,s*34.7,44.7],[-28.7,0,53.3],1.1,"cream");
+    ell(-27.65,0,39,1.06,5.08,2.7,"cream");
+    ell(-26.66,0,39,.95,2.0,1.65,"sandstone");
 
-    block(-45,-34,-9.3,9.3,55.4,62.7,"brick");
-    block(-45,-34,-9.3,9.3,69.1,71.3,"sandstone");
-    for(const v of [-8,0,8]) block(-44.9,-33.7,v-1,v+1,61.4,69.6,"terracotta");
-    for(const v of [-8.7,8.7]) for(const u of [-45,-34])
-      bar([u,v,62.3],[u,v,73.6],.87,"cream");
-    ell(-39,0,67.4,3.6,4.4,1.7,"deep");
-    block(-43,-35,-5.4,5.4,70.12,77.2,"cream");
+    // 中央棟の棟飾りから立ち上がる時計塔。四隅の小尖塔の間に透かしを残す。
+    block(-47,-31,-9,9,47,64,"brick");
+    for (const v of [-7,0,7]) bar([-30,v,51],[-30,v,64],1.16,"cream");
+    block(-48,-30,-10,10,62,65,"sandstone");
     for(const side of [-1,1]) {
-      ell(-39+side*5.05,0,74.25,1.56,3.95,3.35,"deep");
-      ell(-39+side*6.22,0,74.25,1.48,2.91,2.68,"clock");
-      ell(-39,side*5.48,74.25,3.96,1.45,3.34,"deep");
-      ell(-39,side*6.66,74.25,2.88,1.45,2.68,"clock");
-      const u=-39+side*7.15,v=side*7.6;
-      bar([u,0,74.25],[u,.7,75.35],.45,"deep");
-      bar([-39,v,74.25],[-38.67,v,75.55],.45,"deep");
+      for(const x of [-46,-32]) {
+        const y=side*7.1;
+        bar([x,y,64],[x,y,77],1.4,"terracotta");
+        bar([x,y,76],[x,y,81],.94,"cream");
+        ell(x,y,81,1.3,1.3,1.7,"gold");
+      }
+      bar([-39,side*6.3,64],[-39,side*6.3,70],1,"cream");
     }
-    for(const [z,w] of [[76.4,4.2],[78.1,3.28],[80.2,2.2],[81.8,1.28]]) {
-      block(-39-w,-39+w,-w,w,z,z+2,"cream");
+    ell(-39,0,67,3.4,3.4,2.7,"iron");
+    block(-46,-32,-7.2,7.2,69,78,"cream");
+    for(const side of [-1,1]) {
+      ell(-39+side*7,0,74,1.75,5.3,5.1,"deep");
+      ell(-39+side*8.3,0,74,1.72,4.1,4.1,"clock");
+      ell(-39,side*7,74,5.3,1.75,5.1,"deep");
+      ell(-39,side*8.3,74,4.1,1.72,4.1,"clock");
+      const u=-39+side*10, v=side*10;
+      bar([u,0,74],[u,0,77],.85,"deep");
+      bar([u,0,74],[u,2.3,73],.86,"deep");
+      bar([-39,v,74],[-39,v,77],.8,"deep");
     }
-    ell(-39,0,83.35,1,.93,1.16,"gold");
-    bar([-39,0,83.6],[-39,0,84.9],.68,"cream");
-    bar([-39,-1.95,84.0],[-39,1.95,84.0],.54,"gold");
+    for(let tier=0;tier<8;tier++) {
+      const w=6.3-tier*.74, z=78+tier*1.52;
+      block(-39-w,-39+w,-w,w,z,z+1.8,tier%3?"terracotta":"cream");
+    }
+    bar([-39,0,89],[-39,0,95],1.06,"gold");
+    bar([-39,-2.9,92],[-39,2.9,92],.94,"cream");
 
     // The street gate's leaves fold back into the forecourt.
     for(const sign of [-1,1]) {
@@ -270,7 +280,7 @@
         }
       });
     }
-    return {fort:{parts:fortShape.parts,origin,sill,scale,bounds:{radius:114,height:69}},props,colors};
+    return {fort:{parts:fortShape.parts,origin,sill,scale,bounds:{radius:114,height:73}},props,colors};
   }
 
   function spainTerrain() {

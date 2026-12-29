@@ -5,7 +5,7 @@ const {writeFileSync}=require("node:fs");
 const {resolve}=require("node:path");
 const assert=require("node:assert/strict");
 const args=process.argv.slice(2);
-const selected=args.filter(s=>/^(japan|usa|eu|asia|africa)\/\d+$/.test(s));
+const selected=args.filter(s=>/^(japan|usa|eu|asia|africa|chiba)\/\d+$/.test(s));
 require("./check-field-heights.cjs").check(selected);
 
 async function inspect(key) {
@@ -106,7 +106,7 @@ withPreviewPage("regional-format",async page=>{
   });
   await page.goto("https://field.test/preview/check");
   const all=await page.evaluate(()=>Object.values(regionalFieldIndex).flat().map(e=>e.country+"/"+e.id));
-  assert.equal(new Set(all).size,243);
+  assert.equal(new Set(all).size,297);
   const keys=selected.length?selected:all;
   for(const key of keys){
     const before=errors.length;

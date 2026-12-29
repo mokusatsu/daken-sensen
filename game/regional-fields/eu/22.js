@@ -86,11 +86,41 @@
     for (const x of [-110, -91, -72]) box(x - 3.8, x + 3.8, -47, -40, 46, 51, "stoneLight");
     for (const z of [12, 28]) box(-69, -66, -81, -76, z, z + 8, "inner");
 
-    // 2. Main Polygonal Keep (Branič-kula) on the LEFT/Riva SE corner (+v side, matching approved front & plan!)
-    roundTower(-26, 98, 36, 52);
+    // 海側に立つ多角形の主塔。胴の上で石の持ち送りがせり出し、胸壁を支える。
+    function keepCourse(radius, z, top, stone) {
+      const cut = radius * (2 - Math.SQRT2);
+      for (let y = -radius; y < radius; y += unit) {
+        const half = radius - Math.max(0, Math.abs(y) - radius + cut);
+        box(-26+y-unit*.54, -26+y+unit*.54, 98-half, 98+half, z, top, stone);
+      }
+    }
+    keepCourse(40, 0, 8, "stoneShade");
+    keepCourse(37, 7, 94, "stoneWall");
+    for (const z of [21,51,78]) {
+      box(9, 13, 96, 100, z, z+9, "inner");
+      box(-28, -24, 133, 137, z+3, z+12, "inner");
+      box(-65, -61, 96, 100, z, z+8, "inner");
+      box(-28, -24, 59, 63, z+1, z+9, "inner");
+    }
+    for (let side = 0; side < 8; side++) {
+      const a = side * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+      for (const t of [-11, 0, 11]) {
+        const x = -26+37*c-t*s, y = 98+37*s+t*c;
+        rod([x,y,84], [x+5*c,y+5*s,97], 2.8, "stoneLight");
+        box(x-2.8,x+2.8,y-2.8,y+2.8,102,108,"stoneLight");
+      }
+    }
+    keepCourse(42, 95, 98, "stoneShade");
+    keepCourse(42, 98, 103, "stoneLight");
+    keepCourse(34, 102, 103, "stoneShade");
 
-    // 3. Flanking East Curtain Walls (-188..-62 and +62..+188) & Crenelations + Octagonal Bastions
-    for (const [va, vb, cv] of [[-188, -62, -190], [62, 188, 190]]) {
+    // 城壁を主塔の基部と北西の角塔に接続する。
+    box(-90, -30, -66, -52, 0, 32, "stoneWall");
+    box(-90, -74, -54, 97, 0, 30, "stoneWall");
+    box(-91, -73, -53, 97, 29, 32, "stoneLight");
+    box(-87, -31, 82, 97, 0, 31, "stoneWall");
+    box(-74, 24, -108, -94, 0, 33, "stoneWall");
+    for (const [va, vb, cv] of [[-138,-62,-137],[62,138,137]]) {
       box(10, 68, va, vb, 0, 38, "stoneWall");
       courses(10, 68, va, vb, 36);
       box(9, 69, va, vb, 0, 4.3, "stoneShade");
@@ -129,7 +159,10 @@
     box(19, 76, -24, 24, 48, 52, "stoneLight");
     box(74.2, 76.2, -9, 9, 34, 43, "lionGold"); // Venetian winged lion stone relief above East Gate
 
-    return {parts, colors, unit, u, v, sill: trogirSill, bounds: {radius: 165, height: 58}};
+    // 東門を広場の端に合わせたまま、海側の塔と北西の胸壁を収める。
+    const keepScale = .9;
+    return {parts, colors, unit: unit * keepScale, u: trogirSill + (u - trogirSill) * keepScale,
+      v, sill: trogirSill, bounds: {radius: 102, height: 69}};
   }
 
   function trogirTerrain() {

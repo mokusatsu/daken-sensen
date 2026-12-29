@@ -103,7 +103,7 @@ withPreviewPage("field-guide", async page => {
   assert.match(second, /^2 /);
   await click("#guide-maps");
   const descriptions = await page.evaluate(() => Object.values(regionalFieldIndex).flat().map(entry => entry.fortDescription));
-  assert.equal(descriptions.length, 243);
+  assert.equal(descriptions.length, 297);
   assert.ok(descriptions.every(Boolean));
   assert.equal(new Set(descriptions).size, descriptions.length);
   assert.equal(Number(await text("#guide-count")), descriptions.length);
@@ -179,6 +179,22 @@ withPreviewPage("field-guide", async page => {
   assert.equal(await text("#plate-number"), "#243");
   await click("#paired-field");
   assert.match(await text("#book-name"), /アンブヒマンガ/);
+  await closeBook();
+  await search("");
+  await page.selectOption("#field-country", "chiba");
+  assert.equal(await text("#volume-found"), "54 件");
+  const chiba = await page.evaluate(() => regionalFieldIndex.chiba.map(({id, place, fortName}) => ({id, place, fortName})));
+  assert.deepEqual(chiba.map(({id, place}) => [id, place]),
+    stages.filter(stage => stage.country === "chiba").map(stage => [stage.id, stage.name]));
+  assert.ok(chiba.every(entry => entry.fortName?.trim()));
+  assert.equal(new Set(chiba.map(entry => entry.fortName)).size, 54);
+  await search("大原漁港");
+  await cards.click();
+  await page.waitForSelector("#paired-field:enabled");
+  assert.equal(await text("#plate-number"), "#286");
+  assert.match(await text("#book-name"), /荷さばき場/);
+  await click("#paired-field");
+  assert.match(await text("#book-name"), /八幡岬/);
   await closeBook();
   await search("");
   await page.selectOption("#field-country", "asia");

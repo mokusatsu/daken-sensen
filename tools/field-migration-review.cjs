@@ -12,12 +12,12 @@ function fieldMigrationBase(root, before, after) {
   const result = {...before};
   // 同じ番号の試作が消え、作業開始時の内容が実戦検査と一致した場合だけ移設元にする。
   for (const file of Object.keys(after)) {
-    const id = /^game\/regional-fields\/africa\/([1-9]\d?)\.js$/.exec(file)?.[1];
+    const [,country,id] = /^game\/regional-fields\/(africa|chiba)\/([1-9]\d?)\.js$/.exec(file) ?? [];
     if (!id || before[file]) continue;
-    const source = "preview/overseas-fields/africa/"+id+".js";
+    const source = "preview/overseas-fields/"+country+"/"+id+".js";
     if (!before[source] || after[source]) continue;
-    const report = JSON.parse(fs.readFileSync(path.join(root,".codex-temp","field-review","africa-"+id,"result.json"),"utf8"));
-    if (report.incomplete || report.key !== "africa/"+id || report.sha256 !== before[source].hash)
+    const report = JSON.parse(fs.readFileSync(path.join(root,".codex-temp","field-review",country+"-"+id,"result.json"),"utf8"));
+    if (report.incomplete || report.key !== country+"/"+id || report.sha256 !== before[source].hash)
       throw Error("移行前の実戦検査と不一致 " + source);
     result[file] = before[source];
   }

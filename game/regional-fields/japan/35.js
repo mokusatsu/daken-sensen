@@ -4,29 +4,43 @@
   const fort = [
       "b 0 0 1 30 24 1 1 slate", "b 0 0 4 28 23 3 1 ash", "b 0 0 8 26 21 3 1 steel",
       "b 0 27 1 7 6 1 0 ash", "b 0 24 3 7 6 1 0 iv", "b 0 21 5 7 6 1 0 ash",
-      "b 0 -1 16 23 18 7 0 wood", "b 0 18 16 21 1 5 0 deep",
-      "b 0 -1 28 16 13 6 0 deep", "b 0 -1 34 15 12 3 0 wood",
-      "b 0 -1 37 21 16 2 0 deep", "b 0 -1 42 20 15 5 0 iv",
-      "b 0 -1 46 19 14 1 0 ash", "b 0 -1 48 11 10 4 0 wood",
-    ];
-    // 白い四階は暗い下階の外へ張り出す。三つの屋根に反りのある軒を付ける。
-    for (const [base, width, depth, rise] of [[21, 28, 23, 6], [32, 24, 20, 5], [48, 24, 18, 9]]) {
-      for (let z = 0; z < rise; z++) {
-        fort.push(`b 0 -1 ${base + z} ${width - z * 1.26} ${depth - z * 1.63} 1 0 ${z === 0 ? "slate" : "deep"}`);
-      }
-      for (const edge of [-1, 1]) {
-        const y = -1 + edge * (depth - 1);
-        fort.push(`a ${width - 8} ${y} ${base} ${width + 1} ${y} ${base + 2} 1.25 slate`);
-      }
-    }
-    fort.push("b 0 -1 57 13 2 1.4 1 slate", "a 11 -1 57 14 -1 59 1.6 ash",
+      "b 0 -1 15 22 18 6 0 umber", "b 0 17 16 21 1 5 0 charcoal",
       "b 0 20 12 4 1 5 0 deep", "b 0 20 18 5 2 1 0 tan",
-      "b 0 14 41 3 1 4 0 deep", "e 0 14 44 3 1.15 3 deep");
-    for (const x of [-17, -11, 11, 17]) {
-      fort.push(`b ${x} 14 42 1.45 1.1 2.3 0 deep`, `b ${x} 13 38 1.25 2.5 1.1 0 tan`);
+      "b 0 -1 27 15 12 5 0 charcoal", "b 0 -1 30 17 13 1 0 umber",
+      // 張り出す白壁を支える下見板と廻縁。
+      "b 0 -1 33 22 17 2 0 iv", "b 0 -1 37 22 17 2 0 ash",
+      "b 0 -1 42 22 17 5 0 foam", "b 0 -1 40 22.5 17.5 .55 0 iv",
+      "b 0 -1 51 13 10 5 0 charcoal", "b 0 -1 55 13 10 1 0 iv",
+    ];
+    // 下層は軒を薄く抑え、最上階に向けて勾配を強める。
+    for (const [base, width, depth, rise, slope] of [[20, 26, 21, 5, 1.6], [30, 24, 19, 3, 1], [46, 26, 21, 5, 2], [55, 17, 14, 6, 2.2]]) {
+      for (let z = 0; z < rise; z++) {
+        fort.push(`b 0 -1 ${base+z} ${width-z*1.45} ${depth-z*slope} .72 0 ${z ? "deep" : "slate"}`);
+      }
+      for (const side of [-1, 1]) {
+        const y = -1 + side * depth;
+        fort.push(`a ${width-7} ${y} ${base} ${width+1} ${y} ${base+2} .92 slate`);
+      }
     }
-    for (const x of [-19, -12, -6, 6, 12, 19]) {
-      fort.push(`b ${x} 17 19 1.8 1.5 1.3 0 tan`);
+    fort.push("b 0 -1 61 10 1.5 .8 0 slate", "a 9 -1 61 12 -1 62 .8 ash");
+    for (const side of [-1, 1]) {
+      // 正面と背面の入母屋破風。側面には下の屋根から立ち上がる小破風を付ける。
+      const face = -1 + side * 17, end = side * 22;
+      for (let i = 0; i < 7; i++) {
+        fort.push(`b 0 ${face} ${46+i} ${10-i*1.5} 2.7 .7 0 iv`,
+          `b ${end} -1 ${34+i} 1.7 ${8-i*1.25} .7 0 foam`);
+      }
+      fort.push(`a 11 ${face+side*3} 46 0 ${face+side*3} 53 1 deep`,
+        `a 8 ${face+side*3} 46 0 ${face+side*3} 51 .58 slate`,
+        `b 0 ${face} 44 3 1 3 0 charcoal`, `e 0 ${face} 47 3 1 2 charcoal`,
+        `b 0 ${face} 51 1.4 .8 3 0 deep`,
+        `a 23 ${-1+9*side} 33 23 -1 40 .84 slate`);
+      for (const x of [-18,-12,-7,7,12,18]) {
+        fort.push(`b ${x} ${face} 43 1.2 1 1.8 0 charcoal`,
+          `b ${x} ${face} 37 .56 1 1.7 0 iv`, `b ${x} ${face} 17 1.45 1.8 1.2 0 tan`);
+      }
+      for (const y of [-13,-8,-3,2,7,12]) fort.push(`b ${end} ${y} 43 1 1.2 1.65 0 charcoal`);
+      for (const x of [-10,-6,6,10]) fort.push(`b ${x} ${-1+side*10} 53 1 1 1.5 0 tan`);
     }
     for (const [y, z, offset] of [[23, 3, 0], [21, 7, 3]]) {
       for (const x of [-22, -15, -9, 9, 15, 22]) {

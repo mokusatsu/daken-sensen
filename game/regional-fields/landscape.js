@@ -210,7 +210,7 @@ function withJapanFortEntrance(definition, forwardDistance, lateralDistance = 0)
 // 全戦区で同じ入口を使い、地形図形式も独自の地形関数も同じ描画契約に変換する。
 function defineRegionalField(source) {
   const {country,id,terrain,fort,props,build}=source;
-  if (!["japan","usa","eu","asia","africa"].includes(country) || !Number.isInteger(id) || id<1 ||
+  if (!["japan","usa","eu","asia","africa","chiba"].includes(country) || !Number.isInteger(id) || id<1 ||
       (typeof build!=="function" && (!terrain || !fort?.length || !Array.isArray(props))))
     throw new Error(country+"/"+id+" の戦場定義が不正です");
   return {...source, formatVersion:2, place:source.place ?? source.prefecture,

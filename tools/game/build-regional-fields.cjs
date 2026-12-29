@@ -5,6 +5,7 @@ const {join} = require("node:path");
 const {createContext,runInContext} = require("node:vm");
 const japanMap = require("../stage-map/japan-assets.json");
 const usaMap = require("../stage-map/usa-assets.json");
+const chibaMap = require("../stage-map/chiba-assets.json");
 const africaMap = require("../stage-map/africa-assets.json");
 const asiaMap = require("../stage-map/asia-assets.json");
 const euMap = require("../stage-map/eu-assets.json");
@@ -79,7 +80,7 @@ function buildRegionalFieldIndex(write = writeFileSync) {
       assert.equal(field.country,country,file+" の戦区");
       assert.equal(field.id,id,file+" の拠点番号");
       checkMetadata(field,file);
-      if(country==="africa") assert.equal(field.place,places.get(id),file+" の国名");
+      if(country==="africa" || country==="chiba") assert.equal(field.place,places.get(id),file+" の地名");
       assert.ok(field.terrain && field.fort.length && (field.props?.length || typeof field.build==="function"),file+" の造形");
       assert.ok(places.has(id),file+" の地名");
       entries.push({country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(shared,source)});
@@ -88,12 +89,13 @@ function buildRegionalFieldIndex(write = writeFileSync) {
     assert.equal(places.size,0,country+" の戦場が不足しています");
     return entries;
   }
-  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap),asia:overseas("asia",asiaMap),africa:overseas("africa",africaMap)};
+  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap),asia:overseas("asia",asiaMap),africa:overseas("africa",africaMap),chiba:overseas("chiba",chibaMap)};
   assert.equal(new Set(japan.map(entry=>entry.id)).size,47);
   assert.equal(index.usa.length,50);
   assert.equal(index.eu.length,45);
   assert.equal(index.asia.length,46);
   assert.equal(index.africa.length,55);
+  assert.equal(index.chiba.length,54);
   const versions = Object.fromEntries(Object.entries(index).map(([country, entries]) => [country, hash(JSON.stringify(entries))]));
   addFortDescriptions(index);
   write(join(dir,"index.js"),"const regionalFieldIndex = "+JSON.stringify(index,null,2)+";\n"+

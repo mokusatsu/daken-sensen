@@ -34,6 +34,12 @@ function createCharacterSprites(pitch = .65) {
     glass: ["#80c4e8", "#a4e1fa", "#c5f2ff"],
     charcoal: ["#211e1c", "#393532", "#61584d"],
     umber: ["#36271e", "#594130", "#896447"],
+    redTile: ["#703a32", "#a35340", "#c8775a"],
+    cobalt: ["#143869", "#23518f", "#3879b5"],
+    sandstoneGray: ["#575451", "#88857f", "#b7b4ac"],
+    stoneShade: ["#363737", "#565855", "#83837a"],
+    bronze: ["#262829", "#44433e", "#726957"],
+    patina: ["#2c3936", "#465751", "#7a8676"],
   };
 
   function rgba(hex, alpha = 255) {

@@ -122,7 +122,7 @@
       }
     }
     for (let k = 0; k < 4; k++) {
-      esterhazyRoofCourse(box, -141 + k * 4.5, -96 - k * 4.5, -158 + k * 3, 158 - k * 3, 43.5 + k * 2.2, 46.5 + k * 2.2, "slateRoof", "slateDark", "slateLight");
+      esterhazyRoofCourse(box, -141 + k * 4.5, -96 - k * 4.5, -158 + k * 3, 158 - k * 3, 43.5 + k * 2.2, 46.5 + k * 2.2, "tile", "tileDark", "tileLight");
     }
     for (const [va, vb] of [[-216, -164], [164, 216]]) {
       box(-110, 14, va, vb, 0, 38, "ochre");
@@ -139,7 +139,7 @@
         esterhazyPilaster(face, -106, 0, 35);
       }
       for (let k = 0; k < 3; k++) {
-        esterhazyRoofCourse(box, -106 + k * 3, 11 - k * 3, va + 3 + k * 3, vb - 3 - k * 3, 39.2 + k * 2.1, 41.8 + k * 2.1, "slateRoof", "slateDark", "slateLight");
+        esterhazyRoofCourse(box, -106 + k * 3, 11 - k * 3, va + 3 + k * 3, vb - 3 - k * 3, 39.2 + k * 2.1, 41.8 + k * 2.1, "tile", "tileDark", "tileLight");
       }
     }
 
@@ -239,7 +239,10 @@
     taper(16, 0, 81, 8, 7, 2.5, 1.0, "gold");
     oval(16, 0, 90, 4, 4, 4, "gold");
 
-    return {parts, colors, unit, u, v, sill: esterhazySill, bounds: {radius: 170, height: 80}};
+    // 南の庭園門を園路に固定し、北側の長い赤瓦の棟まで画面に入れる。
+    const gardenScale = .75;
+    return {parts, colors, unit: unit * gardenScale, u: esterhazySill + (u - esterhazySill) * gardenScale,
+      v, sill: esterhazySill, bounds: {radius: 170, height: 80}};
   }
 
   function esterhazyTerrain() {

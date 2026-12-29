@@ -81,7 +81,7 @@
   function sanMarinoPalazzo() {
     // Palazzo Pubblico (Neo-Gothic Titano Limestone) at u <= 76, central pointed-arch portal OPEN at v=-20..+20, z=0
     const u = -8, v = 0, unit = 1.65;
-    const {parts, box, oval, rod} = smModel(unit, u, v);
+    const {parts, box, oval} = smModel(unit, u, v);
     const colors = {
       titanoStone: ["#9d917e", "#c1b49e", "#d9cbb3"],
       titanoLight: ["#aca28e", "#d0c4ad", "#e9dcc4"],
@@ -96,112 +96,87 @@
       shieldRed: ["#82443b", "#a95c4e", "#c97860"],
     };
 
-    // 1. Rear Council Wing behind facade (u=-95..16)
-    box(-95, 16, -152, 152, 0, 44, "titanoShade");
-    smAshlar(box, -95, 16, -152, 152, 0, 42, "titanoStone");
-    for (const edge of [-152, 152]) for (const x of [-75, -45, -15]) {
-      smPointedWindow(box, edge, x, 9, 6, 14, 18, "titanoLight", false);
-      smPointedWindow(box, edge, x, 11, 27, 35, 41, "titanoLight", false);
-      box(x - 1.4, x + 1.4, edge - 2.7, edge + 2.7, 27, 37, "titanoShade");
-    }
-    box(-96, 17, -153, 153, 20, 23, "titanoLight");
-    box(-96, 17, -153, 153, 42, 46, "titanoLight");
-    smTileRoof(box, -90, 11, -148, 148, 46, 4);
-
-    // 2. Triple-Arch Ground Loggia (Center arch v=-20..+20 OPEN to z=0; outer 2 arches recessed dark bays)
-    box(-30, 24, -54, 54, 0, 22, "inner");
-    for (const [va, vb] of [[-54, -21], [21, 54]]) {
-      box(24, 76, va, vb, 0, 22, "titanoStone");
-    }
-    for (const [va, vb] of [[-174, -54], [54, 174]]) {
-      box(16, 75, va, vb, 0, 22, "titanoStone");
-      smAshlar(box, 16, 75, va, vb, 0, 21, "titanoShade");
-      for (let vw = va + 16; vw <= vb - 16; vw += 28) {
-        smPointedWindow(box, 75, vw, 9, 4, 12, 17, "titanoLight");
-        box(73, 77, vw - 6.5, vw + 6.5, 3, 5, "titanoShade");
-      }
+    // ティターノ山の石で組んだ正面。奥の議場の屋根は胸壁の下に収まる。
+    box(-4, 44, -52, 52, 0, 57, "titanoShade");
+    smAshlar(box, -4, 44, -52, 52, 0, 56, "titanoStone");
+    smTileRoof(box, -2, 43, -50, 50, 56, 3);
+    for (const c of [-38,-13,13,38]) {
+      smPointedWindow(box, -4, c, 10, 9, 19, 24, "titanoLight");
+      smPointedWindow(box, -4, c, 10, 34, 46, 51, "titanoLight");
     }
 
-    // 3. Upper Piano Nobile with Bifora Gothic Mullioned Windows (z=22..44)
-    box(16, 75, -174, 174, 22, 44, "titanoStone");
-    smAshlar(box, 16, 75, -174, 174, 22, 43, "titanoShade");
-    for (const c of [-38, 38]) smPointedWindow(box, 76, c, 22, 0, 15, 23, "titanoLight");
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 4; i++) {
-        const a = side * (20 - i * 5), b = a - side * 4.9;
-        box(74.8, 77.5, Math.min(a, b), Math.max(a, b), 22 + i * 1.8, 27 + i * 1.8, "titanoShade");
-      }
-      const c = side * 25;
-      box(74, 77, c - 4, c + 4, 0, 23, "titanoLight");
-      box(72, 77.5, c - 4.5, c + 4.5, 0, 4, "titanoShade");
+    // 三連の尖頭アーチ。通路側から奥の暗い壁まで、各アーチの下を吹き抜けにする。
+    box(43, 46, -51, 51, 0, 31, "inner");
+    for (const [a,b] of [[-53,-47],[-27,-21],[21,27],[47,53]]) {
+      box(44, 76, a, b, 0, 33, "titanoStone");
+      box(45, 77, a-.6, b+.6, 0, 4, "titanoShade");
+      box(45, 77, a-.6, b+.6, 16, 18, "titanoLight");
     }
-    for (const edge of [-174, 174]) for (const x of [29, 60]) {
-      smPointedWindow(box, edge, x, 10, 5, 13, 18, "titanoLight", false);
-      smPointedWindow(box, edge, x, 14, 26, 33, 41, "titanoLight", false);
-      box(x - 1.2, x + 1.2, edge - 2.9, edge + 2.9, 26, 36, "titanoShade");
-    }
-    box(15, 76, -175, -56, 20.5, 23.5, "titanoLight");
-    box(15, 76, 56, 175, 20.5, 23.5, "titanoLight");
-    box(15, 76, -175, 175, 40.5, 43.5, "titanoShade");
-    box(15, 76, -175, 175, 42.5, 45.5, "titanoLight"); // Machicolated eaves gallery
-    for (let row = 0, u = 20; u < 59; row++, u += 13) {
-      for (let v = -170 + (row % 2) * 8; v < 166; v += 19) {
-        box(u, u + 10, v, v + 15, 44, 45.8,
-          Math.sin(u * .26 + v * .38) > .15 ? "titanoStone" : "titanoLight");
+    for (const [c,span] of [[-37,10],[0,21],[37,10]]) {
+      for (let j=0; j<8; j++) {
+        const f=j/8, w=span*(1-Math.pow(f,1.5));
+        const z=17+j*1.8;
+        for (const side of [-1,1]) {
+          const mid=c+side*(span+w)/2, half=(span-w)/2;
+          box(44, 75, mid-half, mid+half, z, z+2, "titanoStone");
+          const rim=c+side*w;
+          box(74, 77, rim-1.8, rim+1.8, z, z+2.5, "titanoLight");
+        }
       }
     }
-    for (const vw of [-146, -112, -78, -42, -16, 16, 42, 78, 112, 146]) {
-      smPointedWindow(box, 75, vw, 14, 27, 34, 40.5, "titanoLight");
-      box(74.6, 78, vw - 1.2, vw + 1.2, 27, 36.5, "titanoLight");
-      box(74, 77.7, vw - 9, vw + 9, 25.5, 27.5, "titanoShade");
+    box(43, 75, -53, 53, 31, 66, "titanoStone");
+    smAshlar(box, 43, 75, -53, 53, 32, 66, "titanoStone");
+    for (const c of [-37,0,37]) {
+      box(74, 77, c-3.6, c+3.6, 33, 39, "inner");
+      smPointedWindow(box, 76, c, 13, 45, 55, 62, "titanoLight");
+      box(75, 79, c-1, c+1, 45, 56, "titanoLight");
+      box(74, 79, c-9, c+9, 43, 45, "titanoShade");
     }
-    for (const [vw, emblem] of [[-95, "shieldRed"], [0, "shield"], [95, "shieldRed"]]) {
-      box(74, 77.5, vw - 4.5, vw + 4.5, 31, 38, "titanoLight");
-      box(75.2, 78, vw - 3.4, vw + 3.4, 34, 37.5, emblem);
-      box(75.4, 78, vw - 2.2, vw + 2.2, 32, 34.4, emblem);
-      box(76.5, 78.5, vw - 2.7, vw + 2.7, 35, 36.3, "clockDial");
+    for (const edge of [-53,53]) {
+      for (const x of [9,30,59]) {
+        smPointedWindow(box, edge, x, 10, 12, 20, 26, "titanoLight", false);
+        smPointedWindow(box, edge, x, 10, 38, 49, 54, "titanoLight", false);
+      }
+      box(-5, 77, edge-1.6, edge+1.6, 56, 59, "titanoLight");
+    }
+    for (const c of [-20,20]) {
+      box(75, 78, c-3.6, c+3.6, 48, 54, c<0?"shieldRed":"shield");
+      box(75, 78, c-1.8, c+1.8, 46, 49, "titanoShade");
+    }
+    box(42, 78, -54, 54, 65, 68, "titanoLight");
+    for (let c=-49; c<=49; c+=9) {
+      box(74, 78, c-1.4, c+1.4, 61, 66, "titanoShade");
+      box(66, 77, c-2.6, c+2.6, 68, 73, "titanoLight");
     }
 
-    // 4. Full Roofline Ghibelline Swallowtail Battlements (z=45..52)
-    for (let bv = -164; bv <= 164; bv += 26) {
-      box(62, 74.5, bv - 6.5, bv + 6.5, 45, 48.5, "titanoShade");
-      for (const side of [-1, 1]) {
-        const v0 = bv + side * 4.6;
-        box(62, 74.5, v0 - 2.6, v0 + 2.6, 48, 52, "titanoLight");
-      }
-      box(73.8, 76.2, bv - 3, bv + 3, 40.5, 43.5, "titanoLight");
+    // 広場から見て左端。鐘楼の下で時計盤が正面と側面に張り出す。
+    box(35, 66, 17, 49, 57, 103, "titanoStone");
+    smAshlar(box, 35, 66, 17, 49, 69, 99, "titanoStone");
+    oval(66, 33, 83, 3.6, 11.2, 11.2, "inner");
+    oval(68, 33, 83, 3.6, 8.8, 8.8, "clockDial");
+    box(67, 73, 31.6, 34.4, 82, 90, "inner");
+    box(67, 73, 33, 39, 81, 84, "inner");
+    oval(50, 49, 83, 11.2, 3.8, 11.2, "inner");
+    oval(50, 51, 83, 8.8, 3.6, 8.8, "clockDial");
+    box(48.6,51.4,50,56,82,90,"inner");
+    box(50,56,50,56,81,84,"inner");
+    box(31, 70, 13, 53, 94, 98, "titanoLight");
+    box(33, 68, 15, 51, 98, 109, "titanoShade");
+    for (const face of [33,68]) for (const c of [22,33,44]) {
+      smPointedWindow(box, face, c, 6, 98, 104, 107, "titanoLight");
+    }
+    for (const face of [15,51]) for (const c of [40,50,60]) {
+      smPointedWindow(box, face, c, 6, 98, 104, 107, "titanoLight", false);
+    }
+    box(32, 69, 14, 52, 108, 111, "titanoLight");
+    for (const c of [17,28,39,50]) for (const edge of [33,68]) {
+      box(edge-1.5, edge+1.5, c-2.6, c+2.6, 111, 116, "titanoStone");
+    }
+    for (const x of [44,56]) for (const edge of [16,50]) {
+      box(x-2.5, x+2.5, edge-1.5, edge+1.5, 111, 116, "titanoStone");
     }
 
-    // 5. Asymmetrical Clock Bell Tower (Torre dell'Orologio) on LEFT (+v side, v=34..74, matching front.png & real San Marino!)
-    box(30, 64, 34, 74, 45, 68, "titanoStone");
-    smAshlar(box, 30, 64, 34, 74, 45, 68, "titanoShade");
-    for (const face of [64, 74]) {
-      if (face === 64) {
-        oval(64, 54, 57.5, 1.8, 8.3, 8, "inner");
-        oval(65, 54, 57.5, 1.9, 6.2, 6, "clockDial");
-        rod([66.4, 54, 57.5], [66.4, 54, 62], 1.4, "inner");
-        rod([66.4, 54, 57.5], [66.4, 57.6, 55.5], 1.4, "inner");
-      } else {
-        oval(47, 74, 57.5, 8.3, 1.8, 8, "inner");
-        oval(47, 75, 57.5, 6.2, 1.9, 6, "clockDial");
-        rod([47, 76.4, 57.5], [47, 76.4, 62], 1.4, "inner");
-        rod([47, 76.4, 57.5], [50.6, 76.4, 55.5], 1.4, "inner");
-      }
-    }
-    box(29, 65, 33, 75, 67, 70, "titanoLight");
-    // Open 4-arch belfry stage & small swallowtail crown
-    box(33, 61, 37, 71, 70, 80, "titanoLight");
-    for (const face of [33, 61]) smPointedWindow(box, face, 54, 14, 71, 76, 79.5, "titanoShade");
-    for (const face of [37, 71]) smPointedWindow(box, face, 47, 14, 71, 76, 79.5, "titanoShade", false);
-    box(32, 62, 36, 72, 79.5, 82, "titanoShade");
-    for (const cv of [39, 51, 63]) for (const edge of [33, 61]) {
-      box(edge - 1, edge + 2, cv, cv + 5, 82, 86, "titanoLight");
-    }
-    for (const cu of [38, 48, 57]) for (const edge of [37, 71]) {
-      box(cu - 2, cu + 2, edge - 1, edge + 1, 82, 86, "titanoLight");
-    }
-
-    return {parts, colors, unit, u, v, sill: smSill, bounds: {radius: 170, height: 60}};
+    return {parts, colors, unit, u, v, sill: smSill, bounds: {radius: 56, height: 74}};
   }
 
   function sanMarinoTerrain() {

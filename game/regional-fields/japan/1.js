@@ -8,7 +8,7 @@
         const roofSlope = 1 - height ** .79;
         const width = ridgeAxis === "x" ? halfWidth * endSlope : .85 + (halfWidth - .85) * roofSlope;
         const depth = ridgeAxis === "y" ? halfDepth * endSlope : .85 + (halfDepth - .85) * roofSlope;
-        return `b ${x} ${y} ${eave + layer} ${width.toFixed(2)} ${depth.toFixed(2)} .68 .24 ${layer === 0 ? "deep" : "slate"}`;
+        return `b ${x} ${y} ${eave + layer} ${width.toFixed(2)} ${depth.toFixed(2)} .68 .24 ${layer === 0 ? "umber" : "redTile"}`;
       });
     }
 
