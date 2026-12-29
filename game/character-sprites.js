@@ -40,6 +40,7 @@ function createCharacterSprites(pitch = .65) {
     stoneShade: ["#363737", "#565855", "#83837a"],
     bronze: ["#262829", "#44433e", "#726957"],
     patina: ["#2c3936", "#465751", "#7a8676"],
+    deepTeal: ["#1c3437", "#305351", "#527674"],
   };
 
   function rgba(hex, alpha = 255) {

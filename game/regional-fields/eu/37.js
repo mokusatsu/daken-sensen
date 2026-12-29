@@ -38,7 +38,7 @@
   }
 
   function visegradGatehouse() {
-    // Ottoman Travertine Caravan Gatehouse (Han Gate) & Kruš Watchtower at u <= 76
+    // Imagined gate and tower of the right-bank caravanserai at u <= 76
     const u = -8, v = 0, unit = 1.7;
     const {parts, box, taper, rod} = drinaModel(unit, u, v);
     const colors = {
@@ -111,7 +111,7 @@
       box(-36, -27, y - 5, y + 5, 62, 65, "tileShade");
     }
 
-    // 2. Kruš Watchtower (-v East Rear Corner, height=48) + Octagonal Conical Lead Roof (z=48..57)
+    // 2. Courtyard tower (-v East Rear Corner, height=48) + Octagonal Conical Lead Roof (z=48..57)
     box(-20, 14, -155, -120, 0, 48, "travertine");
     masonry(-20, 14, -155, -120, 46);
     for (const z of [15, 34]) {
@@ -1029,9 +1029,10 @@
     place: "ボスニア・ヘルツェゴビナ",
     name: "ヴィシェグラード・ソコロヴィッチ橋とドリナ川",
     site: "スルプスカ共和国ヴィシェグラード市、メフメド・パシャ・ソコロヴィッチ橋右岸広場とドリナ川",
-    landmark: "ドリナ川右岸橋詰・クルス監視塔を背負うキャラバン石門",
-    description: "白漆喰チャルダクと赤茶瓦屋根のキャラバン門を出ると、ドリナ川右岸の石畳の街路が橋詰に通じる。横道は、商家とシナン・ベグ・モスクが立つ段丘へ上り、川側では石段を下ってヤナギが並ぶ河畔歩道へ続く。翡翠色の流れを渡るソコロヴィッチ橋には11連の尖頭アーチと中央のソファ（石の長椅子と碑文壁）があり、西の左岸で直角に曲がり、坂を下って岩肌に沿う道へつながる。画角に合わせて左岸の取付路と河畔道までの距離を縮めた。",
+    landmark: "ドリナ川右岸の隊商宿をもとにした石門と塔",
+    description: "ドリナ川に架かるソコロヴィッチ橋には、先のとがった11のアーチが連なる。橋の中央には石の長椅子と碑文を刻んだ壁がある。左岸では道が直角に曲がり、岩肌に沿って坂を下る。右岸の橋詰から石段を下りるとヤナギの並ぶ川辺へ、坂を上ると商家やシナン・ベグ・モスクが立つ段丘へ出る。戦場では右岸の広場に出撃口となる石門を置き、左岸の取付路と河畔道までの距離を縮めた。",
     sources: [
+      ["Hamdija Kreševljaković『Hanovi i karavanseraji u Bosni i Hercegovini』105頁・ヴィシェグラードの隊商宿", "https://www.cidom.org/wp-content/uploads/2015/12/Hamdija-Kre%C5%A1evljakovi%C4%87-Hanovi-i-karavanseraji-u-Bosni-i-Hercegovini_opt.pdf#page=53"],
       ["UNESCO World Heritage・Mehmed Paša Sokolović Bridge in Višegrad", "https://whc.unesco.org/en/list/1260"],
       ["ICOMOS・ヴィシェグラード橋と左岸取付路の評価書", "https://whc.unesco.org/archive/advisory_body_evaluation/1260.pdf#page=1"],
       ["ヴィシェグラード市・ドリナ川沿いの石道と石段（河岸整備資料）", "https://opstinavisegrad.com/wp-content/uploads/2025/04/Kontrolna-lista-za-ESMP-%E2%80%93-Pontonsko-pristaniste-sa-pristupnim-mostom-na-obali-Drine-Opstina-VISEGRAD-projekat-SDIP.pdf#page=4"],

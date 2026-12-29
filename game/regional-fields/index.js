@@ -625,7 +625,7 @@ const regionalFieldIndex = {
       "place": "ミシガン州",
       "name": "マキノー島のグランドホテルとティーガーデン",
       "landmark": "グランドホテル",
-      "version": "8a7f28af0b58",
+      "version": "f26dd9e33a1f",
       "fortDescription": "マキノー島で休暇を過ごす旅人を迎えるリゾートホテルです。鉄道会社と汽船会社が手を組み、1887年に開業しました。長い玄関ポーチは、散歩や待ち合わせを楽しむ社交の場にもなりました。"
     },
     {
@@ -1339,10 +1339,10 @@ const regionalFieldIndex = {
       "id": 37,
       "place": "ボスニア・ヘルツェゴビナ",
       "name": "ヴィシェグラード・ソコロヴィッチ橋とドリナ川",
-      "landmark": "ドリナ川右岸橋詰・クルス監視塔を背負うキャラバン石門",
-      "version": "0fb7822f504a",
+      "landmark": "ドリナ川右岸の隊商宿をもとにした石門と塔",
+      "version": "254210a6e0ed",
       "fortName": "ソコロヴィッチ橋のたもとの石門",
-      "fortDescription": "白い壁と赤茶色の瓦屋根が目印の石門です。門から続く石畳の先には、16世紀末に建築家ミマール・スィナンが手がけたソコロヴィッチ橋の11のアーチが並びます。"
+      "fortDescription": "16世紀後半、ドリナ川の右岸に、旅の商人たちが泊まる大きな隊商宿が建てられました。白い壁に赤茶色の瓦屋根をのせた石門と、その奥に立つ塔は、当時の様子を想像して描いたものです。"
     },
     {
       "country": "eu",
@@ -2999,5 +2999,5 @@ const regionalFieldIndex = {
     }
   ]
 };
-const regionalFieldVersions = {"japan":"437c994d49dc","usa":"963aeeedd3d1","eu":"4164a9ce25e2","asia":"76087894613a","africa":"305970c30365","chiba":"ddd9062d53d1"};
+const regionalFieldVersions = {"japan":"437c994d49dc","usa":"d405e603e36b","eu":"17157395306f","asia":"76087894613a","africa":"305970c30365","chiba":"ddd9062d53d1"};
 const japanFieldIndex = regionalFieldIndex.japan;

@@ -119,7 +119,7 @@
     taper(0,-1,25.2,9.6,6.8,6.5,.88,"foam"),
     taper(0,-1,33,1.2,6.65,6.65,.89,"steel"),
     taper(0,-1,34.4,1.05,7.24,7.24,.92,"foam"),
-    taper(0,-1,35.1,6.15,7.42,.9,.92,"slate"),
+    taper(0,-1,35.1,6.15,7.42,.9,.92,"deepTeal"),
     ...[-4,-2,0,2,4].map(x=>box(x,4.61-Math.abs(x)*.19,33.62,.56,.69,.81,"deep")),
     rod([0,-1,40],[0,-1,44.3],.7,"foam"),
     box(1,-1,43.83,1.66,.61,.75,"red"),
@@ -489,6 +489,7 @@
     landmark:"グランドホテル",
     description:"赤いゼラニウムが並ぶ長いポーチの中央から、白い階段が海峡を望む芝生へ下りる。ホテル前の道を東へたどると馬車の乗り場がある。芝生の西にはエスター・ウィリアムズ・プール、東には噴水と花壇、さらに奥には温室と屋外の遊び場が広がる。",
     sources:[
+      ["グランドホテル・正面中央の小塔とポーチ","https://www.grandhotel.com/"],
       ["グランドホテル・敷地と島の案内図","https://www.grandhotel.com/experiences/property-map/"],
       ["サンダーランド協会・ホテルの敷地図と玄関の平面図","https://www.sunderlandsociety.org/programme/maps.html"],
       ["グランドホテル・海峡を望むホテルとプールの空撮","https://www.grandhotel.com/content/uploads/2025/02/RINGHMI_2025-ClubMemberships_Final_compressed.pdf#page=1"],
