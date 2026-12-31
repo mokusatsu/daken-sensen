@@ -37,7 +37,7 @@ const HitSparks = (() => {
   let atlas;
   async function loadAtlas() {
     if (typeof document === "undefined") {
-      const response = await fetch(globalThis.dungeonHitAtlas);
+      const response = await fetch(globalThis.dungeonHitAtlas ?? new URL("media/hit-sparks.png", self.location.href));
       if (!response.ok) return false;
       atlas = await createImageBitmap(await response.blob());
     } else {

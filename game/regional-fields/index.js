@@ -2526,7 +2526,7 @@ const regionalFieldIndex = {
       "place": "ボリビア",
       "name": "ウユニ塩原とインカワシ島のサボテンの岬",
       "landmark": "インカワシ島の観光案内所",
-      "version": "f4b65fbdd844",
+      "version": "1e0120c380fa",
       "fortDescription": "真っ白な塩の大地に、巨大な柱サボテンの茂るインカワシ島が浮かぶ。島の石造りの家には、サボテンの幹を使った丸い木戸もある。岩の間の石段を登ると、塩原に残る車の跡が遠くまで見渡せる。"
     },
     {
@@ -3316,5 +3316,5 @@ const regionalFieldIndex = {
     }
   ]
 };
-const regionalFieldVersions = {"japan":"68164f7a2ff2","usa":"6a45ff867f3d","eu":"df5341bc50dc","asia":"0b44e39d24fa","africa":"1d6860d6a203","latam":"b0ec14f17c33","chiba":"750c37867513"};
+const regionalFieldVersions = {"japan":"68164f7a2ff2","usa":"6a45ff867f3d","eu":"df5341bc50dc","asia":"0b44e39d24fa","africa":"1d6860d6a203","latam":"bb98164e8428","chiba":"750c37867513"};
 const japanFieldIndex = regionalFieldIndex.japan;

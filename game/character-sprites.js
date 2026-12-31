@@ -314,24 +314,52 @@ function createCharacterSprites(pitch = .65) {
     return spriteCache.get(key);
   }
 
+  // 全断面で向きと回転軸が共通なので、逆回転した参照先を1コマにつき一度だけ求める。
+  function sliceLookup(sprite, first, cos, sin) {
+    const {width, halfWidth, halfDepth, radii, count} = sprite;
+    let radius = 0;
+    for (let z = first; z < count; z++) radius = Math.max(radius, radii[z]);
+    const reach = Math.ceil(radius), rise = Math.ceil(radius * pitch);
+    const stride = reach * 2 + 1;
+    const indices = new Int32Array(stride * (rise * 2 + 1));
+    let at = 0;
+    for (let dy = -rise; dy <= rise; dy++) {
+      const flatY = dy / pitch;
+      const yToX = flatY * sin, yToY = flatY * cos;
+      for (let sx = -reach; sx <= reach; sx++) {
+        const x = Math.round(sx * cos + yToX);
+        const y = Math.round(yToY - sx * sin);
+        indices[at++] = Math.abs(x) > halfWidth || Math.abs(y) > halfDepth ? -1 :
+          (y + halfDepth) * width + x + halfWidth;
+      }
+    }
+    return {indices, stride, origin: rise * stride + reach};
+  }
+
   function drawStack(canvas, sprite, angle, {depth = false, surface = false, shadow = true, removeBottom = 0} = {}) {
     const {width, area, halfWidth, halfDepth, data, radii, count, frameHalf, frameHeight, floor, scale = 1} = sprite;
     const coarse = scale < 1;
     const colors = sprite.pixelColors ?? pixelColors;
     const frameWidth = frameHalf * 2 + 1;
-    if (canvas.width !== frameWidth) canvas.width = frameWidth;
-    if (canvas.height !== frameHeight) canvas.height = frameHeight;
-    const ctx = canvas.getContext("2d");
-    const image = ctx.createImageData(frameWidth, frameHeight);
-    const output = new Uint32Array(image.data.buffer);
-    const silhouette = new Uint32Array(output.length);
+    const size = frameWidth * frameHeight;
+    // アトラスに絵がある場合は、輪郭を含む奥行きだけを求める。
+    let ctx, image, output;
+    if (canvas) {
+      if (canvas.width !== frameWidth) canvas.width = frameWidth;
+      if (canvas.height !== frameHeight) canvas.height = frameHeight;
+      ctx = canvas.getContext("2d");
+      image = ctx.createImageData(frameWidth, frameHeight);
+      output = new Uint32Array(image.data.buffer);
+    }
+    const silhouette = new Uint32Array(size);
     // ガラスは奥の物を隠さず、空いた画素にだけ一度重ねる。断面数による濃さの変化を防ぐ。
-    const glass = sprite.hasGlass ? new Uint32Array(output.length) : null;
-    const glassDepth = glass && depth ? new Float32Array(output.length).fill(-Infinity) : null;
-    const depths = depth || coarse ? new Float32Array(output.length).fill(-Infinity) : undefined;
+    const glass = sprite.hasGlass ? new Uint32Array(size) : null;
+    const glassDepth = glass && depth ? new Float32Array(size).fill(-Infinity) : null;
+    const depths = depth || coarse ? new Float32Array(size).fill(-Infinity) : undefined;
     const radians = angle * Math.PI / 180;
     const cos = Math.cos(radians);
     const sin = Math.sin(radians);
+    const lookup = coarse ? null : sliceLookup(sprite, removeBottom, cos, sin);
 
     for (let z = removeBottom; z < count; z++) {
       const radius = radii[z];
@@ -368,13 +396,11 @@ function createCharacterSprites(pitch = .65) {
         const flatY = (sy - center) / pitch;
         // 原点に対する視線方向の座標。値が大きいほど手前にある。
         const viewDepth = flatY + pitch * z;
-        const yToX = flatY * sin;
-        const yToY = flatY * cos;
+        const row = lookup.origin + (sy - center) * lookup.stride;
         for (let sx = -reach; sx <= reach; sx++) {
-          const x = Math.round(sx * cos + yToX);
-          const y = Math.round(yToY - sx * sin);
-          if (Math.abs(x) > halfWidth || Math.abs(y) > halfDepth) continue;
-          const color = data[z * area + (y + halfDepth) * width + x + halfWidth];
+          const index = lookup.indices[row + sx];
+          if (index < 0) continue;
+          const color = data[z * area + index];
           if (!color) continue;
           const i = sy * frameWidth + frameHalf + sx;
           if (glass && glassColors[color - glassStart]) {
@@ -402,24 +428,24 @@ function createCharacterSprites(pitch = .65) {
       for (let x = 1; x < frameWidth - 1; x++) {
         const i = y * frameWidth + x;
         if (silhouette[i]) {
-          output[i] = silhouette[i];
+          if (output) output[i] = silhouette[i];
         } else if (surface) {
           // 地面に敷く舗装は隣り合う区画とひと続きになる。
           continue;
         } else if (silhouette[i - 1] || silhouette[i + 1] || silhouette[i - frameWidth] || silhouette[i + frameWidth]) {
-          output[i] = outerInk;
+          if (output) output[i] = outerInk;
           if (depth) {
             for (const offset of outlineNeighbors) {
               const neighbor = i + offset;
               if (silhouette[neighbor]) depths[i] = Math.max(depths[i], depths[neighbor]);
             }
           }
-        } else if (shadow && ((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - scale) / shadowHeight) ** 2 <= 1) {
+        } else if (output && shadow && ((x - frameHalf) / shadowWidth) ** 2 + ((y - floor - scale) / shadowHeight) ** 2 <= 1) {
           output[i] = shadowInk;
         }
       }
     }
-    ctx.putImageData(image, 0, 0);
+    if (ctx) ctx.putImageData(image, 0, 0);
     return depth ? depths : undefined;
   }
 
@@ -502,7 +528,19 @@ function createCharacterSprites(pitch = .65) {
     return finishSteps(motionSteps(unit, kind));
   }
 
-  function* motionSteps(unit, kind, boundsOnly = false) {
+  function moveSlice(base, z, shiftX, shiftY, leg, flap, lift, put) {
+    for (let x = -base.halfWidth; x <= base.halfWidth; x++) {
+      const step = Math.round(Math.max(-1, Math.min(1, x / 3)) * leg);
+      const wing = Math.max(0, 1.45 * Math.abs(x) / Math.max(base.halfWidth, 1) - .45) * flap;
+      const raised = Math.max(0, z + lift + Math.round(wing));
+      for (let y = -base.halfDepth; y <= base.halfDepth; y++) {
+        const color = base.data[z * base.area + (y + base.halfDepth) * base.width + x + base.halfWidth];
+        if (color) put(x + shiftX, y + shiftY + step, raised, color);
+      }
+    }
+  }
+
+  function* motionSteps(unit, kind, boundsOnly = false, onlyFrame = null) {
     const base = spriteFor(unit);
     const walking = kind === "walk";
     const travel = walking ? unit.travel : "";
@@ -526,6 +564,7 @@ function createCharacterSprites(pitch = .65) {
     const footLine = Math.max(6, Math.min(11, base.count * .27));
     const frames = [];
     for (const [frameIndex,key] of keys.entries()) {
+      if (onlyFrame !== null && frameIndex !== onlyFrame) continue;
       const [drive, lean, lift, beat, sway = 0, flap = 0] = key;
       const data = boundsOnly ? null : new Uint8Array(area * count);
       const radii = new Float32Array(count).fill(-1);
@@ -542,15 +581,7 @@ function createCharacterSprites(pitch = .65) {
         const shiftX = Math.round(height * sway);
         const shiftY = drive + Math.round(height * lean);
         const leg = walking ? Math.max(0, 1 - z / footLine) * beat : 0;
-        for (let x = -base.halfWidth; x <= base.halfWidth; x++) {
-          const step = Math.round(Math.max(-1, Math.min(1, x / 3)) * leg);
-          const wing = Math.max(0, 1.45 * Math.abs(x) / Math.max(base.halfWidth, 1) - .45) * flap;
-          const raised = z + lift + Math.round(wing);
-          for (let y = -base.halfDepth; y <= base.halfDepth; y++) {
-            const color = base.data[z * base.area + (y + base.halfDepth) * base.width + x + base.halfWidth];
-            if (color) put(x + shiftX, y + shiftY + step, Math.max(0, raised), color);
-          }
-        }
+        moveSlice(base, z, shiftX, shiftY, leg, flap, lift, put);
       }
 
       function ball(cx, cy, cz, rx, ry, rz, color) {
@@ -653,5 +684,7 @@ function createCharacterSprites(pitch = .65) {
   function bakeClips(unit) {
     return finishSteps(clipSteps(unit));
   }
-  return {clipSteps, sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, bakeIdle:unit => bakeMotion(unit,"idle"), bakeWalk:unit => bakeMotion(unit,"walk"), motionFps, attackCycles};
+  return {clipSteps, sculpt, spriteFor, drawStack, projection, spriteSheet, bakeClips, motionFps, attackCycles,
+    bakeIdle: unit => bakeMotion(unit, "idle"), bakeWalk: unit => bakeMotion(unit, "walk"),
+    bakeWalkFrame: (unit, index) => finishSteps(motionSteps(unit, "walk", false, index))[0]};
 }

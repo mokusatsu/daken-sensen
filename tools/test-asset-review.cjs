@@ -238,7 +238,7 @@ test("ダンジョンの表示区分を戦場・戦区と一緒に横断比較�
 test("設問の展開・接頭辞・周期・題材と読みの重複", () => {
   const {inspect,readSites} = require("./order-review.cjs");
   const sites = readSites(fs.readFileSync(path.join(__dirname,"../game/orders.js"),"utf8"));
-  assert.equal(sites.length,297);
+  assert.equal(sites.length,332);
   assert.deepEqual(inspect(sites),[]);
   const make = words => ({country:"sample",id:1,pairs:words.map((word,i) => [word,"よみ"+i])});
   const product = make(["青空","紅葉","桜木","山頂"].flatMap(w => ["","と風","の季節","を描こう","に映る月"].map(s => w+s)));

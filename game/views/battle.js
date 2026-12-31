@@ -6927,7 +6927,8 @@ const art = battleArt;
 const assignedAttacks = createAssignedAttacks(createCharacterSprites(art.camera.pitch), art.camera.pitch, true);
 const fortOcclusion = createFortOcclusion(art);
 const get = id => document.getElementById(id);
-const field = get("field");
+let field = get("field");
+let cornerLayout;
 const worldContext = field.getContext("2d");
 const backdrop = document.createElement("canvas");
 const atlases = new Map();
@@ -7140,7 +7141,7 @@ function drawBanners(ctx) {
   }
 }
 
-function makeBackdrop() {
+function sizeBattlefield() {
   scene = compact.matches
     ? {width: 880, height: 460, scale: .78, middle: 226}
     : {width: 1280, height: 535, scale: 1.12, middle: 258};
@@ -7148,6 +7149,10 @@ function makeBackdrop() {
     scene.scale *= .86;
     scene.middle -= 20;
   }
+}
+
+function makeBackdrop() {
+  sizeBattlefield();
   field.width = backdrop.width = scene.width;
   field.height = backdrop.height = scene.height;
   const ctx = backdrop.getContext("2d");
@@ -7443,7 +7448,7 @@ function startFortCollapse(now, team) {
     attackers.push(surviving.reduce((nearest, actor) =>
       Math.abs(actor.u - rules.homes[team]) < Math.abs(nearest.u - rules.homes[team]) ? actor : nearest));
   }
-  return {team, start: now, effect: createFortCollapse(art, team, battleSeed),
+  return {team, start: now,
     attackers: new Map(attackers.map(actor => [actor.id, {
       offset: actor.attack ? Math.max(0, battle.time - actor.attack.start) : (actor.id % 4) * .13,
       cycle: actor.card.frames / art.fps + .20,
@@ -7535,6 +7540,7 @@ function render(now) {
     const drawIntact = paint => regional ? regionalField.drawEnemyFort(paint, item.x, item.y, scene.scale)
       : packed(paint, art.forts[item.team], item.x, item.y, scale);
     if (collapse?.team === item.team) {
+      collapse.effect ??= createFortCollapse(art, item.team, battleSeed);
       const drawCut = regional ? drawIntact : paint => collapse.effect.drawDefaultCut(paint, item.x, item.y, scale);
       collapse.effect.draw(ctx, item.x, item.y, collapseTime, drawIntact, drawCut,
         regional ? undefined : scale, fortOcclusion.add);
@@ -7580,6 +7586,138 @@ function render(now) {
 }
 
 const deckNodes = [new Map(), new Map()];
+
+// 入力・戦闘判定はここで完結させ、描画に必要な値だけを渡す。
+// カードと画像は出撃時に一度だけ送る。入力イベントは描画待ちに含めない。
+function drawingState(now) {
+  const position = ({id, u, lane}) => ({id, u, lane});
+  const casts = (battle.supers?.casts ?? []).map(cast => ({
+    actor: position(cast.actor), active: cast.actor.superCast === cast,
+    target: cast.target.unit ? {unit: position(cast.target.unit)} : {baseTeam: cast.target.baseTeam},
+    start: cast.start, released: cast.released, type: cast.move.type, eruptions: cast.move.eruptions,
+  }));
+  return {
+    kind: "frame", now, compactMode: compact.matches, reduced: reducedMotion.matches,
+    countdownRemaining, orderPulse, sample,
+    collapse: collapse && {team: collapse.team, start: collapse.start, attackers: collapse.attackers},
+    battle: {
+      time: battle.time, front: battle.front, reserveMotion: battle.reserveMotion, effects: battle.effects,
+      settings: {baseHealth: battle.settings.baseHealth}, supers: {casts},
+      teams: battle.teams.map(({health, assaultUntil}) => ({health, assaultUntil})),
+      units: battle.units.map(actor => ({
+        ...position(actor), team: actor.team, cardId: actor.card.id, born: actor.born,
+        hp: actor.hp, attack: actor.attack, recoil: actor.recoil, moving: actor.moving,
+        slowedUntil: actor.slowedUntil, atLine: atLine(battle, actor),
+        chiba: actor.chiba && {start: actor.chiba.start, hp: actor.card.hp, type: actor.card.type},
+      })),
+    },
+  };
+}
+
+let battleRenderer = null;
+function replaceBattlefield(next) {
+  cornerLayout?.unobserve(field);
+  field.replaceWith(next);
+  field = next;
+  cornerLayout?.observe(field);
+}
+
+async function openBattleRenderer(definition) {
+  if (!stage || typeof screenLife === "undefined" || screenLife.gameBase.protocol === "file:" ||
+      !field.transferControlToOffscreen || typeof Worker === "undefined" ||
+      typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return;
+  const {signal, gameBase} = screenLife;
+  // 一度渡したキャンバスは取り戻せないため、起動に成功してから表示を差し替える。
+  const localField = field, display = field.cloneNode(false);
+  let worker, timer, busy = false, latest = null;
+  const sharedPoses = new Set();
+  function stop() {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = null;
+    battleRenderer = null;
+    signal.removeEventListener("abort", stop);
+  }
+  function fallback(error) {
+    if (!worker) return;
+    stop();
+    if (signal.aborted) return;
+    console.warn("戦場をメインスレッドで描画します", error);
+    replaceBattlefield(localField);
+    regionalField = definition ? createRegionalField(art, definition) : null;
+    if (regionalField) field.setAttribute("aria-label", regionalField.description);
+    makeBackdrop();
+    worldContext.drawImage(backdrop, 0, 0);
+    if (battle && !loading) queueFrame();
+  }
+  // 処理中の1枚に加えて、次に必要な時刻だけを覚える。停止時も最後の状態まで描く。
+  function draw(now) {
+    if (busy) { latest = now; return; }
+    busy = true;
+    try {
+      worker.postMessage(drawingState(now));
+      timer = setTimeout(() => fallback("描画タイムアウト"), 10000);
+    } catch (error) { fallback(error); }
+  }
+  async function prepare(prepared, sheets, seed, id) {
+    const images = new Map();
+    try {
+      await Promise.all(Array.from(sheets, async key => images.set(key, await createImageBitmap(atlases.get(key)))));
+      if (!worker || id !== restartId) return;
+      latest = null;
+      worker.postMessage({kind: "battle", cards: prepared.teams.map(team => team.cards), seed, atlases: images},
+        Array.from(images.values()));
+    } catch (error) {
+      if (id === restartId) fallback(error);
+    } finally {
+      for (const image of images.values()) image.close();
+    }
+  }
+  function sharePoses(cards) {
+    try {
+      ChibaCache.copyTo(cards.filter(card => !sharedPoses.has(card.id)), part => worker.postMessage({kind: "pose", part}));
+      for (const {id} of cards) sharedPoses.add(id);
+    } catch (error) { fallback(error); }
+  }
+  try {
+    const path = gameRoutes["game/battle.html"].worker;
+    worker = new Worker(new URL("../" + path, gameBase), {name: "battle-render"});
+    const surface = display.transferControlToOffscreen();
+    let cancel;
+    const first = await new Promise((resolve, reject) => {
+      cancel = () => reject(signal.reason);
+      signal.addEventListener("abort", cancel, {once: true});
+      timer = setTimeout(() => reject(new Error("戦場の準備がタイムアウトしました")), 20000);
+      worker.onerror = worker.onmessageerror = event => { event.preventDefault(); reject(event.message); };
+      worker.onmessage = ({data}) => {
+        if (data.kind === "ready") resolve(data);
+        else reject(data.message);
+      };
+      const {camera, fps, forts, fieldLayout} = art;
+      worker.postMessage({field: surface, art: {camera, fps, forts, fieldLayout}, rules, sides, stage: {region: stage.region},
+        region: regionEntry, compactMode: compact.matches, reduced: reducedMotion.matches}, [surface]);
+    }).finally(() => signal.removeEventListener("abort", cancel));
+    clearTimeout(timer);
+    if (signal.aborted) { stop(); return; }
+    regionalField = first.region;
+    sizeBattlefield();
+    replaceBattlefield(display);
+    signal.addEventListener("abort", stop, {once: true});
+    worker.onerror = worker.onmessageerror = event => { event.preventDefault(); fallback(event.message); };
+    worker.onmessage = () => {
+      clearTimeout(timer);
+      busy = false;
+      const next = latest;
+      latest = null;
+      if (worker && !loading && next !== null) draw(next);
+    };
+    battleRenderer = {draw, prepare, sharePoses};
+  } catch (error) {
+    stop();
+    if (!signal.aborted) console.warn("戦場の描画用 Worker を起動できませんでした", error);
+  }
+}
+
 function battleMenuOpen() {
   return get("sortie-items")?.open || guide.open || details.open || get("hq-dialog").open || get("player-picker")?.open;
 }
@@ -8778,7 +8916,10 @@ function tick(now) {
     sinceHud = 0;
     updateHud();
   }
-  render(now);
+  if (battleRenderer) {
+    if (sample && now - sample.start >= 1000) sample = null;
+    if (!loading) battleRenderer.draw(now);
+  } else render(now);
   if (pendingResult && (!collapse || now - collapse.start >= fortCollapseDuration * 1000)) {
     pendingResult();
     pendingResult = null;
@@ -8794,6 +8935,7 @@ function campaignEnemyIncome(stage) {
   if (stage.country === "asia") return 49.5 + 0.25 * (stage.frontNumber - 1);
   if (stage.country === "chiba") return stage.averageEnemyLevel * .56;
   if (stage.country === "africa") return 61 + 0.25 * (stage.frontNumber - 1);
+  if (stage.country === "latam") return 61 + 0.25 * (campaignLevels.africa.count + stage.frontNumber - 1);
   return Math.min(14, 9 + stage.number);
 }
 
@@ -8866,6 +9008,7 @@ async function restart(opening = false) {
   if (mission) sheets.add(cardsById.get(mission.unit).evolutions[1].frontPortrait[6]);
   try {
     await Promise.all([HitSparks.ready, ...Array.from(sheets, loadAtlas)]);
+    if (battleRenderer && id === restartId) await battleRenderer.prepare(prepared, sheets, seed, id);
   } catch {
     if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
     if (id === restartId) {
@@ -8935,7 +9078,6 @@ async function restart(opening = false) {
   priorTime = 0;
   if (outcome.open) {
     outcome.close();
-  if (stage.country === "latam") return 61 + 0.25 * (campaignLevels.africa.count + stage.frontNumber - 1);
     get("again").disabled = false;
     get("again").textContent = "再挑戦";
   }
@@ -8948,6 +9090,7 @@ async function restart(opening = false) {
       chibaPreparing=true;
       preparation.then(()=>{
         if (signal?.aborted || id!==restartId) return;
+        battleRenderer?.sharePoses(candidates);
         chibaPreparing=false;
         priorTime=0;
         showCountdown();
@@ -8962,7 +9105,7 @@ async function restart(opening = false) {
         get("reset").disabled=false;
         get("reset").hidden=false;
       });
-    }
+    } else battleRenderer?.sharePoses(candidates);
   }
   pendingSortie = Boolean(stage && !drill && session);
   if (opening && stage && !session.state.battleGuide && !guide.open) guide.showModal();
@@ -9067,7 +9210,8 @@ for (const tab of detailTabs) tab.addEventListener("click", () => {
   }
 });
 screenListen(compact, "change", () => {
-  makeBackdrop();
+  if (battleRenderer) sizeBattlefield();
+  else makeBackdrop();
   if (battle) queueFrame();
 });
 screenListen(reducedMotion, "change", () => { if (battle) queueFrame(); });
@@ -9098,7 +9242,7 @@ if (stage) {
     fitPromptLabels();
     fitPromptGuide();
   }).observe(wordPanel.querySelector(".prompt-block"));
-  const cornerLayout = new ResizeObserver(() => {
+  cornerLayout = new ResizeObserver(() => {
     if (!scene || !document.body.classList.contains("field-prompt")) return;
     const canvas = field.getBoundingClientRect();
     const panel = wordPanel.getBoundingClientRect();
@@ -9147,10 +9291,12 @@ fillPlans();
 fillRoles();
 get("enemy-bar").max = get("ally-bar").max = rules.baseHealth;
 async function startBattlefield() {
+  const definition = regionEntry ? await battleFields.load(regionEntry) : null;
+  if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
+  await openBattleRenderer(definition);
+  if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   if (regionEntry) {
-    const definition = await battleFields.load(regionEntry);
-    if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
-    regionalField = createRegionalField(art,definition);
+    if (!battleRenderer) regionalField = createRegionalField(art, definition);
     fieldName = regionalField.name;
     const place = definition.place ?? regionEntry.place ?? regionEntry.prefecture;
     if (fieldPreview && !mission) {
@@ -9163,8 +9309,10 @@ async function startBattlefield() {
     get("battle-title").textContent = fieldName;
     field.setAttribute("aria-label", regionalField.description);
   }
-  makeBackdrop();
-  worldContext.drawImage(backdrop, 0, 0);
+  if (!battleRenderer) {
+    makeBackdrop();
+    worldContext.drawImage(backdrop, 0, 0);
+  }
   await restart(true);
   if (typeof screenLife !== "undefined" && screenLife.signal.aborted) return;
   for (const button of get("impact-buttons").children) button.disabled = !battle;

@@ -146,6 +146,35 @@ const ChibaCache = (() => {
     };
   }
 
+  // 出撃時だけ描画用 Worker に渡す。元の画像と奥行きは再挑戦・代替描画用に保持する。
+  function copyTo(cards, send) {
+    const pixels = canvas => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+    const frame = ({canvas, x, y}) => ({image: pixels(canvas), depth: canvas.fortDepth, x, y});
+    const styles = new Set();
+    for (const {id} of cards) {
+      const pose = poses.get(id);
+      const {style} = pose;
+      if (!styles.has(style)) {
+        styles.add(style);
+        const shell = SuperShell.shells.get(style);
+        if (shell) send({name:"shell", style, data:mapShell(shell, pixels)});
+        else {
+          const layers = ChibaEffects.sequences.get(style);
+          layers.forEach((pair,tick) => send({name:"layers", style, tick, last:layers.length-1, data:pair.map(frame)}));
+        }
+      }
+      for (const name of ["before", "after"]) {
+        send({name, data:frame(pose[name])});
+        for (const [angle, {image, ox, oy}] of pose[name].ghosts ?? []) {
+          send({name:"ghost", target:name, angle, data:frame({canvas:image, x:ox, y:oy})});
+        }
+      }
+      for (const step of pose.walk) send({name:"walk", data:frame(step)});
+      pose.attack.forEach(([, , , , x, y, canvas], tick) => send({name:"attack", tick, data:frame({canvas,x,y})}));
+      send({name:"ready", id});
+    }
+  }
+
   if (workerSide) {
     self.onmessage=({data})=>{
       importScripts(...data.scripts);
@@ -225,5 +254,5 @@ const ChibaCache = (() => {
       } catch { local(); }
     });
   }
-  return {poses,prepare,retain,cancel:()=>current?.cancel()};
+  return {poses,prepare,retain,copyTo,collector,cancel:()=>current?.cancel()};
 })();

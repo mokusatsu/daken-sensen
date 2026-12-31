@@ -48,11 +48,10 @@ const SuperAttacks=(()=>{
     return {trunk,branches};
   }
   const bolts=[0,1,2].map(discharge);
-  function create(type,[name,colors,...hits]){
+  function create(type,[name,colors,...hits],eruptions){
     const p=colors.split(" ").map(s=>"#"+s),end=hits.at(-1),duration=round((end+1.04)*100)/100;
     // 発動ごとに噴出順と間隔を決め、手前と奥の描画で共有する。
-    let eruptions;
-    if(type==="D"){
+    if(type==="D" && !eruptions){
       eruptions=hits.map(()=>{
         const delays=Array.from({length:5},(_,i)=>i*.064+Math.random()*.058);
         return [-2,-1,0,1,2].map(k=>({
@@ -380,8 +379,8 @@ const SuperAttacks=(()=>{
       });
       g.restore();
     }
-    return {type,name,charge:.8,hits,duration,draw};
+    return {type,name,charge:.8,hits,duration,draw,eruptions};
   }
-  return {create: type => create(type,specs[type])};
+  return {create: (type,eruptions) => create(type,specs[type],eruptions)};
 })();
 if (typeof module !== "undefined") module.exports = SuperAttacks;

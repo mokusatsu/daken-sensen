@@ -23,6 +23,32 @@ function write(file, text) {
 buildRegionalFieldIndex(write);
 const digest = text => createHash("sha256").update(text).digest("hex").slice(0, 12);
 const version = file => file + "?v=" + digest(read(file));
+// 戦闘画面と Worker は、投影・描画・重なり判定に同じ実装を使う。
+const battleView = read("tools/game/battle-view.js");
+function renderSection(start, end) {
+  const first = battleView.indexOf(start);
+  const last = battleView.indexOf(end, first + start.length);
+  if (first < 0 || last < 0) throw new Error("戦闘描画の範囲を確認してください " + start);
+  return battleView.slice(first, last).trimEnd();
+}
+const workerFile = "game/battle-render-worker.js";
+const renderScripts = names => names.map(name => JSON.stringify(version("game/" + name + ".js").slice(5))).join(",\n  ");
+write(workerFile, "// tools/game/build-app.mjs から生成\n" + read("tools/game/battle-render-worker.js")
+  .replace("/* SPRITE_SCRIPTS */", renderScripts([
+    "hit-sparks", "character-catalog", "character-sprites", "attack-poses", "attack-assignments",
+    "attack-renderer", "particle-stacks", "super-attacks", "fort-collapse", "fort-occlusion",
+    "character-evolution", "evolution-bodies", "evolution-models", "chiba-models", "chiba-effects",
+  ]))
+  .replace("/* FIELD_SCRIPTS */", renderScripts([
+    "chiba-cache", "regional-fields/field-terrain", "regional-fields/landscape", "regional-fields/regional-battlefield",
+  ]))
+  .replace("/* SHARED_RENDER */", () => [
+    read("game/chiba-battle.js"),
+    renderSection("const assignedAttacks =", "const get ="),
+    renderSection("const yaw =", "const step ="),
+    renderSection("function across(", "function startFortCollapse("),
+    renderSection("function drawSiegeHits(", "const deckNodes ="),
+  ].join("\n\n")));
 const pages = {
   "game/supply.html": read("tools/game/screens/supply.html"),
   "index.html": read("tools/game/screens/home.html"),
@@ -33,7 +59,7 @@ for (const name of ["battle", "formation"]) {
   const fields = {ENTRY_BASE: "", ENTRY_MODE: 'data-players="' + name + '"', DEMO_MENU: "", DEMO_ACTION: "", DEMO_LINKS: ""};
   if (name === "battle") Object.assign(fields, {
     BATTLE_FIELDS: "regionalBattleFields",
-    SIMULATION: read("tools/battle-engine.cjs"), VIEW: read("tools/game/battle-view.js"),
+    SIMULATION: read("tools/battle-engine.cjs"), VIEW: battleView,
     BATTLE_REVIEW: read("tools/game/battle-review.js"), TYPING_ENGINE: read("tools/typing/romaji-engine.cjs"),
     TYPING_RULES: inlineJson(JSON.parse(read("tools/typing/romaji-rules-v1.json"))),
   });
@@ -90,6 +116,7 @@ yield GamePlayers;
 ${after.join("\n;\n")}
 });\n`);
   manifest[page] = {assets, chunk: version(chunk)};
+  if (name === "battle") manifest[page].worker = version(workerFile);
   titles[page] = title;
 }
 write("game/app-manifest.js", "const gameRoutes = " + JSON.stringify(manifest, null, 2) + ";\n");

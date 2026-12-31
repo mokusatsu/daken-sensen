@@ -29,6 +29,17 @@ const picks = {
 const folder = join(root, "game/media/bgm/yue2");
 const entries = [];
 mkdirSync(folder, {recursive:true});
+function registerOneShot(id, source, title, edition) {
+  const audio = readFileSync(source);
+  const version = createHash("sha256").update(audio).digest("hex").slice(0,12);
+  if (id === "unlock" || id === "finale") {
+    writeFileSync(join(folder, id + ".js"), 'document.currentScript.audioData="' + audio.toString("base64") + '";\n');
+  } else {
+    const target = join(folder, id + ".mp3");
+    if (source !== target) writeFileSync(target, audio);
+  }
+  entries.push("  " + JSON.stringify(id) + ": " + JSON.stringify({title, edition, choice:null, version}));
+}
 for (const [id, choice] of Object.entries(picks)) {
   const track = tracks.find(t => t.id === id);
   const edition = /^reserve(-|$)/.test(id) ? "vocal" : "new";
@@ -36,14 +47,7 @@ for (const [id, choice] of Object.entries(picks)) {
   const {file} = take;
   if (!choice) {
     assert(!candidates[file], id);
-    const audio = readFileSync(join(root, "preview", file));
-    const version = createHash("sha256").update(audio).digest("hex").slice(0,12);
-    if (id === "unlock" || id === "finale") {
-      writeFileSync(join(folder, id + ".js"), 'document.currentScript.audioData="' + audio.toString("base64") + '";\n');
-    } else {
-      writeFileSync(join(folder, id + ".mp3"), audio);
-    }
-    entries.push("  " + JSON.stringify(id) + ": " + JSON.stringify({title:track.title, edition, choice, version}));
+    registerOneShot(id, join(root, "preview", file), track.title, edition);
     continue;
   }
   const data = candidates[file];
@@ -69,5 +73,23 @@ for(const [id,file,title,choice,start,end] of [
   writeFileSync(join(folder,id+".js"),'document.currentScript.audioData="'+audio.toString("base64")+'";\n');
   entries.push("  "+JSON.stringify(id)+": "+JSON.stringify({title,edition:"new",choice,start,end,version}));
 }
+const latamLoops = JSON.parse(read("preview/media/south-america-bgm/loops.json"));
+for (const [id, source, title, edition] of [
+  ["latam", "south-america", "カリブの貿易風", "new"],
+  ["battle-latam", "battle-south-america", "熱砂のモンツァ・サルサ", "new"],
+  ["boss-latam", "boss-south-america", "アンデスの黒曜石", "new"],
+  ["reserve-latam", "reserve-south-america-vocal", "紅太陽の誓歌（Sol de Fuego）", "vocal"],
+]) {
+  const {previewChoice: choice, rawFile, frames, sampleRate, pml, musloop} = latamLoops[source];
+  assert.match(choice, /^[BC][1-9]\d*$/, id);
+  assert.equal(sampleRate, 48000, id);
+  const [start, end] = (choice.startsWith("B") ? pml : musloop)[Number(choice.slice(1)) - 1] ?? [];
+  assert(Number.isInteger(start) && Number.isInteger(end) && start >= 0 && start < end && end <= frames, id);
+  const encoded = readFileSync(join(root, "preview", rawFile)).toString("base64");
+  const version = createHash("sha256").update(encoded).digest("hex").slice(0,12);
+  writeFileSync(join(folder, id + ".js"), 'document.currentScript.audioData="' + encoded + '";\n');
+  entries.push("  " + JSON.stringify(id) + ": " + JSON.stringify({title, edition, choice, start, end, version}));
+}
+registerOneShot("countdown-latam", join(folder, "countdown-latam.mp3"), "出撃の三拍（ラテン信号）", "new");
 writeFileSync(join(root,"game/bgm-picks.js"),
   "// tools/game/build-yue2.mjs で生成。ループ位置は 48 kHz のサンプル番号。\nconst gameBgmPicks = {\n" + entries.join(",\n") + "\n};\n");

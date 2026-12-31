@@ -50,12 +50,8 @@ function createAttackRenderer(renderer, pitch, { faceAtImpact = false } = {}) {
     };
   }
   function draw(ctx, sp, angle, x, y, depthOffset) {
-    const depths = renderer.drawStack(temp, sp, angle, { depth: true });
-    const tc = temp.getContext("2d", { willReadFrequently: true }),
-      im = tc.getImageData(0, 0, temp.width, temp.height);
-    // 影は地面にだけ描く。
-    for (let i = 0; i < depths.length; i++) if (!Number.isFinite(depths[i])) im.data[i * 4 + 3] = 0;
-    tc.putImageData(im, 0, 0);
+    // 影は攻撃の足元に別途描く。空中のモデルには付けない。
+    const depths = renderer.drawStack(temp, sp, angle, { depth: true, shadow: false });
     const left = Math.round(x - sp.frameHalf), top = Math.round(y - sp.floor);
     ctx.drawImage(temp, left, top);
     if (ctx.fortDepthCapture) ctx.canvas.fortDepthSource = {depth: depths, left, top,

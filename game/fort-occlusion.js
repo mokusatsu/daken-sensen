@@ -143,16 +143,17 @@ function createFortOcclusion(art) {
     let model = models.get(key);
     if (!model) {
       const unit = CharacterCatalog.units[card.id - 1];
-      model = {unit: evolvedModel(unit, stage, renderer.spriteFor(unit))};
+      model = {unit: evolvedModel(unit, stage, renderer.spriteFor(unit)), walk: []};
       if (models.size >= 10) models.delete(models.keys().next().value);
       models.set(key, model);
     }
-    const sprite = walk < 0 ? (model.idle ??= renderer.bakeIdle(model.unit)[0]) : (model.walk ??= renderer.bakeWalk(model.unit))[walk];
+    // 画枠はアトラスで確定済み。拠点と重なったコマだけ奥行き用の断面を作る。
+    const sprite = walk < 0 ? (model.idle ??= renderer.bakeIdle(model.unit)[0])
+      : (model.walk[walk] ??= renderer.bakeWalkFrame(model.unit, walk));
     const [, , w, h, frameHalf, floor] = frame;
-    const canvas = document.createElement("canvas");
-    const depth = renderer.drawStack(canvas, {...sprite, frameHalf, floor, frameHeight: h},
+    if (frameHalf * 2 + 1 !== w) return null;
+    return renderer.drawStack(null, {...sprite, frameHalf, floor, frameHeight: h},
       (art.camera.heading + team * 180) % 360, {depth: true});
-    return canvas.width === w ? depth : null;
   }
 
   const unreadableSheets = new WeakSet();
@@ -173,7 +174,7 @@ function createFortOcclusion(art) {
         unreadableSheets.add(sheet);
         return null;
       }
-      cached = {rgba: new Uint32Array(pixels.data.buffer), depth: frameDepth(frame)};
+      cached = {rgba: new Uint32Array(pixels.data.buffer), depth: undefined};
       framePixels += w * h;
       while (framePixels > 1200000 && frames.size) {
         const old = frames.keys().next().value;
@@ -237,39 +238,39 @@ function createFortOcclusion(art) {
     ctx.drawImage(canvas, left, top);
   }
 
-  function scaledFrame(cached, frame, width, height) {
-    if (cached.scaled?.width === width && cached.scaled.height === height) return cached.scaled;
-    const [, , w, h, , floor] = frame;
-    const rgba = new Uint32Array(width * height), depth = new Float32Array(rgba.length);
+  function copyScaled(target, rgba, w, h, width, height) {
     for (let y = 0; y < height; y++) {
-      const sy = Math.floor((y + .5) * h / height);
+      const row = Math.floor((y + .5) * h / height) * w;
       for (let x = 0; x < width; x++) {
-        const sx = Math.floor((x + .5) * w / width), at = sy * w + sx, i = y * width + x;
-        const pixel = cached.rgba[at], local = cached.depth?.[at];
-        rgba[i] = pixel;
-        depth[i] = Number.isFinite(local) ? local : (pixel >>> 24) < 100 ? NaN : Math.max(0, floor - sy) * pitch;
+        target[y * width + x] = rgba[row + Math.floor((x + .5) * w / width)];
       }
     }
-    return cached.scaled = {width, height, rgba, depth};
   }
 
-  function maskAligned(frame, cached, matrix, dx, dy, width, height, overlaps, base) {
-    const left = Math.floor(dx + matrix.e + .5), top = Math.floor(dy + matrix.f + .5);
-    const source = scaledFrame(cached, frame, width, height);
-    const buffer = bufferFor(width, height);
-    let hidden = false;
+  function maskAligned(frame, cached, left, top, width, height, overlaps, base) {
+    const [, , w, h, , floor] = frame;
+    const {rgba} = cached;
+    // 重なる範囲を元画像で判定し、実際に隠れる画素があるときだけ拡大画像を作る。
+    let buffer;
     for (const layer of overlaps) {
       const x0 = Math.max(left, layer.left), x1 = Math.min(left + width, layer.right);
       for (let y = Math.max(top, layer.top); y < Math.min(top + height, layer.bottom); y++) {
+        const sy = Math.floor((y - top + .5) * h / height);
         let at = (y - top) * width + x0 - left, i = (y - layer.top) * layer.width + x0 - layer.left;
         const ground = (y - scene.middle) / pitch;
         for (let x = x0; x < x1; x++, at++, i++) {
-          if (!(source.rgba[at] >>> 24)) continue;
-          const local = source.depth[at], z = Number.isFinite(local) ? base + local * actor.scale : ground;
+          if (!layer.alpha[i]) continue;
+          const src = sy * w + Math.floor((x - left + .5) * w / width);
+          const opacity = rgba[src] >>> 24;
+          if (!opacity) continue;
+          if (cached.depth === undefined) cached.depth = frameDepth(frame);
+          const local = cached.depth?.[src];
+          const z = Number.isFinite(local) ? base + local * actor.scale : opacity < 100 ? ground :
+            base + Math.fround(Math.max(0, floor - sy) * pitch) * actor.scale;
           if (z >= layer.depth[i]) continue;
-          if (!hidden) {
-            buffer.rgba.set(source.rgba);
-            hidden = true;
+          if (!buffer) {
+            buffer = bufferFor(width, height);
+            copyScaled(buffer.rgba, rgba, w, h, width, height);
           }
           const pixel = buffer.rgba[at];
           const alpha = Math.round((pixel >>> 24) * (1 - layer.alpha[i] / 255));
@@ -277,16 +278,16 @@ function createFortOcclusion(art) {
         }
       }
     }
-    if (!hidden) return null;
+    if (!buffer) return null;
     buffer.ctx.putImageData(buffer.image, 0, 0);
     return buffer.canvas;
   }
 
   function mask(ctx, frame, sheet, dx, dy, width, height) {
     if (!actor || !layers.length) return null;
-    const matrix = inverseCamera.multiply(ctx.getTransform());
+    const {a, b, c, d, e, f} = inverseCamera.multiply(ctx.getTransform());
     const corners = [[dx, dy], [dx + width, dy], [dx, dy + height], [dx + width, dy + height]]
-      .map(([x, y]) => [matrix.a * x + matrix.c * y + matrix.e, matrix.b * x + matrix.d * y + matrix.f]);
+      .map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]);
     const left = Math.min(...corners.map(p => p[0])), right = Math.max(...corners.map(p => p[0]));
     const top = Math.min(...corners.map(p => p[1])), bottom = Math.max(...corners.map(p => p[1]));
     const overlaps = layers.filter(layer => right > layer.left && left < layer.right && bottom > layer.top && top < layer.bottom);
@@ -295,9 +296,10 @@ function createFortOcclusion(art) {
     const cached = framePixelsFor(frame, sheet);
     if (!cached) return null;
     const base = (actor.y - scene.middle) / pitch + pitch * actor.lift;
-    if (Math.abs(matrix.a - 1) < 1e-6 && Math.abs(matrix.d - 1) < 1e-6 &&
-        Math.abs(matrix.b) < 1e-6 && Math.abs(matrix.c) < 1e-6)
-      return maskAligned(frame, cached, matrix, dx, dy, width, height, overlaps, base);
+    if (Math.abs(a - 1) < 1e-6 && Math.abs(d - 1) < 1e-6 && Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+      return maskAligned(frame, cached, Math.floor(dx + e + .5), Math.floor(dy + f + .5), width, height, overlaps, base);
+    }
+    if (cached.depth === undefined) cached.depth = frameDepth(frame);
     const {rgba, depth} = cached;
     const buffer = bufferFor(width, height);
     let hidden = false;
@@ -307,8 +309,8 @@ function createFortOcclusion(art) {
         const sx = Math.floor((x + .5) * w / width), at = sy * w + sx;
         let pixel = rgba[at];
         if (pixel >>> 24) {
-          const wx = Math.floor(matrix.a * (dx + x + .5) + matrix.c * (dy + y + .5) + matrix.e);
-          const wy = Math.floor(matrix.b * (dx + x + .5) + matrix.d * (dy + y + .5) + matrix.f);
+          const wx = Math.floor(a * (dx + x + .5) + c * (dy + y + .5) + e);
+          const wy = Math.floor(b * (dx + x + .5) + d * (dy + y + .5) + f);
           const local = depth?.[at];
           const z = Number.isFinite(local) ? base + local * actor.scale :
             (pixel >>> 24) < 100 ? (wy - scene.middle) / pitch : base + Math.max(0, floor - sy) * actor.scale * pitch;
@@ -332,14 +334,17 @@ function createFortOcclusion(art) {
   return {begin, drawFort, add, startActor, endActor, mask, drawGround};
 }
 
-function projectAttackDepth(canvas,source) {
+function projectAttackDepth(canvas, source) {
   const {width, height, depth, left, top, inverse, offset} = source;
-  const result = new Float32Array(canvas.width * canvas.height).fill(-Infinity);
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      const sx = Math.floor(inverse.a * (x + .5) + inverse.c * (y + .5) + inverse.e - left);
-      const sy = Math.floor(inverse.b * (x + .5) + inverse.d * (y + .5) + inverse.f - top);
-      if (sx >= 0 && sx < width && sy >= 0 && sy < height) result[y * canvas.width + x] = depth[sy * width + sx] + offset;
+  // Canvas と DOMMatrix の値は画素ループの外で読み取る。
+  const {width: cols, height: rows} = canvas;
+  const {a, b, c, d, e, f} = inverse;
+  const result = new Float32Array(cols * rows).fill(-Infinity);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const sx = Math.floor(a * (x + .5) + c * (y + .5) + e - left);
+      const sy = Math.floor(b * (x + .5) + d * (y + .5) + f - top);
+      if (sx >= 0 && sx < width && sy >= 0 && sy < height) result[y * cols + x] = depth[sy * width + sx] + offset;
     }
   }
   return result;
