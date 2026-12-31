@@ -7,7 +7,7 @@ const fs=require("node:fs");
 const {fieldMigrationBase}=require("./field-migration-review.cjs");
 
 test("戦場の移行元は消えたファイルだけを一度ずつ照合する",t=>{
-  const temp=path.resolve(__dirname,"../.codex-temp");
+  const temp=path.resolve(__dirname,"../../.codex-temp");
   fs.mkdirSync(temp,{recursive:true});
   const root=fs.mkdtempSync(path.join(temp,"field-review-test-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -51,7 +51,7 @@ test("戦場の移行元は消えたファイルだけを一度ずつ照合す�
   assert.throws(()=>fieldMigrationBase(root,before,{[trial]:{}}),/実戦検査/);
 });
 for(const country of ["africa","chiba"]) test(country+"の同番号の移設は開始時の実戦検査と照合し、変更行を残す",t=>{
-  const root=fs.mkdtempSync(path.resolve(__dirname,"../.codex-temp/africa-move-"));
+  const root=fs.mkdtempSync(path.resolve(__dirname,"../../.codex-temp/africa-move-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const dir=path.join(root,".codex-temp/field-review/"+country+"-1");
   fs.mkdirSync(dir,{recursive:true});

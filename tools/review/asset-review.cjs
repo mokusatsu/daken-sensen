@@ -5,7 +5,7 @@ const path = require("node:path");
 const {createHash} = require("node:crypto");
 const {execFileSync} = require("node:child_process");
 const {parseEnv} = require("node:util");
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, "../..");
 const categories = ["文章", "設問", "画像", "音声", "動画", "モデル", "演出", "マップ", "データ", "その他アセット", "実装のみ"];
 const digest = data => createHash("sha256").update(data).digest("hex");
 const media = /\.(png|jpe?g|webp|bmp|gif|tiff?|avif|mp3|wav|flac|ogg|m4a|aac|opus|mp4|webm|mov|mkv|avi)$/i;
@@ -586,7 +586,7 @@ function releaseScope(revision, state, includeWorktree) {
   const base=git("rev-parse","--verify",revision+"^{commit}");
   const head=git("rev-parse","HEAD");
   if (base===head || git("merge-base",base,head)!==base) throw Error("公開の比較元は HEAD より前の祖先コミットを指定してください");
-  const scope=require("./game-release-scope.cjs");
+  const scope=require("../game-release-scope.cjs");
   const releaseTools=new Set(["tools/check-game-release.cjs","tools/game-release-scope.cjs"]);
   const paths=git("diff","--name-only","--no-renames","-z",base,head,"--",...scope).split("\0")
     .filter(file=>inScope(file) && !releaseTools.has(file));
@@ -631,14 +631,14 @@ async function run(mode, category, event, request, fieldMigration=false, batch=n
   }
   const stop = event?.hook_event_name === "Stop";
   if (!stop && mode !== "check" && mode !== "samples") throw Error("begin / samples / check <作業結果区分> を指定してください");
-  if (!state) throw Error("開始記録がありません。作業前に node tools/asset-review.cjs begin を実行してください");
+  if (!state) throw Error("開始記録がありません。作業前に node tools/review/asset-review.cjs begin を実行してください");
   const scoped=release!==null ? releaseScope(release,state,includeWorktree) : null;
   const after = scoped?.after ?? snapshot();
   const signature = scoped?.signature ?? digest(JSON.stringify(after));
   if (mode==="samples") return sampleRoot(signature);
   if (stop) {
     if ((signature !== state.approved || state.reviewVersion!==2) && signature !== digest(JSON.stringify(state.before)))
-      throw Error("アセット審査が未合格です。node tools/asset-review.cjs check <作業結果区分> を実行してください。却下箇所は修正し、審査不能なら「未完了」で始まる報告で理由を伝えてください。");
+      throw Error("アセット審査が未合格です。node tools/review/asset-review.cjs check <作業結果区分> を実行してください。却下箇所は修正し、審査不能なら「未完了」で始まる報告で理由を伝えてください。");
     fs.unlinkSync(file);
     return;
   }

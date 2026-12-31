@@ -23,15 +23,16 @@ function independent(options, verdict="pass", change=()=>{}) {
 }
 
 test("dry-run は不足をまとめ、送信せず通常提出の準備だけを確認する", async t => {
-  const root=fs.mkdtempSync(path.join(__dirname,"../.codex-temp/asset-dry-run-"));
+  const root=fs.mkdtempSync(path.join(__dirname,"../../.codex-temp/asset-dry-run-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const git=(...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8"}).trim();
   git("init","-q");
-  fs.mkdirSync(path.join(root,"tools"));
+  fs.mkdirSync(path.join(root,"tools","review"),{recursive:true});
   fs.mkdirSync(path.join(root,"game"));
   fs.mkdirSync(path.join(root,"preview"));
-  for (const file of ["asset-review.cjs","asset-independence.cjs","game-release-scope.cjs"])
-    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools",file));
+  for (const file of ["asset-review.cjs","asset-independence.cjs"])
+    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools","review",file));
+  fs.copyFileSync(path.join(__dirname,"..","game-release-scope.cjs"),path.join(root,"tools","game-release-scope.cjs"));
   const write=(name,text)=>fs.writeFileSync(path.join(root,name),text);
   write("game/test.js","before-production");
   git("add","game/test.js");
@@ -39,7 +40,7 @@ test("dry-run は不足をまとめ、送信せず通常提出の準備だけを
     "commit.gpgsign=false","commit","-qm","Fixture");
   commit();
   const base=git("rev-parse","HEAD");
-  const {run}=require(path.join(root,"tools/asset-review.cjs"));
+  const {run}=require(path.join(root,"tools/review/asset-review.cjs"));
   const event={session_id:"dry-run-fixture"};
   await run("begin","",event);
   const stateDir=path.join(root,".codex-temp","asset-review");
@@ -82,13 +83,14 @@ test("dry-run は不足をまとめ、送信せず通常提出の準備だけを
 });
 
 test("公開比較は生成データとHTMLの実変更を審査し、未知形式と判定不能を無視しない", async t => {
-  const root=fs.mkdtempSync(path.join(__dirname,"../.codex-temp/asset-records-"));
+  const root=fs.mkdtempSync(path.join(__dirname,"../../.codex-temp/asset-records-"));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   const git=(...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8"}).trim();
   git("init","-q");
-  for (const dir of ["tools","game"]) fs.mkdirSync(path.join(root,dir));
-  for (const file of ["asset-review.cjs","asset-independence.cjs","game-release-scope.cjs"])
-    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools",file));
+  for (const dir of ["tools/review","game"]) fs.mkdirSync(path.join(root,dir),{recursive:true});
+  for (const file of ["asset-review.cjs","asset-independence.cjs"])
+    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools","review",file));
+  fs.copyFileSync(path.join(__dirname,"..","game-release-scope.cjs"),path.join(root,"tools","game-release-scope.cjs"));
   fs.writeFileSync(path.join(root,".env"),"OPENAI_KEY=fixture-only");
   const commit=()=>{
     git("-c","core.safecrlf=false","add","game/battle-art.js","game/command-data.js","game/formation-data.js","game/field-guide.html");
@@ -119,7 +121,7 @@ test("公開比較は生成データとHTMLの実変更を審査し、未知形�
   guide("old-manifest");
   commit();
   const base=git("rev-parse","HEAD");
-  const {run}=require(path.join(root,"tools","asset-review.cjs"));
+  const {run}=require(path.join(root,"tools","review","asset-review.cjs"));
   const event={session_id:"battle-records"};
   await run("begin","",event);
   write({cards:[{id:2,poses:["actual-new-pose"]},original.cards[0],original.cards[2]],
@@ -203,20 +205,20 @@ test("公開比較は生成データとHTMLの実変更を審査し、未知形�
 });
 
 test("作業開始から完了までの審査", async t => {
-  const temp = path.resolve(__dirname,"../.codex-temp");
+  const temp = path.resolve(__dirname,"../../.codex-temp");
   fs.mkdirSync(temp,{recursive:true});
   const cwd = fs.mkdtempSync(path.join(temp,"review-test-"));
   t.after(() => fs.rmSync(cwd,{recursive:true,force:true}));
   execFileSync("git",["init","-q"],{cwd});
   const write = (name,text) => fs.writeFileSync(path.join(cwd,name),text);
-  fs.mkdirSync(path.join(cwd,"tools"));
+  fs.mkdirSync(path.join(cwd,"tools","review"),{recursive:true});
   fs.mkdirSync(path.join(cwd,"game"));
-  fs.copyFileSync(path.join(__dirname,"asset-review.cjs"),path.join(cwd,"tools/asset-review.cjs"));
-  fs.copyFileSync(path.join(__dirname,"asset-independence.cjs"),path.join(cwd,"tools/asset-independence.cjs"));
+  fs.copyFileSync(path.join(__dirname,"asset-review.cjs"),path.join(cwd,"tools/review/asset-review.cjs"));
+  fs.copyFileSync(path.join(__dirname,"asset-independence.cjs"),path.join(cwd,"tools/review/asset-independence.cjs"));
   write(".env","OPENAI_KEY=fixture-only");
   write("game/data.js","既存の変更");
-  fs.copyFileSync(path.join(__dirname,"order-review.cjs"),path.join(cwd,"tools/order-review.cjs"));
-  const {run} = require(path.join(cwd,"tools/asset-review.cjs"));
+  fs.copyFileSync(path.join(__dirname,"order-review.cjs"),path.join(cwd,"tools/review/order-review.cjs"));
+  const {run} = require(path.join(cwd,"tools/review/asset-review.cjs"));
   const event = {session_id:"fixture",hook_event_name:"UserPromptSubmit"};
   const stop = () => run("hook","",{...event,hook_event_name:"Stop"});
   const check = (category,request) => run("check",category,{session_id:event.session_id},request);
@@ -282,14 +284,14 @@ test("作業開始から完了までの審査", async t => {
   await assert.rejects(stop(),/未合格/);
   await check("文章",mock(0.1));
   await stop();
-  const hooks = require("../.codex/hooks.json").hooks;
+  const hooks = require("../../.codex/hooks.json").hooks;
   const invoke = hook_event_name => execFileSync(hooks[hook_event_name][0].hooks[0].command, {
     cwd,shell:true,encoding:"utf8",input:JSON.stringify({...event,hook_event_name})
   });
   invoke("UserPromptSubmit");
   write("game/new.js","月明かり");
   assert.equal(JSON.parse(invoke("Stop")).decision,"block");
-  const original = fs.readFileSync(path.join(__dirname,"../game/orders.js"),"utf8");
+  const original = fs.readFileSync(path.join(__dirname,"../../game/orders.js"),"utf8");
   write("game/battle-art.js",'const battleArt = {"stages":[{"country":"africa","id":1},{"country":"africa","id":2}]};');
   write("game/orders.js",original);
   const session = {session_id:"orders"};
@@ -324,7 +326,7 @@ test("作業開始から完了までの審査", async t => {
   await assert.rejects(run("check","画像",{session_id:"duplicate"},mock(0)),/同一素材/);
 
   // キャラ専用の一次検査と差分検査が両方終わってから、同じ完成品を匿名で再比較する。
-  write("tools/character-review.cjs",`module.exports={
+  write("tools/review/character-review.cjs",`module.exports={
     sources:["game/character-catalog.js"],baseline:()=>({}),
     prepare:()=>({"文章":[{label:"本編 ID1",text:JSON.stringify({図鑑文:["朝霧","昼寝","夕立","夜道"],題名:"制作意図"})}],
                   "モデル":[{label:"本編 ID1",image:"data:image/png;base64,AA=="}]}),
@@ -417,7 +419,7 @@ test("ダンジョンの表示区分を戦場・戦区と一緒に横断比較�
 
 test("設問の展開・接頭辞・周期・題材と読みの重複", () => {
   const {inspect,readSites} = require("./order-review.cjs");
-  const sites = readSites(fs.readFileSync(path.join(__dirname,"../game/orders.js"),"utf8"));
+  const sites = readSites(fs.readFileSync(path.join(__dirname,"../../game/orders.js"),"utf8"));
   assert.equal(sites.length,332);
   assert.deepEqual(inspect(sites),[]);
   const make = words => ({country:"sample",id:1,pairs:words.map((word,i) => [word,"よみ"+i])});

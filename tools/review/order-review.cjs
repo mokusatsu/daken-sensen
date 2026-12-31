@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 function readSites(source, stages) {
   if (!stages) {
-    const art = fs.readFileSync(path.join(__dirname,"../game/battle-art.js"),"utf8");
+    const art = fs.readFileSync(path.join(__dirname,"../../game/battle-art.js"),"utf8");
     stages = JSON.parse(art.slice(art.indexOf("{"),art.lastIndexOf("};")+1)).stages;
   }
   // 全題のキー長を同じにして安定ソートで元の出題枠を保持する。

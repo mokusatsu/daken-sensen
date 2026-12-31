@@ -5,7 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const {createHash} = require("node:crypto");
 const {execFileSync} = require("node:child_process");
-const {renderRaw,viewportFor} = require("./export-super-form-turntable.cjs");
+const {renderRaw,viewportFor} = require("../export-super-form-turntable.cjs");
 
 const catalog = "game/character-catalog.js", evolution = "game/character-evolution.js";
 const game = "game/chiba-models.js", designs = "preview/super-form-motif-designs.js";
@@ -13,7 +13,7 @@ const builder = "preview/super-form-motif-models.js";
 const poses = "preview/super-form-models.js", stories = "preview/super-form-stories.js";
 const renderFiles = ["game/evolution-bodies.js","game/evolution-models.js"];
 const sources = [catalog,evolution,game,designs,builder,poses,stories];
-const readFile = file => fs.readFileSync(path.resolve(__dirname,"..",file),"utf8");
+const readFile = file => fs.readFileSync(path.resolve(__dirname,"../..",file),"utf8");
 const hash = x => createHash("sha256").update(JSON.stringify(x)).digest("hex");
 const norm = x => (x || "").normalize("NFKC").replace(/[\s\p{P}]/gu,"");
 function evaluate(code) {
