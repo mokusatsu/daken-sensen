@@ -91,7 +91,7 @@ async function examine(key, category, items, request, overview) {
   return notes;
 }
 
-async function compare(key, category, samples, request=fetch) {
+function prepareComparison(samples) {
   const fresh=samples.filter(s=>!s.context), refs=samples.filter(s=>s.context);
   if (!fresh.length) throw Error("独立審査の完成品がありません");
   // 比較資料だけの組を審査しない。新作と交互に並べ、参考が多い場合は新作を再掲する。
@@ -118,6 +118,11 @@ async function compare(key, category, samples, request=fetch) {
     cost += size;
   }
   groups.push(group);
+  return {ordered,groups,samples:fresh.length,references:refs.length};
+}
+
+async function compare(key, category, samples, request=fetch) {
+  const {ordered,groups,samples:count,references}=prepareComparison(samples);
   const summary = new Map();
   for (const [i,items] of groups.entries()) {
     const notes = await examine(key,category,items,request,false);
@@ -129,7 +134,7 @@ async function compare(key, category, samples, request=fetch) {
   }
   // 遠く離れた番号の使い回しも同じ比較に載せる。容量超過時は省略せず未合格にする。
   if (groups.length>1) await examine(key,category,[...summary.values()],request,true);
-  return {samples:fresh.length,references:refs.length,groups:groups.length};
+  return {samples:count,references,groups:groups.length};
 }
 
-module.exports = {compare};
+module.exports = {compare,prepareComparison};

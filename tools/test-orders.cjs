@@ -47,6 +47,7 @@ assert.equal(stages.filter(stage => stage.country === "eu").length, 45);
 assert.equal(stages.filter(stage => stage.country === "asia").length, 46);
 assert.equal(stages.filter(stage => stage.country === "africa").length, 55);
 assert.equal(stages.filter(stage => stage.country === "chiba").length, 54);
+assert.equal(stages.filter(stage => stage.country === "latam").length, 35);
 for (const stage of stages) {
   const label = stage.name;
   const sequence = prompts(stage, "m", 140, [0, 75, 150, 225, 300]);
@@ -75,7 +76,7 @@ for (const stage of stages) {
     checkTyping(pair);
   }
 }
-assert.equal(local.size, 5940);
+assert.equal(local.size, 6640);
 
 const sampleStage = stages.find(stage => stage.country === "japan" && stage.id === 27);
 const seeds = Array.from({length: 20}, (_, index) => Math.imul(index + 1, 2654435761));
@@ -86,6 +87,8 @@ const sampleStages = [
   stages.find(stage => stage.country === "asia" && stage.id === 33),
   stages.find(stage => stage.country === "africa" && stage.id === 55),
   stages.find(stage => stage.country === "chiba" && stage.id === 1),
+  stages.find(stage => stage.country === "latam" && stage.id === 1),
+  stages.find(stage => stage.country === "latam" && stage.id === 10),
 ];
 for (const targetStage of sampleStages) {
   const averages = [0, 150, 300].map(tpm => {
@@ -103,4 +106,4 @@ assert.notDeepEqual(prompts(sampleStage, "m", 10, [150], seeds[0]).map(isLocal),
   prompts(sampleStage, "m", 10, [150], seeds[1]).map(isLocal));
 const drillStage = {name: "日替わり演習", number: 12, boss: false};
 assert(prompts(drillStage, "m", 70).every(([word]) => common.has(word)));
-console.log("共通500題とご当地5,940題の入力、30%の種別抽選、TPM別の長さ、ご当地題の一巡までの重複防止を確認");
+console.log("共通500題とご当地6,640題の入力、30%の種別抽選、TPM別の長さ、ご当地題の一巡までの重複防止を確認");

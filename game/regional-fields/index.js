@@ -2471,8 +2471,8 @@ const regionalFieldIndex = {
       "id": 2,
       "place": "ベネズエラ",
       "name": "カナイマ湖とカラオ川の四つの滝",
-      "landmark": "カンパメント・カナイマのチュルアタ。ヤシの葉でふいた丸い屋根の下で、カヤックを借りられる。",
-      "version": "8e2b2f892301",
+      "landmark": "カナイマ湖畔のヤシ葺きの丸屋根小屋。現地ではこうした建物をチュルアタと呼ぶ。",
+      "version": "d3d846824b82",
       "fortDescription": "うすい桃色の砂浜の先には、紅茶のような色のカナイマ湖が広がる。カラオ川は島の間を流れ、四つの滝になって湖に注ぐ。奥にそびえる、てっぺんが平らな山は「テプイ」と呼ばれている。"
     },
     {
@@ -2571,7 +2571,7 @@ const regionalFieldIndex = {
       "place": "フォークランド諸島",
       "name": "ペンブローク岬の白帯の灯台",
       "landmark": "旧ペンブローク岬灯台",
-      "version": "200b6e54d2dc",
+      "version": "1dd6bf426103",
       "fortDescription": "ペンブローク岬はフォークランド諸島の東の端です。風の強い草原を抜けると、白い砂浜と岩だらけの海岸が続きます。岩場で海藻を食べるシロコバシガンは、雄が真っ白で、雌には細かいしま模様があります。"
     },
     {
@@ -3316,5 +3316,5 @@ const regionalFieldIndex = {
     }
   ]
 };
-const regionalFieldVersions = {"japan":"68164f7a2ff2","usa":"6a45ff867f3d","eu":"df5341bc50dc","asia":"0b44e39d24fa","africa":"1d6860d6a203","latam":"bb98164e8428","chiba":"750c37867513"};
+const regionalFieldVersions = {"japan":"68164f7a2ff2","usa":"6a45ff867f3d","eu":"df5341bc50dc","asia":"0b44e39d24fa","africa":"1d6860d6a203","latam":"6056f7eb3107","chiba":"750c37867513"};
 const japanFieldIndex = regionalFieldIndex.japan;

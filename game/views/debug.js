@@ -242,8 +242,44 @@ const chibaSites = {
   53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
   54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
 };
-const formerChibaLineups = new Map(Object.entries(chibaSites).filter(([id]) => Number(id) > 2)
-  .map(([, site]) => [site.enemies[0], site.enemies]));
+// 随伴の役割は各拠点の舞台に合わせる。門番・加入先は地図のマスターで指定する。
+const latamEnemySupports = {
+  1: [18, 56, 54, 220], // 農園の水路を看守と水量の観測役が守る
+  2: [205, 244, 251, 209], // 滝のしぶきを抜ける水辺の遊撃と川岸の前衛
+  3: [61, 250, 75, 221], // 牧草地の草木と木の実を狙う前衛
+  4: [60, 291, 56, 77], // スリナム川の船着き場と広場の植え込み
+  5: [76, 110, 101, 67], // 発射設備の配線と気球、空に飛ぶ莢
+  6: [119, 96, 117, 91], // 双塔の足場と気圧の観測、広場の石造り
+  7: [87, 196, 82, 90], // 石門の重い前衛と段々畑をならす後衛
+  8: [16, 121, 135, 81], // 塩袋と結晶、塩の平原から出る小石
+  9: [238, 97, 207, 230], // 大広場の赤石を磨く遊撃と紅色の重い前衛
+  10: [93, 100, 202, 249], // 議事堂の足場を支え、広い通りを回り込む
+  11: [242, 209, 75, 250], // 牛のいる牧草地と飼い葉
+  12: [98, 87, 188, 183], // 砂漠の工場を守る支柱・運搬車と街道の見張り
+  13: [139, 127, 59, 106], // 岬の潮風を受ける足の速い隊と岩礁の守り
+  14: [195, 123, 134, 131], // 氷河の水路、氷壁、展望路を別の役割で守る
+  15: [74, 221, 150, 65], // 花木の公園に集まる木の実拾いと行楽客
+  16: [233, 240, 203, 174], // カカオ干し場の香りと農園の作業台
+  17: [231, 59, 205, 60], // 市場へ続く石のアーチを厚い前衛でふさぐ
+  18: [228, 58, 291, 233], // 根が張るキビ畑と風車丘の水路
+  19: [234, 79, 166, 48], // 双峰の鉱物と湿った丸太段の足止め
+  20: [176, 211, 216, 203], // 滝つぼの飛び込みと木生シダの陰の攪乱
+  21: [45, 44, 46, 60], // 帆船の錨と給排水、石柱の桟橋
+  22: [109, 231, 142, 50], // 鉄道橋の電装・灯火と橋脚の守り
+  23: [155, 74, 114, 143], // 広場の楽隊と風を受ける吊り飾り
+  24: [218, 174, 244, 118], // 城塞の石畳を守る重装と斜面を越える空中役
+  25: [151, 52, 159, 222], // 邸宅の室内楽と庭の手入れ
+  26: [57, 54, 49, 177], // 港の伝令船を灯台の観測と信号旗が支える
+  27: [104, 160, 145, 112], // カピトリオ前の広い通りを使う空中役と消灯信号
+  28: [43, 224, 47, 52], // 閘門の金具と回転軸、水位の変わる船道
+  29: [62, 228, 243, 215], // 雲霧林の木の根と吊り橋にひそむ待ち伏せ
+  30: [21, 120, 37, 190], // 火口の火山灰と夜間の見張り
+  31: [197, 201, 165, 89], // 球戯場の跳ねる球と刻文の階段を守る石工
+  32: [25, 207, 91, 38], // 火山の割れ目と噴煙、庭の暖色の差し色
+  33: [76, 148, 168, 97], // 時計アーチの記録役と、敷物に響く花の色
+  34: [217, 239, 205, 299], // 穴の深みと海面、海鳥のいる視界を分けて守る
+  35: [225, 145, 227, 27], // 宮殿の舞台灯と並木に舞う紙吹雪、舞台前の重い前衛
+};
 function chibaLevel(id, stones = []) {
   return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
 }
@@ -283,9 +319,10 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
     const number = index + 1 + campaignLevels[country].offset;
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
     const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
-    const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
-    const ids = country === "chiba" ? chibaSites[stage.id].enemies : country === "latam" ? formerChibaLineups.get(stage.recruit)
-      : supports ? [stage.recruit, ...supports] : standardIds;
+    const supports = country === "latam" ? latamEnemySupports[stage.id]
+      : country === "africa" ? africaEnemySupportOverrides[stage.id] : undefined;
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies
+      : supports ? [stage.recruit, ...supports] : country === "latam" ? [] : standardIds;
     if (country === "africa" || country === "chiba" || country === "latam") validateEnemyLineup(ids ?? [], stage.name);
     if (country === "chiba") stage.recruit = null;
     const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);

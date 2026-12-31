@@ -22,6 +22,186 @@ function independent(options, verdict="pass", change=()=>{}) {
   return {ok:true,json:async()=>({status:"completed",output:[{type:"message",content:[{type:"output_text",text:JSON.stringify(report)}]}]})};
 }
 
+test("dry-run は不足をまとめ、送信せず通常提出の準備だけを確認する", async t => {
+  const root=fs.mkdtempSync(path.join(__dirname,"../.codex-temp/asset-dry-run-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8"}).trim();
+  git("init","-q");
+  fs.mkdirSync(path.join(root,"tools"));
+  fs.mkdirSync(path.join(root,"game"));
+  fs.mkdirSync(path.join(root,"preview"));
+  for (const file of ["asset-review.cjs","asset-independence.cjs","game-release-scope.cjs"])
+    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools",file));
+  const write=(name,text)=>fs.writeFileSync(path.join(root,name),text);
+  write("game/test.js","before-production");
+  git("add","game/test.js");
+  const commit=()=>git("-c","user.name=Test","-c","user.email=test@example.invalid","-c",
+    "commit.gpgsign=false","commit","-qm","Fixture");
+  commit();
+  const base=git("rev-parse","HEAD");
+  const {run}=require(path.join(root,"tools/asset-review.cjs"));
+  const event={session_id:"dry-run-fixture"};
+  await run("begin","",event);
+  const stateDir=path.join(root,".codex-temp","asset-review");
+  const stateFile=path.join(stateDir,fs.readdirSync(stateDir)[0]);
+  const original=fs.readFileSync(stateFile);
+  write("game/test.js","after-production");
+  git("add","game/test.js");
+  commit();
+  write("game/unrelated.js","unrelated-fixture");
+  write("preview/demo.js","preview-fixture");
+  const dryRun={dryRun:true,release:base};
+  let calls=0;
+  const forbidden=()=>{calls++; throw Error("dry-run used network");};
+  await assert.rejects(run("check","モデル,マップ",event,forbidden,false,null,dryRun),/完成見本.*モデル[\s\S]*完成見本.*マップ/);
+  const ready=await run("check","文章",event,forbidden,false,null,dryRun);
+  assert.deepEqual(ready.files,["game/test.js"]);
+  assert.equal(ready.independent[0].samples,1);
+  assert.equal(calls,0);
+  assert.deepEqual(fs.readFileSync(stateFile),original);
+  await assert.rejects(run("hook","",{...event,hook_event_name:"Stop"}),/未合格/);
+  write(".env","OPENAI_KEY=fixture-only");
+  await run("check","文章",event,async(url,options)=>{
+    assert.doesNotMatch(options.body,/preview-fixture|unrelated-fixture/);
+    calls++;
+    if(url.endsWith("/responses")) return independent(options);
+    const {questions}=JSON.parse(options.body);
+    return {ok:true,json:async()=>({answers:questions.map(({name,type})=>({name,type,probability:0}))})};
+  },false,null,{release:base});
+  assert.equal(calls,2);
+  assert.deepEqual(fs.readFileSync(stateFile),original);
+  write("game/test.js","different-working-copy");
+  await assert.rejects(run("check","文章",event,forbidden,false,null,dryRun),/HEAD と異なる/);
+  await assert.rejects(run("check","文章",event,forbidden,false,null,
+    {...dryRun,includeWorktree:["preview/demo.js"]}),/未コミットの本編審査対象ではありません/);
+  const updated=await run("check","文章",event,forbidden,false,null,{...dryRun,includeWorktree:["game/test.js"]});
+  assert.deepEqual(updated.files,ready.files);
+  assert.notEqual(updated.independent[0].dir,ready.independent[0].dir);
+  assert.equal(calls,2);
+  assert.deepEqual(fs.readFileSync(stateFile),original);
+});
+
+test("公開比較は生成データとHTMLの実変更を審査し、未知形式と判定不能を無視しない", async t => {
+  const root=fs.mkdtempSync(path.join(__dirname,"../.codex-temp/asset-records-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync("git",args,{cwd:root,encoding:"utf8"}).trim();
+  git("init","-q");
+  for (const dir of ["tools","game"]) fs.mkdirSync(path.join(root,dir));
+  for (const file of ["asset-review.cjs","asset-independence.cjs","game-release-scope.cjs"])
+    fs.copyFileSync(path.join(__dirname,file),path.join(root,"tools",file));
+  fs.writeFileSync(path.join(root,".env"),"OPENAI_KEY=fixture-only");
+  const commit=()=>{
+    git("-c","core.safecrlf=false","add","game/battle-art.js","game/command-data.js","game/formation-data.js","game/field-guide.html");
+    git("-c","user.name=Test","-c","user.email=test@example.invalid","-c","commit.gpgsign=false","commit","-qm","Fixture");
+  };
+  const write=data=>fs.writeFileSync(path.join(root,"game","battle-art.js"),
+    "const battleArt = "+JSON.stringify(data)+";\nif (typeof module !== 'undefined') module.exports = battleArt;\n");
+  const command=(data,header="")=>fs.writeFileSync(path.join(root,"game","command-data.js"),
+    header+"const commandData = "+JSON.stringify(data)+";\n");
+  const formation=(data,header="")=>fs.writeFileSync(path.join(root,"game","formation-data.js"),
+    header+"const formationData = "+JSON.stringify(data).replace(/</g,"\\u003c")+";\n");
+  const guide=version=>fs.writeFileSync(path.join(root,"game","field-guide.html"),
+    `<script src="app-manifest.js?v=${version}"></script>\n`);
+  const chiba={country:"chiba",id:1,name:"浦安",region:"湾岸",recruit:50,
+    xp:7000,enemies:[{id:50,level:100},{id:87,level:100}]};
+  const latam={country:"latam",id:1,name:"コロンビア",region:"北部",recruit:50,
+    xp:9100,enemies:[{id:50,level:127},{id:96,level:127}]};
+  const original={cards:[{id:1,poses:["unchanged-atlas-pointer"]},{id:2,poses:["old-pose"]},{id:3,poses:["other"]}],
+    stages:[chiba,{country:"chiba",id:2,recruit:51}],atlases:{1:"same-atlas.png",2:"old-atlas.png"}};
+  write(original);
+  const commands={stages:[{country:"japan",id:1,landmark:"unchanged-stage"},{"country":"usa",id:1,recruit:88},
+    {country:"usa",id:2,landmark:"former-landmark",xp:600,region:"Pacific",image:"west.webp"},
+    {country:"chiba",id:2}],roster:[{id:88,country:"chiba",frame:[1,2,3]}],starters:[1]};
+  command(commands);
+  const lineup={starters:[1],cards:[{id:1,source:"",flavor:"unchanged-formation"+"x".repeat(18000)},
+    {id:2,source:"Chiba"},{id:3,source:""},{id:4,source:""}],experience:420};
+  formation(lineup);
+  guide("old-manifest");
+  commit();
+  const base=git("rev-parse","HEAD");
+  const {run}=require(path.join(root,"tools","asset-review.cjs"));
+  const event={session_id:"battle-records"};
+  await run("begin","",event);
+  write({cards:[{id:2,poses:["actual-new-pose"]},original.cards[0],original.cards[2]],
+    stages:[{...chiba,recruit:null},latam],
+    atlases:{1:"same-atlas.png",2:"changed-atlas.png"}});
+  const next={stages:[{country:"usa",id:2,image:"west.webp",xp:650,region:"Pacific",bonus:null},
+    commands.stages[0],{country:"usa",id:1,recruit:null},{country:"latam",id:1}],
+    roster:[{id:88,country:"latam",frame:[4,5,6]}],starters:[1,2],other:"changed-field"};
+  command(next);
+  const newLineup={starters:[1,3],cards:[lineup.cards[0],{id:5,source:"new <card>"},
+    {id:2,source:"LATAM"},lineup.cards[2]],experience:421};
+  formation(newLineup);
+  guide("current-manifest");
+  commit();
+  let payload="";
+  const records=new Map();
+  const approve=async (url,options)=>{
+    assert.match(url,/\/decisions$/);
+    payload+=options.body;
+    const {questions,input}=JSON.parse(options.body);
+    for (const {text} of input[0].content.filter(item=>item.type==="input_text")) {
+      for (const line of text.split("\n").filter(line=>line.startsWith("{"))) {
+        const item=JSON.parse(line);
+        records.set(item.位置,item.内容);
+      }
+    }
+    return {ok:true,json:async()=>({answers:questions.map(({name,type})=>({name,type,probability:0}))})};
+  };
+  const submit=request=>run("check","実装のみ",event,request,false,null,{release:base});
+  await submit(approve);
+  assert.doesNotMatch(payload,/unchanged-atlas-pointer|same-atlas\.png|old-pose|old-atlas\.png/);
+  for (const value of ["cards/順序","cards/2","actual-new-pose","stages/chiba/1",
+    "stages/chiba/2","削除","stages/latam/1","atlases/2","changed-atlas.png"])
+    assert(payload.includes(value),value);
+  assert.doesNotMatch(payload,/unchanged-stage|command-data\.js:stages\/japan\/1/);
+  assert.deepEqual(JSON.parse(records.get("game/battle-art.js:stages/chiba/1")),{
+    操作:"変更",変更前:{recruit:50},変更後:{recruit:null},
+    変更対象外の文脈:{name:"浦安",region:"湾岸",門番ID:50},
+  });
+  assert.deepEqual(JSON.parse(records.get("game/battle-art.js:stages/latam/1")),{操作:"追加",レコード:latam});
+  assert.equal(records.get("game/battle-art.js:stages/chiba/2"),"削除");
+  assert.deepEqual(JSON.parse(records.get("game/command-data.js:stages/usa/2")),{
+    操作:"変更",変更前:{landmark:"former-landmark",xp:600},変更後:{xp:650,bonus:null},
+    フィールド順序:{変更前:["country","id","landmark","xp","region","image"],
+      変更後:["country","id","image","xp","region","bonus"]},
+    変更対象外の文脈:{country:"usa",id:2,image:"west.webp",region:"Pacific"},
+  });
+  for (const value of ["stages/順序","stages/usa/1","stages/chiba/2","stages/latam/1","roster/88","starters","other"])
+    assert(payload.includes("game/command-data.js:"+value),value);
+  assert.doesNotMatch(payload,/unchanged-formation|old-manifest/);
+  assert.match(payload,/current-manifest/);
+  for (const value of ["cards/順序","cards/2","cards/4","cards/5","starters","experience"])
+    assert(payload.includes("game/formation-data.js:"+value),value);
+  assert.match(payload,/new <card>/);
+  const dry=await run("check","実装のみ",event,()=>assert.fail("dry-run used network"),false,null,
+    {dryRun:true,release:base});
+  assert.match(dry.batches.flat().join("\n"),/game\/field-guide\.html:1\+0.*\[.*文字\]/);
+  assert.match(dry.batches.flat().join("\n"),/game\/formation-data\.js:cards\/2/);
+  assert.doesNotMatch(dry.batches.flat().join("\n"),/current-manifest|formation-data\.js:1\+0/);
+  await assert.rejects(submit(async (url,options)=>{
+    const {questions}=JSON.parse(options.body);
+    return {ok:true,json:async()=>({answers:questions.map(({name})=>name==="template"
+      ? {name,type:"refusal"} : {name,type:"predicate",probability:0})})};
+  }),/判定不能 template \(refusal\)[\s\S]*一次審査 1\/\d+組: [\s\S]*game\/field-guide\.html:1\+0/);
+
+  command(next,"// changed generated header\n");
+  commit();
+  payload="";
+  await submit(approve);
+  assert.match(payload,/changed generated header/);
+  assert.match(payload,/command-data\.js:2\+0/);
+  command({...next,stages:[...next.stages,next.stages[0]]});
+  formation({...newLineup,cards:[...newLineup.cards,newLineup.cards[0]]});
+  commit();
+  payload="";
+  await submit(approve);
+  assert.match(payload,/command-data\.js:1\+0/);
+  assert.match(payload,/unchanged-stage/);
+  assert.match(payload,/formation-data\.js:1\+0/);
+  assert.match(payload,/unchanged-formation/);
+});
+
 test("作業開始から完了までの審査", async t => {
   const temp = path.resolve(__dirname,"../.codex-temp");
   fs.mkdirSync(temp,{recursive:true});

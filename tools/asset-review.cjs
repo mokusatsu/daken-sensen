@@ -12,8 +12,30 @@ const media = /\.(png|jpe?g|webp|bmp|gif|tiff?|avif|mp3|wav|flac|ogg|m4a|aac|opu
 const audio = /\.(mp3|wav|flac|ogg|m4a|aac|opus)$/i;
 const movie = /\.(mp4|webm|mov|mkv|avi|gif)$/i;
 const sources = /\.(js|cjs|mjs|ts|tsx|jsx|py|html|css|json|txt|md|csv|tsv|svg|xml|yaml|yml|glsl|obj|gltf|toml|lua|shader)$/i;
+const waveFilter = "asplit=2[a][b];[a]showwavespic=s=960x180[w];[b]showspectrumpic=s=960x360:legend=0[s];[w][s]vstack";
 const stateDir = path.join(root, ".codex-temp", "asset-review");
 const local = file => path.join(root, file);
+const byId = row => Number.isInteger(row?.id) ? String(row.id) : undefined;
+const byStage = row => byId(row)!==undefined && /^[a-z]+$/.test(row.country ?? "") ? row.country+"/"+row.id : undefined;
+const generatedRecords = {
+  "game/battle-art.js": {
+    wrapper: /^const battleArt = (\{[^\r\n]*\});\r?\nif \(typeof module !== 'undefined'\) module\.exports = battleArt;\r?\n?$/,
+    keys: {cards:byId,stages:byStage},
+  },
+  "game/command-data.js": {
+    wrapper: /^const commandData = (\{[^\r\n]*\});\r?\n?$/,
+    keys: {stages:byStage,roster:byId},
+  },
+  "game/formation-data.js": {
+    wrapper: /^const formationData = (\{[^\r\n]*\});\r?\n?$/,
+    keys: {cards:byId},
+    valid: data=>Array.isArray(data.starters) && data.starters.every(Number.isInteger) &&
+      Number.isInteger(data.experience) && Array.isArray(data.cards) &&
+      new Set(data.cards.map(byId)).size===data.cards.length &&
+      data.cards.every(card=>byId(card)!==undefined && typeof card.source==="string"),
+  },
+};
+const inlineJson = value => JSON.stringify(value).replace(/</g,"\\u003c");
 
 function inScope(file) {
   if (/(^|\/)\.|(^|\/)(node_modules|credentials|secrets?)(\/|\.|$)|\.(key|pem|pfx)$/i.test(file)) return false;
@@ -21,11 +43,12 @@ function inScope(file) {
     file === "index.html" || /^(assets?|resources|data|src)\//i.test(file) || /\.(svg|glb|gltf|obj|fbx|blend|psd|aseprite|mid|vox|ttf|otf|woff2?)$/i.test(file);
 }
 
-function snapshot() {
+function snapshot(selected) {
   const base = fs.realpathSync.native(root) + path.sep;
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {cwd:root, encoding:"utf8"});
+  const files = selected ?? execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"],
+    {cwd:root, encoding:"utf8"}).split("\0");
   const result = {};
-  for (const file of files.split("\0").filter(inScope).sort()) {
+  for (const file of files.filter(inScope).sort()) {
     const full = local(file);
     const stat = fs.lstatSync(full, {throwIfNoEntry:false});
     if (!stat) continue;
@@ -41,7 +64,7 @@ function snapshot() {
   return result;
 }
 
-function changedLines(file, bytes, before, after) {
+function changedLines(file, bytes, before, after, canonicalPngs) {
   if (!after.lines || bytes.toString().includes("\uFFFD")) throw Error("未対応形式。比較用の画像またはテキストへの変換が必要です " + file);
   const lines = bytes.toString().split(/\r?\n/);
   const counts = new Map();
@@ -70,13 +93,117 @@ function changedLines(file, bytes, before, after) {
     const context = changed.length > 0 && !changes.has(i);
     const label = file + ":" + (i + 1);
     const mapAssets = embeddedMapAssets(file, lines[i], label, context);
-    const line = mapAssets?.text ?? lines[i];
+    const canonical = /^tools\/stage-map\/[\w-]+-assets\.json$/.test(file);
+    const compiled = /^game\/views\/[\w-]+-stage-map\.js$/.test(file);
+    const images = [];
+    const line = mapAssets?.text ?? (canonical || compiled ? lines[i].replace(
+      /data:image\/png;base64,([\w+/]+={0,2})/g, (_,encoded)=>{
+        const bytes=Buffer.from(encoded,"base64");
+        const hash=digest(bytes);
+        const name="png-"+hash+".png";
+        if (canonical || !canonicalPngs.has(hash)) images.push(mapPng(bytes,label+"/"+name,context));
+        return name;
+      }) : lines[i]);
     const parts = [];
     for (let offset=0; offset<line.length; offset+=6000) {
       parts.push({label:label + "+" + offset, text:line.slice(offset,offset+6000), context});
     }
-    return mapAssets ? [...parts, ...mapAssets.images] : parts;
+    return [...parts,...(mapAssets?.images ?? images)];
   });
+}
+
+function stageChange(before,after) {
+  const oldKeys=Object.keys(before), newKeys=Object.keys(after);
+  const changed=[...new Set([...oldKeys,...newKeys])].filter(key=>
+    JSON.stringify(before[key])!==JSON.stringify(after[key]));
+  const expectedOrder=[...oldKeys.filter(key=>Object.hasOwn(after,key)),
+    ...newKeys.filter(key=>!Object.hasOwn(before,key))];
+  const reordered=JSON.stringify(expectedOrder)!==JSON.stringify(newKeys);
+  const select=(record,list)=>Object.fromEntries(list.filter(key=>Object.hasOwn(record,key)).map(key=>[key,record[key]]));
+  const recruitOnly=changed.length===1 && changed[0]==="recruit" && !reordered;
+  // 加入変更には拠点と門番の対応を残す。編成や報酬が変わる場合は他の項目も比較文脈に残す。
+  const context=recruitOnly
+    ? {...select(after,["name","region"]),門番ID:after.enemies?.[0]?.id}
+    : select(after,newKeys.filter(key=>!changed.includes(key)));
+  return {
+    操作:"変更", 変更前:select(before,changed), 変更後:select(after,changed),
+    ...(reordered ? {フィールド順序:{変更前:oldKeys,変更後:newKeys}} : {}),
+    変更対象外の文脈:context,
+  };
+}
+
+function structuredDiff(file,before,after,keys) {
+  const records=(value,keyOf)=>{
+    if (!Array.isArray(value)) return;
+    const rows=new Map(value.map(row=>[keyOf(row),row]));
+    if (!rows.has(undefined) && rows.size===value.length) return rows;
+  };
+  const items=[];
+  const provide=(name,next)=>{
+    const label=file+":"+name;
+    if (next===undefined) { items.push({label,text:"削除"}); return; }
+    const image=typeof next==="string" && /^atlases\//.test(name) &&
+      next.match(/^data:image\/png;base64,([\w+/]+={0,2})$/);
+    if (image) {
+      items.push(mapPng(Buffer.from(image[1],"base64"),label,false));
+      return;
+    }
+    const text=JSON.stringify(next);
+    for(let offset=0;offset<text.length;offset+=6000)
+      items.push({label:label+(offset?"+"+offset:""),text:text.slice(offset,offset+6000)});
+  };
+  const commonBefore=Object.keys(before).filter(key=>Object.hasOwn(after,key));
+  const commonAfter=Object.keys(after).filter(key=>Object.hasOwn(before,key));
+  if (JSON.stringify(commonBefore)!==JSON.stringify(commonAfter)) provide("フィールド順序",Object.keys(after));
+  for(const key of new Set([...Object.keys(before),...Object.keys(after)])){
+    if (JSON.stringify(before[key])===JSON.stringify(after[key])) continue;
+    if (Object.hasOwn(keys,key)) {
+      const old=records(before[key],keys[key]), now=records(after[key],keys[key]);
+      if (!old || !now) return;
+      const previousOrder=[...old.keys()].filter(id=>now.has(id));
+      const appendedOrder=[...previousOrder,...[...now.keys()].filter(id=>!old.has(id))];
+      if (JSON.stringify(appendedOrder)!==JSON.stringify([...now.keys()]))
+        provide(key+"/順序",[...now.keys()]);
+      for(const [id,row] of now) {
+        const previous=old.get(id);
+        if (JSON.stringify(previous)===JSON.stringify(row)) continue;
+        const data=key==="stages" ? (previous ? stageChange(previous,row) : {操作:"追加",レコード:row}) : row;
+        provide(key+"/"+id,data);
+      }
+      for(const id of old.keys()) if(!now.has(id)) provide(key+"/"+id,undefined);
+    } else if (file==="game/battle-art.js" && key==="atlases" && before[key] && after[key]) {
+      for(const id of new Set([...Object.keys(before[key]),...Object.keys(after[key])])) {
+        if (before[key][id]!==after[key][id]) provide(key+"/"+id,after[key][id]);
+      }
+    } else provide(key,after[key]);
+  }
+  return items;
+}
+
+function parseObject(json,encode=JSON.stringify) {
+  try {
+    const value=JSON.parse(json);
+    if (value && typeof value==="object" && !Array.isArray(value) && encode(value)===json) return value;
+  } catch {
+    // 未知・不正な生成形式は通常のソース審査へ渡す。
+  }
+}
+
+function changedGeneratedRecords(file,bytes,original) {
+  const {wrapper,keys,valid}=generatedRecords[file];
+  const encode=file==="game/command-data.js" ? JSON.stringify : inlineJson;
+  const after=parseObject(wrapper.exec(bytes.toString())?.[1],encode);
+  const prior=parseObject(wrapper.exec(original)?.[1],encode);
+  if (after && prior && (!valid || (valid(after) && valid(prior))))
+    return structuredDiff(file,prior,after,keys);
+}
+
+function mapPng(bytes,label,context) {
+  const png=execFileSync("ffmpeg",["-v","error","-nostdin","-f","png_pipe","-i","pipe:0",
+    "-vf","scale=768:768:force_original_aspect_ratio=decrease","-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],
+  {input:bytes,timeout:60000,maxBuffer:8000000,stdio:["pipe","pipe","pipe"]});
+  if (!png.length) throw Error("地図画像の変換失敗 "+label);
+  return {label,image:"data:image/png;base64,"+png.toString("base64"),context,primaryOnly:true};
 }
 
 function embeddedMapAssets(file, line, label, context) {
@@ -92,13 +219,8 @@ function embeddedMapAssets(file, line, label, context) {
     const encoded = value.match(/^data:image\/png;base64,([\w+/]+={0,2})$/)?.[1];
     if (!encoded) throw Error("未対応の地図画像 " + label + " " + name);
     const bytes = Buffer.from(encoded, "base64");
-    const png = execFileSync("ffmpeg", ["-v","error","-nostdin","-f","png_pipe","-i","pipe:0",
-      "-vf","scale=768:768:force_original_aspect_ratio=decrease","-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],
-      {input:bytes, timeout:60000, maxBuffer:8000000, stdio:["pipe","pipe","pipe"]});
-    if (!png.length) throw Error("地図画像の変換失敗 " + label + " " + name);
     record[field] = {format:"png", bytes:bytes.length, sha256:digest(bytes)};
-    images.push({label:label + "/" + name + ".png", image:"data:image/png;base64," + png.toString("base64"),
-      context, primaryOnly:true});
+    images.push(mapPng(bytes,label+"/"+name+".png",context));
   }
 
   extractPng(assets, "guardAtlas", "guard-atlas");
@@ -112,7 +234,7 @@ function embeddedMapAssets(file, line, label, context) {
 function render(file, bytes, sheet=false) {
   let filter = (sheet?"scale=1600:1600":"scale=768:768")+":force_original_aspect_ratio=decrease";
   if (audio.test(file)) {
-    filter = "asplit=2[a][b];[a]showwavespic=s=960x180[w];[b]showspectrumpic=s=960x360:legend=0[s];[w][s]vstack";
+    filter = waveFilter;
   } else if (movie.test(file)) {
     const duration = Number(execFileSync("ffprobe", ["-v","error","-show_entries","format=duration",
       "-of","default=nw=1:nk=1",local(file)], {encoding:"utf8"}));
@@ -125,6 +247,19 @@ function render(file, bytes, sheet=false) {
   if (!png.length || digest(fs.readFileSync(local(file))) !== digest(bytes)) throw Error("変換失敗または審査中の変更 " + file);
   return {label:file, image:"data:image/png;base64," + png.toString("base64"),
     ...(movie.test(file) ? {timeline:{columns:4,rows:3}} : {})};
+}
+
+function embeddedAudio(file,bytes) {
+  if (!/^game\/media\/bgm\/yue2\/[\w-]+\.js$/.test(file)) return;
+  const encoded=bytes.toString().match(/^document\.currentScript\.audioData="([\w+/]+={0,2})";\r?\n?$/)?.[1];
+  if (!encoded) return;
+  const raw=Buffer.from(encoded,"base64");
+  const png=execFileSync("ffmpeg",["-v","error","-nostdin","-protocol_whitelist","file,pipe","-i","pipe:0",
+    "-filter_complex",waveFilter,"-frames:v","1","-f","image2pipe","-vcodec","png","pipe:1"],
+  {input:raw,timeout:60000,maxBuffer:8000000,stdio:["pipe","pipe","pipe"]});
+  if (!png.length) throw Error("埋め込み音源の変換に失敗しました "+file);
+  return {label:file+".mp3",text:"埋め込み音源 "+raw.length+" bytes / SHA-256 "+digest(raw),
+    image:"data:image/png;base64,"+png.toString("base64")};
 }
 
 const rules = {
@@ -227,22 +362,33 @@ function samplesAt(signature, category) {
   return {dir,samples};
 }
 
-function independentInputs(items, changedSites, category, signature, characters={}) {
-  const inputs = new Map(category.split(",").map(kind=>[kind,samplesAt(signature,kind)]));
+function independentInputs(items, changedSites, category, signature, characters, changedMaps, fail) {
+  const inputs = new Map(category.split(",").map(kind=>{
+    try { return [kind,samplesAt(signature,kind)]; }
+    catch (error) { fail(error.message); return [kind,{dir:sampleRoot(signature)+"/"+kind,samples:[]}]; }
+  }));
   for (const [kind,entries] of Object.entries(characters)) {
     if (!entries.length) continue;
-    if (!inputs.has(kind)) throw Error("独立審査の区分に"+kind+"が必要です");
+    if (!inputs.has(kind)) { fail("独立審査の区分に"+kind+"が必要です"); continue; }
     for (const item of entries) {
       // 物語や題名で見た目の判定を誘導しない。図鑑文も実際に読む4形態だけを抽出。
       const text = kind==="文章" ? JSON.parse(item.text).図鑑文.join("\n") : undefined;
       inputs.get(kind).samples.push({...item,text});
+    }
+    const maps=inputs.get("マップ");
+    if (!maps && changedMaps.length) fail("戦区マップの審査には区分 マップ が必要です");
+    if (maps) for (const name of changedMaps) {
+      const label="マップ/"+name+".png";
+      const sample=maps.samples.find(entry=>entry.label===label && !entry.context && entry.image);
+      if (sample) sample.stageMap=true;
+      else fail("戦区マップの完成見本が必要です "+maps.dir+"/"+name+".png");
     }
   }
   for (const item of items.filter(x=>x.image && !x.primaryOnly)) {
     const type = audio.test(item.label)?"音声":movie.test(item.label)?"動画":"画像";
     // マップ画像や演出動画はその区分でも扱える。無関係な画像でモデル見本を代用しない。
     const target = inputs.get(type) ?? (type==="画像" ? inputs.get("マップ") : type==="動画" && inputs.get("演出"));
-    if (!target) throw Error("独立審査の区分に"+type+"が必要です "+item.label);
+    if (!target) { fail("独立審査の区分に"+type+"が必要です "+item.label); continue; }
     if (target === inputs.get("マップ")) {
       const sheet = item.label.match(/^(?:game|preview)\/([\w-]+)-map-sprites\/([\w-]+)\.png$/);
       if (sheet) {
@@ -250,15 +396,16 @@ function independentInputs(items, changedSites, category, signature, characters=
         const sample = "マップ/" + sheet[1] + "-" + sheet[2] + ".png";
         const assembled = target.samples.find(entry => entry.label === sample && !entry.context && entry.image);
         if (!assembled) {
-          throw Error("積層地図の完成見本が必要です " + target.dir + "/" + sample.split("/")[1]);
+          fail("積層地図の完成見本が必要です " + target.dir + "/" + sample.split("/")[1]);
+        } else {
+          assembled.stageMap = true;
         }
-        assembled.stageMap = true;
         continue;
       }
     }
     target.samples.push(item);
   }
-  if (changedSites.length) {
+  if (changedSites.length && inputs.has("設問")) {
     const {label} = require("./order-review.cjs");
     for (const site of changedSites) inputs.get("設問").samples.push({label:label(site),text:site.pairs.map(p=>p[0]).join("｜")});
   }
@@ -273,18 +420,20 @@ function independentInputs(items, changedSites, category, signature, characters=
       }
     }
     if (!samples.some(s=>!s.context && (s.image || s.text?.trim()))) {
-      throw Error("独立審査に完成見本が必要です "+dir+" （手順は docs/asset-review.md）");
+      fail("独立審査に完成見本が必要です "+dir+" （手順は docs/asset-review.md）");
     }
   }
   return inputs;
 }
 
 function checkSecrets(items,key) {
-  if (items.some(x => x.text && (x.text.includes(key) || /sk-[\w-]{30,}|-----BEGIN\s+.*PRIVATE KEY-----/.test(x.text))))
+  if (items.some(x => x.text && ((key && x.text.includes(key)) || /sk-[\w-]{30,}|-----BEGIN\s+.*PRIVATE KEY-----/.test(x.text))))
     throw Error("認証情報らしき文字列があるため送信を中止しました");
 }
 
-async function review({before,hashes,characterState}, after, category, request, signature) {
+async function review({before,hashes,characterState,recordBaselines}, after, category, request, signature, dryRun) {
+  const problems = new Set();
+  const fail = message => { if (!dryRun) throw Error(message); problems.add(message); };
   if (!category.split(",").every(c => categories.includes(c)) ||
       (category.includes("実装のみ") && category !== "実装のみ")) throw Error("作業結果区分を指定してください " + categories.join(" / "));
   let changedSites = [];
@@ -302,53 +451,55 @@ async function review({before,hashes,characterState}, after, category, request, 
       throw Error("却下 設問の反復 " + problems.length + "件\n" + sample.join("\n"));
     }
     changedSites = sites.filter(site => hashes?.[label(site)] !== digest(JSON.stringify(site.pairs)));
-    if (changedSites.length && !category.split(",").includes("設問")) throw Error("作業結果区分に設問が必要です");
+    if (changedSites.length && !category.split(",").includes("設問")) fail("作業結果区分に設問が必要です");
   }
   const changed = new Set(Object.keys(after).filter(file=>after[file].hash!==before[file]?.hash));
   const characterReview = after["game/character-catalog.js"] && require("./character-review.cjs");
   const characters = characterReview && characterReview.sources.some(file=>changed.has(file))
     ? characterReview.prepare(changed,characterState) : {};
   for (const [kind,entries] of Object.entries(characters)) {
-    if (entries.length && !category.split(",").includes(kind)) throw Error("作業結果区分に"+kind+"が必要です");
+    if (entries.length && !category.split(",").includes(kind)) fail("作業結果区分に"+kind+"が必要です");
   }
-  const items = [], seen = new Map();
+  const items = [], seen = new Map(), changedMaps = [], canonicalPngs = new Set();
+  for (const file of changed) {
+    if (!/^tools\/stage-map\/[\w-]+-assets\.json$/.test(file)) continue;
+    for (const [,encoded] of fs.readFileSync(local(file),"utf8").matchAll(/data:image\/png;base64,([\w+/]+={0,2})/g))
+      canonicalPngs.add(digest(Buffer.from(encoded,"base64")));
+  }
   for (const [file,entry] of Object.entries(after)) {
     if (entry.hash === before[file]?.hash) seen.set(entry.hash,file);
   }
   for (const [file,entry] of Object.entries(after)) {
     if (entry.hash === before[file]?.hash || !media.test(file)) continue;
-    if (seen.has(entry.hash)) throw Error("同一素材 " + file + " / " + seen.get(entry.hash));
+    if (seen.has(entry.hash)) fail("同一素材 " + file + " / " + seen.get(entry.hash));
     seen.set(entry.hash,file);
   }
   for (const [file,entry] of Object.entries(after)) {
     if (entry.hash === before[file]?.hash) continue;
-    const bytes = fs.readFileSync(local(file));
-    if (digest(bytes) !== entry.hash) throw Error("審査中に変更されました " + file);
-    if (!bytes.length) throw Error("空の成果物 " + file);
-    if (media.test(file)) {
-      items.push(render(file,bytes));
-    } else {
-      const lines = changedLines(file,bytes,before[file],entry);
-      if (!lines.length) throw Error("審査可能な内容がありません " + file);
-      for (const line of lines) items.push(line);
-    }
+    try {
+      const bytes = fs.readFileSync(local(file));
+      if (digest(bytes) !== entry.hash) throw Error("審査中に変更されました " + file);
+      if (!bytes.length) throw Error("空の成果物 " + file);
+      const embedded=embeddedAudio(file,bytes);
+      const map=file.match(/^tools\/stage-map\/([\w-]+)-assets\.json$/);
+      if (map) for (const region of JSON.parse(bytes).regions) changedMaps.push(map[1]+"-"+region.id);
+      if (embedded) items.push(embedded);
+      else if (media.test(file)) items.push(render(file,bytes));
+      else {
+        const original=recordBaselines?.[file];
+        const records=original===undefined ? undefined : changedGeneratedRecords(file,bytes,original);
+        const lines = records ?? changedLines(file,bytes,before[file],entry,canonicalPngs);
+        if (!records && !lines.length) throw Error("審査可能な内容がありません " + file);
+        for (const line of lines) items.push(line);
+      }
+    } catch (error) { fail(error.message); }
   }
-  if (!items.length) return;
-  if (category === "実装のみ" && items.some(item => item.image)) throw Error("メディアを含むため実装のみでは提出できません");
-  const env = local(".env");
-  const key = process.env.OPENAI_KEY || (fs.existsSync(env) && parseEnv(fs.readFileSync(env,"utf8")).OPENAI_KEY);
-  if (!key) throw Error("OPENAI_KEY がありません");
-  checkSecrets(items,key);
-  if (characters["文章"]) {
-    checkSecrets(characters["文章"],key);
-    await characterReview.reviewSamples(characters,key,decide,request);
-  }
-  if (changedSites.length) {
-    await require("./order-review.cjs").reviewSites(changedSites,category,decide,key,request);
-  }
+  if (!items.length && !problems.size) return dryRun ? {files:[],groups:0,independent:[]} : undefined;
+  if (category === "実装のみ" && items.some(item => item.image)) fail("メディアを含むため実装のみでは提出できません");
   // 生成コードが複数の組に分かれても、各組に該当面の全景と拠点を併記する。
-  const inputs = category==="実装のみ" ? new Map() : independentInputs(items,changedSites,category,signature,characters);
-  for (const {samples} of inputs.values()) checkSecrets(samples,key);
+  const inputs = category==="実装のみ" ? new Map() : independentInputs(items,changedSites,category,signature,characters,changedMaps,fail);
+  checkSecrets(items);
+  for (const {samples} of inputs.values()) checkSecrets(samples);
   const fields = new Map();
   for (const kind of ["マップ","モデル"]) {
     for (const sample of inputs.get(kind)?.samples ?? []) {
@@ -368,14 +519,43 @@ async function review({before,hashes,characterState}, after, category, request, 
       throw Error("修正前の画像には変更後の同一戦場が必要です "+sample.label);
     fields.get(file).unshift(sample);
   }
-  for (const group of batches(items)) {
-    const sources = new Set(group.map(item=>item.label.split(":")[0]));
-    const evidence = [...sources].flatMap(file=>fields.get(file) ?? []);
-    const issues = await decide(key,category,[...group,...evidence],request);
+  const groups = batches(items);
+  const withEvidence = group => [...group,...[...new Set(group.map(item=>item.label.split(":")[0]))]
+    .flatMap(file=>fields.get(file) ?? [])];
+  const describe = ({label,text,image,context}) =>
+    label + (context ? " [前後]" : "") + (image ? " [画像]" : ` [${text.length}文字]`);
+  const {compare,prepareComparison} = require("./asset-independence.cjs");
+  if (dryRun) {
+    if (problems.size) throw Error("区分 "+category+"\n"+[...problems].join("\n"));
+    const independent = [...inputs].map(([kind,{dir,samples}])=>{
+      const plan=prepareComparison(samples);
+      return {kind,dir,samples:plan.samples,references:plan.references,groups:plan.groups.length};
+    });
+    return {files:[...changed],groups:groups.length,independent,batches:groups.map(group=>withEvidence(group).map(describe))};
+  }
+  const env = local(".env");
+  const key = process.env.OPENAI_KEY || (fs.existsSync(env) && parseEnv(fs.readFileSync(env,"utf8")).OPENAI_KEY);
+  if (!key) throw Error("OPENAI_KEY がありません");
+  checkSecrets(items,key);
+  for (const {samples} of inputs.values()) checkSecrets(samples,key);
+  if (characters["文章"]) {
+    checkSecrets(characters["文章"],key);
+    await characterReview.reviewSamples(characters,key,decide,request);
+  }
+  if (changedSites.length) {
+    await require("./order-review.cjs").reviewSites(changedSites,category,decide,key,request);
+  }
+  for (const [index,group] of groups.entries()) {
+    const batch=withEvidence(group);
+    let issues;
+    try { issues = await decide(key,category,batch,request); }
+    catch (error) {
+      throw Error(error.message+"\n一次審査 "+(index+1)+"/"+groups.length+"組: "+
+        batch.map(describe).join(" | "),{cause:error});
+    }
     if (issues.length) throw Error("却下 " + issues.join(" ") + " 審査範囲 " + group[0].label + " ～ " + group.at(-1).label);
   }
   if (category==="実装のみ") return;
-  const {compare} = require("./asset-independence.cjs");
   const reports = [];
   for (const [kind,{dir,samples}] of inputs) {
     try {
@@ -399,7 +579,43 @@ function batchFile(id) {
   return path.join(stateDir,digest("asset-batch-"+id)+".json");
 }
 
-async function run(mode, category, event, request, fieldMigration=false, batch=null) {
+function releaseScope(revision, state, includeWorktree) {
+  const git = (...args) => execFileSync("git",["-c","core.safecrlf=false",...args],
+    {cwd:root,encoding:"utf8",maxBuffer:32*1024*1024}).trimEnd();
+  if (!/^[\w./-]+$/.test(revision) || revision.startsWith("-")) throw Error("公開の比較元コミットを指定してください");
+  const base=git("rev-parse","--verify",revision+"^{commit}");
+  const head=git("rev-parse","HEAD");
+  if (base===head || git("merge-base",base,head)!==base) throw Error("公開の比較元は HEAD より前の祖先コミットを指定してください");
+  const scope=require("./game-release-scope.cjs");
+  const releaseTools=new Set(["tools/check-game-release.cjs","tools/game-release-scope.cjs"]);
+  const paths=git("diff","--name-only","--no-renames","-z",base,head,"--",...scope).split("\0")
+    .filter(file=>inScope(file) && !releaseTools.has(file));
+  if (!paths.length) throw Error("公開対象の変更がありません");
+  const production=new Set(git("ls-files","-z","--",...scope).split("\0"));
+  const updated=git("diff","--name-only","-z","HEAD","--",...scope).split("\0").filter(Boolean);
+  for (const file of includeWorktree) {
+    if (!production.has(file) || !updated.includes(file) || !inScope(file) || releaseTools.has(file))
+      throw Error("未コミットの本編審査対象ではありません "+file);
+    if (!paths.includes(file)) paths.push(file);
+  }
+  const unexpected=paths.filter(file=>updated.includes(file) && !includeWorktree.includes(file));
+  if (unexpected.length) throw Error("公開対象に HEAD と異なる作業ファイルがあります:\n"+unexpected.join("\n"));
+  for (const file of paths) production.add(file);
+  const before=Object.fromEntries(Object.entries(state.before).filter(([file])=>production.has(file)));
+  const selected=snapshot(paths);
+  const after={...before};
+  for (const file of paths) {
+    if (selected[file]) after[file]=selected[file];
+    else delete after[file];
+  }
+  const recordBaselines=Object.fromEntries(Object.keys(generatedRecords)
+    .filter(file=>paths.includes(file) && git("ls-tree","--name-only",base,"--",file)===file)
+    .map(file=>[file,git("show",base+":"+file)]));
+  return {before,after,recordBaselines,signature:digest(JSON.stringify({base,head,selected}))};
+}
+
+async function run(mode, category, event, request, fieldMigration=false, batch=null,
+  {dryRun=false,release=null,includeWorktree=[]}={}) {
   const session = event?.session_id || process.env.CODEX_THREAD_ID || process.env.CODEX_SESSION_ID || "manual";
   const file = path.join(stateDir,digest(session) + ".json");
   const state = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file,"utf8")) : null;
@@ -416,8 +632,9 @@ async function run(mode, category, event, request, fieldMigration=false, batch=n
   const stop = event?.hook_event_name === "Stop";
   if (!stop && mode !== "check" && mode !== "samples") throw Error("begin / samples / check <作業結果区分> を指定してください");
   if (!state) throw Error("開始記録がありません。作業前に node tools/asset-review.cjs begin を実行してください");
-  const after = snapshot();
-  const signature = digest(JSON.stringify(after));
+  const scoped=release!==null ? releaseScope(release,state,includeWorktree) : null;
+  const after = scoped?.after ?? snapshot();
+  const signature = scoped?.signature ?? digest(JSON.stringify(after));
   if (mode==="samples") return sampleRoot(signature);
   if (stop) {
     if ((signature !== state.approved || state.reviewVersion!==2) && signature !== digest(JSON.stringify(state.before)))
@@ -426,6 +643,22 @@ async function run(mode, category, event, request, fieldMigration=false, batch=n
     return;
   }
   let reports = state.reports;
+  if (scoped && (batch!==null || fieldMigration))
+    throw Error("--release は --batch / --field-migration と併用できません");
+  if (dryRun || scoped) {
+    let baseline=scoped ? {...state,before:scoped.before,recordBaselines:scoped.recordBaselines} : state;
+    if (batch!==null) {
+      baseline=JSON.parse(fs.readFileSync(batchFile(batch),"utf8"));
+      if (digest(JSON.stringify(baseline.before))!==batch || batch===signature)
+        throw Error("作業単位の開始記録が一致しないか、新しい変更がありません");
+    }
+    if (fieldMigration)
+      baseline={...baseline,before:require("./field-migration-review.cjs").fieldMigrationBase(root,baseline.before,after)};
+    reports=await review(baseline,after,category,request,signature,dryRun);
+    const current=scoped ? releaseScope(release,state,includeWorktree).signature : digest(JSON.stringify(snapshot()));
+    if (current!==signature) throw Error("審査中に変更されました。再実行してください");
+    return reports;
+  }
   if (state.reviewVersion!==2 || state.approved !== signature || category !== state.category || (state.batch??null)!==batch) {
     if (state.approved) save(file,{before:state.before,hashes:state.hashes,characterState:state.characterState});
     let baseline = state;
@@ -454,9 +687,29 @@ async function main() {
     }
     const index=process.argv.indexOf("--batch");
     const batch=index<0?null:mode==="begin"?true:process.argv[index+1]??"";
-    const reports = await run(mode,category,event,undefined,mode==="check" && process.argv.includes("--field-migration"),batch);
+    const dryRun=process.argv.includes("--dry-run");
+    const listBatches=process.argv.includes("--list-batches");
+    const releaseIndex=process.argv.indexOf("--release");
+    const release=releaseIndex<0?null:process.argv[releaseIndex+1]??"";
+    const includeIndex=process.argv.indexOf("--include-worktree");
+    const includeWorktree=includeIndex<0?[]:(process.argv[includeIndex+1]??"").split(",");
+    if (dryRun && mode!=="check") throw Error("--dry-run は check で指定してください");
+    if (listBatches && !dryRun) throw Error("--list-batches は --dry-run と併用してください");
+    if (release!==null && !["check","samples"].includes(mode)) throw Error("--release は check / samples で指定してください");
+    if (includeIndex>=0 && release===null) throw Error("--include-worktree は --release と併用してください");
+    const reports = await run(mode,category,event,undefined,mode==="check" && process.argv.includes("--field-migration"),batch,
+      {dryRun,release,includeWorktree});
     if(mode==="begin" && batch) return console.log(reports);
     if (mode==="samples") return console.log(reports);
+    if (dryRun) {
+      console.log("送信準備完了・審査未実施 "+category);
+      console.log("候補ファイル "+reports.files.length+"件・一次審査 "+reports.groups+"組");
+      for (const {kind,dir,samples,references,groups} of reports.independent)
+        console.log(`${kind} 完成品 ${samples}件・参考 ${references}件・${groups}組 ${dir}`);
+      if (listBatches) for (const [index,labels] of (reports.batches ?? []).entries())
+        console.log(`一次審査 ${index+1}: ${labels.join(" | ")}`);
+      return;
+    }
     for (const {kind,samples,groups} of reports || []) console.log("Luna 独立審査 合格 "+kind+" "+samples+"件 "+groups+"組");
     if (mode === "check") console.log("合格 " + category);
   } catch (error) {

@@ -751,7 +751,7 @@
     country:"latam", id:2, key:"venezuela", place:"ベネズエラ",
     name:"カナイマ湖とカラオ川の四つの滝",
     site:"ボリバル州カナイマ国立公園、カナイマ湖畔のカンパメント・カナイマ",
-    landmark:"カンパメント・カナイマのチュルアタ。ヤシの葉でふいた丸い屋根の下で、カヤックを借りられる。",
+    landmark:"カナイマ湖畔のヤシ葺きの丸屋根小屋。現地ではこうした建物をチュルアタと呼ぶ。",
     description:"うすい桃色の砂浜の先には、紅茶のような色のカナイマ湖が広がる。カラオ川は島の間を流れ、四つの滝になって湖に注ぐ。奥にそびえる、てっぺんが平らな山は「テプイ」と呼ばれている。",
     sources:[
       ["INPARQUES｜カラオ川の水色とカナイマ湖の砂","https://www.inparques.gob.ve/Parques%20Nacionales/canaima2.html"],
@@ -760,7 +760,7 @@
       ["Mapa de Hotel VENETUR Canaima｜宿泊施設の位置","https://mapcarta.com/es/W280930686"],
       ["Mapa de Salto Hacha｜北側の落ち口","https://mapcarta.com/es/19625048"],
       ["Mapa de Salto Ucaima｜手前側の落ち口","https://mapcarta.com/es/N7042226746"],
-      ["Campamento Canaima｜浜のチュルアタとカヤック受付","https://www.campamentocanaima.com/kayak-y-paddle"],
+      ["Campamento Canaima｜湖でのカヤックと浜辺のチュルアタ","https://www.campamentocanaima.com/kayak-y-paddle"],
       ["Campamento Canaima｜吹き放ちの共用空間と湖への眺め","https://www.campamentocanaima.com/el-hotel"],
       ["Campamento Canaima｜庭と湖を向く客室の違い","https://www.campamentocanaima.com/habitaciones"],
       ["Campamento Canaima｜島への渡しとアチャ滝の水幕","https://www.campamentocanaima.com/saltos-hacha-sapo"],

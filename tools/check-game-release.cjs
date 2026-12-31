@@ -1,6 +1,7 @@
 const {execFileSync} = require("node:child_process");
 const {existsSync, mkdirSync, mkdtempSync, rmSync} = require("node:fs");
 const {join, resolve} = require("node:path");
+const scope = require("./game-release-scope.cjs");
 
 const git = (cwd, args, env = process.env) =>
   execFileSync("git", args, {cwd, env, encoding: "utf8", maxBuffer: 32 * 1024 * 1024});
@@ -10,13 +11,6 @@ const current = git(".", ["rev-parse", "--show-toplevel"]).trim();
 const primary = paths(git(".", ["worktree", "list", "--porcelain", "-z"]))[0].slice("worktree ".length);
 const sources = new Set([resolve(primary), resolve(current)]);
 if (process.env.GAME_SOURCE_WORKTREE) sources.add(resolve(process.env.GAME_SOURCE_WORKTREE));
-
-const scope = ["index.html", "debug", "game", "tools/game", "tools/stage-map", "tools/typing",
-  "tools/battle-engine.cjs", "start-game.bat", "package.json", "package-lock.json",
-  ".gitattributes", ".githooks", "tools/check-game-release.cjs", "AGENTS.md",
-  // 共用ビルダーは含め、デモだけで使う入力・生成ツールを個別に除く。
-  ...["preview-map.template.html", "build-inner-solar.cjs", "inner-solar-globe.template.html",
-    "inner-solar-sources.py", "inner-solar.json"].map(file => ":(exclude)tools/stage-map/" + file)];
 
 function check(source) {
   const base = git(source, ["merge-base", "HEAD", candidate]).trim();

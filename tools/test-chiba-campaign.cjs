@@ -68,11 +68,25 @@ assert.equal(latam.length,35);
 assert.equal(new Set(latam.map(stage=>stage.recruit)).size,35);
 const africa=art.stages.filter(stage=>stage.country==="africa");
 const increment=(africa.at(-1).averageEnemyLevel-africa[0].averageEnemyLevel)/(africa.length-1);
+const enemyIds=stage=>stage.enemies.map(enemy=>enemy.id);
+const commonWeaknesses=stage=>typeCodes.filter(type=>{
+  const hits=enemyIds(stage).map(id=>multiplier(type,units[id-1].type));
+  return hits.every(hit=>hit>=1)&&hits.filter(hit=>hit>=2).length>=3;
+});
 latam.forEach((stage,i)=>{
   assert.equal(stage.id,i+1);
   assert.equal(stage.number,298+i);
   assert.equal(stage.averageEnemyLevel,Math.round(5*(africa.at(-1).averageEnemyLevel+increment*(i+1)))/5);
   assert.equal(stage.enemies[0].id,stage.recruit);
+  const former=stages.find(other=>other.enemies[0].id===stage.recruit);
+  assert.ok(former,stage.name);
+  assert.ok(commonWeaknesses(stage).some(type=>commonWeaknesses(former).includes(type)),stage.name);
+  const enemies=enemyIds(stage);
+  assert.equal(new Set(enemies).size,5,stage.name);
+  assert.equal(enemies.filter(id=>enemyIds(former).includes(id)).length,1,stage.name);
+  for(const other of [...stages,...latam.slice(0,i)])
+    assert.ok(enemies.filter(id=>enemyIds(other).includes(id)).length<=2,
+      `${stage.name} / ${other.name}: 随伴の組み合わせが重複`);
 });
 assert.deepEqual(latam.filter(stage=>stage.boss).map(stage=>[stage.id,bossWaveCount(stage)]),[[5,1],[8,2],[10,2],[14,3],[27,3],[35,4]]);
 const before=latam.slice(0,-1).map(stage=>stage.id);
