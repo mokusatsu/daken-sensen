@@ -3,15 +3,21 @@ GameApp.register("game/battle.html", {"title":"拠点戦 | 打鍵戦線","styles
 const {location, history, requestAnimationFrame, cancelAnimationFrame, setTimeout, clearTimeout, ResizeObserver} = screenLife;
 "use strict";
 
+const africaLevels = {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6};
+const africaEnemyStep = (africaLevels.lastEnemy - africaLevels.firstEnemy) / (africaLevels.count - 1);
 const campaignLevels = {
-  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20, allyCap: 30},
-  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
-  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
-  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
-  africa: {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6, allyCap: 130},
-  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100, allyCap: 160},
+  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20},
+  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40},
+  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60},
+  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80},
+  africa: africaLevels,
+  latam: {name: "中南米・カリブ海", count: 35, offset: 297, firstEnemy: africaLevels.lastEnemy + africaEnemyStep,
+    lastEnemy: africaLevels.lastEnemy + africaEnemyStep * 35},
+  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100},
 };
 const campaignCountries = Object.keys(campaignLevels);
+const mainCampaignCountries = campaignCountries.filter(country => country !== "chiba");
+const allyCaps = {japan: 30, usa: 50, eu: 70, asia: 90, africa: 130, latam: 160};
 const maxCampaignExperience = 1e9;
 function savedFront(progress, country) {
   return country === "japan" ? progress : progress?.[country];
@@ -28,11 +34,12 @@ function clearedFront(progress, country) {
   return true;
 }
 function activeCountry(progress) {
-  return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
+  return mainCampaignCountries.find(country => !clearedFront(progress, country)) ?? mainCampaignCountries.at(-1);
 }
 function frontUnlocked(progress, country) {
   if (country === "chiba") return !!progress?.cleared?.includes(12);
-  return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
+  const index = mainCampaignCountries.indexOf(country);
+  return index >= 0 && index <= mainCampaignCountries.indexOf(activeCountry(progress));
 }
 
 // 地方ボスの拠点IDに増援回数を割り当てる。
@@ -42,6 +49,7 @@ const bossWavesByArea = {
   eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
   asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
   africa: {7: 1, 23: 2, 32: 2, 46: 3, 51: 3, 55: 4},
+  latam: {5: 1, 8: 2, 10: 2, 14: 3, 27: 3, 35: 4},
 };
 
 function bossWaveCount(stage) {
@@ -98,7 +106,7 @@ function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
 }
 
 function allyLevelCap(progress) {
-  return campaignLevels[activeCountry(progress)].allyCap;
+  return allyCaps[activeCountry(progress)];
 }
 
 function allyLevel(trainedLevel, cap) {
@@ -138,7 +146,7 @@ function campaignFront(progress) {
   const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
-  return {country, stages, nextBase:country==='chiba'?{...nextBase,averageEnemyLevel:chibaLevel(nextBase.id,progress.stones)}:nextBase};
+  return {country, stages, nextBase};
 }
 
 // アフリカでは直近の門番による編成を基本に、共通の弱点を成立させる。
@@ -234,6 +242,8 @@ const chibaSites = {
   53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
   54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
 };
+const formerChibaLineups = new Map(Object.entries(chibaSites).filter(([id]) => Number(id) > 2)
+  .map(([, site]) => [site.enemies[0], site.enemies]));
 function chibaLevel(id, stones = []) {
   return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
 }
@@ -274,9 +284,10 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
     const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
     const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
-    const ids = country === "chiba" ? chibaSites[stage.id].enemies : supports ? [stage.recruit, ...supports] : standardIds;
-    if (country === "africa" || country === "chiba") validateEnemyLineup(ids, stage.name);
-    if (country === "chiba" && stage.id <= 2) stage.recruit = null;
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies : country === "latam" ? formerChibaLineups.get(stage.recruit)
+      : supports ? [stage.recruit, ...supports] : standardIds;
+    if (country === "africa" || country === "chiba" || country === "latam") validateEnemyLineup(ids ?? [], stage.name);
+    if (country === "chiba") stage.recruit = null;
     const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
@@ -489,7 +500,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, mainCampaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {
@@ -2516,6 +2527,218 @@ const FieldOrders = (() => {
         ノシベ島/のしべとう サントマリー島/さんとまりーとう ツィンギ/つぃんぎ アンダシベ/あんだしべ ワオキツネザル/わおきつねざる
         ラフィア/らふぃあ ラヴィトト/らゔぃとと ロマザヴァ/ろまざゔぁ イサロ保護区/いさろほごく ムロンダヴァのバオバブ並木/むろんだゔぁのばおばぶなみき
         石灰岩の針峰が立つツィンギ/せっかいがんのしんぽうがたつつぃんぎ 縞模様の尾を立てるワオキツネザル/しまもようのおをたてるわおきつねざる ヤシの繊維ラフィアで編む伝統の籠/やしのせんいらふぃあであむでんとうのかご 丘の上から街を見守る王宮ロヴァ/おかのうえからまちをみまもるおうきゅうろゔぁ キャッサバの葉を豚肉と煮込むラヴィトト/きゃっさばのはをぶたにくとにこむらゔぃとと
+      `,
+    },
+    latam: {
+      1: `
+        サレント/されんと 赤い実を摘む/あかいみをつむ ココラの谷/ここらのたに パラモ/ぱらも 焙煎炉/ばいせんろ
+        ボゴタ/ぼごた 蝋ヤシの幹/ろうやしのみき 粉を挽く/こなをひく アレパ/あれぱ 木枠の窓/きわくのまど
+        マグダレナ川/まぐだれながわ 金細工/きんざいく ハチドリ/はちどり カルタヘナ/かるたへな モンセラーテ/もんせらーて
+        丘へジープで登る/おかへじーぷでのぼる 黄金博物館/おうごんはくぶつかん グアティタ/ぐあてぃた メデジン/めでじん バンデハパイサ/ばんではぱいさ
+      `,
+      2: `
+        カナイマ/かないま 砂金色の流れ/さきんいろのながれ テプイ/てぷい 滝の裏側/たきのうらがわ オリノコ川/おりのこがわ
+        モリチェヤシ/もりちぇやし ペモン/ぺもん 円い茅葺き/まるいかやぶき パベジョン/ぱべじょん ハンモック/はんもっく
+        カラカス/からかす ハルパ/はるぱ エンジェルフォール/えんじぇるふぉーる カタトゥンボの雷/かたとぅんぼのかみなり マラカス/まらかす
+        浅瀬でオールを返す/あさせでおーるをかえす マラカイボ湖/まらかいぼこ メリダ/めりだ カピバラ/かぴばら アヤカ/あやか
+      `,
+      3: `
+        ワイキン牧場/わいきんぼくじょう カイエトゥール滝/かいえとぅーるたき デメララ/でめらら オオカワウソ/おおかわうそ 橋を渡る牛/はしをわたるうし
+        ジョージタウン/じょーじたうん ルプヌニ/るぷぬに ペッパーポット/ぺっぱーぽっと 客棟の軒/きゃくとうののき アラパイマ/あらぱいま
+        イウォクラマ/いうぉくらま ベニコンゴウインコ/べにこんごういんこ エセキボ川/えせきぼがわ 木造大聖堂/もくぞうだいせいどう カサリープ/かさりーぷ
+        サバンナに伸びる柵/さばんなにのびるさく レセム/れせむ カヌク山地/かぬくさんち 陶器の屋根/とうきのやね メガネカイマン/めがねかいまん
+      `,
+      4: `
+        パラマリボ/ぱらまりぼ 緑の鎧戸/みどりのよろいど ロティ/ろてぃ 大統領宮殿/だいとうりょうきゅうでん ニッケリエ/にっけりえ
+        スリナム川/すりなむがわ 石段の船着き場/いしだんのふなつきば 時計塔/とけいとう ブラウンズベルフ/ぶらうんずべるふ ポム/ぽむ
+        ゼーランディア要塞/ぜーらんでぃあようさい ワラパ運河/わらぱうんが 旗が芝生に影を落とす/はたがしばふにかげをおとす ピーナツスープ/ぴーなつすーぷ 木造街区/もくぞうがいく
+        ガリビ/がりび ケシクマン/けしくまん アワラ/あわら 亜麻色の煉瓦/あまいろのれんが ジョーデンサバンナ/じょーでんさばんな
+      `,
+      5: `
+        クールー/くーるー アリアン/ありあん 発射台へ移送/はっしゃだいへいそう カイエンヌ/かいえんぬ カワセミ/かわせみ
+        シナマリ川/しなまりがわ 組立棟/くみたてとう デビルズ島/でびるずとう 低緯度の射場/ていいどのしゃじょう カカオ村/かかおむら
+        カウ湿地/かうしっち フラン語/ふらんご 燃料配管/ねんりょうはいかん オヤポク川/おやぽくがわ ディロウ/でぃろう
+        ネッタイシマカ/ねったいしまか 波板の側面/なみいたのそくめん サンローラン/さんろーらん ブラウマンサン/ぶらうまんさん セザム/せざむ
+      `,
+      6: `
+        キト/きと 赤道記念碑/せきどうきねんひ サンフランシスコ広場/さんふらんしすこひろば ロクロ/ろくろ コトパクシ/ことぱくし
+        ガラパゴス/がらぱごす 金箔の祭壇/きんぱくのさいだん パナマ帽/ぱなまぼう クエンカ/くえんか パネシージョ/ぱねしーじょ
+        シンボラソ/しんぼらそ オタバロ織物/おたばろおりもの イグアナ/いぐあな フリターダ/ふりたーだ グアヤキル/ぐあやきる
+        石畳を上る階段/いしだたみをのぼるかいだん カカオ豆/かかおまめ アマゾン源流/あまぞんげんりゅう 青足カツオドリ/あおあしかつおどり アチョテ/あちょて
+      `,
+      7: `
+        クスコ/くすこ 石の継ぎ目/いしのつぎめ セビーチェ/せびーちぇ ウルバンバ川/うるばんばがわ 太陽の神殿/たいようのしんでん
+        マチュピチュ/まちゅぴちゅ ケーナ/けーな インティライミ/いんてぃらいみ アレキパ/あれきぱ ピスコ/ぴすこ
+        ナスカの地上絵/なすかのちじょうえ モライの円形段畑/もらいのえんけいだんばたけ アルパカ/あるぱか アヒアマリージョ/あひあまりーじょ トトラの舟/ととらのふね
+        道の結び目を数える/みちのむすびめをかぞえる リャクタプンク/りゃくたぷんく チャンチャン/ちゃんちゃん リマ/りま ルクマ/るくま
+      `,
+      8: `
+        ウユニ/うゆに リチウム/りちうむ 六角形の塩/ろっかくけいのしお ティワナク/てぃわなく サルテーニャ/さるてーにゃ
+        コパカバーナ/こぱかばーな 高地バス/こうちばす インカワシ/いんかわし スクレ/すくれ チチカカ湖/ちちかかこ
+        ラパスのロープウェイ/らぱすのろーぷうぇい フォルクローレ/ふぉるくろーれ ビクーニャ/びくーにゃ ポトシ銀山/ぽとしぎんざん キヌア/きぬあ
+        水膜に空が映る/すいまくにそらがうつる ユンガス/ゆんがす アルティプラノ/あるてぃぷらの チャランゴ/ちゃらんご 赤い湖/あかいみずうみ
+      `,
+      9: `
+        ヘスース/へすーす ニャンドゥティ/にゃんどぅてぃ 南米の竪琴/なんべいのたてごと パラナ川/ぱらながわ 鐘塔の角/しょうとうのかど
+        アスンシオン/あすんしおん グアラニー語/ぐあらにーご イタイプ/いたいぷ チパ/ちぱ イェルバマテ/いぇるばまて
+        古いイエズス会伝道所/ふるいいえずすかいでんどうしょ エンカルナシオン/えんかるなしおん 赤土の轍/あかつちのわだち カアグアス/かあぐあす テレレ/てれれ
+        梁のない身廊/はりのないしんろう ピラニア/ぴらにあ グランチャコ/ぐらんちゃこ ソパパラグアージャ/そぱぱらぐあーじゃ トバティ/とばてぃ
+      `,
+      10: `
+        ブラジリア/ぶらじりあ 国会の双塔/こっかいのそうとう カポエイラ/かぽえいら 黒豆の煮込み/くろまめのにこみ イグアス/いぐあす
+        アサイー/あさいー パンタナル/ぱんたなる セラード/せらーど ボサノバ/ぼさのば レンソイス/れんそいす
+        クプアス/くぷあす ボンフィンのリボン/ぼんふぃんのりぼん 放物線の大聖堂/ほうぶつせんのだいせいどう マナウス/まなうす カシューナッツ/かしゅーなっつ
+        リオの波模様舗道/りおのなみもようほどう タンボリン/たんぼりん ポンデケージョ/ぽんでけーじょ オオアリクイ/おおありくい サルバドール/さるばどーる
+      `,
+      11: `
+        ティモテ牧場/てぃもてぼくじょう プンタデルエステ/ぷんたでるえすて アサード/あさーど 牛革の手綱/うしがわのたづな ラプラタ川/らぷらたがわ
+        モンテビデオ/もんてびでお カンドンベ/かんどんべ コロニア/ころにあ タンナの赤ワイン/たんなのあかわいん 石造の門柱/いしづくりのもんちゅう
+        ドゥルセデレチェ/どぅるせでれちぇ 岬で風に立つ灯台/みさきでかぜにたつとうだい ミロンガ/みろんが パンパ/ぱんぱ フリオエレラ/ふりおえれら
+        海岸のランブラス/かいがんのらんぶらす チビート/ちびーと ガウチョ/がうちょ タクアレンボー/たくあれんぼー センテナリオ/せんてなりお
+      `,
+      12: `
+        ハンバーストーン/はんばーすとーん アタカマ/あたかま 塩硝の荷車/えんしょうのにぐるま 木造劇場/もくぞうげきじょう バルパライソ/ばるぱらいそ
+        コンコン/こんこん サンティアゴ/さんてぃあご クエカ/くえか アルマ望遠鏡/あるまぼうえんきょう エンパナーダ/えんぱなーだ
+        青銅色の鉱山/せいどういろのこうざん トーレスデルパイネ/とーれすでるぱいね 細長い農場/ほそながいのうじょう ラパヌイ/らぱぬい 砂漠の花畑/さばくのはなばたけ
+        乾いた風が広場を抜ける/かわいたかぜがひろばをぬける カルメネール/かるめねーる チュキカマタ/ちゅきかまた チロエ島/ちろえとう ピルコ/ぴるこ
+      `,
+      13: `
+        ペンブローク岬/ぺんぶろーくみさき 白帯の灯台/しろおびのとうだい ジェンツーペンギン/じぇんつーぺんぎん スタンリー/すたんりー 草むらの巣/くさむらのす
+        タソック/たそっく 羊毛を刈る/ようもうをかる 黒い岩礁/くろいがんしょう キングジョージ湾/きんぐじょーじわん アホウドリ/あほうどり
+        スティーマーダック/すてぃーまーだっく ブラジル海流/ぶらじるかいりゅう 光を折り曲げるレンズ/ひかりをおりまげるれんず ガチョウ浜/がちょうはま ペブル島/ぺぶるとう
+        沖の藻場/おきのもば チャールズダーウィン/ちゃーるずだーうぃん 赤い電話箱/あかいでんわばこ ウェデル島/うぇでるとう 潮位標/ちょういひょう
+      `,
+      14: `
+        スペガッツィーニ/すぺがっつぃーに 氷河が湖に崩れる/ひょうががみずうみにくずれる パタゴニア/ぱたごにあ マルベック/まるべっく ボカ地区/ぼかちく
+        ブエノスアイレス/ぶえのすあいれす バンドネオン/ばんどねおん モレノ氷河/もれのひょうが トゥクマン/とぅくまん アルファホール/あるふぁほーる
+        ケブラーダ/けぶらーだ アコンカグア/あこんかぐあ マテ茶のひょうたん/まてちゃのひょうたん ウシュアイア/うしゅあいあ アンデスコンドル/あんですこんどる
+        山小屋の切妻/やまごやのきりづま グアナコ/ぐあなこ 土の炉で焼くパン/つちのろでやくぱん テアトロコロン/てあとろころん メンドーサ/めんどーさ
+      `,
+      15: `
+        ミルフルール邸/みるふるーるてい スチールパン/すちーるぱん カロニ湿地/かろにしっち サバンナ公園/さばんなこうえん カラルー/からるー
+        ポートオブスペイン/ぽーとおぶすぺいん 深紅のトキ/しんくのとき カリプソ/かりぷそ ピッチ湖/ぴっちこ カーニバル/かーにばる
+        ダブルス/だぶるす 装飾の鎧戸/そうしょくのよろいど トバゴ森林保護区/とばごしんりんほごく ブクー礁/ぶくーしょう ソカ/そか
+        原油が湧く地面/げんゆがわくじめん マラカス湾/まらかすわん ベイクアンドシャーク/べいくあんどしゃーく パラン/ぱらん ハチドリの庭/はちどりのにわ
+      `,
+      16: `
+        ベルモント農園/べるもんとのうえん ナツメグ/なつめぐ オイルダウン/おいるだうん セントジョージズ/せんとじょーじず 香りが立つ乾燥棚/かおりがたつかんそうだな
+        モリニエール/もりにえーる シナモンの樹皮/しなもんのじゅひ グランドアンス/ぐらんどあんす カリアク/かりあく 港を見渡す稜堡/みなとをみわたすりょうほ
+        グランエタン湖/ぐらんえたんこ ハンマーヘッド/はんまーへっど ジャブジャブ/じゃぶじゃぶ 街を彩る赤瓦/まちをいろどるあかがわら カカオの発酵箱/かかおのはっこうばこ
+        海中彫刻/かいちゅうちょうこく グヤヴ/ぐやゔ ジンジャービスケット/じんじゃーびすけっと オオバコ/おおばこ 砂浜の足跡/すなはまのあしあと
+      `,
+      17: `
+        キングスタウン/きんぐすたうん 被昇天大聖堂/ひしょうてんだいせいどう パンノキ/ぱんのき トバゴケイズ/とばごけいず ラスフリエール/らすふりえーる
+        ベキア/べきあ グレナディーン/ぐれなでぃーん 玄武岩の柱/げんぶがんのはしら 赤い縁取り/あかいふちどり ホエールボート/ほえーるぼーと
+        船大工が竜骨を据える/ふなだいくがりゅうこつをすえる ウミガメ/うみがめ シーブルーの窓/しーぶるーのまど カリブのオウム/かりぶのおうむ ユニオン島/ゆにおんとう
+        メイロー/めいろー キャラルー/きゃらるー 火口縁/かこうべり 植物園の苗床/しょくぶつえんのなえどこ ジャックフィッシュ/じゃっくふぃっしゅ
+      `,
+      18: `
+        モーガンルイス/もーがんるいす 製糖風車/せいとうふうしゃ ブリッジタウン/ぶりっじたうん トビウオ/とびうお ハリソン洞窟/はりそんどうくつ
+        クークー/くーくー サトウキビを搾る/さとうきびをしぼる バジャン/ばじゃん オイスティンズ/おいすてぃんず 粉サンゴ/こなさんご
+        バスシーバ/ばすしーば クレジーパイン/くれじーぱいん クロップオーバー/くろっぷおーばー 樽で眠るラム/たるでねむるらむ 帆布の羽根/はんぷのはね
+        軍港の時計/ぐんこうのとけい 聖ニコラス修道院/せいにこらすしゅうどういん 黄緑の魚群/きみどりのぎょぐん カーライル湾/かーらいるわん 珊瑚石の家/さんごいしのいえ
+      `,
+      19: `
+        テトポール/てとぽーる ピトン/ぴとん カストリーズ/かすとりーず 外開きの雨戸/そとびらきのあまど 緑バナナ/みどりばなな
+        デレクウォルコット/でれくうぉるこっと サルファースプリングス/さるふぁーすぷりんぐす アンスシャスタネ/あんすしゃすたね ドラム缶の演奏/どらむかんのえんそう タマリンド/たまりんど
+        熱泥の気泡/ねつでいのきほう ピジョン島/ぴじょんとう マリゴ湾/まりごわん カドリール/かどりーる 塩漬けの魚/しおづけのさかな
+        マロニー/まろにー スフリエール湾/すふりえーるわん 長い庇の陰/ながいひさしのかげ セントルシアオウム/せんとるしあおうむ カカオ茶/かかおちゃ
+      `,
+      20: `
+        エメラルドプール/えめらるどぷーる ロゾー/ろぞー ボイリング湖/ぼいりんぐこ キャンブーヒギ/きゃんぶーひぎ 苔に冷えた飛沫/こけにひえたしぶき
+        モルヌトロワピトン/もるぬとろわぴとん カリナゴ/かりなご センテュリーの葉/せんてゅりーのは シセロウ/しせろう ティトゥ峡谷/てぃとぅきょうこく
+        ポーツマス/ぽーつます インディアン川/いんでぃあんがわ ジャックどんぶり/じゃっくどんぶり 吊り橋の濡れ板/つりばしのぬれいた 温泉の硫黄/おんせんのいおう
+        旗の紫の鳥/はたのむらさきのとり クワドラ島/くわどらとう 熱帯雨林/ねったいうりん ココアの小鍋/ここあのこなべ カルビシー/かるびしー
+      `,
+      21: `
+        ネルソンズドックヤード/ねるそんずどっくやーど 帆綱を張る/ほづなをはる イングリッシュハーバー/いんぐりっしゅはーばー ファンジー/ふぁんじー シャーリーハイツ/しゃーりーはいつ
+        塩風で削れた石柱/しおかぜでけずれたせきちゅう セントジョンズ/せんとじょんず コドリントン/こどりんとん 艦船の修理場/かんせんのしゅうりば ブラックパイナップル/ぶらっくぱいなっぷる
+        カーライルベイ/かーらいるべい デビルズブリッジ/でびるずぶりっじ ホラガイ/ほらがい ジョリーハーバー/じょりーはーばー ソルトフィッシュ/そるとふぃっしゅ
+        マストを起こす滑車/ますとをおこすかっしゃ 木箱の焼き印/きばこのやきいん アカノドグンカンドリ/あかのどぐんかんどり ピーカンナッツ/ぴーかんなっつ ハーフムーンベイ/はーふむーんべい
+      `,
+      22: `
+        ニーズマスト駅/にーずますとえき サトウキビ鉄道/さとうきびてつどう バセテール/ばせてーる 鋲を打った鉄橋/びょうをうったてっきょう ブリムストーンヒル/ぶりむすとーんひる
+        鐘の音で発車/かねのねではっしゃ リアムイガ山/りあむいがさん ワサワサ/わさわさ 弧を描く線路/こをえがくせんろ チャールズタウン/ちゃーるずたうん
+        ネービスの温泉/ねーびすのおんせん カラクエート/からくえーと ペリカン/ぺりかん タマリンドの実/たまりんどのみ 武器庫の石段/ぶきこのいしだん
+        サウスフライアーズ湾/さうすふらいあーずわん 柑橘の皮の砂糖漬け/かんきつのかわのさとうづけ ティモシーヒル/てぃもしーひる キティシアン/きてぃしあん バティック/ばてぃっく
+      `,
+      23: `
+        コロン公園/ころんこうえん エルコンデ通り/えるこんでどおり サンコーチョ/さんこーちょ メレンゲの拍子/めれんげのひょうし ラリマール/らりまーる
+        サントドミンゴ/さんとどみんご 大聖堂のバラ窓/だいせいどうのばらまど ロストレスオホス/ろすとれすおほす シバオ/しばお マングー/まんぐー
+        琥珀の中の羽/こはくのなかのはね オサマ砦/おさまとりで バチャータ/ばちゃーた ピコドゥアルテ/ぴこどぅあるて アルタミラ/あるたみら
+        ヤシ葉の屋台/やしばのやたい ラスダマス通り/らすだますどおり サオナ島/さおなとう カサベ/かさべ グイラ/ぐいら
+      `,
+      24: `
+        シタデルラフェリエール/したでるらふぇりえーる 鎖でつなぐ門/くさりでつなぐもん ミロ/みろ ジュムースープ/じゅむーすーぷ カパイシアン/かぱいしあん
+        サンスーシ宮殿/さんすーしきゅうでん 鉄の工芸/てつのこうげい アルティボニット/あるてぃぼにっと タプタプ/たぷたぷ ドラペ/どらぺ
+        合図を送る峰/あいずをおくるみね ジャクメル/じゃくめる カナバル/かなばる ピクリズ/ぴくりず クレオールのことわざ/くれおーるのことわざ
+        苔むした石敷き/こけむしたいしじき ケンスコフ/けんすこふ コンパ/こんぱ グリオ/ぐりお マーケットの金物/まーけっとのかなもの
+      `,
+      25: `
+        デヴォンハウス/でゔぉんはうす アキー/あきー 網戸の風/あみどのかぜ キングストン/きんぐすとん レコードの裏面/れこーどのうらめん
+        ブルーマウンテン/ぶるーまうんてん ジャークチキン/じゃーくちきん ダンズリバーの滝/だんずりばーのたき ボブスレー/ぼぶすれー ネグリル/ねぐりる
+        ベースが響くダブ/べーすがひびくだぶ オーチョリオス/おーちょりおす 木彫りの手すり/きぼりのてすり ニャビンギ/にゃびんぎ ルーツレゲエ/るーつれげえ
+        ココナッツシャーベット/ここなっつしゃーべっと パトワ/ぱとわ カラバッシュの器/からばっしゅのうつわ モンテゴベイ/もんてごべい ヤムイモ/やむいも
+      `,
+      26: `
+        エルボーリーフ/えるぼーりーふ ホープタウン/ほーぷたうん 階段を上る灯守/かいだんをのぼるひもり アバコ諸島/あばこしょとう コンク貝/こんくがい
+        ナッソー/なっそー フレネルレンズ/ふれねるれんず アンドロス島/あんどろすとう 砂州を横切る小舟/さすをよこぎるこぶね ジャンカヌー/じゃんかぬー
+        エグズーマ/えぐずーま 潮の道標/しおのみちしるべ ブルーマーリン/ぶるーまーりん フライフィッシング/ふらいふぃっしんぐ ピンクサンド/ぴんくさんど
+        帆桁の影/ほげたのかげ パイレーツミュージアム/ぱいれーつみゅーじあむ チキンソース/ちきんそーす カササギモドキ/かささぎもどき エルーセラ/えるーせら
+      `,
+      27: `
+        カピトリオ/かぴとりお プラド通り/ぷらどどおり 真鍮の街灯/しんちゅうのがいとう ソン/そん モロ要塞/もろようさい
+        ビニャーレス/びにゃーれす グアヤベラ/ぐあやべら 古いアメ車/ふるいあめしゃ ロパビエハ/ろぱびえは アバナクラブ/あばなくらぶ
+        帽子を回すルンバ/ぼうしをまわするんば サンティアゴデクーバ/さんてぃあごでくーば カヨココ/かよここ トレスギター/とれすぎたー モヒート/もひーと
+        マレコンの波しぶき/まれこんのなみしぶき ナショナルホテル/なしょなるほてる 煉瓦色の葉巻/れんがいろのはまき グアナバコア/ぐあなばこあ ペリコロロ/ぺりころろ
+      `,
+      28: `
+        ミラフローレス閘門/みらふろーれすこうもん 水位をそろえる/すいいをそろえる ガトゥン湖/がとぅんこ サンコーチョの湯気/さんこーちょのゆげ クナのモラ/くなのもら
+        コロン港/ころんこう カスコビエホ/かすこびえほ 鋼の扉が開く/はがねのとびらがひらく ペドロミゲル/ぺどろみげる 金色のカエル/きんいろのかえる
+        パナマ地峡/ぱなまちきょう ボケテ/ぼけて ポジェラの刺繍/ぽじぇらのししゅう ダリエン/だりえん パタコン/ぱたこん
+        ゲイシャコーヒー/げいしゃこーひー 船を導く機関車/ふねをみちびくきかんしゃ チリキ/ちりき バル火山/ばるかざん カリマニョーラ/かりまにょーら
+      `,
+      29: `
+        モンテベルデ/もんてべるで 雲霧林/うんむりん ケツァールの尾羽/けつぁーるのおばね ガジョピント/がじょぴんと タマリンドの浜/たまりんどのはま
+        アレナル山/あれなるさん ソダの定食/そだのていしょく サンホセ/さんほせ 絵付けの牛車/えつけのぎっしゃ ポアス/ぽあす
+        青く光るモルフォ蝶/あおくひかるもるふぉちょう トルトゥゲーロ/とるとぅげーろ ケブラーダの沢/けぶらーだのさわ リモン/りもん ナマケモノ/なまけもの
+        窓を曇らせる山の霧/まどをくもらせるやまのきり オロシ渓谷/おろしけいこく 木陰で飲むアグアドゥルセ/こかげでのむあぐあどぅるせ マヌエルアントニオ/まぬえるあんとにお アカメアマガエル/あかめあまがえる
+      `,
+      30: `
+        マサヤ火山/まさやかざん サンティアゴ火口/さんてぃあごかこう 灰を踏む長靴/はいをふむながぐつ ビゴロン/びごろん オメテペ島/おめてぺとう
+        グラナダの中庭/ぐらなだのなかにわ マナグア/まなぐあ 溶岩が赤く光る/ようがんがあかくひかる ナカタマル/なかたまる ニカラグア湖/にからぐあこ
+        エステリの葉巻/えすてりのはまき ルベンダリオ/るべんだりお レオン大聖堂/れおんだいせいどう パロデマヨ/ぱろでまよ ソモト峡谷/そもときょうこく
+        アポヨの湖畔/あぽよのこはん ハンモックを織る機/はんもっくをおるはた セロネグロ/せろねぐろ カリンバ/かりんば カカオの飲み物/かかおのみもの
+      `,
+      31: `
+        コパン/こぱん 象形文字の階段/しょうけいもじのかいだん ステラ/すてら スーラ盆地/すーらぼんち 石に刻む暦/いしにきざむこよみ
+        バレアーダ/ばれあーだ テグシガルパ/てぐしがるぱ 球戯場/きゅうぎじょう ロアタン島/ろあたんとう ヨホア湖/よほあこ
+        ヒスイの耳飾り/ひすいのみみかざり ラセイバ/らせいば レンカの陶器/れんかのとうき ピコボニート/ぴこぼにーと タマリンド水/たまりんどすい
+        羽根のような石飾り/はねのようないしかざり ガリフナ/がりふな ウルア川/うるあがわ プンタの太鼓/ぷんたのたいこ カラコルのスープ/からこるのすーぷ
+      `,
+      32: `
+        サンタアナ火山/さんたあなかざん 緑の火口湖/みどりのかこうこ ププサ/ぷぷさ イロパンゴ/いろぱんご ルタデラスフローレス/るたでらすふろーれす
+        サンサルバドル/さんさるばどる コアテペケ湖/こあてぺけこ トウモロコシをこねる/とうもろこしをこねる スチトト/すちとと トロゴス/とろごす
+        砂に埋もれたホヤデセレン/すなにうもれたほやでせれん エルトゥンコ/えるとぅんこ アニル染め/あにるぞめ 赤い花の垣根/あかいはなのかきね マキリシュアト/まきりしゅあと
+        タスマルの祭壇/たすまるのさいだん カサクリスタル/かさくりすたる ケサディージャ/けさでぃーじゃ レンパ川/れんぱがわ つる植物の鉄柵/つるしょくぶつのてっさく
+      `,
+      33: `
+        サンタカタリナの時計アーチ/さんたかたりなのとけいあーち ティカル/てぃかる マリンバ/まりんば 花びらの敷物/はなびらのしきもの アティトラン湖/あてぃとらんこ
+        ペピアン/ぺぴあん 火の山フエゴ/ひのやまふえご 翡翠を磨く/ひすいをみがく チチカステナンゴ/ちちかすてなんご ウィピル/うぃぴる
+        蝋燭の列/ろうそくのれつ セムクチャンペイ/せむくちゃんぺい コバンの蘭/こばんのらん タマル/たまる ケツァルの硬貨/けつぁるのこうか
+        リビングストン/りびんぐすとん カクイック/かくいっく ラメルセー教会/らめるせーきょうかい ポポルヴフ/ぽぽるゔふ 坂の先に見えるアグア山/さかのさきにみえるあぐあさん
+      `,
+      34: `
+        グレートブルーホール/ぐれーとぶるーほーる 灰色の鍾乳石/はいいろのしょうにゅうせき ライトハウスリーフ/らいとはうすりーふ フライジャック/ふらいじゃっく ラマナイ/らまない
+        ベルモパン/べるもぱん レイ川の河口/れいがわのかこう マナティーの鼻先/まなてぃーのはなさき ハーフムーンキー/はーふむーんきー クレオール英語/くれおーるえいご
+        イグアナが日を浴びる/いぐあながひをあびる シュナントゥニッチ/しゅなんとぅにっち カラコル遺跡/からこるいせき カヨ地区/かよちく ジャガーの足跡/じゃがーのあしあと
+        キーカーカー/きーかーかー アカアシカツオドリ/あかあしかつおどり 白砂の浅瀬/しらすなのあさせ グリンガの具/ぐりんがのぐ ホプキンス/ほぷきんす
+      `,
+      35: `
+        ベジャスアルテス宮殿/べじゃすあるてすきゅうでん ハカランダの並木/はからんだのなみき ソチミルコ/そちみるこ モレポブラーノ/もれぽぶらーの メキシコシティ/めきしこしてぃ
+        ルチャリブレ/るちゃりぶれ オアハカ/おあはか 壁画の下絵/へきがのしたえ マリアッチ/まりあっち チャプルテペック/ちゃぷるてぺっく
+        角を曲がる屋台のタコス/かどをまがるやたいのたこす ウシュマル/うしゅまる チポトレ/ちぽとれ タラベラ焼き/たらべらやき パペルピカド/ぱぺるぴかど
+        チャロの刺繍/ちゃろのししゅう ユカタンのセノーテ/ゆかたんのせのーて アホロートル/あほろーとる サボテンの実/さぼてんのみ アガベの畑/あがべのはたけ
       `,
     },
   };
@@ -6739,7 +6962,7 @@ const missionUnit = Number(battleParams.get("mission"));
 const drill = session && !missionRequested && battleParams.get("exercise") === "daily"
   ? FieldOrders.daily(FieldOrders.dayKey()) : null;
 const frontStages = session ? art.stages.filter(entry => entry.country === session.country) : [];
-const campaignStage = session && stageAvailable(frontStages, session.stageId, session.front.cleared)
+const campaignStage = session && frontUnlocked(session.state, session.country) && stageAvailable(frontStages, session.stageId, session.front.cleared)
   ? frontStages.find(entry => entry.id === session.stageId) : null;
 function sortieMission() {
   const mission = hometownMission(session.state, missionUnit);
@@ -7969,15 +8192,18 @@ function recordCampaignBattle(won, stats) {
   get("result-next").hidden = false;
   if (front.cleared.length === frontStages.length && (first || (!next && stage.country!=="chiba"))) {
     outcome.classList.add("final-clear");
-    const following = campaignCountries.find(country=>!clearedFront(progress,country));
-    if (following) {
+    const following = mainCampaignCountries.find(country=>!clearedFront(progress,country));
+    if (stage.country === "chiba") {
+      get("result-kind").textContent = "千葉戦線・全拠点制圧";
+      get("result-advice").textContent = "各拠点に再出撃して、残る勲章やチバストーンを獲得できます。";
+    } else if (following) {
       get("result-kind").textContent = campaignLevels[session.country].name + "戦線・全拠点制圧";
       get("result-advice").textContent = campaignLevels[following].name + "戦線へ進めます。味方のレベル上限はLv." + allyLevelCap(progress) + "です。";
       const destinations = art.stages.filter(entry => entry.country === following);
       next = destinations.find(entry => !savedFront(progress, following).cleared.includes(entry.id)) ?? destinations.at(-1);
     } else {
-      get("result-kind").textContent = "全" + art.stages.length + "拠点制圧";
-      get("result-advice").textContent = "全" + campaignCountries.length + "戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
+      get("result-kind").textContent = "本編・全拠点制圧";
+      get("result-advice").textContent = "本編の全戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
   return next;
@@ -7988,7 +8214,8 @@ function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
 function playResultMusic(options = {}) {
   const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
-  const id = drill ? "drill-score" : frontClear ? (campaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
+  const id = drill ? "drill-score" : frontClear && session.country !== "chiba"
+    ? (mainCampaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, ...options});
 }
 
@@ -8630,8 +8857,8 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
-    scores.push(campaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
+  if (campaignStage && session.country !== "chiba" && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
+    scores.push(mainCampaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
   }
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
@@ -8708,6 +8935,7 @@ async function restart(opening = false) {
   priorTime = 0;
   if (outcome.open) {
     outcome.close();
+  if (stage.country === "latam") return 61 + 0.25 * (campaignLevels.africa.count + stage.frontNumber - 1);
     get("again").disabled = false;
     get("again").textContent = "再挑戦";
   }

@@ -47,5 +47,10 @@ const gameBgmPicks = {
   "unlock": {"title":"海の向こうの朝","edition":"new","choice":null,"version":"8f730764a4d1"},
   "finale": {"title":"旗をたたむ頃","edition":"new","choice":null,"version":"018b5644aa48"},
   "supply": {"title":"茜空の飛行隊","edition":"new","choice":"B1","start":234359,"end":1032662,"version":"b14970334afa"},
-  "sortie": {"title":"号令を待つ鼓動","edition":"new","choice":"C1","start":577650,"end":1153650,"version":"f5896258f5d0"}
+  "sortie": {"title":"号令を待つ鼓動","edition":"new","choice":"C1","start":577650,"end":1153650,"version":"f5896258f5d0"},
+  "latam": {"title":"カリブの貿易風","edition":"new","choice":"C1","start":452510,"end":2225772,"version":"88c04d5969c7"},
+  "battle-latam": {"title":"熱砂のモンツァ・サルサ","edition":"new","choice":"B1","start":588667,"end":1905635,"version":"dc7f6ef5c4a0"},
+  "boss-latam": {"title":"アンデスの黒曜石","edition":"new","choice":"B1","start":468516,"end":1556390,"version":"0ba9bcba5661"},
+  "reserve-latam": {"title":"紅太陽の誓歌（Sol de Fuego）","edition":"vocal","choice":"C3","start":135171,"end":1431401,"version":"7ad2292a0123"},
+  "countdown-latam": {"title":"出撃の三拍（ラテン信号）","edition":"new","choice":null,"version":"2c352588e746"}
 };

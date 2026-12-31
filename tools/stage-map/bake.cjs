@@ -1,5 +1,5 @@
 function bake(page, input) {
-  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations, preserveAnchors, guardIds, preview}) => {
+  return page.evaluate(async ({regions, areas, starterIds, excludedIds, seedNumber, projection, elevations, preserveAnchors, guardIds, guardUnitIds, preview}) => {
     const {units, roles, types} = CharacterCatalog;
     const {spriteFor, drawStack} = createCharacterSprites();
     let seed = seedNumber;
@@ -28,9 +28,9 @@ function bake(page, input) {
       })));
     }
     const starters = starterIds.map(id => units.find(unit => unit.id === id));
-    const gates = guardIds ? regions.flatMap(region => region.ids.map(id => {
-      const guardId = guardIds[id];
-      const unit = preview ? (AfricaForms.entries.get(guardId) ?? SeriesB.get(guardId))?.unit
+    const gates = guardIds || guardUnitIds ? regions.flatMap(region => region.ids.map(id => {
+      const guardId = guardUnitIds ? guardUnitIds[id - 1] : guardIds[id];
+      const unit = guardUnitIds ? units[guardId - 1] : preview ? (AfricaForms.entries.get(guardId) ?? SeriesB.get(guardId))?.unit
         : units.find(unit => (unit.sourceId ?? unit.id) === guardId);
       if (!unit) throw new Error("門番のキャラクターが見つかりません " + id + " / " + guardId);
       return {id, unit};

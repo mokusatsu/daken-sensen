@@ -77,6 +77,12 @@ function checkFieldHeights(key,file){
   load(art,source=>definitions.set(source.country+"/"+source.id,source),definitions,
     {currentScript:{src:pathToFileURL(resolve(root,demo)).href}},Uint8Array,inspect);
   const field=definitions.get(key);
+  if(!field)throw Error("指定した戦場が登録されていません");
+  if(field.country==="latam"){
+    const countries=require("./stage-map/south-america.json").countries;
+    const entry=Object.values(countries).find(([id])=>id===field.id);
+    if(!entry||entry[1]!==field.place)throw Error("中南米の戦区マップと地名が一致しません");
+  }
   try{
     if(field.build)field.build(art,{renderer:{},model(){}});
     else throw Error("build 未定義");

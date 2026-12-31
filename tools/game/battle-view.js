@@ -39,7 +39,7 @@ const missionUnit = Number(battleParams.get("mission"));
 const drill = session && !missionRequested && battleParams.get("exercise") === "daily"
   ? FieldOrders.daily(FieldOrders.dayKey()) : null;
 const frontStages = session ? art.stages.filter(entry => entry.country === session.country) : [];
-const campaignStage = session && stageAvailable(frontStages, session.stageId, session.front.cleared)
+const campaignStage = session && frontUnlocked(session.state, session.country) && stageAvailable(frontStages, session.stageId, session.front.cleared)
   ? frontStages.find(entry => entry.id === session.stageId) : null;
 function sortieMission() {
   const mission = hometownMission(session.state, missionUnit);
@@ -1269,15 +1269,18 @@ function recordCampaignBattle(won, stats) {
   get("result-next").hidden = false;
   if (front.cleared.length === frontStages.length && (first || (!next && stage.country!=="chiba"))) {
     outcome.classList.add("final-clear");
-    const following = campaignCountries.find(country=>!clearedFront(progress,country));
-    if (following) {
+    const following = mainCampaignCountries.find(country=>!clearedFront(progress,country));
+    if (stage.country === "chiba") {
+      get("result-kind").textContent = "千葉戦線・全拠点制圧";
+      get("result-advice").textContent = "各拠点に再出撃して、残る勲章やチバストーンを獲得できます。";
+    } else if (following) {
       get("result-kind").textContent = campaignLevels[session.country].name + "戦線・全拠点制圧";
       get("result-advice").textContent = campaignLevels[following].name + "戦線へ進めます。味方のレベル上限はLv." + allyLevelCap(progress) + "です。";
       const destinations = art.stages.filter(entry => entry.country === following);
       next = destinations.find(entry => !savedFront(progress, following).cleared.includes(entry.id)) ?? destinations.at(-1);
     } else {
-      get("result-kind").textContent = "全" + art.stages.length + "拠点制圧";
-      get("result-advice").textContent = "全" + campaignCountries.length + "戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
+      get("result-kind").textContent = "本編・全拠点制圧";
+      get("result-advice").textContent = "本編の全戦線を制圧しました。各戦線に再出撃して、残る勲章を獲得できます。";
     }
   }
   return next;
@@ -1288,7 +1291,8 @@ function resultCueName() { return battle.winner === 1 ? "victory" : "defeat"; }
 function playResultMusic(options = {}) {
   const name = resultCueName();
   const frontClear = outcome.classList.contains("final-clear");
-  const id = drill ? "drill-score" : frontClear ? (campaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
+  const id = drill ? "drill-score" : frontClear && session.country !== "chiba"
+    ? (mainCampaignCountries.every(key=>clearedFront(session.state,key)) ? "finale" : "unlock") : name;
   radio.present(name, {score: resultScoreKey(id), loop: !frontClear, ...options});
 }
 
@@ -1930,8 +1934,8 @@ async function restart(opening = false) {
     }
   }
   const scores = drill ? ["drill-score"] : ["victory", "defeat"];
-  if (campaignStage && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
-    scores.push(campaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
+  if (campaignStage && session.country !== "chiba" && !drill && !mission && (stage.frontNumber === frontStages.length || session.front.cleared.length === frontStages.length-1)) {
+    scores.push(mainCampaignCountries.every(key=>key===session.country || clearedFront(session.state,key)) ? "finale" : "unlock");
   }
   radio.prepare(sounds, scores.map(resultScoreKey));
   const sheets = new Set([0, ...prepared.teams.flatMap(team => team.cards.map(card => card.portrait[6]))]);
@@ -2008,6 +2012,7 @@ async function restart(opening = false) {
   priorTime = 0;
   if (outcome.open) {
     outcome.close();
+  if (stage.country === "latam") return 61 + 0.25 * (campaignLevels.africa.count + stage.frontNumber - 1);
     get("again").disabled = false;
     get("again").textContent = "再挑戦";
   }

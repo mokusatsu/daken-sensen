@@ -5,14 +5,14 @@ import {fileURLToPath} from "node:url";
 import {parse, serialize} from "parse5";
 import {renderTemplate, inlineJson} from "./browser.cjs";
 import {buildRegionalFieldIndex} from "./build-regional-fields.cjs";
-import {markup} from "../stage-map/build.cjs";
+import {markup, latam} from "../stage-map/build.cjs";
 import eu from "../stage-map/eu.json" with {type: "json"};
 import asia from "../stage-map/asia.json" with {type: "json"};
 import africa from "../stage-map/africa.json" with {type: "json"};
 import chiba from "../stage-map/chiba.json" with {type: "json"};
 import originalMaps from "../stage-map/maps.json" with {type: "json"};
 
-const configs = {...originalMaps, eu, asia, africa, chiba};
+const configs = {...originalMaps, eu, asia, africa, chiba, latam};
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = file => readFileSync(resolve(root, file), "utf8").replaceAll("\r\n", "\n");
 const check = process.argv.includes("--check");

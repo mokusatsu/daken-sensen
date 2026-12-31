@@ -9,6 +9,7 @@ const chibaMap = require("../stage-map/chiba-assets.json");
 const africaMap = require("../stage-map/africa-assets.json");
 const asiaMap = require("../stage-map/asia-assets.json");
 const euMap = require("../stage-map/eu-assets.json");
+const latamMap = require("../stage-map/latam-assets.json");
 const {camera,fieldLayout} = require("../../game/battle-art.js");
 const dir = join(__dirname,"../../game/regional-fields");
 
@@ -80,31 +81,35 @@ function buildRegionalFieldIndex(write = writeFileSync) {
       assert.equal(field.country,country,file+" の戦区");
       assert.equal(field.id,id,file+" の拠点番号");
       checkMetadata(field,file);
-      if(country==="africa" || country==="chiba") assert.equal(field.place,places.get(id),file+" の地名");
+      if(country==="africa" || country==="chiba" || country==="latam") assert.equal(field.place,places.get(id),file+" の地名");
       assert.ok(field.terrain && field.fort.length && (field.props?.length || typeof field.build==="function"),file+" の造形");
       assert.ok(places.has(id),file+" の地名");
-      entries.push({country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(shared,source)});
+      const entry = {country,id,place:field.place ?? places.get(id),name:field.name,landmark:field.landmark,version:hash(shared,source)};
+      if(country==="latam") entry.fortDescription=field.description;
+      entries.push(entry);
       places.delete(id);
     }
     assert.equal(places.size,0,country+" の戦場が不足しています");
     return entries;
   }
-  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap),asia:overseas("asia",asiaMap),africa:overseas("africa",africaMap),chiba:overseas("chiba",chibaMap)};
+  const index = {japan,usa:overseas("usa",usaMap),eu:overseas("eu",euMap),asia:overseas("asia",asiaMap),africa:overseas("africa",africaMap),latam:overseas("latam",latamMap),chiba:overseas("chiba",chibaMap)};
   assert.equal(new Set(japan.map(entry=>entry.id)).size,47);
   assert.equal(index.usa.length,50);
   assert.equal(index.eu.length,45);
   assert.equal(index.asia.length,46);
   assert.equal(index.africa.length,55);
+  assert.equal(index.latam.length,35);
   assert.equal(index.chiba.length,54);
   const versions = Object.fromEntries(Object.entries(index).map(([country, entries]) => [country, hash(JSON.stringify(entries))]));
   addFortDescriptions(index);
   write(join(dir,"index.js"),"const regionalFieldIndex = "+JSON.stringify(index,null,2)+";\n"+
     "const regionalFieldVersions = "+JSON.stringify(versions)+";\n"+
     "const japanFieldIndex = regionalFieldIndex.japan;\n");
+  return index;
 }
 
 function addFortDescriptions(index) {
-  const fields = new Map(Object.values(index).flat().map(entry => [entry.country+"/"+entry.id, entry]));
+  const fields = new Map(Object.values(index).flat().filter(entry=>!entry.fortDescription).map(entry => [entry.country+"/"+entry.id, entry]));
   const guide = readFileSync(join(__dirname,"fort-guide.md"),"utf8");
   for (const line of guide.split(/\r?\n/)) {
     const [,country,id,landmark,fortName,description,sources] = line.split("|").map(value => value.trim());

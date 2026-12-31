@@ -1,14 +1,20 @@
 "use strict";
 
+const africaLevels = {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6};
+const africaEnemyStep = (africaLevels.lastEnemy - africaLevels.firstEnemy) / (africaLevels.count - 1);
 const campaignLevels = {
-  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20, allyCap: 30},
-  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40, allyCap: 50},
-  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60, allyCap: 70},
-  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80, allyCap: 90},
-  africa: {name: "アフリカ", count: 55, offset: 188, firstEnemy: 81, lastEnemy: 126.6, allyCap: 130},
-  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100, allyCap: 160},
+  japan: {name: "日本", count: 47, offset: 0, firstEnemy: 1, lastEnemy: 20},
+  usa: {name: "アメリカ", count: 50, offset: 47, firstEnemy: 21, lastEnemy: 40},
+  eu: {name: "ヨーロッパ", count: 45, offset: 97, firstEnemy: 41, lastEnemy: 60},
+  asia: {name: "アジア", count: 46, offset: 142, firstEnemy: 61, lastEnemy: 80},
+  africa: africaLevels,
+  latam: {name: "中南米・カリブ海", count: 35, offset: 297, firstEnemy: africaLevels.lastEnemy + africaEnemyStep,
+    lastEnemy: africaLevels.lastEnemy + africaEnemyStep * 35},
+  chiba: {name: "千葉", count: 54, offset: 243, firstEnemy: 100, lastEnemy: 100},
 };
 const campaignCountries = Object.keys(campaignLevels);
+const mainCampaignCountries = campaignCountries.filter(country => country !== "chiba");
+const allyCaps = {japan: 30, usa: 50, eu: 70, asia: 90, africa: 130, latam: 160};
 const maxCampaignExperience = 1e9;
 function savedFront(progress, country) {
   return country === "japan" ? progress : progress?.[country];
@@ -25,11 +31,12 @@ function clearedFront(progress, country) {
   return true;
 }
 function activeCountry(progress) {
-  return campaignCountries.find(country => !clearedFront(progress, country)) ?? campaignCountries.at(-1);
+  return mainCampaignCountries.find(country => !clearedFront(progress, country)) ?? mainCampaignCountries.at(-1);
 }
 function frontUnlocked(progress, country) {
   if (country === "chiba") return !!progress?.cleared?.includes(12);
-  return campaignCountries.indexOf(country) <= campaignCountries.indexOf(activeCountry(progress));
+  const index = mainCampaignCountries.indexOf(country);
+  return index >= 0 && index <= mainCampaignCountries.indexOf(activeCountry(progress));
 }
 
 // 地方ボスの拠点IDに増援回数を割り当てる。
@@ -39,6 +46,7 @@ const bossWavesByArea = {
   eu: {5: 1, 9: 2, 15: 2, 20: 2, 24: 3, 28: 3, 45: 4},
   asia: {10: 1, 17: 2, 22: 2, 31: 2, 36: 3, 42: 3, 46: 4},
   africa: {7: 1, 23: 2, 32: 2, 46: 3, 51: 3, 55: 4},
+  latam: {5: 1, 8: 2, 10: 2, 14: 3, 27: 3, 35: 4},
 };
 
 function bossWaveCount(stage) {
@@ -95,7 +103,7 @@ function exerciseRewardXp(progress, multiplier, stages = commandData.stages) {
 }
 
 function allyLevelCap(progress) {
-  return campaignLevels[activeCountry(progress)].allyCap;
+  return allyCaps[activeCountry(progress)];
 }
 
 function allyLevel(trainedLevel, cap) {
@@ -135,7 +143,7 @@ function campaignFront(progress) {
   const saved = savedFront(progress, country);
   const cleared = Array.isArray(saved?.cleared) ? saved.cleared : [];
   const nextBase = stages.find(stage => !cleared.includes(stage.id)) ?? stages.at(-1);
-  return {country, stages, nextBase:country==='chiba'?{...nextBase,averageEnemyLevel:chibaLevel(nextBase.id,progress.stones)}:nextBase};
+  return {country, stages, nextBase};
 }
 
 // アフリカでは直近の門番による編成を基本に、共通の弱点を成立させる。
@@ -231,6 +239,8 @@ const chibaSites = {
   53: {enemies: [300, 157, 295, 269, 292], stones: [4, 210, 279, 282, 294]},
   54: {enemies: [169, 62, 275, 228, 294], stones: [9, 60, 79, 159, 216]},
 };
+const formerChibaLineups = new Map(Object.entries(chibaSites).filter(([id]) => Number(id) > 2)
+  .map(([, site]) => [site.enemies[0], site.enemies]));
 function chibaLevel(id, stones = []) {
   return (id <= 2 ? 50 : 100) + 10 * chibaSites[id].stones.filter(key => stones.includes(key)).length;
 }
@@ -271,9 +281,10 @@ function campaignStages({prefectures, areas = prefectures, regions, gates, start
     const guards = stages.slice(Math.max(0, index - 4), index + 1).map(entry => entry.recruit).reverse();
     const standardIds = country !== "japan" && guards.length < 5 ? guards.concat(starters.slice(0, 5 - guards.length).map(unit => unit.id)) : guards;
     const supports = country === "africa" && africaEnemySupportOverrides[stage.id];
-    const ids = country === "chiba" ? chibaSites[stage.id].enemies : supports ? [stage.recruit, ...supports] : standardIds;
-    if (country === "africa" || country === "chiba") validateEnemyLineup(ids, stage.name);
-    if (country === "chiba" && stage.id <= 2) stage.recruit = null;
+    const ids = country === "chiba" ? chibaSites[stage.id].enemies : country === "latam" ? formerChibaLineups.get(stage.recruit)
+      : supports ? [stage.recruit, ...supports] : standardIds;
+    if (country === "africa" || country === "chiba" || country === "latam") validateEnemyLineup(ids ?? [], stage.name);
+    if (country === "chiba") stage.recruit = null;
     const target = country === "chiba" ? chibaLevel(stage.id) : firstEnemy + (lastEnemy - firstEnemy) * index / Math.max(1, stages.length - 1);
     const total = Math.round(target * ids.length);
     const base = Math.floor(total / ids.length);
@@ -486,7 +497,7 @@ function openCampaign(starters = []) {
   return {stageId, country, mapFile: country + "-stage-map.html", get front() { return savedFront(state, country); }, state, save, sync, href};
 }
 
-if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
+if (typeof module !== "undefined") module.exports = {initialTicketGrant, victoryTickets, stageVictoryXp, campaignCountries, mainCampaignCountries, campaignStages, stageAvailable, allyLevelCap, allyLevel, bossWaveCount, updateTypingPace, exerciseRewardXp, exerciseRewardMultiplier, readExerciseDays, chibaSites, campaignEncounter, earnChibaStone, frontUnlocked};
 
 function screenListen(target, event, callback, options) {
   if (typeof screenLife !== "undefined") {

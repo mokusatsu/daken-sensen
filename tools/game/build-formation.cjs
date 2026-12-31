@@ -10,7 +10,7 @@ async function build() {
     readCampaignRoster(),
     readFile(resolve(__dirname, "formation.template.html"), "utf8"),
   ]);
-  assert.equal(rewards.length + starters.length, units.length);
+  assert([...starters, ...rewards.map(reward=>reward.id)].every(id=>units[id-1]?.id===id));
   assert.equal(new Set([...starters, ...rewards.map(reward => reward.id)]).size, starters.length + rewards.length);
 
   const places = new Map(rewards.map(reward => [reward.id, reward.place]));

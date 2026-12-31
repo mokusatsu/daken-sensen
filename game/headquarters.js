@@ -46,7 +46,7 @@ paintSquad();
 const fronts = campaignCountries.map(key => savedFront(profile, key));
 const records = fronts.flatMap(front => Object.values(front.records));
 const medals = fronts.reduce((sum, front) => sum + front.cleared.length, 0) + records.filter(r => r.precision).length + records.filter(r => r.command).length;
-const conquered = country === campaignCountries.at(-1) && front.cleared.length === stages.length;
+const conquered = mainCampaignCountries.every(key => clearedFront(profile,key));
 if (country !== "japan") {
   document.body.classList.add("usa-front");
   node("front-name").textContent = nextBase.region;
@@ -63,7 +63,7 @@ node("target-landmark").textContent = targetField?.name ?? nextBase.landmark;
 node("target-scenery").src = "game/media/" + nextBase.image;
 if (conquered) {
   node("title").textContent = "全戦線制圧";
-  document.querySelector(".objective").textContent = "全" + commandData.stages.length + "拠点を制圧。各戦線に再出撃して、残る勲章を獲得できます。";
+  document.querySelector(".objective").textContent = "本編の全拠点を制圧。各戦線に再出撃して、残る勲章を獲得できます。";
   node("launch").firstChild.data = "最終拠点に再戦 ";
 }
 if (!profile.slots.some(Boolean)) node("launch").firstChild.data = "出撃部隊を編成 ";

@@ -4,8 +4,9 @@ const {withPreviewPage,root}=require("./game/browser.cjs");
 const {writeFileSync}=require("node:fs");
 const {resolve}=require("node:path");
 const assert=require("node:assert/strict");
+const {stages}=require("../game/battle-art.js");
 const args=process.argv.slice(2);
-const selected=args.filter(s=>/^(japan|usa|eu|asia|africa|chiba)\/\d+$/.test(s));
+const selected=args.filter(s=>/^(japan|usa|eu|asia|africa|chiba|latam)\/\d+$/.test(s));
 require("./check-field-heights.cjs").check(selected);
 
 async function inspect(key) {
@@ -99,14 +100,14 @@ withPreviewPage("regional-format",async page=>{
   page.on("pageerror",e=>errors.push(e.message));
   await page.route("https://field.test/**",route=>{
     const path=new URL(route.request().url()).pathname;
-    if(path==="/preview/check")return route.fulfill({contentType:"text/html",body:
+    if(path==="/preview/check")return route.fulfill({contentType:"text/html; charset=utf-8",body:
       ["battle-art","character-sprites","regional-fields/index","regional-fields/field-terrain","regional-fields/landscape","regional-fields/regional-battlefield"].map(name=>'<script src="/game/'+name+'.js"></script>').join("")});
     if(!/^\/(preview|game)\/[a-zA-Z0-9_./-]+$/.test(path))return route.abort();
     return route.fulfill({path:resolve(root,"."+path)});
   });
   await page.goto("https://field.test/preview/check");
   const all=await page.evaluate(()=>Object.values(regionalFieldIndex).flat().map(e=>e.country+"/"+e.id));
-  assert.equal(new Set(all).size,297);
+  assert.deepEqual(all.sort(),stages.map(stage=>stage.country+"/"+stage.id).sort());
   const keys=selected.length?selected:all;
   for(const key of keys){
     const before=errors.length;

@@ -121,6 +121,7 @@ const regions = assets.regions.map(data => ({
   stages: data.ids.map(id => areas.get(id)),
 }));
 const cleared = new Set(session.front.cleared);
+const frontOpen = frontUnlocked(session.state, session.country);
 let order = 0;
 for (const region of regions) {
   for (const stage of region.stages) {
@@ -134,7 +135,7 @@ for (const region of regions) {
       stage.guardSheet.addEventListener("load", schedule, {once: true});
     }
     stage.boss = stage.id === region.ids.at(-1);
-    stage.status = cleared.has(stage.id) ? "released" :
+    stage.status = !frontOpen ? "locked" : cleared.has(stage.id) ? "released" :
       stageAvailable(journey, stage.id, session.front.cleared) ? "available" : "locked";
     const record = session.front.records[stage.id];
     stage.missing = stage.status === "released" ?
@@ -703,7 +704,7 @@ function showDispatch(stage) {
   medals.textContent = ["◆ 制圧", record?.precision ? "◆ 精密" : "◇ 精密", record?.command ? "◆ 指揮" : "◇ 指揮"].join("　");
   medals.title = "精密は3語以上・正確率95%以上、指揮は号令を使って勝利";
   get("reward-xp").textContent = details.xp.toLocaleString("ja-JP") + " XP";
-  get("guard-label").textContent = released ? "加入済み" : "門番";
+  get("guard-label").textContent = details.recruit && session.state.members.includes(details.recruit) ? "加入済み" : "門番";
   get("enemy-average").textContent = enemyLevelLabel(details.averageEnemyLevel);
   get("enemy-lineup").replaceChildren(...details.enemies.map(({id, level}) => {
     const unit = CharacterCatalog.units[id - 1];
@@ -723,7 +724,7 @@ function showDispatch(stage) {
   }));
   const launch = get("launch-stage");
   const ready = available && session.state.slots.some(Boolean);
-  launch.textContent = !available ? (stones?"千葉市と市原市を攻略":"ひとつ前の拠点を攻略") : !ready ? "編成が必要" : released ? "再挑戦" : "出撃";
+  launch.textContent = !frontOpen ? "戦区未解放" : !available ? (stones?"千葉市と市原市を攻略":"ひとつ前の拠点を攻略") : !ready ? "編成が必要" : released ? "再挑戦" : "出撃";
   launch.setAttribute("aria-disabled", String(!ready));
   for (const [link, path] of dispatchLinks) {
     if (link !== launch || ready) link.href = session.href(path, stage.id);

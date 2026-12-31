@@ -14,6 +14,9 @@ const configs = {
 const {prepareGeometry} = require("./geometry.cjs");
 const {bake} = require("./bake.cjs");
 const {campaignCountries} = require("../../game/campaign.js");
+const latam = {...configs["south-america"], previewOnly: false,
+  note: "南米からカリブ海を経て、中米を北上しメキシコへ進みます。"};
+configs.latam = latam;
 
 const root = resolve(__dirname, "../..");
 const game = resolve(root, "game");
@@ -58,7 +61,7 @@ async function reservedGuards(config) {
 async function main() {
   const {positionals, values} = parseArgs({
     allowPositionals: true,
-    options: {campaign: {type: "boolean"}, "out-dir": {type: "string"}, python: {type: "string"}, playwright: {type: "string"}, browser: {type: "string"}},
+    options: {campaign: {type: "boolean"}, cached: {type: "boolean"}, "out-dir": {type: "string"}, python: {type: "string"}, playwright: {type: "string"}, browser: {type: "string"}},
   });
   const [country] = positionals;
   if (positionals.length !== 1 || !Object.hasOwn(configs, country)) {
@@ -76,27 +79,32 @@ async function main() {
     }));
   }
   if (config.previewOnly && values.campaign) throw new Error(config.title + "はデモ専用です。");
-  const preview = (config.previewOnly || Boolean(config.countries)) && !values.campaign;
+  const preview = country !== "latam" && (config.previewOnly || Boolean(config.countries)) && !values.campaign;
+  const guardUnitIds = country === "latam" ? require("./latam-guards.json") : null;
+  if (guardUnitIds) assert.equal(new Set(guardUnitIds).size, Object.keys(config.countries).length);
+  const sourceCountry = country === "latam" ? "south-america" : country;
   const output = resolve(values["out-dir"] ?? (preview ? resolve(root, "preview") : game));
-  const work = resolve(root, ".codex-temp/stage-maps", country);
+  const work = resolve(root, ".codex-temp/stage-maps", sourceCountry);
   const playwright = values.playwright ? resolve(values.playwright) : require.resolve("playwright", {
     paths: [resolve(root, ".codex-temp/stage-map-runtime"), __dirname],
   });
   const executablePath = values.browser ? resolve(values.browser) : undefined;
   const {chromium} = require(playwright);
   const runSources = command => {
-    execFileSync(values.python ?? "python", ["-B", resolve(__dirname, "sources.py"), country, command],
+    execFileSync(values.python ?? "python", ["-B", resolve(__dirname, "sources.py"), sourceCountry, command],
       {cwd: root, stdio: "inherit"});
   };
-  runSources("boundaries");
+  if (!values.cached) runSources("boundaries");
   const borders = await loadJson(resolve(work, "boundaries.json"));
   const geometry = prepareGeometry(config, borders.shapes);
   assert(geometry.areas.some(area => area.id === config.initialStage));
-  await writeFile(resolve(work, "geometry.json"), JSON.stringify(geometry));
-  runSources("elevation");
+  if (!values.cached) {
+    await writeFile(resolve(work, "geometry.json"), JSON.stringify(geometry));
+    runSources("elevation");
+  }
   const dem = await loadJson(resolve(work, "elevations.json"));
   const excludedIds = await reservedGuards(config);
-  if (values.campaign && config.countries) {
+  if (!preview && config.countries) {
     const previous = campaignCountries.slice(0, campaignCountries.indexOf(country));
     for (const key of previous) {
       const assets = await loadJson(resolve(__dirname, key + "-assets.json"));
@@ -122,7 +130,7 @@ async function main() {
     }
     result = await bake(page, {
       ...geometry, preserveAnchors: preview || Boolean(config.countries || config.municipalIds), seedNumber: config.seed,
-      starterIds: config.starterIds, excludedIds, guardIds, preview, elevations: dem.images,
+      starterIds: config.starterIds, excludedIds, guardIds, guardUnitIds, preview, elevations: dem.images,
     });
   } finally {
     await browser.close();
@@ -159,11 +167,14 @@ async function main() {
       return {id, name, ids, origin, size, focus, inset, sheet, index, maxBand};
     }),
   };
-  const folder = resolve(output, country + "-map-sprites");
-  await mkdir(folder, {recursive: true});
-  await Promise.all(regions.map(({id}, i) =>
-    writeFile(resolve(folder, id + ".png"), Buffer.from(result.sheets[i].sheet.split(",")[1], "base64"))));
-  await writeFile(resolve(folder, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  // LATAM embeds the sheets in the map data; its unchanged loose PNGs already exist in the preview.
+  if (country !== "latam" || values["out-dir"]) {
+    const folder = resolve(output, country + "-map-sprites");
+    await mkdir(folder, {recursive: true});
+    await Promise.all(regions.map(({id}, i) =>
+      writeFile(resolve(folder, id + ".png"), Buffer.from(result.sheets[i].sheet.split(",")[1], "base64"))));
+    await writeFile(resolve(folder, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  }
   const emitHtml = preview || values["out-dir"];
   const target = emitHtml ? resolve(output, mapFile(country)) : resolve(__dirname, country + "-assets.json");
   await writeFile(target, emitHtml ? markup(country, config, template, assets) : JSON.stringify(assets) + "\n");
@@ -171,4 +182,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = {markup};
+module.exports = {markup, latam};

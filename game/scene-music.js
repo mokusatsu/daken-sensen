@@ -13,8 +13,8 @@ const SceneMusic = (() => {
     const recording = typeof BgmAudio !== "undefined" && BgmAudio.selected(key)?.choice &&
       (window.AudioContext || window.webkitAudioContext) ? key : null;
     // 元の音源は短い曲の切り替えと、読み込みに失敗したときの予備に使う。
-    const musicId = id === "chiba" ? "japan" : id === "africa" ? "asia" : id;
-    const musicCountry = country === "africa" ? "asia" : country;
+    const musicId = id === "chiba" ? "japan" : id === "africa" ? "asia" : id === "latam" ? "usa" : id;
+    const musicCountry = country === "africa" ? "asia" : country === "latam" ? "usa" : country;
     const pick = bgmPlan[musicId];
     const regional = typeof pick === "object";
     const name = musicId + (regional && musicCountry !== "japan" && pick[musicCountry] ? "-" + musicCountry : "");

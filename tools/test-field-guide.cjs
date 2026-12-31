@@ -103,7 +103,7 @@ withPreviewPage("field-guide", async page => {
   assert.match(second, /^2 /);
   await click("#guide-maps");
   const descriptions = await page.evaluate(() => Object.values(regionalFieldIndex).flat().map(entry => entry.fortDescription));
-  assert.equal(descriptions.length, 297);
+  assert.equal(descriptions.length, stages.length);
   assert.ok(descriptions.every(Boolean));
   assert.equal(new Set(descriptions).size, descriptions.length);
   assert.equal(Number(await text("#guide-count")), descriptions.length);
@@ -181,6 +181,8 @@ withPreviewPage("field-guide", async page => {
   assert.match(await text("#book-name"), /アンブヒマンガ/);
   await closeBook();
   await search("");
+  await page.selectOption("#field-country", "latam");
+  assert.equal(await text("#volume-found"), "35 件");
   await page.selectOption("#field-country", "chiba");
   assert.equal(await text("#volume-found"), "54 件");
   const chiba = await page.evaluate(() => regionalFieldIndex.chiba.map(({id, place, fortName}) => ({id, place, fortName})));
