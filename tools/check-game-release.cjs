@@ -13,7 +13,10 @@ if (process.env.GAME_SOURCE_WORKTREE) sources.add(resolve(process.env.GAME_SOURC
 
 const scope = ["index.html", "debug", "game", "tools/game", "tools/stage-map", "tools/typing",
   "tools/battle-engine.cjs", "start-game.bat", "package.json", "package-lock.json",
-  ".gitattributes", ".githooks", "tools/check-game-release.cjs", "AGENTS.md"];
+  ".gitattributes", ".githooks", "tools/check-game-release.cjs", "AGENTS.md",
+  // 共用ビルダーは含め、デモだけで使う入力・生成ツールを個別に除く。
+  ...["preview-map.template.html", "build-inner-solar.cjs", "inner-solar-globe.template.html",
+    "inner-solar-sources.py", "inner-solar.json"].map(file => ":(exclude)tools/stage-map/" + file)];
 
 function check(source) {
   const base = git(source, ["merge-base", "HEAD", candidate]).trim();

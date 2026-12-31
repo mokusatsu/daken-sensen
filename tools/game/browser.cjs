@@ -56,6 +56,8 @@ const inlineJson = value => JSON.stringify(value).replace(/</g, "\\u003c");
 async function writeScreen(name, template, fields = {}) {
   const fieldDemos = ["japan-field-revisions.js", "overseas-field-demo.js"];
   const hasFieldDemos = name === "battle" && fieldDemos.every(file => existsSync(resolve(preview, file)));
+  const demoView = resolve(preview, "trial-battle-view.cjs");
+  if (hasFieldDemos && existsSync(demoView)) fields = {...fields, VIEW: require(demoView)(fields.VIEW)};
   const demoMenu = `<template id="demo-navigation" data-title="${name === "formation" ? "編成の試用" : "模擬戦"}">
     <a id="nav-home" href="../preview/index.html">デモ一覧</a><a id="nav-map" href="../preview/battle-demo.html">模擬戦</a>
     <a id="nav-team" href="../preview/formation-demo.html">編成の試用</a><a id="nav-roster" href="../preview/character-roster-evolution.html">進化図鑑</a>
