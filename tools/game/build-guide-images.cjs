@@ -31,16 +31,13 @@ async function build(page) {
       atlas.height = Math.ceil(entries.length / tilesPerRow) * h;
       const ctx = atlas.getContext("2d");
       ctx.imageSmoothingQuality = "high";
-      const seen = new Set(), scenery = [];
+      const seen = new Set();
       for (const [index, entry] of entries.entries()) {
         try {
           const {field} = await load(entry);
           for (const fort of [false, true]) {
             if (fort) building(image, field);
-            else {
-              panorama(image, field, 0);
-              if (country === "latam") scenery.push([entry.id, image.toDataURL("image/webp", .9).split(",")[1]]);
-            }
+            else panorama(image, field, 0);
             const [x, y, w, h] = tile(index, fort);
             const scale = Math.min(w / image.width, h / image.height) * (fort ? .94 : 1);
             const dw = image.width * scale, dh = image.height * scale;
@@ -58,14 +55,9 @@ async function build(page) {
           throw new Error(entry.name + " " + error.message);
         }
       }
-      return {image: atlas.toDataURL("image/webp", .94).split(",")[1], count: entries.length, scenery};
+      return {image: atlas.toDataURL("image/webp", .94).split(",")[1], count: entries.length};
     }, country);
     await writeFile(join(output, country + ".webp"), Buffer.from(data.image, "base64"));
-    if (data.scenery.length) {
-      const folder = join(game, "media/scenery", country);
-      await mkdir(folder, {recursive: true});
-      await Promise.all(data.scenery.map(([id,image])=>writeFile(join(folder, id+".webp"), Buffer.from(image,"base64"))));
-    }
     console.log(country, data.count, "面の戦場・敵拠点を描画しました");
   }
 }

@@ -81,6 +81,7 @@ progress::-webkit-progress-bar { background: #3d4a50; } progress::-webkit-progre
 }
 @media (max-width: 480px) {
   .hero { min-height: 330px; align-items: end; } .hero-image { object-position: 74% center; }
+  .hero-image[src^="game/media/scenery/latam/"] { object-position: 84% center; }
   .hero::before { background: linear-gradient(0deg,#112430 2%,#112430dd 30%,#16273766 61%,transparent 90%); }
   .hero-content { padding: 17px; } h1 { font-size: 54px; margin: 2px 0 5px; }
   .objective { font-size: 13px; } .hero-actions { margin-top: 12px; } .launch { min-height: 43px; font-size: 14px; }
